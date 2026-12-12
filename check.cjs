@@ -1898,3 +1898,29 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  const src=fs.readFileSync(__dirname+'/index.html','utf8');assert(src.includes("(FINE_POINTER?'<small>PC：左クリック</small>'"),'mouse players still get the PC hint');
  console.log('PASS: v20.1 tidy UI: held-only survival/peaceful hotbar (stable slot indices, selected kept, number keys, creative unchanged, save/old-save safe), craft screen ready-first list (gear→blocks→parts, capped, creative hidden), sticky 戻る, record/dragon folds, touch-worded guide');
 }
+
+// ---- v20.2 bench button: 性能を測る saves the world, then reloads into ?bench; refuses when the save fails;
+// the report names the screen, pixel ratio and GPU; the copy button reports success or falls back to selecting the text.
+{const d=boot(),R=c=>run(d,c);
+ assert(fs.readFileSync(__dirname+'/index.html','utf8').includes('<button id="benchMenu" class="title-button">性能を測る</button>'),'title menu has the button');
+ R('edit(Math.floor(player.x),Math.floor(player.y)+3,Math.floor(player.z),7)');const before=d.storage['nisekura-v1'];
+ d.nodes.benchMenu.onclick();assert.equal(d.c.location.href,'/jocraft/?bench','reloads into the benchmark');
+ assert.notEqual(d.storage['nisekura-v1'],before,'the world is saved before leaving');assert(R('validateSave(JSON.parse(localStorage.getItem("nisekura-v1")))'),'the saved world is valid');
+ d.c.location.href='/jocraft/';R('saving=true');assert.equal(R('openBench()'),false,'a failed save stops the benchmark');assert.equal(d.c.location.href,'/jocraft/');R('saving=false');
+ R('storageBlocked=true');d.c.confirm=()=>false;assert.equal(R('openBench()'),false,'no storage: asks first, and no means no');assert.equal(d.c.location.href,'/jocraft/');
+ d.c.confirm=()=>true;assert.equal(R('openBench()'),true);assert.equal(d.c.location.href,'/jocraft/?bench');R('storageBlocked=false');
+ // Report: run the benchmark, capture the overlay's nodes, check the new lines and both copy paths.
+ const made=[];const mk=d.c.document.createElement;d.c.document.createElement=t=>{const n=mk(t);n.tag=t;made.push(n);return n};
+ d.gl.getExtension=n=>n==='WEBGL_debug_renderer_info'?{UNMASKED_RENDERER_WEBGL:'UNMASKED'}:null;const gp=d.gl.getParameter;d.gl.getParameter=p=>p==='UNMASKED'?'Apple GPU':gp(p);
+ R('startBench()');for(let i=1;i<=400;i++)R(`frame(${i*100})`);
+ const rep=d.c.__bench;assert(rep);assert.equal(rep.screen,'800×600');assert.equal(rep.dpr,1);assert.equal(rep.gpu,'Apple GPU');
+ const pre=made.find(n=>n.tag==='pre'),btns=made.filter(n=>n.tag==='button'),copy=btns.find(b=>b.textContent==='結果をコピー');
+ assert(pre&&copy,'overlay built');assert.match(pre.textContent,/画面 800×600（画素比 1） \/ GPU Apple GPU/);assert.match(pre.textContent,/平均 [\d.]+ FPS/);
+ const flush=()=>new Promise(r=>setImmediate(r));
+ (async()=>{let got='';d.c.navigator={clipboard:{writeText:t=>{got=t;return Promise.resolve()}},userAgent:''};copy.onclick();await flush();
+  assert.equal(got,pre.textContent);assert.equal(copy.textContent,'コピーした ✓','success only after the clipboard accepted it');
+  let execd=0;d.c.navigator={clipboard:{writeText:()=>Promise.reject(new Error('denied'))}};d.c.getSelection=()=>({removeAllRanges(){},addRange(){}});d.c.document.createRange=()=>({selectNodeContents(){}});d.c.document.execCommand=()=>(execd++,true);
+  copy.onclick();await flush();await flush();assert.equal(execd,1,'falls back to selecting the text');assert.equal(copy.textContent,'コピーした ✓');
+  d.c.navigator={};d.c.document.execCommand=()=>false;copy.onclick();assert.match(copy.textContent,/長押し/,'no clipboard at all: says how to copy by hand');
+  console.log('PASS: v20.2 bench button: saves then reloads into ?bench, refuses on a failed save, asks without storage, report shows screen/pixel ratio/GPU, copy confirms only on success with a select fallback')})().catch(e=>{console.error(e);process.exit(1)});
+}
