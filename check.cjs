@@ -1924,3 +1924,32 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
   d.c.navigator={};d.c.document.execCommand=()=>false;copy.onclick();assert.match(copy.textContent,/長押し/,'no clipboard at all: says how to copy by hand');
   console.log('PASS: v20.2 bench button: saves then reloads into ?bench, refuses on a failed save, asks without storage, report shows screen/pixel ratio/GPU, copy confirms only on success with a select fallback')})().catch(e=>{console.error(e);process.exit(1)});
 }
+
+// ---- v20.3 valley mist: mornings (and lighter evenings) only, different each day, never on the title, in low quality, at noon or
+// at night; the shared fog and the sky use the same mist so the far land and the sky meet without a seam; nothing is saved.
+{const d=boot(),R=c=>run(d,c),J=c=>JSON.parse(R(`JSON.stringify(${c})`));
+ const S=(t,day)=>R(`mistStrength(${t},${day})`);
+ for(const t of [0,.1,.5,.6,.9,.95])assert.equal(S(t,0),0,`no mist at t=${t}`);
+ assert(S(.28,0)>.5,'the first morning is misty');assert(S(.745,0)>0&&S(.745,0)<S(.28,0),'evenings are lighter than mornings');
+ const days=J('Array.from({length:60},(_,i)=>mistStrength(.28,i+1))');assert(days.some(v=>v===0),'some mornings are clear');assert(days.some(v=>v>.8),'some are thick');
+ assert(days.every(v=>v>=0&&v<=1));assert.deepEqual(J('Array.from({length:60},(_,i)=>mistStrength(.28,i+1))'),days,'deterministic for the seed and day');
+ const other=boot(JSON.stringify({version:1,worldWidth:2048,worldHeight:192,terrainVersion:11,seed:4242,changes:[],inventory:{}}));
+ assert.notDeepEqual(JSON.parse(run(other,'JSON.stringify(Array.from({length:60},(_,i)=>mistStrength(.28,i+1)))')),days,'another seed has other weather');
+ // The day counter advances when the clock wraps; a fixed ?time keeps it still.
+ R('timeOverride=null;dayTime=.999;mistDay=3;advanceDay(5)');assert.equal(R('mistDay'),4);assert(R('dayTime')<.01);
+ R('timeOverride=.28;advanceDay(5)');assert.equal(R('mistDay'),4);R('timeOverride=null');
+ // render() feeds the strength to every program through skyP.w: off on the title and in low quality.
+ const frame=(title,t)=>{R(`dayTime=${t};timeOverride=${t};mistDay=0;canvas.width=320;canvas.height=180;render({x:player.x,y:player.y+1.62,z:player.z,yaw,pitch},${title},320,180)`);return R('mistNow')};
+ R('setQuality("standard")');assert(frame(false,.28)>.5,'standard, morning: mist');assert.equal(frame(true,.28),0,'title: unchanged');assert.equal(frame(false,.5),0,'noon: unchanged');
+ R('setQuality("high")');assert(frame(false,.28)>.5);R('setQuality("low")');assert.equal(frame(false,.28),0,'low quality: no mist');R('setQuality("standard")');
+ const pass=[];d.gl.uniform4f=(loc,x,y,z,w)=>{if(loc&&loc.name==='skyP')pass.push(w)};const gu=d.gl.getUniformLocation;d.gl.getUniformLocation=(p,n)=>({name:n});
+ R('initRenderer()');frame(false,.28);d.gl.getUniformLocation=gu;assert(pass.length>=2&&pass.every(w=>w>.5),'every program gets the mist strength');
+ // One mist for the fog of every surface and for the sky: fogMix applies mistAt after the distance fog; the sky integrates to the fog end.
+ const fs2=R('fragmentSource'),sky=R('skyFragmentSource'),lod=R('lodFragmentSource'),water=R('waterFragmentSource');
+ for(const src of [fs2,sky,lod,water])assert(src.includes('float mistAt(vec3 rel,float wy)'),'shared mist function');
+ assert(/vec3 r=mix\(c,[\s\S]*?return mix\(r,mistCol\(dir\),mistAt\(rel,wy\)\);\}/.test(fs2),'mist after the distance fog');
+ assert(sky.includes('c=mix(c,mistCol(d),mistAt(d*fogP.z,deckEye.y+d.y*fogP.z));'),'the sky uses the same mist toward the fog end');
+ assert(/if\(skyP\.w<\.001\|\|fogP\.w>\.5\)return 0\./.test(fs2),'off (exactly zero) without strength and underwater');assert(/\*\(1\.-misc\.w\)/.test(fs2.slice(fs2.indexOf('float mistAt'))),'faded out in caves');
+ // Nothing new is saved.
+ assert(d.api.save());const sv=JSON.parse(d.storage['nisekura-v1']);assert(!JSON.stringify(sv).includes('mist'),'mist is not saved');
+ console.log('PASS: v20.3 valley mist: mornings/evenings only, varies by day and seed, off on title/low/noon/night/underwater/caves, every program and the sky share one mist, not saved');}
