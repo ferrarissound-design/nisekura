@@ -70,6 +70,8 @@
 - テスト：`node check.cjs`（全体で約14分。58項目前後のPASS行が出て、失敗するとassertionで止まる）。`perf.cjs` は比較用。CI（`.github`）は無い。`CLAUDE.md` は今回が初。
 - 画面確認：`/opt/pw-browsers` のChromium＋Playwright（SwiftShader）。実機ではない。
 - 慣例：PRタイトルは `vNN 名前: 内容（#番号）`、スクワッシュでマージ。README に版ごとの節（実装・検証・未検証）、`docs/SAVE_SYSTEM.md` に保存互換、`docs/screenshots/` にスクショ。
+- 版を上げたら `index.html` の `GAME_VERSION`（タイトル・HUD・性能計測に出る）も同じ版にする。`check.cjs` が README の最新の版の節と一致するかを確かめる。
+- 今後の候補は README の「今後の候補」節に一本化している（各版の節の候補はその時点のメモ）。実装したらそこから消す。提案する前に、コードに既にないかを確かめる。
 
 **【方針】**
 - バグ修正は、まず再現（失敗するテスト or 手順）→原因→修正→同じ確認が通ることを見せる。変更が大きいときは短い範囲のテストを先に回し、最後に `node check.cjs` 全体を通す。
