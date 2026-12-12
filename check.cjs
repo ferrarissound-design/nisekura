@@ -1969,7 +1969,7 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  assert(fl.some(f=>f.g>.08)&&fl.some(f=>f.g<.08),'they blink: some on, some off');
  // Drawing: cores (unlit material 30) in the details mesh, halos (30.25) in their own buffer; nothing at all by day.
  R('drawWorldDetails()');const glowing=fl.length?R('fireflies.filter(f=>f.ok&&f.glow>=.08).length'):0;
- assert.equal(R('ffGlow.n'),glowing*3*24*9,'three halo squares (24 vertices each) per glowing firefly');
+ assert.equal(R('ffGlow.n'),glowing*3*4*9,'three halo squares (one quad each) per glowing firefly');
  assert(J('Array.from({length:ffGlow.n/9},(_,i)=>ffGlow.a[i*9+8]%32)').every(m=>Math.abs(m-30.25)<1e-4),'halos use the soft glow material');
  const dynMats=J('Array.from({length:dyn.n/9},(_,i)=>dyn.a[i*9+8]%32)');assert.equal(dynMats.filter(m=>m===30).length,glowing*24,'one unlit core per glowing firefly');
  for(const [t,why] of [[.5,'noon'],[.35,'morning']]){R(`timeOverride=${t};dayTime=${t};fireflyTick();drawWorldDetails()`);assert.equal(R('ffActive'),0,why);assert.equal(R('ffGlow.n'),0,why)}
