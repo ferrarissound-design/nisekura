@@ -1924,3 +1924,63 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
   d.c.navigator={};d.c.document.execCommand=()=>false;copy.onclick();assert.match(copy.textContent,/長押し/,'no clipboard at all: says how to copy by hand');
   console.log('PASS: v20.2 bench button: saves then reloads into ?bench, refuses on a failed save, asks without storage, report shows screen/pixel ratio/GPU, copy confirms only on success with a select fallback')})().catch(e=>{console.error(e);process.exit(1)});
 }
+
+// ---- v20.3 valley mist: mornings (and lighter evenings) only, different each day, never on the title, in low quality, at noon or
+// at night; the shared fog and the sky use the same mist so the far land and the sky meet without a seam; nothing is saved.
+{const d=boot(),R=c=>run(d,c),J=c=>JSON.parse(R(`JSON.stringify(${c})`));
+ const S=(t,day)=>R(`mistStrength(${t},${day})`);
+ for(const t of [0,.1,.5,.6,.9,.95])assert.equal(S(t,0),0,`no mist at t=${t}`);
+ assert(S(.28,0)>.5,'the first morning is misty');assert(S(.745,0)>0&&S(.745,0)<S(.28,0),'evenings are lighter than mornings');
+ const days=J('Array.from({length:60},(_,i)=>mistStrength(.28,i+1))');assert(days.some(v=>v===0),'some mornings are clear');assert(days.some(v=>v>.8),'some are thick');
+ assert(days.every(v=>v>=0&&v<=1));assert.deepEqual(J('Array.from({length:60},(_,i)=>mistStrength(.28,i+1))'),days,'deterministic for the seed and day');
+ const other=boot(JSON.stringify({version:1,worldWidth:2048,worldHeight:192,terrainVersion:11,seed:4242,changes:[],inventory:{}}));
+ assert.notDeepEqual(JSON.parse(run(other,'JSON.stringify(Array.from({length:60},(_,i)=>mistStrength(.28,i+1)))')),days,'another seed has other weather');
+ // The day counter advances when the clock wraps; a fixed ?time keeps it still.
+ R('timeOverride=null;dayTime=.999;mistDay=3;advanceDay(5)');assert.equal(R('mistDay'),4);assert(R('dayTime')<.01);
+ R('timeOverride=.28;advanceDay(5)');assert.equal(R('mistDay'),4);R('timeOverride=null');
+ // render() feeds the strength to every program through skyP.w: off on the title and in low quality.
+ const frame=(title,t)=>{R(`dayTime=${t};timeOverride=${t};mistDay=0;canvas.width=320;canvas.height=180;render({x:player.x,y:player.y+1.62,z:player.z,yaw,pitch},${title},320,180)`);return R('mistNow')};
+ R('setQuality("standard")');assert(frame(false,.28)>.5,'standard, morning: mist');assert.equal(frame(true,.28),0,'title: unchanged');assert.equal(frame(false,.5),0,'noon: unchanged');
+ R('setQuality("high")');assert(frame(false,.28)>.5);R('setQuality("low")');assert.equal(frame(false,.28),0,'low quality: no mist');R('setQuality("standard")');
+ const pass=[];d.gl.uniform4f=(loc,x,y,z,w)=>{if(loc&&loc.name==='skyP')pass.push(w)};const gu=d.gl.getUniformLocation;d.gl.getUniformLocation=(p,n)=>({name:n});
+ R('initRenderer()');frame(false,.28);d.gl.getUniformLocation=gu;assert(pass.length>=2&&pass.every(w=>w>.5),'every program gets the mist strength');
+ // One mist for the fog of every surface and for the sky: fogMix applies mistAt after the distance fog; the sky integrates to the fog end.
+ const fs2=R('fragmentSource'),sky=R('skyFragmentSource'),lod=R('lodFragmentSource'),water=R('waterFragmentSource');
+ for(const src of [fs2,sky,lod,water])assert(src.includes('float mistAt(vec3 rel,float wy)'),'shared mist function');
+ assert(/vec3 r=mix\(c,[\s\S]*?return mix\(r,mistCol\(dir\),mistAt\(rel,wy\)\);\}/.test(fs2),'mist after the distance fog');
+ assert(sky.includes('c=mix(c,mistCol(d),mistAt(d*fogP.z,deckEye.y+d.y*fogP.z));'),'the sky uses the same mist toward the fog end');
+ assert(/if\(skyP\.w<\.001\|\|fogP\.w>\.5\)return 0\./.test(fs2),'off (exactly zero) without strength and underwater');assert(/\*\(1\.-misc\.w\)/.test(fs2.slice(fs2.indexOf('float mistAt'))),'faded out in caves');
+ // Nothing new is saved.
+ assert(d.api.save());const sv=JSON.parse(d.storage['nisekura-v1']);assert(!JSON.stringify(sv).includes('mist'),'mist is not saved');
+ console.log('PASS: v20.3 valley mist: mornings/evenings only, varies by day and seed, off on title/low/noon/night/underwater/caves, every program and the sky share one mist, not saved');}
+
+// ---- v20.4 fireflies: dusk to dawn only, over loaded grass (never generating chunks), a fixed pool per quality, off on the title,
+// underwater and in caves; cores go into the opaque details mesh, soft halos into one translucent buffer; nothing is saved.
+{const d=boot(),R=c=>run(d,c),J=c=>JSON.parse(R(`JSON.stringify(${c})`));
+ R(`paused=false;timeOverride=.82;dayTime=.82;player.x=vista.x+.5;player.z=vista.z+.5;player.y=vista.eye-1.62;streamChunks(true);for(let i=0;i<60;i++)streamChunks()`);
+ assert.deepEqual(J('["low","standard","high"].map(q=>QUALITY[q].fireflies)'),[16,40,60],'pool size by quality');
+ const loaded=R('blocks.size');for(let i=0;i<40;i++)R('time+=.05;fireflyTick()');
+ assert.equal(R('blocks.size'),loaded,'placing fireflies never generates chunks');
+ assert.equal(R('ffActive'),R('Q.fireflies'),'night: the whole pool is out');
+ const fl=J('fireflies.filter(f=>f.ok).map(f=>({hx:f.hx,hy:f.hy,hz:f.hz,x:f.x,y:f.y,z:f.z,g:f.glow}))');assert(fl.length>=R('Q.fireflies')*.5,`most fireflies found grass (${fl.length})`);
+ for(const f of fl){const x=Math.floor(f.hx),z=Math.floor(f.hz),h=R(`surfaceAt(${x},${z})`);assert.equal(R(`peek(${x},${h},${z})`),1,'over grass');
+  assert(f.hy-h>=1.29&&f.hy-h<=2.71,'0.3-1.7 blocks above the top of the grass block');assert(Math.hypot(f.hx-R('player.x'),f.hz-R('player.z'))<19,'near the player');
+  assert(Math.abs(f.x-f.hx)<=.91&&Math.abs(f.y-f.hy)<=.41,'drift stays around home');assert(f.g>=0&&f.g<=1)}
+ assert(fl.some(f=>f.g>.08)&&fl.some(f=>f.g<.08),'they blink: some on, some off');
+ // Drawing: cores (unlit material 30) in the details mesh, halos (30.25) in their own buffer; nothing at all by day.
+ R('drawWorldDetails()');const glowing=fl.length?R('fireflies.filter(f=>f.ok&&f.glow>=.08).length'):0;
+ assert.equal(R('ffGlow.n'),glowing*3*4*9,'three halo squares (one quad each) per glowing firefly');
+ assert(J('Array.from({length:ffGlow.n/9},(_,i)=>ffGlow.a[i*9+8]%32)').every(m=>Math.abs(m-30.25)<1e-4),'halos use the soft glow material');
+ const dynMats=J('Array.from({length:dyn.n/9},(_,i)=>dyn.a[i*9+8]%32)');assert.equal(dynMats.filter(m=>m===30).length,glowing*24,'one unlit core per glowing firefly');
+ for(const [t,why] of [[.5,'noon'],[.35,'morning']]){R(`timeOverride=${t};dayTime=${t};fireflyTick();drawWorldDetails()`);assert.equal(R('ffActive'),0,why);assert.equal(R('ffGlow.n'),0,why)}
+ R('timeOverride=.82;dayTime=.82;fireflyTick()');assert(R('ffActive')>0);R('caveF=.5;fireflyTick()');assert.equal(R('ffActive'),0,'caves: none');R('caveF=0;fireflyTick()');
+ R('render({x:player.x,y:player.y+1.62,z:player.z,yaw,pitch},true,320,180)');assert.equal(R('ffActive'),0,'title: none');
+ R('setQuality("low");fireflyTick()');assert.equal(R('ffActive'),16,'low quality keeps a few');R('setQuality("standard")');
+ // Shader: exact material 30 still draws the flat overlay; only the 30.25 variant gets the soft round alpha.
+ const fsrc=R('fragmentSource');assert(fsrc.includes('else if(mat<30.5){c=col;if(mat>30.05){float r=length(uv-.5)*2.;alpha=1.-smoothstep(0.,1.,r);'),'soft glow variant');
+ // Halos are one draw in the translucent pass, only while some glow.
+ const draws=[];const dd=d.c.drawData;R('__dd=drawData;drawData=(b,w)=>{if(b===ffGlowBuffer)__ffDraws.push(w.n);return __dd(b,w)};__ffDraws=[]');
+ R('timeOverride=.82;dayTime=.82;fireflyTick();initRenderer();canvas.width=320;canvas.height=180;render({x:player.x,y:player.y+1.62,z:player.z,yaw,pitch},false,320,180)');assert(J('__ffDraws').length<=1,'at most one halo draw per frame');
+ R('timeOverride=.5;dayTime=.5;fireflyTick();__ffDraws=[];render({x:player.x,y:player.y+1.62,z:player.z,yaw,pitch},false,320,180)');assert.equal(J('__ffDraws').length,0,'no halo draw by day');R('drawData=__dd');
+ assert(d.api.save());assert(!/firefl/.test(d.storage['nisekura-v1']),'fireflies are not saved');
+ console.log(`PASS: v20.4 fireflies: dusk to dawn over loaded grass (${fl.length} placed, no chunk generation), pool 16/40/60, blink and drift, cores+halos with no day draw, off on title/caves, not saved`);}

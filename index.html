@@ -410,7 +410,7 @@ const glowChunks=new Set(),glowCache=new Map(); // chunks that contain crystals 
 let caveF=0,caveT=0,caveRaw=0,caveUnder=false; // how enclosed the camera is (see updateCave)
 const H=GRAND?192:96,SEA=GRAND?62:10,CHUNK_SIZE=CHUNK*CHUNK*H;
 // Quality presets: near = voxel radius in chunks, far = LOD view distance in blocks, split = LOD detail factor.
-const QUALITY={low:{label:'低',near:3,far:640,split:1.8,dpr:1,budget:4,lodCap:140,plant:.4,plantNear:2,fade:40,water:0,sky:0,cloudR:520},standard:{label:'標準',near:5,far:1150,split:2.4,dpr:1.5,budget:6,lodCap:220,plant:.75,plantNear:3,fade:72,water:1,sky:1,cloudR:760},high:{label:'高',near:7,far:1800,split:3,dpr:2,budget:8,lodCap:320,plant:1,plantNear:5,fade:110,water:2,sky:2,cloudR:1000}};
+const QUALITY={low:{label:'低',near:3,far:640,split:1.8,dpr:1,budget:4,lodCap:140,plant:.4,plantNear:2,fade:40,water:0,sky:0,cloudR:520,fireflies:16},standard:{label:'標準',near:5,far:1150,split:2.4,dpr:1.5,budget:6,lodCap:220,plant:.75,plantNear:3,fade:72,water:1,sky:1,cloudR:760,fireflies:40},high:{label:'高',near:7,far:1800,split:3,dpr:2,budget:8,lodCap:320,plant:1,plantNear:5,fade:110,water:2,sky:2,cloudR:1000,fireflies:60}};
 // First run picks a preset from the device; afterwards the player's choice is remembered. ?quality= overrides one session.
 function autoQuality(){try{const mem=navigator.deviceMemory||0,cores=navigator.hardwareConcurrency||4,coarse=matchMedia('(pointer:coarse)').matches;if((mem&&mem<=2)||cores<=2)return'low';if(!coarse&&cores>=8&&(!mem||mem>=8))return'high';return'standard'}catch(e){return'standard'}}
 let qualityName=autoQuality(),qualityAuto=true;try{const q=localStorage.getItem(QUALITY_KEY);if(QUALITY[q]){qualityName=q;qualityAuto=false}}catch(e){}
@@ -1458,6 +1458,13 @@ const defsRGB=defs.map(d=>d&&rgb(d[1]));
 function faceUV(v,f){return f.n[1]?[v[0],v[2]]:f.n[0]?[v[2],v[1]]:[v[0],v[1]]}
 
 // ---- Shaders. No uniform is shared between a vertex and fragment stage, so mixed precision cannot break linking on iOS.
+// v20.3 valley mist: height scale (blocks above sea level for the density to fall by e) and density at sea level.
+const MIST_Y=5,MIST_H=8,MIST_K=.03,MIST_CLEAR=10;
+let mistDay=0,mistNow=0;
+// Mornings are mistiest (dawn to mid-morning), evenings get a lighter veil. Each day differs: some mornings are clear.
+function mistStrength(t,day){const r=hashMist(day),k=day===0?.75:r<.2?0:.45+.55*hashMist(day+977);
+ const morning=smooth(.19,.25,t)*(1-smooth(.31,.40,t)),evening=.4*smooth(.70,.76,t)*(1-smooth(.80,.86,t));return k*Math.max(morning,evening)}
+function hashMist(n){let h=(Math.imul(n|0,0x9e3779b1)^Math.imul(seed|0,0x85ebca6b))>>>0;h=Math.imul(h^(h>>>15),0x2c1b3c6d)>>>0;h=Math.imul(h^(h>>>12),0x297a2d39)>>>0;return((h^(h>>>15))>>>0)/4294967296}
 const SKY_GLSL=`
 uniform vec3 sunDir; uniform vec3 zenithCol; uniform vec3 horizonCol; uniform vec3 sunCol; uniform vec4 fogP;
 uniform vec3 dirLight; uniform vec3 dirCol; uniform vec3 ambCol; uniform vec4 misc; uniform vec4 skyP; uniform vec3 deckEye; // skyP: x cloud drift (blocks), y cloud cover 0..1, z sky quality 0..2
@@ -1470,12 +1477,23 @@ vec3 caveGlow(float t){return t<1.5?vec3(.30,.55,1.):t<2.5?vec3(.72,.38,1.):vec3
 const vec3 WABS=vec3(.22,.055,.038);
 // Shallow water is a clear, bright azure (reefs read from far away); with depth it closes in to a dark blue.
 vec3 underCol(float cd){float k=smoothstep(0.,26.,cd);return mix(vec3(.09,.45,.66),vec3(.03,.15,.33),k)*min(vec3(1.),ambCol*1.5+dirCol*.35);}
+// v20.3 valley mist (skyP.w = strength 0..1, mornings and evenings only): density falls off exponentially above sea level, so the
+// light that crosses low ground is integrated exactly along the ray: valleys and the sea fill with mist, peaks stand clear above it.
+float mistAt(vec3 rel,float wy){if(skyP.w<.001||fogP.w>.5)return 0.;float d=length(rel);
+ float a=clamp((wy-rel.y-${SEA+MIST_Y}.)/${MIST_H}.,-1.,14.),b=clamp((wy-${SEA+MIST_Y}.)/${MIST_H}.,-1.,14.),e1=exp(-a),e2=exp(-b);
+ float avg=abs(b-a)>.001?(e1-e2)/(b-a):e1;
+ // Banks and gaps drift with the wind; the first blocks around the player stay clear.
+ vec2 wp=(deckEye.xz+rel.xz)*.007+vec2(skyP.x*.004,0.);float n=vnoise(wp)*.65+vnoise(wp*2.3+7.1)*.35;
+ return min(.9,(1.-exp(-${MIST_K}*max(d-${MIST_CLEAR}.,0.)*avg*(.25+1.5*n)))*skyP.w)*(1.-misc.w);}
+vec3 mistCol(vec3 dir){float l=max(max(horizonCol.r,horizonCol.g),horizonCol.b);
+ return mix(horizonCol,vec3(.93,.95,.98)*l,.45)+sunCol*.3*pow(max(dot(dir,sunDir),0.),6.);}
 vec3 fogMix(vec3 c,vec3 rel,float wy){float d=length(rel);vec3 dir=rel/max(d,.001);
  // Underwater (fogP.w = 1 + camera depth): colours shift toward blue-green with distance; light glows from the surface above.
  if(fogP.w>.5){float cd=fogP.w-1.,k=smoothstep(0.,26.,cd);vec3 u=underCol(cd)+dirCol*.07*pow(max(dir.y,0.),3.)*(1.-k);
   u*=1.-.85*misc.w;return mix(c*exp(-WABS*d*.35),u,1.-exp(-d*mix(.03,.07,k)));}
  float f=1.-exp(-pow(d/fogP.x,1.6));f*=1.-.45*clamp((wy-${SEA+25}.)/140.,0.,1.);f=max(f,smoothstep(fogP.y,fogP.z,d));
- return mix(c,mix(skyColor(normalize(vec3(dir.x,max(dir.y,0.)*.25+.01,dir.z))),vec3(.022,.03,.056),misc.w),clamp(f,0.,1.));}
+ vec3 r=mix(c,mix(skyColor(normalize(vec3(dir.x,max(dir.y,0.)*.25+.01,dir.z))),vec3(.022,.03,.056),misc.w),clamp(f,0.,1.));
+ return mix(r,mistCol(dir),mistAt(rel,wy));}
 vec3 faceNormal(float f){return f<.5?vec3(1.,0.,0.):f<1.5?vec3(-1.,0.,0.):f<2.5?vec3(0.,1.,0.):f<3.5?vec3(0.,-1.,0.):f<4.5?vec3(0.,0.,1.):f<5.5?vec3(0.,0.,-1.):vec3(0.,1.,0.);}
 // Shared broad cloud field: two noise octaves, world anchored, same wind as the visible deck.
 // Detail octaves remain sky-only; ground penumbrae deliberately use the broad silhouette.
@@ -1689,7 +1707,7 @@ else if(mat<28.5){ // crystals: facets and ribs, always glowing
  float f=hash(floor(q/4.)+mat),rib=step(.5,fract((q.x*.5+q.y*.35)/3.));c=mix(col*(.78+.5*f),col*1.55+vec3(.12),.32*rib+.22*step(.9,n));}
 else if(mat<29.5){ // luminous moss: soft patches with a few bright spores
  float m=smoothstep(.25,.7,hash(floor(q/4.)+3.)*.6+n*.4);c=mix(col*.55,col*1.35+vec3(.03,.14,.09),m);if(n>.93)c=vec3(.75,1.,.9);}
-else if(mat<30.5){c=col;} // flat, unlit overlay colour (survival health bars)
+else if(mat<30.5){c=col;if(mat>30.05){float r=length(uv-.5)*2.;alpha=1.-smoothstep(0.,1.,r);alpha*=alpha*.8;if(alpha<.02)discard;}} // flat, unlit overlay colour (survival health bars); 30.25 = soft round glow (firefly halos)
 else if(mat>30.5){float v=floor(fract(mat)/${AQV}+.5);
  // Corals lose less colour to the water than plants and stones, so a reef reads as colourful from further away.
  aw=vFace>5.5?(v>3.5?.12:.5):(v<1.5||(v>2.5&&v<3.5)||v>4.5?.12:.5);
@@ -1866,6 +1884,7 @@ void main(){vec3 d=normalize(cFwd+cRight*vNdc.x*cScale.x+cUp*vNdc.y*cScale.y);ve
  if(skyP.z>-.5&&d.y>.02){
   if(skyP.z>.5){vec4 ci=skyCirrus(d);c=mix(c,ci.rgb,ci.a);}
   vec4 dk=skyDeck(d,skyP.z);c=mix(c,dk.rgb,dk.a);}
+ c=mix(c,mistCol(d),mistAt(d*fogP.z,deckEye.y+d.y*fogP.z));
  gl_FragColor=vec4(c,1.);}`;
 
 // ---- LIFE (v10): animals, birds, sea life and monsters. Every species is a small voxel model in 1/16-block pixels.
@@ -2250,7 +2269,7 @@ void main(){vec2 q=floor(mp.xy+.001);float n=hash(q+floor(mp.z)*.13);vec3 c=col;
  c=cL.y>=0.?mix(c,vec3(1.,.98,.92),cL.y):mix(c,vec3(1.,.16,.1),-cL.y*.7);
  if(w.y<${SEA}.88){float ds=${SEA}.88-w.y;c*=exp(-WABS*(ds+(eyeF.y>${SEA}.88?ds/max(-v.y,.1):0.))*(1.-cL.w));}
  gl_FragColor=vec4(fogMix(c,rel,w.y),alpha);}`;
-let lifeProg=null,lifeU=null,lifeBuffer=null,fishBuffer=null,mainProg,waterProg,lodProg,skyProg,depthFillProg=null,mainU,waterU,lodU,skyU,lodOK=false,renderReady=false,quadIndex,skyBuffer,outline,dynamicBuffer,doorGlassBuffer,toolBuffer,cloudBuffer,oceanTiles=[];
+let ffGlowBuffer=null;let lifeProg=null,lifeU=null,lifeBuffer=null,fishBuffer=null,mainProg,waterProg,lodProg,skyProg,depthFillProg=null,mainU,waterU,lodU,skyU,lodOK=false,renderReady=false,quadIndex,skyBuffer,outline,dynamicBuffer,doorGlassBuffer,toolBuffer,cloudBuffer,oceanTiles=[];
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const message=gl.getShaderInfoLog(s);gl.deleteShader(s);throw Error(message)}return s}
 function buildProgram(vsrc,fsrc,attribs){
  const p=gl.createProgram();let vs=null,fs=null,linked=false;
@@ -2283,7 +2302,7 @@ function initRenderer(){
  const ind=new Uint16Array(MAXQ*6);for(let i=0;i<MAXQ;i++)ind.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6);
  quadIndex=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,quadIndex);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ind,gl.STATIC_DRAW);
  skyBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,skyBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
- outline=gl.createBuffer();dynamicBuffer=gl.createBuffer();doorGlassBuffer=gl.createBuffer();toolBuffer=gl.createBuffer();cloudBuffer=null;
+ outline=gl.createBuffer();dynamicBuffer=gl.createBuffer();doorGlassBuffer=gl.createBuffer();ffGlowBuffer=gl.createBuffer();toolBuffer=gl.createBuffer();cloudBuffer=null;
  gl.enable(gl.DEPTH_TEST);
  if(lodOK)buildOcean();
  renderReady=true;
@@ -2964,7 +2983,7 @@ function placePart(t,x,y,z,up=false){const p=partCells(t,x,y,z,up),why=p.why||pa
  if(!creative)inventory[t]--;editMany(p.cells);clickSound();refresh();
  if(t===B_DOOR)toast('🚪 ドアを置いた！ タップ（置く）で開け閉め・壊すで回収');return true}
 // Doors: the state lives in the block id; the swing is drawn for a quarter second while the chunk mesh leaves that door out.
-const doorAnims=[],doorGlass=writer(1<<10);let stepEye=0;
+const doorAnims=[],doorGlass=writer(1<<10),ffGlow=writer(1<<12);let stepEye=0;
 function toggleDoor(x,y,z){const t=get(x,y,z);if(!isDoor(t))return false;const o=t-B_DOOR,y0=y-(o&1),lo=B_DOOR+(o&~1),open=(o>>1)&1,d=(o>>2)&3,h=o>>4;
  // v19.1: the other leaf of a double door (beside the free edge, mirrored hinge, same way and state) opens and closes with this one
  const [fx,fz]=DIR4[d],sx=h?-fz:fz,sz=h?fx:-fx,pl=lo+(h?-16:16),doors=[[x,z,lo,h]],cells=[];if(get(x+sx,y0,z+sz)===pl)doors.push([x+sx,z+sz,pl,1-h]);
@@ -3184,12 +3203,43 @@ function cuboid(w,x,y,z,sx,sy,sz,color,mat=0,transform=null){const c=typeof colo
 function burst(x,y,z,color,n=12){for(let i=0;i<n;i++)particles.push({x,y,z,vx:(Math.random()-.5)*3,vy:1+Math.random()*2,vz:(Math.random()-.5)*3,life:.7,color})}
 const dynamicCaps=new Map();
 function drawData(buffer,w){if(!w.n)return;gl.bindBuffer(gl.ARRAY_BUFFER,buffer);const bytes=w.n*4;let capacity=dynamicCaps.get(buffer)||0;if(capacity<bytes){capacity=2**Math.ceil(Math.log2(Math.max(256,bytes)));gl.bufferData(gl.ARRAY_BUFFER,capacity,gl.DYNAMIC_DRAW);dynamicCaps.set(buffer,capacity)}gl.bufferSubData(gl.ARRAY_BUFFER,0,w.a.subarray(0,w.n));drawQuads(buffer,w.n/36,bind,36)}
+// ---- v20.4 Fireflies: from dusk to dawn a few dozen glowing points drift over the grass around the player, more by the water.
+// A fixed pool (count by quality), placed on loaded grass columns only (never generates chunks), a few moves per frame;
+// drawn as tiny unlit cubes in the details mesh, so there is no new draw call. Not in caves or underwater; nothing is saved.
+const fireflies=[],FF_C=[0,0,0],FF_N=[[4,0],[-4,0],[0,4],[0,-4]];let ffActive=0,ffSeed=7;
+function ffRand(){ffSeed=(Math.imul(ffSeed,1664525)+1013904223)>>>0;return ffSeed/4294967296}
+function fireflyPlace(f){f.ok=false;for(let k=0;k<6;k++){const a=ffRand()*6.2832,r=4+ffRand()*13,x=Math.floor(player.x+Math.cos(a)*r),z=Math.floor(player.z+Math.sin(a)*r),h=surfaceAt(x,z);
+  if(h<=SEA||peek(x,h,z)!==1||peek(x,h+1,z)>0&&peek(x,h+1,z)<17)continue;
+  let wet=false;for(const [dx,dz] of FF_N){const t=peek(x+dx,h,z+dz),u=peek(x+dx,h-1,z+dz);if(t===10||u===10){wet=true;break}}
+  if(!wet&&ffRand()>.4)continue;
+  f.hx=x+ffRand();f.hz=z+ffRand();f.hy=h+1.3+ffRand()*1.4;f.p=ffRand()*9;f.ok=true;return}}
+function fireflyTick(){const cap=Q.fireflies||0,e=sunFromTime(dayTime)[1];
+ while(fireflies.length<cap)fireflies.push({hx:0,hy:0,hz:0,ok:false,p:0,per:2.4+ffRand()*3,a:.45+ffRand()*.6,b:.5+ffRand()*.6,c:.45+ffRand()*.6,x:0,y:0,z:0,glow:0});
+ const eye=get(Math.floor(player.x),Math.floor(player.y+1.62),Math.floor(player.z));
+ ffActive=caveF>.25||eye===10?0:Math.round(cap*smooth(.05,-.08,e));let budget=3;
+ for(let i=0;i<ffActive;i++){const f=fireflies[i];
+  if((!f.ok||Math.abs(f.hx-player.x)>22||Math.abs(f.hz-player.z)>22)&&budget>0){budget--;fireflyPlace(f)}
+  if(!f.ok)continue;const t=time+f.p,ph=(t%f.per)/f.per;
+  f.x=f.hx+Math.sin(t*f.a)*.9;f.y=f.hy+Math.sin(t*f.b*1.3)*.4;f.z=f.hz+Math.cos(t*f.c)*.9;f.glow=ph<.55?Math.sin(ph/.55*Math.PI):0}}
+// Each firefly: a small bright core in the opaque details mesh and a soft round halo (three crossed squares, translucent) so it
+// reads as a glow from any side; the halos of all fireflies go into one buffer drawn once in the translucent pass.
+// Written straight into the vertex arrays (no per-vertex arrays): one quad per square, as the world draws without face culling.
+function ffQuad(w,x,y,z,ux,uy,uz,vx,vy,vz,c,m){grow(w,36);
+ vert(w,x,y,z,c[0],c[1],c[2],0,0,m);vert(w,x+ux,y+uy,z+uz,c[0],c[1],c[2],1,0,m);vert(w,x+ux+vx,y+uy+vy,z+uz+vz,c[0],c[1],c[2],1,1,m);vert(w,x+vx,y+vy,z+vz,c[0],c[1],c[2],0,1,m)}
+const FF_H=[0,0,0];
+function drawFireflies(a){FF_C[0]=.9;FF_C[1]=1;FF_C[2]=.45;
+ for(let i=0;i<ffActive;i++){const f=fireflies[i];if(!f.ok||f.glow<.08)continue;const g=f.glow,r=.06+.05*g,h=.22+.2*g,x=f.x,y=f.y,z=f.z,x0=x-r/2,y0=y-r/2,z0=z-r/2;
+  ffQuad(a,x0,y0,z0,r,0,0,0,r,0,FF_C,30);ffQuad(a,x0,y0,z0+r,r,0,0,0,r,0,FF_C,30);ffQuad(a,x0,y0,z0,0,0,r,0,r,0,FF_C,30);
+  ffQuad(a,x0+r,y0,z0,0,0,r,0,r,0,FF_C,30);ffQuad(a,x0,y0,z0,r,0,0,0,0,r,FF_C,30);ffQuad(a,x0,y0+r,z0,r,0,0,0,0,r,FF_C,30);
+  FF_H[0]=.8*g;FF_H[1]=g;FF_H[2]=.35*g;
+  ffQuad(ffGlow,x-h,y-h,z,h*2,0,0,0,h*2,0,FF_H,30.25);ffQuad(ffGlow,x,y-h,z-h,0,0,h*2,0,h*2,0,FF_H,30.25);ffQuad(ffGlow,x-h,y,z-h,h*2,0,0,0,0,h*2,FF_H,30.25)}}
 function animateWorld(dt){swing=Math.max(0,swing-dt*3.5);const moving=Math.hypot(joy.x,joy.y)> .1||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD;if(moving&&ground)walkPhase+=dt*9;
 for(const p of particles){p.life-=dt;p.vy-=dt*8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
-updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
+fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
 }
-function drawWorldDetails(){const a=dyn;a.n=0;doorGlass.n=0;
+function drawWorldDetails(){const a=dyn;a.n=0;doorGlass.n=0;ffGlow.n=0;
 for(const p of particles)cuboid(a,p.x,p.y,p.z,.09,.09,.09,p.color);
+drawFireflies(a);
 if(dig&&dig.p>.08)drawCrack(a);
 if(doorAnims.length)drawDoors(a,doorGlass);
 drawRuinEffects(a);
@@ -4481,7 +4531,7 @@ function sunFromTime(t){const a=(t-.25)*Math.PI*2;return norm([Math.cos(a),Math.
 function environment(titleOpen,cam){if(!titleOpen)return skyEnv(sunFromTime(dayTime));
  // The title keeps a low golden sun beside the scenic view.
  const a=cam.yaw+.95,e=.16;return skyEnv([Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)])}
-function setEnv(u,env,fog){gl.uniform3fv(u.sunDir,env.sun);gl.uniform3fv(u.zenithCol,env.zenith);gl.uniform3fv(u.horizonCol,env.horizon);gl.uniform3fv(u.sunCol,env.sunCol);gl.uniform4fv(u.fogP,fog);gl.uniform3fv(u.dirLight,env.dir);gl.uniform3fv(u.dirCol,env.dirCol);gl.uniform3fv(u.ambCol,env.amb);gl.uniform4f(u.misc,env.night,time%1000,windStr,caveF);if(u.skyP)gl.uniform4f(u.skyP,cloudDrift,.5+.22*Math.sin(time*.0031+1.3)+.12*Math.sin(time*.0113),Q.sky,0);if(u.deckEye)gl.uniform3fv(u.deckEye,env.deckEye||[0,0,0])}
+function setEnv(u,env,fog){gl.uniform3fv(u.sunDir,env.sun);gl.uniform3fv(u.zenithCol,env.zenith);gl.uniform3fv(u.horizonCol,env.horizon);gl.uniform3fv(u.sunCol,env.sunCol);gl.uniform4fv(u.fogP,fog);gl.uniform3fv(u.dirLight,env.dir);gl.uniform3fv(u.dirCol,env.dirCol);gl.uniform3fv(u.ambCol,env.amb);gl.uniform4f(u.misc,env.night,time%1000,windStr,caveF);if(u.skyP)gl.uniform4f(u.skyP,cloudDrift,.5+.22*Math.sin(time*.0031+1.3)+.12*Math.sin(time*.0113),Q.sky,mistNow);if(u.deckEye)gl.uniform3fv(u.deckEye,env.deckEye||[0,0,0])}
 function setView(u,cam,aspect,near,far){gl.uniform1f(u.yaw,cam.yaw);gl.uniform1f(u.pitch,cam.pitch);gl.uniform1f(u.aspect,aspect);gl.uniform2f(u.proj,(far+near)/(far-near),2*far*near/(far-near));gl.uniform1f(u.clock,time%3600);if(u.fade)gl.uniform1f(u.fade,Q.fade);if(u.wq)gl.uniform1f(u.wq,u===lodU?(Q.water>1?1:0):Q.water);if(u.wind)gl.uniform1f(u.wind,windStr)}
 // Same as underCol() in the shaders: the colour water fades to at the camera's depth.
 function underColor(env,cd){const k=smooth(0,26,cd),c=mix3([.09,.45,.66],[.03,.15,.33],k);return c.map((v,i)=>v*Math.min(1,env.amb[i]*1.5+env.dirCol[i]*.35))}
@@ -4501,7 +4551,7 @@ function updateCave(dt,title){if(!CAVES)return;
  const u=caveUnder?caveF>.45:caveF>.85;if(u!==caveUnder){caveUnder=u;streamDirty=true}}
 function render(cam,titleOpen,w,h){
  const aspect=w/h,F=makeFrustum(cam,aspect),underwater=!titleOpen&&get(Math.floor(cam.x),Math.floor(cam.y),Math.floor(cam.z))===10,env=environment(titleOpen,cam);
- env.deckEye=[cam.x,cam.y,cam.z];
+ env.deckEye=[cam.x,cam.y,cam.z];if(titleOpen)ffActive=0;mistNow=titleOpen||qualityName==='low'?0:mistStrength(dayTime,mistDay);
  const far=lodOK?Q.far:(Q.near+1)*CHUNK,cd=Math.max(0,SEA+.88-cam.y),cf=caveF,ck=1-cf,fog=[far*.6*ck+70*cf,far*.8*ck+140*cf,far*.97*ck+190*cf,underwater?1+cd:0];
  gl.clearColor(...(underwater?underColor(env,cd).map(v=>v*(1-.85*cf)):env.horizon.map((v,i)=>v*ck+[.022,.03,.056][i]*cf)),1);
  // Underwater the fog closes within a few dozen blocks, so the far pass is skipped there.
@@ -4545,6 +4595,8 @@ function render(cam,titleOpen,w,h){
  // v19: the window of a door that is swinging (its chunk mesh leaves that door out for a quarter second)
  if(doorGlass.n)drawData(doorGlassBuffer,doorGlass);
  if(waterProg){useProgram(mainProg,4)}
+ // v20.4 firefly halos: one batched translucent draw, only while fireflies glow
+ if(ffGlow.n)drawData(ffGlowBuffer,ffGlow);
  gl.depthMask(true);gl.disable(gl.BLEND);
  if(!titleOpen&&!photoMode&&!riding){hit=ray();drawOutline();drawTool()}else hit=null;
 }
@@ -4593,7 +4645,7 @@ function updateCompass(){
 
 // A full day lasts 20 minutes; nights pass 2.5x faster so building time stays mostly in daylight.
 const DAY_SECONDS=1200;
-function advanceDay(dt){if(timeOverride!==null){dayTime=timeOverride;return}const e=sunFromTime(dayTime)[1];dayTime=(dayTime+dt/DAY_SECONDS*(e<-.12?2.5:1))%1}
+function advanceDay(dt){if(timeOverride!==null){dayTime=timeOverride;return}const e=sunFromTime(dayTime)[1],nt=dayTime+dt/DAY_SECONDS*(e<-.12?2.5:1);if(nt>=1)mistDay++;dayTime=nt%1}
 function clockText(){const m=Math.floor(dayTime*1440);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 let loadScale=1,slowWindows=0,slowWarned=false,last=performance.now(),frames=0,fps=60,fpsTime=0,renderScale=1,perfTime=0,perfFrames=0,lastCompassUpdate=-Infinity;
 let titleNext=0,wasTitle=false,perfBuildMs=0,lowStreak=0,highStreak=0,frameCloudMs=0;
