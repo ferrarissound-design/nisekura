@@ -232,6 +232,13 @@ body.photo-mode #bossHUD,body:has(#menu:not(.hidden)) #bossHUD,body:has(#craft:n
 .part-icon{display:block;width:34px;height:34px;flex:0 0 34px;image-rendering:pixelated}
 #craft .craft-grid button.part-recipe{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}#craft .part-recipe>span{flex:0 0 50px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;color:#ffe49e;white-space:nowrap}#craft .part-recipe div{display:flex;flex-direction:column}
 #craft .craft-head small{font-size:10px;letter-spacing:0;color:#cfe3c7;margin-left:4px}
+/* v20.1 tidy UI: survival hotbars show only what the player holds; the craft screen keeps 戻る on top and lists what can be made first. */
+#bar button.empty{display:none}
+.craft-panel{padding-top:0!important}#craft .craft-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 8px;margin-bottom:2px;background:#142c28;border-bottom:1px solid #a9c69733}
+#craft .craft-top h2{margin:2px 0 0;font-size:20px}#craft .craft-top .primary{width:auto;min-width:96px;min-height:44px;margin:0;padding:10px 18px;flex:0 0 auto;touch-action:manipulation}
+#craftReadyBox .craft-head{color:#b9f28b}.craft-empty{margin:4px 0;font-size:12px;color:#cfe3c7}
+.craft-fold{margin:10px 0 4px;border:1px solid #8dceba55;border-radius:8px;background:#183f3944}.craft-fold>summary{min-height:44px;display:flex;align-items:center;padding:6px 12px;font-size:12px;color:#ffc9a8;cursor:pointer;list-style:none;touch-action:manipulation}
+.craft-fold>summary::-webkit-details-marker{display:none}.craft-fold>summary::before{content:"▸";margin-right:8px;color:#cfe3c7}.craft-fold[open]>summary::before{content:"▾"}.craft-fold>div{margin:0 10px 10px}.craft-fold #adventureLog{margin:6px 0 0}
 #bar .block-icon.slab-icon,.part-icon.slab-icon{height:12px;margin-top:12px;background:repeating-linear-gradient(0deg,#ffffff12 0 3px,#0002 3px 5px),var(--block);border:1px solid #0005;box-shadow:inset -3px -3px #0002,inset 2px 2px #fff2}
 .part-icon.slab-icon{height:17px;margin:8px 0;background-color:var(--block)}
 </style><div id="bossHUD" class="hidden" aria-label="古代の石の守護者の体力"><b>古代の石の守護者</b><div id="bossTrack"><div id="bossFill"></div></div><span id="bossTell"></span></div><canvas id="world"></canvas><div class="top"><div><div class="brand">JOCRAFT2<small>HOME BUILDER · v20</small></div><div id="stats"><span id="statsSummary"></span><span id="statsDetails"></span></div></div><div class="hud-tools"><button id="eat" aria-label="りんごを食べる" title="りんごを食べる (R)">🍎<b>0</b></button><button id="lifeBtn" aria-label="生き物" title="生き物 (G)">🐾</button><button id="photoBtn" aria-label="スクショモード" title="スクショモード (P)">▧</button><button id="menuBtn" aria-label="メニュー">☰</button></div></div><div id="compass" class="hidden" aria-label="探索コンパス">
@@ -255,7 +262,7 @@ body.photo-mode #bossHUD,body:has(#menu:not(.hidden)) #bossHUD,body:has(#craft:n
  </div>
 </div>
 <div class="title-footer"><span>JOCRAFT2 · GRAND VISTA</span><span id="saveInfo">オリジナル・ブロック建築ゲーム / v20</span></div>
-</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><button id="closeCraft" class="primary">戻る</button></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><div class="eyebrow">SPAWN EGGS</div><h2>生き物を置く</h2><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
+</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><div class="eyebrow">SPAWN EGGS</div><h2>生き物を置く</h2><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('world');
@@ -266,7 +273,7 @@ for(const type of ['gesturestart','gesturechange'])document.addEventListener(typ
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)preventPageZoom(e)},{passive:false});
 document.addEventListener('dblclick',preventPageZoom,{passive:false});
 document.addEventListener('wheel',e=>{if(e.ctrlKey)preventPageZoom(e)},{passive:false});
-const gl=canvas.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'})||canvas.getContext('experimental-webgl');
+const gl=canvas.getContext('webgl',{antialias:false,alpha:false,stencil:true,powerPreference:'high-performance'})||canvas.getContext('experimental-webgl');
 if(!gl){$('saveInfo').textContent='WebGLが使えるブラウザで開いてください。';throw Error('WebGL unavailable')}
 // The world is generated on demand. Near 16x16 columns are real voxels; everything farther is a light LOD mesh.
 const W=2048,CHUNK=16,CHUNKS=W/CHUNK,ORIGIN=W/2,KEY='nisekura-v1',QUALITY_KEY='jocraft2-quality';
@@ -1435,7 +1442,15 @@ if(saved?.version===1&&Array.isArray(saved.changes)){
   const x=i%oldW,z=Math.floor(i/oldW)%oldW,y=Math.floor(i/(oldW*oldW));if(inside(x,y,z))set(x,y,z,t)
  }
 }
-function spawn(){if(riding)endRide();const sx=vista?vista.x:ORIGIN,sz=vista?vista.z:ORIGIN;player.x=sx+.5;player.z=sz+.5;let y=H-3;while(y>0&&!solid(sx,y-1,sz))y--;player.y=y+.02;vy=0;if(vista){yaw=vista.yaw;pitch=-.08}}
+// The start view: the home point (vista) never moves, but the player starts up to 6 blocks from it, where the view at eye height
+// (lower than the title camera) is open, turning up to 20° from the vista's heading. Found once from the generated terrain; the height is read again at every spawn.
+let startPos=null;
+function startView(){if(startPos)return startPos;const top=(x,z)=>{let y=H-3;while(y>0&&!solid(x,y-1,z))y--;return y},y0=top(vista.x,vista.z);let best=null;
+ scan:for(let r=0;r<=6;r+=2)for(let d=0;d<(r?12:1);d++){if(best&&(best.sc<.02||r*.01>=best.sc))break scan;const x=Math.round(vista.x+Math.cos(d*.5236)*r),z=Math.round(vista.z+Math.sin(d*.5236)*r),y=top(x,z),t=get(x,y-1,z);
+  if(Math.abs(y-y0)>2||t===5||(t>=13&&t<=16)||t===4||collides({x:x+.5,y:y+.02,z:z+.5}))continue;
+  for(const o of[0,-.17,.17,-.35,.35]){const sc=viewBlocked(x+.5,y+1.64,z+.5,vista.yaw+o,-.08)+Math.abs(o)*.3+r*.01;if(!best||sc<best.sc)best={x,z,y,yaw:vista.yaw+o,sc};if(sc<r*.01+.02)break}}
+ return startPos=best||{x:vista.x,z:vista.z,y:y0,yaw:vista.yaw}}
+function spawn(){if(riding)endRide();const v=vista?startView():null,sx=v?v.x:ORIGIN,sz=v?v.z:ORIGIN;player.x=sx+.5;player.z=sz+.5;let y=H-3;while(y>0&&!solid(sx,y-1,sz))y--;player.y=y+.02;vy=0;if(v){yaw=v.yaw;pitch=-.08}}
 spawn();if(saved?.player&&['x','y','z'].every(k=>Number.isFinite(saved.player[k]))){Object.assign(player,saved.player);yaw=Number.isFinite(saved.yaw)?saved.yaw:0;pitch=Number.isFinite(saved.pitch)?Math.max(-1.5,Math.min(1.5,saved.pitch)):0}
 const faces=[{n:[1,0,0],v:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],l:.79},{n:[-1,0,0],v:[[0,0,1],[0,1,1],[0,1,0],[0,0,0]],l:.68},{n:[0,1,0],v:[[0,1,0],[0,1,1],[1,1,1],[1,1,0]],l:1},{n:[0,-1,0],v:[[0,0,1],[0,0,0],[1,0,0],[1,0,1]],l:.48},{n:[0,0,1],v:[[1,0,1],[1,1,1],[0,1,1],[0,0,1]],l:.85},{n:[0,0,-1],v:[[0,0,0],[0,1,0],[1,1,0],[1,0,0]],l:.73}];
 function rgb(hex){return[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)}
@@ -1655,6 +1670,8 @@ else if(mat<17.5){float fv=floor(fract(mat)*10.+.5),hx=abs(q.x-8.),hy=abs(q.y-12
  float stem=step(abs(q.x-8.),1.)*step(q.y,10.);if(max(stem,head)<.5)discard;c=mix(vec3(.24,.44,.1),col*(.9+n*.18),head);if(hx<2.&&hy<2.)c=vec3(1.,.82,.2);}
 else if(mat<18.5){
  // Cloud faces: col.r = height in the cloud, col.g = tint, col.b = depth inside it (0 at the surface of a thin part, 1 deep in a thick one).
+ // Close to the eye (a mountain top or a flight at cloud height) a cloud thins into an even screen-door pattern (4x4 ordered dither) instead of a white wall.
+ float cnear=1.-smoothstep(12.,44.,length(rel));if(cnear>0.){vec2 bq=mod(floor(gl_FragCoord.xy*.5),4.);vec2 bh=floor(bq*.5);float bd=fract(dot(bh,vec2(.5,bh.y*.75)))*.25+fract(dot(bq,vec2(.5,bq.y*.75)));if(bd<cnear)discard;}
  vec3 n3=faceNormal(vFace),v3=normalize(rel);float lam=dot(n3,dirLight),puff=vnoise(w.xz*.085+w.y*.06);
  vec3 sh=ambCol*vec3(.92,.97,1.08)*(.74+.26*col.r);
  vec3 sun=dirCol*(.5+.65*max(lam,0.))*(1.-.6*col.b)*clamp(.5+.6*lam,0.,1.);
@@ -1836,6 +1853,8 @@ void main(){
   c*=lighting(faceNormal(vFace),0.,w,0.);}
  gl_FragColor=vec4(fogMix(c,vRel,w.y),1.);}`;
 const skyVertexSource=`attribute vec2 sPos; varying vec2 vNdc; void main(){vNdc=sPos;gl_Position=vec4(sPos,.9999,1.);}`;
+// Depth fill: puts the depth back to the far plane (1.0, as a clear would) where the far pass drew; color writes are masked off.
+const depthFillVertexSource=`attribute vec2 sPos; void main(){gl_Position=vec4(sPos,1.,1.);}`,depthFillFragmentSource=PRECISION+`void main(){gl_FragColor=vec4(0.);}`;
 const skyFragmentSource=PRECISION+`varying vec2 vNdc; uniform vec3 cFwd; uniform vec3 cRight; uniform vec3 cUp; uniform vec2 cScale;`+SKY_GLSL+`
 void main(){vec3 d=normalize(cFwd+cRight*vNdc.x*cScale.x+cUp*vNdc.y*cScale.y);vec3 c=skyColor(d);
  c=mix(c,vec3(1.,.97,.88),smoothstep(.9986,.9994,dot(d,sunDir))*(1.-misc.x));
@@ -2231,7 +2250,7 @@ void main(){vec2 q=floor(mp.xy+.001);float n=hash(q+floor(mp.z)*.13);vec3 c=col;
  c=cL.y>=0.?mix(c,vec3(1.,.98,.92),cL.y):mix(c,vec3(1.,.16,.1),-cL.y*.7);
  if(w.y<${SEA}.88){float ds=${SEA}.88-w.y;c*=exp(-WABS*(ds+(eyeF.y>${SEA}.88?ds/max(-v.y,.1):0.))*(1.-cL.w));}
  gl_FragColor=vec4(fogMix(c,rel,w.y),alpha);}`;
-let lifeProg=null,lifeU=null,lifeBuffer=null,fishBuffer=null,mainProg,waterProg,lodProg,skyProg,mainU,waterU,lodU,skyU,lodOK=false,renderReady=false,quadIndex,skyBuffer,outline,dynamicBuffer,doorGlassBuffer,toolBuffer,cloudBuffer,oceanTiles=[];
+let lifeProg=null,lifeU=null,lifeBuffer=null,fishBuffer=null,mainProg,waterProg,lodProg,skyProg,depthFillProg=null,mainU,waterU,lodU,skyU,lodOK=false,renderReady=false,quadIndex,skyBuffer,outline,dynamicBuffer,doorGlassBuffer,toolBuffer,cloudBuffer,oceanTiles=[];
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const message=gl.getShaderInfoLog(s);gl.deleteShader(s);throw Error(message)}return s}
 function buildProgram(vsrc,fsrc,attribs){
  const p=gl.createProgram();let vs=null,fs=null,linked=false;
@@ -2253,6 +2272,8 @@ function initRenderer(){
  try{lodProg=buildProgram(lodVertexSource,lodFragmentSource,['lPos','lCol']);skyProg=buildProgram(skyVertexSource,skyFragmentSource,['sPos']);
   lodU=uniformsOf(lodProg,['org','yaw','pitch','aspect','proj','clock','hole','eyeF','wq',...SKY_UNIFORMS]);skyU=uniformsOf(skyProg,['cFwd','cRight','cUp','cScale',...SKY_UNIFORMS]);lodOK=true}
  catch(farError){if(lodProg)gl.deleteProgram(lodProg);if(skyProg)gl.deleteProgram(skyProg);lodProg=skyProg=null;console.warn('Far terrain disabled:',farError);lodOK=false}
+ // Near-first pass order (see render) needs the stencil buffer and the depth fill program; without them the old order is used.
+ depthFillProg=null;if(lodOK&&gl.getParameter(gl.STENCIL_BITS)>0)try{depthFillProg=buildProgram(depthFillVertexSource,depthFillFragmentSource,['sPos'])}catch(e){console.warn('Near-first order disabled:',e)}
  // Creatures: one static model buffer for every species; if the program fails, the world simply has no visible creatures.
  try{lifeProg=buildProgram(lifeVertexSource,lifeFragmentSource,['aPos','aColor','aUV','aMat']);lifeU=uniformsOf(lifeProg,['B','yaw','pitch','aspect','proj','clock','eyeF','cL',...SKY_UNIFORMS]);
   lifeBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,lifeBuffer);gl.bufferData(gl.ARRAY_BUFFER,lifeModel.a.subarray(0,lifeModel.n),gl.STATIC_DRAW);
@@ -2851,7 +2872,10 @@ function ray(dir,maxD=6){const d=dir||[Math.sin(yaw)*Math.cos(pitch),Math.sin(pi
 function slabHalf(h){if(slabState(h.t)!==2)return slabState(h.t);const y=(h.point?h.point[1]:player.y+1.62+Math.sin(pitch)*h.dist)-h.y;return y>.5||y===.5&&h.normal?.[1]!==1?1:0}
 let toastUntil=0;function toast(s){$('hint').textContent=s;toastUntil=performance.now()+2500;$('hint').style.opacity=1}
 const hotbarButtons=[];
-function refresh(){const bar=$('bar');slots.forEach((t,i)=>{let b=hotbarButtons[i];if(!b){b=document.createElement('button');hotbarButtons[i]=b;b.onclick=()=>{selected=i;eggSp=-1;refresh()};bar.appendChild(b)}b.className=i===selected&&eggSp<0?'selected':'';const markup=`<i class="block-icon block-${t}${isSlab(t)?' slab-icon':''}" style="--block:${defs[t][1]}"></i>${defs[t][0]}<b>${creative?'∞':inventory[t]||0}</b>`;if(b.innerHTML!==markup)b.innerHTML=markup});if(typeof eggChip==='function')eggChip();$('mode').textContent='モード：'+MODE_LABEL[gameMode];if(typeof lifeModeText==='function')$('lifeMenu').textContent=$('lifeMode').textContent=lifeModeText();survivalUI();if(typeof craftUI==='function')craftUI();$('quality').textContent='画質：'+Q.label;$('fly').textContent=flying?'✦ 飛行中':'✦ 飛ぶ';$('jump').textContent=flying||riding?'↑ 上昇':'↑ ジャンプ';$('down').disabled=!flying&&!riding;$('fly').classList.toggle('active',flying)}
+// Survival and peaceful show only the slots that hold something (plus the selected one); creative shows every block.
+function slotShown(i){return creative||(inventory[slots[i]]||0)>0||i===selected}
+function shownSlots(){const r=[];for(let i=0;i<slots.length;i++)if(slotShown(i))r.push(i);return r}
+function refresh(){const bar=$('bar');slots.forEach((t,i)=>{let b=hotbarButtons[i];if(!b){b=document.createElement('button');hotbarButtons[i]=b;b.onclick=()=>{selected=i;eggSp=-1;refresh()};bar.appendChild(b)}b.className=i===selected&&eggSp<0?'selected':'';b.classList.toggle('empty',!slotShown(i));const markup=`<i class="block-icon block-${t}${isSlab(t)?' slab-icon':''}" style="--block:${defs[t][1]}"></i>${defs[t][0]}<b>${creative?'∞':inventory[t]||0}</b>`;if(b.innerHTML!==markup)b.innerHTML=markup});if(typeof eggChip==='function')eggChip();$('mode').textContent='モード：'+MODE_LABEL[gameMode];if(typeof lifeModeText==='function')$('lifeMenu').textContent=$('lifeMode').textContent=lifeModeText();survivalUI();if(typeof craftUI==='function')craftUI();$('quality').textContent='画質：'+Q.label;$('fly').textContent=flying?'✦ 飛行中':'✦ 飛ぶ';$('jump').textContent=flying||riding?'↑ 上昇':'↑ ジャンプ';$('down').disabled=!flying&&!riding;$('fly').classList.toggle('active',flying)}
 let sound;function clickSound(){try{sound??=new(window.AudioContext||window.webkitAudioContext)();sound.resume();const o=sound.createOscillator(),g=sound.createGain();o.type='triangle';o.frequency.setValueAtTime(180,sound.currentTime);o.frequency.exponentialRampToValueAtTime(50,sound.currentTime+.08);g.gain.setValueAtTime(.06,sound.currentTime);g.gain.exponentialRampToValueAtTime(.001,sound.currentTime+.1);o.connect(g);g.connect(sound.destination);o.start();o.stop(sound.currentTime+.1)}catch(e){}}
 // v17 sealed doors (block 39). The main stone door opens with the stepping stone (adventure gate), the hidden-passage door with its chest
 // (adventure secret). While the matching flag is unset, survival cannot dig the door: both mine() and breakBlock() ask doorBlocked().
@@ -3034,7 +3058,7 @@ $('play').onclick=()=>{if(!modeChosen&&!storageBlocked)openModePick();else play(
  try{sessionStorage.removeItem('nisekura-playing')}catch(e){}location.href=location.pathname+'?seed='+Math.floor(Math.random()*1000000)
  }catch(e){resettingWorld=false;saveFailure(e)}
 };
-$('craftBtn').onclick=()=>{if(photoMode)return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();craftUI();$('craft').classList.remove('hidden')};$('closeCraft').onclick=play;const recipes={plank:[4,1,7,4],brick:[3,3,8,4],glass:[6,2,9,2]};document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>{const[a,n,c,m]=recipes[b.dataset.recipe];if(!creative&&(inventory[a]||0)<n){toast('材料が足りないよ');b.textContent='材料不足 — '+defs[a][0]+' '+n+' 必要';return}if(!creative)inventory[a]-=n;inventory[c]=(inventory[c]||0)+m;dirty=true;refresh();toast(defs[c][0]+'を'+m+'個つくった');b.textContent=defs[a][0]+' '+n+' → '+defs[c][0]+' '+m+' ✓'});
+$('craftBtn').onclick=()=>{if(photoMode)return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();craftUI();$('craft').classList.remove('hidden')};$('closeCraft').onclick=play;const recipes={plank:[4,1,7,4],brick:[3,3,8,4],glass:[6,2,9,2]};function craftBlock(k,b){const[a,n,c,m]=recipes[k];if(!creative&&(inventory[a]||0)<n){toast('材料が足りないよ');if(b)b.textContent='材料不足 — '+defs[a][0]+' '+n+' 必要';return false}if(!creative)inventory[a]-=n;inventory[c]=(inventory[c]||0)+m;dirty=true;refresh();toast(defs[c][0]+'を'+m+'個つくった');if(b)b.textContent=defs[a][0]+' '+n+' → '+defs[c][0]+' '+m+' ✓';return true}document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>craftBlock(b.dataset.recipe,b));
 let mineHeld=false,placeHeld=false,actionClock=0,lookId=null,stickId=null,lx=0,ly=0;
 function hold(id,fn,flag){$(id).addEventListener('pointerdown',e=>{e.preventDefault();if(paused||photoMode)return;$(id).setPointerCapture(e.pointerId);fn();if(flag==='mine')mineHeld=true;if(flag==='place')placeHeld=true;if(flag==='rise')riseHeld=true;if(flag==='down')descendHeld=true;if(flag==='attack')attackHeld=true;actionClock=.3});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,()=>{if(flag==='mine')mineHeld=false;if(flag==='place')placeHeld=false;if(flag==='rise')riseHeld=false;if(flag==='down')descendHeld=false;if(flag==='attack')attackHeld=false})}hold('attack',()=>strike(true),'attack');hold('mine',mine,'mine');hold('place',place,'place');hold('jump',jump,'rise');hold('down',()=>{},'down');$('fly').onclick=toggleFlight;
 $('stick').onpointerdown=e=>{if(paused||photoMode)return;stickId=e.pointerId;$('stick').setPointerCapture(e.pointerId);moveStick(e)};function moveStick(e){if(e.pointerId!==stickId)return;const r=$('stick').getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/40,y=(e.clientY-r.top-r.height/2)/40,n=Math.max(1,Math.hypot(x,y));joy.x=x/n;joy.y=y/n;$('knob').style.transform=`translate(${joy.x*30}px,${joy.y*30}px)`}$('stick').onpointermove=moveStick;for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('stick').addEventListener(ev,()=>{stickId=null;joy.x=joy.y=0;$('knob').style.transform='' });
@@ -3046,7 +3070,7 @@ canvas.addEventListener('pointerup',e=>{const tap=e.pointerId===tapId&&!paused&&
  // v19: a quick tap on a door opens or closes it (破壊は「壊す」だけ)
  else if(tap&&!riding&&!dead){const h=tapDoor(screenDir(e.clientX,e.clientY));if(h){swing=1;toggleDoor(h.x,h.y,h.z)}}
  tapId=null});
-canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>lookId=null);document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{if(e.code==='KeyP'&&!e.repeat&&!paused){e.preventDefault();setPhotoMode(!photoMode);return}if(photoMode){if(e.code==='Escape'){e.preventDefault();setPhotoMode(false)}return}if(dead)return;if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space')jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){selected=+e.code.slice(-1)-1;eggSp=-1;refresh()}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>keys[e.code]=false;// Transient browser focus changes must NEVER open the title/menu.
+canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>lookId=null);document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{if(e.code==='KeyP'&&!e.repeat&&!paused){e.preventDefault();setPhotoMode(!photoMode);return}if(photoMode){if(e.code==='Escape'){e.preventDefault();setPhotoMode(false)}return}if(dead)return;if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space')jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){selected=v[n];eggSp=-1;refresh()}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>keys[e.code]=false;// Transient browser focus changes must NEVER open the title/menu.
 // Suspend simulation on actual backgrounding, then resume the same play state.
 window.onblur=()=>{clearInput();save()};
 window.onfocus=()=>{clearInput();last=performance.now()};
@@ -3057,12 +3081,25 @@ window.addEventListener('pageshow',()=>{suspended=false;clearInput();last=perfor
 let swing=0,walkPhase=0;const particles=[];
 // "絶景スポットへ": the title button cycles through the best cliffs, summits, valleys and river plains of this world.
 let spotList=null,spotIdx=-1,spotBusy=false;
-// Stand on open ground: the nearest point (within ~20 blocks) with no trunk or leaf block above it, at the spot's height.
-function clearSpot(s){const wood=t=>t===4||t===5||t===13||t===14||t===15||t===16;
+// How much of a view is hidden close to the eye: 27 rays across it (yaw ±40°, pitch ±0.15). A ray is blocked by a trunk or leaves
+// within 12 blocks (partly, out to 24: a forest just ahead), or by level or rising ground within 6 (a slope or a wall in the face).
+// 0 = wide open, 1 = nothing but leaves.
+function viewBlocked(ex,ey,ez,yw,pt){let b=0;
+ for(let a=-4;a<=4;a++)for(let p=-1;p<=1;p++){const yy=yw+a*.1745,pp=pt+p*.15,c=Math.cos(pp),dx=Math.sin(yy)*c,dy=Math.sin(pp),dz=Math.cos(yy)*c;
+  for(let s=.5;s<=24;s+=s<12?.5:1){const t=get(Math.floor(ex+dx*s),Math.floor(ey+dy*s),Math.floor(ez+dz*s));if(!t||t===10)continue;if(t===4||t===5||(t>=13&&t<=16))b+=s<=12?1:.4;else if(dy>-.05&&s<=6)b++;break}}
+ return b/27}
+// Stand where the view is open: points within ~21 blocks at the spot's height with no trunk or leaf over the head, rated by viewBlocked
+// at eye height toward the spot's view (turning up to 30° when that clears it), preferring the spot itself and its own heading.
+function clearSpot(s,pt){const wood=t=>t===4||t===5||t===13||t===14||t===15||t===16;
  const ground=(x,z)=>{let y=Math.min(H-3,height4(x,z)+14);while(y>1){const t=get(x,y,z);if(t&&t!==10&&!wood(t))break;y--}return y};
- const open=(x,z)=>{const g=ground(x,z);if(Math.abs(g-s.h)>4)return -1;for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)for(let dy=1;dy<=10;dy++)if(wood(get(x+dx,g+dy,z+dz)))return -1;return g+1};
- for(let r=0;r<=20;r+=4)for(let d=0;d<(r?8:1);d++){const x=Math.round(s.x+Math.cos(d*.785)*r),z=Math.round(s.z+Math.sin(d*.785)*r),y=open(x,z);if(y>0)return{x,z,y}}
- return{x:s.x,z:s.z,y:surface(s.x,s.z)}}
+ const dh=s.kind==='summit'?3:4;let best=null;
+ scan:for(let r=0;r<=21;r+=1.5)for(let d=0;d<(r?24:1);d++){if(best&&r*.005>=best.sc)break scan;const x=Math.round(s.x+Math.cos(d*.2618)*r),z=Math.round(s.z+Math.sin(d*.2618)*r),g=ground(x,z);
+  if(Math.abs(g-s.h)>dh||get(x,g+1,z)===10)continue;let ok=true;
+  for(let dz=-1;dz<=1&&ok;dz++)for(let dx=-1;dx<=1&&ok;dx++)for(let dy=1;dy<=8;dy++)if(wood(get(x+dx,g+dy,z+dz))){ok=false;break}
+  if(!ok||collides({x:x+.5,y:g+1.02,z:z+.5}))continue;
+  for(const o of[0,-.26,.26,-.52,.52]){const sc=viewBlocked(x+.5,g+2.64,z+.5,s.yaw+o,pt)+Math.abs(o)*.3+r*.005;if(!best||sc<best.sc)best={x,z,y:g+1,yaw:s.yaw+o,sc};if(sc<r*.005+.02)break}
+  if(best.sc<.02)break scan}
+ return best||{x:s.x,z:s.z,y:surface(s.x,s.z),yaw:s.yaw,fallback:true}}
 function nextSpot(){
  if(!GRAND||spotBusy)return;
  if(!spotList){spotBusy=true;const out={},it=scanSpots(out),btn=$('spots');btn.textContent='探索中…';
@@ -3075,8 +3112,8 @@ function nextSpot(){
  if(!spotList.length){toast('この世界では絶景スポットが見つかりませんでした');return}
  spotIdx=(spotIdx+1)%spotList.length;const s=spotList[spotIdx];
  if(s.w){visitWonder(s.w);toast(`絶景スポット ${spotIdx+1}/${spotList.length}：${s.w.label}`);return}
- const c=clearSpot(s);
- endRide();flying=false;player.x=c.x+.5;player.z=c.z+.5;player.y=c.y+.02;vy=0;yaw=s.yaw;pitch=s.kind==='cliff'?-.3:-.1;streamChunks(true);dirty=true;play();
+ const pt=s.kind==='cliff'?-.3:-.1,c=clearSpot(s,pt);
+ endRide();flying=false;player.x=c.x+.5;player.z=c.z+.5;player.y=c.y+.02;vy=0;yaw=c.yaw;pitch=pt;streamChunks(true);dirty=true;play();
  toast(`絶景スポット ${spotIdx+1}/${spotList.length}：${SPOT_KINDS[s.kind]}（標高${s.h-SEA}m）`)}
 // ---- v9 wonders on the tour and found on foot. The tour interleaves the kinds; each visit picks a viewpoint that frames the wonder
 // (downstream of a fall, on a canyon rim, through a rock window, beside a sea-floor arch) and finds real footing there.
@@ -3818,14 +3855,29 @@ function buildCraftGear(){const box=$('craftGear');if(!box||craftBuilt)return;cr
  for(const [head,set] of CRAFT_SECTIONS){const h=document.createElement('div');h.className='craft-head';h.textContent=head;box.appendChild(h);const g=document.createElement('div');g.className='craft-grid';box.appendChild(g);
   for(const id in set){const b=document.createElement('button');b.id='craft_'+id;b.className='recipe';b.onclick=()=>craftItem(id);g.appendChild(b)}}}
 let craftKey='';
-function craftUI(){partsUI();const box=$('craftGear');if(!box)return;adventureUI();if(dragonReady)dragonUI();buildCraftGear();
+function craftUI(){partsUI();const box=$('craftGear');if(!box)return;adventureUI();if(dragonReady)dragonUI();buildCraftGear();readyUI();
  const key=JSON.stringify([items,inventory[3],inventory[7],inventory[5],inventory[14],inventory[15],inventory[16],gameMode]);if(key===craftKey)return;craftKey=key;
  for(const [,set] of CRAFT_SECTIONS)for(const id in set){const b=$('craft_'+id),r=set[id];const h=craftLabel(id,r);if(b.innerHTML!==h)b.innerHTML=h;b.classList.toggle('owned',items[id]>0);b.classList.toggle('ready',!(items[id]>0)&&!missingOf(r.need).length)}
  const w=weapon(),pk=pickaxe(),ar=armor();
  $('gearRow').innerHTML=`<span>⚔ ${w.name}</span><span>⛏ ${pk.name}</span><span>🛡 ${ar.name}</span>`;
  const mats=[[4,'原木'],[7,'木材'],[3,'石']].map(([t,n])=>`<span>${n} <b>${inventory[t]||0}</b></span>`).join('')+['coal','iron','gold','diamond','leather','apple'].map(k=>`<span>${MAT_ICON[k]} ${MAT_NAME[k]} <b>${items[k]}</b></span>`).join('');
  $('matRow').innerHTML=mats;
+ $('recordSum').textContent=`📜 冒険の記録・コレクション（${Object.keys(RARE).filter(k=>items[k]>0).length}/${Object.keys(RARE).length}・宝箱 ${items.chests}）`;
  $('rareRow').innerHTML='<span class="rare-title">✨ コレクション</span>'+Object.entries(RARE).map(([k,r])=>items[k]>0?`<span class="got">${r.icon} ${r.name} <b>×${items[k]}</b></span>`:`<span class="unknown">？ ？？？</span>`).join('')+`<span class="chest-count">🎁 開けた宝箱 <b>${items.chests}</b></span>`}
+// The top of the craft screen lists what can be made right now (survival and peaceful), at most READY_MAX buttons.
+const READY_MAX=6;let readyKey='';
+function readyList(){const r=[];if(creative)return r;
+ for(const [,set] of CRAFT_SECTIONS)for(const id in set)if(!(items[id]>0)&&!missingOf(set[id].need).length)r.push(['g',id,set[id].name,needList(set[id].need).map(([k,n])=>needName(k)+' '+n).join(' + ')]);
+ const[a,n]=recipes.plank;if((inventory[a]||0)>=n)r.push(['b','plank','木材 ×4','原木 1']);
+ let leaves=0;for(const t of LEAF_IDS)leaves+=inventory[t]||0;if(leaves>=4)r.push(['g','apple','りんご','葉っぱ 4']);
+ for(const k of ['brick','glass']){const[a,n,c,m]=recipes[k];if((inventory[a]||0)>=n)r.push(['b',k,defs[c][0]+' ×'+m,defs[a][0]+' '+n])}
+ for(const k in PARTS){const p=PARTS[k];if(!missingOf(p.need).length)r.push(['p',k,defs[p.id][0]+' ×'+p.make,needList(p.need).map(([t,n])=>needName(t)+' '+n).join(' + ')])}
+ return r}
+function readyUI(){const box=$('craftReadyBox');if(!box)return;box.classList.toggle('hidden',creative);if(creative)return;
+ const all=readyList(),list=all.slice(0,READY_MAX),key=JSON.stringify(list)+all.length;if(key===readyKey)return;readyKey=key;
+ $('craftReady').innerHTML=list.length?list.map(([t,k,name,need])=>`<button class="recipe ready" data-ready="${t}:${k}"><b>${name}</b><span>${need}</span><em class="ok">つくる</em></button>`).join('')+(all.length>list.length?`<p class="craft-empty">ほかに ${all.length-list.length} こ。下のリストから</p>`:''):
+  '<p class="craft-empty">まだ作れるものがないよ。木に向かって「壊す」で原木を集めよう</p>'}
+$('craftReady').onclick=e=>{const b=e.target?.closest?.('[data-ready]');if(!b)return;const[t,k]=b.getAttribute('data-ready').split(':');if(t==='g')craftItem(k);else if(t==='b')craftBlock(k);else craftPart(k);readyKey='';readyUI()};
 // v19 building parts: wood from logs, glass from sand, then doors, stairs and windows. Every mode lists them; creative needs no materials.
 const PARTS={door:{id:B_DOOR,make:1,need:{7:4},tip:'タップで開け閉め'},stairW:{id:B_STAIR_W,make:4,need:{7:3},tip:'上れる・天井にはさかさに'},
  window:{id:B_WINDOW,make:2,need:{9:2,7:2},tip:'外の景色が見える'},stairS:{id:B_STAIR_S,make:4,need:{3:3},tip:'石の家やお城に'}};
@@ -4190,10 +4242,12 @@ function dragonAct(){const k=dragonActKind();if(k==='off')return dismount();if(k
 function dragonHUD(dt){if((dragonHUDT-=dt)>0)return;dragonHUDT=.12;const k=dragonActKind(),el=$('dragonAct');if(k!==dragonActKey){dragonActKey=k;el.textContent=k?DRAGON_ACT[k]:'';el.classList.toggle('hidden',!k)}}
 $('dragonAct').addEventListener('pointerdown',e=>{e.preventDefault();dragonAct()});
 // ---- Craft / inventory screen: state, growth, care buttons and the dragon record (names are cleaned, so markup is safe).
-let dragonKey='';
+let dragonKey='',dragonFold='';
 function dragonUI(){const box=$('dragonBox');if(!box)return;const st=dragon.stage,nm=dragonName(),key=JSON.stringify([dragon,items.dragonEgg,items.apple,items.crystal,items.found&FOUND_BIT.dragonEgg,gameMode,!!pet]);if(key===dragonKey)return;dragonKey=key;
  const bar=(f,label)=>`<div class="dragon-bar"><i style="width:${Math.round(f*100)}%"></i></div><span class="dragon-note">${label}</span>`,btn=(a,t)=>`<button data-dact="${a}">${t}</button>`;
- let h='<div class="craft-head">🐉 ドラゴン</div>';
+ let h='';const fold=st!=='none'?st:items.dragonEgg>0?'held':'none';
+ $('dragonSum').textContent='🐉 ドラゴン — '+(st==='none'?(items.dragonEgg>0?'卵を持っている！ 巣に置こう':'卵はまだ見つかっていない'):st==='egg'?'巣の卵を温め中':nm+'（'+STAGE_NAME[st]+'）');
+ if(fold!==dragonFold){dragonFold=fold;$('dragonFold').open=fold!=='none'}
  if(st==='none'){h+=items.dragonEgg>0?`<p>🥚 ドラゴンの卵 ×${items.dragonEgg}。巣に置いて温めると…？</p><div class="dragon-row">${btn('place','🥚 卵を巣に置く（目の前の地面）')}</div>`:
    `<p>まだ卵を見つけていない。結晶洞窟・滝の裏・海底の宝箱に眠るという…</p>`}
  else if(st==='egg')h+=`<p>🥚 巣の卵（${dragon.warmth>=HATCH_NEED?'もうすぐ生まれる！':'温め中'}）</p>`+bar(dragon.warmth/HATCH_NEED,`ぬくもり ${Math.floor(dragon.warmth/HATCH_NEED*100)}% — そばにいると温まる・「🥚 なでる」でも${items.crystal>0?'（不思議な結晶の光で早い）':''}`)+`<div class="dragon-row">${btn('lift','卵を持ち上げる')}</div>`;
@@ -4257,8 +4311,9 @@ function updateSurvival(dt){dungeonTick(dt);atkCD=Math.max(0,atkCD-dt);invulT=Ma
  if(night&&!nightWarned){nightWarned=true;if(duskWarned)toast(weapon()===FIST?'夜になった！ 木の剣をつくってそなえよう':'夜になった！ ⚔ 攻撃ボタンでたたかおう')}
  guideTick();survivalUI()}
 // First-time guide (once per device): wood -> sword -> fight -> heal. Tapping it hides the current tip.
-const GUIDE=[()=>'🌳 木（原木）に向かって「壊す」で集めよう<small>PC：左クリック</small>',()=>'🛠 「クラフト」で 原木→木材、木材3つで<b>木の剣</b>をつくろう',
- ()=>inSafe(player.x,player.z)?'🧭 安全地帯の外へ冒険しよう！ 夜になるとモンスターが出るよ<small>出発地点のまわりは安全。上のコンパスの⌂が出発地点</small>':'⚔ 敵に向かって「攻撃」<small>PC：左クリック。敵が光ったら攻撃の合図、下がってよけよう</small>',()=>'🍎 ♥が減ったら りんご（右上）で回復<small>葉っぱ4つでクラフト・少しずつ自然にも回復するよ</small>'];
+const FINE_POINTER=(()=>{try{return!!matchMedia('(hover:hover) and (pointer:fine)').matches}catch(e){return false}})();
+const GUIDE=[()=>'🌳 木（原木）に向かって「壊す」で集めよう'+(FINE_POINTER?'<small>PC：左クリック</small>':'<small>まん中の＋を木に合わせて「⛏ 壊す」</small>'),()=>'🛠 「クラフト」で 原木→木材、木材3つで<b>木の剣</b>をつくろう',
+ ()=>inSafe(player.x,player.z)?'🧭 安全地帯の外へ冒険しよう！ 夜になるとモンスターが出るよ<small>出発地点のまわりは安全。上のコンパスの⌂が出発地点</small>':'⚔ 敵に向かって「攻撃」<small>'+(FINE_POINTER?'PC：左クリック。':'')+'敵が光ったら攻撃の合図、下がってよけよう</small>',()=>'🍎 ♥が減ったら りんご（右上）で回復<small>葉っぱ4つでクラフト・少しずつ自然にも回復するよ</small>'];
 // v16 adventure goals, in order: pickaxes -> iron -> iron gear -> a treasure chest -> diamonds -> the dragon egg.
 function goalHint(){if(!ORES)return dragonHint();const pk=pickaxe().tier;
  if(pk<1)return'⛏ 木材3で「木のツルハシ」をつくろう<small>クラフト画面で。石炭が掘れて、石もはやく掘れる</small>';
@@ -4448,9 +4503,19 @@ function render(cam,titleOpen,w,h){
  const aspect=w/h,F=makeFrustum(cam,aspect),underwater=!titleOpen&&get(Math.floor(cam.x),Math.floor(cam.y),Math.floor(cam.z))===10,env=environment(titleOpen,cam);
  env.deckEye=[cam.x,cam.y,cam.z];
  const far=lodOK?Q.far:(Q.near+1)*CHUNK,cd=Math.max(0,SEA+.88-cam.y),cf=caveF,ck=1-cf,fog=[far*.6*ck+70*cf,far*.8*ck+140*cf,far*.97*ck+190*cf,underwater?1+cd:0];
- gl.clearColor(...(underwater?underColor(env,cd).map(v=>v*(1-.85*cf)):env.horizon.map((v,i)=>v*ck+[.022,.03,.056][i]*cf)),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.clearColor(...(underwater?underColor(env,cd).map(v=>v*(1-.85*cf)):env.horizon.map((v,i)=>v*ck+[.022,.03,.056][i]*cf)),1);
  // Underwater the fog closes within a few dozen blocks, so the far pass is skipped there.
- if(lodOK&&!underwater&&cf<.98){
+ const farPass=lodOK&&!underwater&&cf<.98,nearFirst=farPass&&!!depthFillProg,visible=visibleChunks;visible.length=0;
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|(nearFirst?gl.STENCIL_BUFFER_BIT:0));
+ // Near-first: the opaque chunk meshes go first and mark their pixels in the stencil, so the far pass below only shades the
+ // pixels they leave open (sky, distant land) instead of drawing the whole screen and being painted over. Both passes keep
+ // their own projections and the full depth range, and the depth fill restores what the old mid-frame depth clear left,
+ // so every later draw (creatures, water, glass, outline, tool) sees exactly the same depth and colour as before.
+ if(nearFirst){gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.ALWAYS,1,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);
+  useProgram(mainProg,4);setEnv(mainU,env,fog);setView(mainU,cam,aspect,.1,(Q.near+3)*CHUNK*1.5+H);gl.uniform3f(mainU.eye,cam.x,cam.y,cam.z);gl.uniform3f(mainU.eyeF,cam.x,cam.y,cam.z);
+  for(const ch of chunks.values()){if(Math.max(Math.abs(ch.cx-centerCX),Math.abs(ch.cz-centerCZ))>readyR)continue;const yr=(ch.ymax-ch.ymin)/2;if(!sphereVisible(F,ch.cx*CHUNK+8,ch.ymin+yr,ch.cz*CHUNK+8,Math.sqrt(128+yr*yr)))continue;visible.push(ch);if(ch.quads)drawQuads(ch.buffer,ch.quads,bind,36)}
+  gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.KEEP)}
+ if(farPass){
   // Far pass: sky, LOD terrain, ocean beyond the world and clouds, with its own depth range.
   lodFrame++;lodDraw.length=0;lodRequests.length=0;for(let x=0;x<W;x+=512)for(let z=0;z<W;z+=512)lodVisit(512,x,z,F);
   const farNear=readyR>=1?2:.25,farFar=Q.far*1.15;
@@ -4465,12 +4530,13 @@ function render(cam,titleOpen,w,h){
   const drift=cloudDrift,cloudStart=performance.now();updateClouds(cam.x-drift,cam.z);frameCloudMs+=performance.now()-cloudStart;
   useProgram(mainProg,4);setEnv(mainU,env,fog);setView(mainU,cam,aspect,farNear,farFar);gl.uniform3f(mainU.eye,cam.x-drift,cam.y,cam.z);gl.uniform3f(mainU.eyeF,cam.x-drift,cam.y,cam.z); // fragments see the cloud's own coordinates
   if(cloudQuads)drawQuads(cloudBuffer,cloudQuads,bind,36);
-  gl.clear(gl.DEPTH_BUFFER_BIT);
+  if(nearFirst){useProgram(depthFillProg,1);gl.colorMask(false,false,false,false);gl.depthFunc(gl.ALWAYS);gl.bindBuffer(gl.ARRAY_BUFFER,skyBuffer);gl.vertexAttribPointer(0,2,gl.FLOAT,false,8,0);perfDraw();gl.drawArrays(gl.TRIANGLES,0,3);
+   gl.depthFunc(gl.LESS);gl.colorMask(true,true,true,true);gl.disable(gl.STENCIL_TEST)}
+  else gl.clear(gl.DEPTH_BUFFER_BIT);
  }
  // Near pass: real voxels inside the completed square, animals, translucent water, then the held tool.
  useProgram(mainProg,4);setEnv(mainU,env,fog);setView(mainU,cam,aspect,.1,(Q.near+3)*CHUNK*1.5+H);gl.uniform3f(mainU.eye,cam.x,cam.y,cam.z);gl.uniform3f(mainU.eyeF,cam.x,cam.y,cam.z);
- const visible=visibleChunks;visible.length=0;
- for(const ch of chunks.values()){if(Math.max(Math.abs(ch.cx-centerCX),Math.abs(ch.cz-centerCZ))>readyR)continue;const yr=(ch.ymax-ch.ymin)/2;if(!sphereVisible(F,ch.cx*CHUNK+8,ch.ymin+yr,ch.cz*CHUNK+8,Math.sqrt(128+yr*yr)))continue;visible.push(ch);if(ch.quads)drawQuads(ch.buffer,ch.quads,bind,36)}
+ if(!nearFirst)for(const ch of chunks.values()){if(Math.max(Math.abs(ch.cx-centerCX),Math.abs(ch.cz-centerCZ))>readyR)continue;const yr=(ch.ymax-ch.ymin)/2;if(!sphereVisible(F,ch.cx*CHUNK+8,ch.ymin+yr,ch.cz*CHUNK+8,Math.sqrt(128+yr*yr)))continue;visible.push(ch);if(ch.quads)drawQuads(ch.buffer,ch.quads,bind,36)}
  drawWorldDetails();drawLife(cam,F,env,fog,aspect,.1,(Q.near+3)*CHUNK*1.5+H);useProgram(mainProg,4);
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
  visible.sort((a,b)=>((b.cx*CHUNK+8-cam.x)**2+(b.cz*CHUNK+8-cam.z)**2)-((a.cx*CHUNK+8-cam.x)**2+(a.cz*CHUNK+8-cam.z)**2));

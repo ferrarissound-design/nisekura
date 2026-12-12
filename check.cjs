@@ -55,7 +55,8 @@ console.log('PASS: compass cardinal directions, home marker, boundary warning, m
 
 // ---- Terrain composition: scenic point, mountains, ocean, inland water, beaches, forests.
 const V=a.api.vista;assert(V&&Number.isFinite(V.x)&&Number.isFinite(V.yaw),'vista is computed');
-assert(Math.abs(a.api.player.x-(V.x+.5))<1e-9&&Math.abs(a.api.player.z-(V.z+.5))<1e-9,'new world starts at the vista');
+// v20.1: the player starts beside the vista (up to 6 blocks away, where the view at eye height is open); the home point itself never moves.
+assert(Math.hypot(a.api.player.x-(V.x+.5),a.api.player.z-(V.z+.5))<=6.5,'new world starts at the vista');assert.equal(run(a,'homeX'),V.x+.5);assert.equal(run(a,'homeZ'),V.z+.5);
 assert(a.api.player.y>run(a,'SEA')+8,'vista is a hill above the sea');
 let peak=0,ocean=0,inland=0,cells=0;for(let x=64;x<2048;x+=32)for(let z=64;z<2048;z+=32){const h=a.api.height(x,z);cells++;peak=Math.max(peak,h);if(h<62){if(run(a,'gLand')>0)inland++;else ocean++}}
 assert(peak>62+90,`high mountains exist (peak ${peak})`);assert(ocean/cells>.2,'large ocean');assert(inland>3,'rivers or lakes inland');
@@ -368,6 +369,19 @@ const SEA_=62;
   const main=JSON.parse(R(`(()=>{const it=tileMesh(${step},${x0},${z0});let r;while(!(r=it.next()).done);return JSON.stringify({r:r.value,b:Array.from(lw.u8.subarray(0,lw.n*12))})})()`));
   assert.equal(JSON.stringify(out.r),JSON.stringify(main.r),'worker bounds match');assert.equal(out.bytes.length,main.b.length);for(let i=0;i<main.b.length;i+=53)assert.equal(out.bytes[i],main.b[i],'worker bytes match')}
  console.log(`PASS: spot button (${f.n} spots, 4 kinds, cycling, safe landing), legacy worlds untouched, worker matches main thread on scenic tiles`)}
+{// v20.1: the spots and the start look out over the view at eye height: no wall of leaves or slope in the face (fixed seeds, classic spots).
+ const stat=[];for(const sd of[73219,5,999]){const w=boot(sd===73219?null:JSON.stringify({version:1,worldWidth:2048,worldHeight:192,terrainVersion:11,seed:sd,changes:[],inventory:{}})),R=c=>run(w,c);
+  // Same measure as the diagnosis: 27 rays (yaw ±40°, pitch ±0.15) whose first block within 8 is a trunk or leaves.
+  const leafNear=()=>R('(()=>{let b=0;for(let a=-4;a<=4;a++)for(const dp of[-.15,0,.15]){const yy=yaw+a*Math.PI/18,pp=pitch+dp,dx=Math.sin(yy)*Math.cos(pp),dy=Math.sin(pp),dz=Math.cos(yy)*Math.cos(pp);for(let s=.25;s<=8;s+=.25){const t=get(Math.floor(player.x+dx*s),Math.floor(player.y+1.62+dy*s),Math.floor(player.z+dz*s));if(t&&t!==10){if([4,5,13,14,15,16].includes(t))b++;break}}}return b/27})()');
+  const view=()=>R('viewBlocked(player.x,player.y+1.62,player.z,yaw,pitch)');
+  R('paused=true;spawn()');const V=w.api.vista;assert(Math.hypot(w.api.player.x-V.x-.5,w.api.player.z-V.z-.5)<=6.5&&!w.api.collides(w.api.player),'start stays beside the home point');
+  assert.equal(R('homeX'),V.x+.5,'home point unchanged');const st={view:view(),leaf:leafNear()};assert(st.leaf<=.1&&st.view<=.2,`seed ${sd}: start view open (${JSON.stringify(st)})`);
+  R('nextSpot()');const n=R('spotList.length');let worst=0,sum=0,k=0;
+  for(let i=0;i<n;i++){if(R(`!!spotList[${i}].w`))continue;R(`spotIdx=${i-1};nextSpot()`);const v=view(),l=leafNear();assert(!w.api.collides(w.api.player)&&!R('flying'),'spot landing is safe');
+   assert(l<=.2&&v<=.5,`seed ${sd} spot ${i+1} ${R(`spotList[${i}].kind`)}: view open (leaves ${l.toFixed(2)}, blocked ${v.toFixed(2)})`);worst=Math.max(worst,v);sum+=v;k++}
+  assert(sum/k<=.1,`seed ${sd}: spot views open on average (${(sum/k*100).toFixed(1)}%)`);
+  stat.push(`${sd}: ${k} spots mean ${(sum/k*100).toFixed(0)}% worst ${(worst*100).toFixed(0)}%, start ${(st.view*100).toFixed(0)}%`)}
+ console.log(`PASS: open views at eye height (${stat.join('; ')})`)}
 
 // ---- Phase 9: volumetric clouds and sky layers.
 {const d=boot(),R=c=>run(d,c);
@@ -991,7 +1005,7 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  R(`setGameMode('survival');arena();inventory[3]=7;items.apple=2;var keep=JSON.stringify([inventory,items]);var z=lifeNew(LIFE_BY_ID.zombie,homeX+3,surface(homeX+3,homeZ),homeZ,false);health=2;hurtPlayer(9,{x:player.x,y:player.y,z:player.z+1})`);
  assert.equal(R('dead'),true);assert.equal(R('paused'),true);assert(!d.nodes.death.classList.contains('hidden'),'respawn screen');assert.equal(JSON.parse(d.storage['nisekura-v1']).health,0,'death is saved');
  R('step(30)');assert.equal(R('health'),0,'the world waits while dead');d.c.document.onkeydown({code:'Escape',preventDefault(){}});assert(!d.nodes.death.classList.contains('hidden'),'Escape cannot skip the respawn screen');
- d.nodes.respawn.onclick();assert.equal(R('dead'),false);assert.equal(R('health'),20);assert(R('protectT')>=4.9,'respawn shield');assert(R('Math.hypot(player.x-homeX,player.z-homeZ)')<1,'respawn at the start point');assert.equal(R('JSON.stringify([inventory,items])'),R('keep'),'nothing is lost');
+ d.nodes.respawn.onclick();assert.equal(R('dead'),false);assert.equal(R('health'),20);assert(R('protectT')>=4.9,'respawn shield');assert(R('Math.hypot(player.x-homeX,player.z-homeZ)')<6.6,'respawn at the start point');assert.equal(R('JSON.stringify([inventory,items])'),R('keep'),'nothing is lost');
  assert.equal(R('life.includes(z)'),false,'monsters at the start point leave');assert(!d.api.collides(d.api.player),'respawn in open space');R('health=1;hurtPlayer(5,{x:player.x,y:player.y,z:player.z+1})');assert.equal(R('health'),1,'no damage during the shield');
  // Sanctuary: around the start point monsters neither enter nor attack.
  R(`arena();spawn();protectT=0;var g=surface(homeX+SAFE_R+1.5,homeZ);var z=lifeNew(LIFE_BY_ID.zombie,homeX+SAFE_R+1.5,g,homeZ,false);player.x=homeX+SAFE_R-1.5;player.z=homeZ;player.y=surface(player.x,player.z)+.02;streamChunks(true);step(300)`);
@@ -1017,7 +1031,7 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  R(`arena();setGameMode('survival');health=13;items.apple=3;defeated=4;selected=11`);assert(d.api.save(),'saving with hotbar slot 12 selected works: '+d.nodes.saveInfo.textContent);const sv=JSON.parse(d.storage['nisekura-v1']);
  assert.equal(sv.gameMode,'survival');assert.equal(sv.creative,false);assert.equal(sv.health,13);assert.equal(sv.settings.selected,0,'old-release compatible slot');assert.equal(sv.settings.hotbar,11);
  const re=boot(d.storage['nisekura-v1']);const ri=JSON.parse(run(re,'JSON.stringify([gameMode,health,items,defeated,selected,creative])'));assert.deepEqual([ri[0],ri[1],ri[3],ri[4],ri[5]],['survival',13,4,11,false]);assert.deepEqual({woodSword:ri[2].woodSword,stoneSword:ri[2].stoneSword,ironSword:ri[2].ironSword,apple:ri[2].apple},{woodSword:1,stoneSword:1,ironSword:0,apple:3});
- const deadSave={...sv,health:0};delete deadSave.integrity;const rd=boot(JSON.stringify(deadSave));assert.equal(run(rd,'health'),20,'a world saved on the respawn screen comes back alive');assert(run(rd,'Math.hypot(player.x-homeX,player.z-homeZ)')<1);
+ const deadSave={...sv,health:0};delete deadSave.integrity;const rd=boot(JSON.stringify(deadSave));assert.equal(run(rd,'health'),20,'a world saved on the respawn screen comes back alive');assert(run(rd,'Math.hypot(player.x-homeX,player.z-homeZ)')<6.6,'comes back beside the start point');
  for(const bad of [{gameMode:'hard'},{health:-1},{health:21},{items:[]},{items:{apple:-1}},{defeated:1.5}]){const x={...sv,...bad};delete x.integrity;const b=boot(JSON.stringify(x));assert(run(b,'storageBlocked'),'rejects '+JSON.stringify(bad))}
  const future={...sv,items:{...sv.items,diamondSword:1}};delete future.integrity;assert.equal(run(boot(JSON.stringify(future)),'storageBlocked'),false,'unknown future items are tolerated');
  // Touch: the attack button holds and releases like the others; photo mode and menus block it.
@@ -1791,3 +1805,96 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  console.log('PASS: v20 slabs: six 3→6 recipes, all 18 states, side/top/bottom aim, same-cell/adjacent merging, independent mining, exact ray/reach/outline, cached previews, collisions/headroom/step movement, cube/stair/slab face coverage across chunk boundaries, touch hold/cancel, checked save/reload');
 }
 
+// ---- Near-first pass order: opaque chunks mark the stencil, the far pass only shades the open pixels, a depth fill replaces the depth clear.
+{const d=boot(),R=c=>run(d,c);
+ const K={COLOR_BUFFER_BIT:16384,DEPTH_BUFFER_BIT:256,STENCIL_BUFFER_BIT:1024,STENCIL_TEST:'STENCIL',DEPTH_TEST:'DEPTH',BLEND:'BLEND',ALWAYS:'ALWAYS',EQUAL:'EQUAL',LESS:'LESS',KEEP:'KEEP',REPLACE:'REPLACE',STENCIL_BITS:'STENCIL_BITS'};
+ Object.assign(d.gl,K);let stencilBits=8;d.gl.getParameter=p=>p==='STENCIL_BITS'?stencilBits:0;
+ R(`paused=false;lifeMode='off';life.length=0;player.x=vista.x+.5;player.z=vista.z+.5;player.y=vista.eye-1.62;yaw=vista.yaw;pitch=-.1;caveF=0;streamChunks(true);for(let i=0;i<80;i++)streamChunks();initRenderer()`);
+ assert(R('lodOK&&!!depthFillProg'),'depth fill program built when the context has a stencil buffer');
+ const g=d.gl,frame=()=>{const l=[];R(`activeProgram=null;__n=p=>p===lodProg?'lod':p===skyProg?'sky':p===mainProg?'main':p===depthFillProg?'fill':p===waterProg?'water':p===lifeProg?'life':'other'`);let p='none';
+  g.useProgram=q=>{p=R('__n')(q);l.push('use:'+p)};g.drawElements=()=>l.push('draw:'+p);g.drawArrays=()=>l.push('arrays:'+p);
+  g.clear=b=>l.push('clear:'+b);g.enable=k=>l.push('enable:'+k);g.disable=k=>l.push('disable:'+k);
+  g.stencilFunc=(f,r)=>l.push('sfunc:'+f+':'+r);g.stencilOp=(a,b,c)=>l.push('sop:'+c);g.colorMask=(...m)=>l.push('mask:'+m.every(Boolean));g.depthFunc=f=>l.push('dfunc:'+f);
+  R('canvas.width=800;canvas.height=600;render({x:player.x,y:player.y+1.62,z:player.z,yaw,pitch},false,800,600)');return l};
+ const at=(l,s,from=0)=>l.indexOf(s,from);
+ // 1. With a stencil buffer: chunks (stencil written) → far pass on stencil 0 → depth fill → stencil off → everything else.
+ let l=frame();
+ assert.equal(l.filter(s=>s.startsWith('clear:')&&s!=='clear:256').length,1,'one frame clear');
+ assert(l.filter(s=>s==='clear:256').length<=1&&(at(l,'clear:256')<0||at(l,'clear:256')>at(l,'enable:BLEND')),'no mid-frame depth clear (only the held tool clears depth, at the end)');
+ assert(l.includes('clear:'+(16384|256|1024)),'stencil cleared together with colour and depth');
+ const sOn=at(l,'enable:STENCIL'),chunk=at(l,'draw:main'),eq=at(l,'sfunc:EQUAL:0'),lod=at(l,'use:lod'),sky=at(l,'arrays:sky'),fill=at(l,'arrays:fill'),sOff=at(l,'disable:STENCIL');
+ assert(sOn>=0&&at(l,'sfunc:ALWAYS:1')>sOn&&at(l,'sop:REPLACE')>sOn&&chunk>sOn,'opaque chunks draw while the stencil is written');
+ assert(eq>chunk&&lod>eq&&at(l,'draw:lod')>lod&&sky>lod&&fill>sky&&sOff>fill,'far pass (LOD, sea, sky, clouds) on stencil 0, then the depth fill');
+ assert(at(l,'dfunc:ALWAYS')<fill&&at(l,'mask:false')<fill&&at(l,'dfunc:LESS')>fill&&at(l,'mask:true')>fill,'the depth fill writes depth only and restores the state');
+ assert(!l.slice(eq,sOff).includes('sop:REPLACE'),'the far pass never writes the stencil');
+ assert(l.slice(sOff+1).every(s=>s!=='use:lod'&&s!=='use:sky'&&!s.includes('STENCIL')),'creatures, water, outline and tool come after, without the stencil');
+ assert(at(l,'enable:BLEND',sOff)>sOff,'the translucent pass is still after the far pass');
+ const nearDraws=l.slice(sOn,eq).filter(s=>s==='draw:main').length;assert(nearDraws>0,'chunk draws happen before the far pass');
+ // 2. Without the depth fill program (no stencil buffer): the old order, far → depth clear → near, same chunk draws.
+ R('depthFillProg=null');l=frame();const mid=at(l,'clear:256');
+ assert(!l.some(s=>s.includes('STENCIL')),'no stencil use');assert(at(l,'use:lod')<mid&&mid<at(l,'draw:main',mid),'far pass, depth clear, then the near pass');
+ assert.equal(l.slice(mid).filter(s=>s==='draw:main').length>=nearDraws,true,'the same chunk draws');
+ stencilBits=0;R('initRenderer()');assert.equal(R('depthFillProg'),null,'no stencil bits → old order');stencilBits=8;R('initRenderer()');assert(R('!!depthFillProg'));
+ // 3. Deep in a cave the far pass is skipped: no stencil work at all.
+ R('caveF=1');l=frame();assert(!l.some(s=>s.includes('STENCIL')||s==='use:lod'||s==='use:fill'),'cave: near pass only');R('caveF=0');
+ console.log('PASS: near-first pass order: opaque chunks fill the stencil before the far pass, far pass only on open pixels, a depth fill instead of the mid-frame clear, old order without a stencil buffer, none in caves');
+}
+
+// ---- v20.1 tidy UI: survival/peaceful hotbars show only held items (indices into slots never change), the craft screen
+// lists what can be made first with 戻る on top, records fold away, and the first guide speaks touch on touch devices.
+{const u=boot(),U=c=>run(u,c),J=c=>JSON.parse(run(u,`JSON.stringify(${c})`));
+ const empties=()=>J('hotbarButtons.map(b=>b.classList.contains("empty"))');
+ U('setGameMode("survival");for(const t of slots)inventory[t]=0;inventory[1]=16;inventory[2]=16;selected=0;eggSp=-1;refresh()');
+ let e=empties();assert.equal(e.length,J('slots.length'),'one button per slot, as before');
+ assert.deepEqual(J('shownSlots().map(i=>slots[i])'),[1,2],'survival start: only the two held blocks are shown');
+ assert.equal(e.filter(x=>!x).length,2);assert(J('slots.every((t,i)=>slotShown(i)===((inventory[t]||0)>0||i===selected))'),'no 0-count slot is shown except the selected one');
+ // Picking things up makes their slot appear; using the last one keeps the selected slot until another is picked.
+ U('inventory[7]=4;refresh()');assert.equal(empties()[J('slots.indexOf(7)')],false,'planks appear once held');
+ U('selected=1;inventory[2]=0;refresh()');assert.equal(empties()[1],false,'the selected slot stays while it is empty');assert.equal(J('slots[selected]'),2,'and stays selected');
+ U('selected=0;refresh()');assert.equal(empties()[1],true,'it hides once another slot is chosen');
+ // Number keys pick the n-th shown slot; numbers past the end do nothing.
+ u.c.document.onkeydown({code:'Digit2',preventDefault(){}});assert.equal(J('slots[selected]'),7,'2 selects the second shown slot (planks)');
+ u.c.document.onkeydown({code:'Digit8',preventDefault(){}});assert.equal(J('slots[selected]'),7,'8 with two shown slots keeps the selection');
+ // Creative shows everything (unchanged behaviour), peaceful hides like survival.
+ U('setGameMode("creative");refresh()');assert(empties().every(x=>!x),'creative shows every block');
+ u.c.document.onkeydown({code:'Digit3',preventDefault(){}});assert.equal(J('selected'),2,'creative number keys are unchanged');
+ U('setGameMode("peaceful");selected=0;refresh()');assert.equal(empties().filter(x=>!x).length,2,'peaceful hides empty slots too');
+ // Saves keep the slot index: a saved selection on an empty slot loads, stays selected and visible.
+ U('setGameMode("survival");selected=slots.indexOf(45);refresh()');assert(u.api.save());
+ const re=boot(u.storage['nisekura-v1']),RE=c=>run(re,c);assert.equal(RE('slots[selected]'),45,'saved hotbar index round-trips');assert.equal(RE('inventory[45]||0'),0);
+ assert(!RE('hotbarButtons[selected].classList.contains("empty")'),'the saved empty slot is shown while selected');
+ assert(JSON.parse(re.storage['nisekura-v1']).settings.hotbar===RE('selected'),'save field unchanged (index into slots)');
+ // Older saves: an index past the end is refused by validation (as before) and the game still boots safely in range.
+ const bad=boot(JSON.stringify({version:1,worldWidth:2048,worldHeight:192,terrainVersion:10,seed:4242,changes:[],inventory:{7:5},gameMode:'survival',creative:false,settings:{qualityName:'low',hudMinimal:false,hudDetails:false,lifeVoices:true,selected:2,hotbar:999,eggSp:-1}}));
+ const bs=run(bad,'selected');assert(Number.isInteger(bs)&&bs>=0&&bs<run(bad,'slots.length'),'out-of-range hotbar never selects outside the slots');run(bad,'refresh()');
+ const oldOk=boot(JSON.stringify({version:1,worldWidth:2048,worldHeight:192,terrainVersion:10,seed:4242,changes:[],inventory:{7:5},gameMode:'survival',creative:false,settings:{qualityName:'low',hudMinimal:false,hudDetails:false,lifeVoices:true,selected:7,eggSp:-1}}));
+ assert.equal(run(oldOk,'slots[selected]'),9,'pre-hotbar saves still use settings.selected');assert(!run(oldOk,'hotbarButtons[selected].classList.contains("empty")'));
+ assert(!run(oldOk,'hotbarButtons[slots.indexOf(7)].classList.contains("empty")')&&run(oldOk,'hotbarButtons[slots.indexOf(8)].classList.contains("empty")'),'held planks shown, empty bricks hidden');
+ // Craft screen: what can be made now comes first (gear before blocks before parts), at most READY_MAX, nothing in creative.
+ U('setGameMode("survival");for(const t of slots)inventory[t]=0;for(const k in GEAR)items[k]=0;items.apple=0;craftUI()');
+ assert.equal(J('readyList().length'),0);assert.match(u.nodes.craftReady.innerHTML,/まだ作れるものがない/,'empty list says how to start');
+ U('inventory[4]=1;craftUI()');assert.deepEqual(J('readyList().map(r=>r[1])'),['plank'],'one log: planks only');
+ U('inventory[7]=3;craftUI()');const ids=J('readyList().map(r=>r[1])');assert.equal(ids[0],'woodPick','the wooden pickaxe comes first');assert(ids.indexOf('woodSword')>0&&ids.indexOf('woodSword')<ids.indexOf('plank'),'gear before blocks');assert(ids.indexOf('stairW')>ids.indexOf('plank'),'parts after blocks');
+ assert.match(u.nodes.craftReady.innerHTML,/data-ready="g:woodPick"[\s\S]*木のツルハシ/);
+ assert(J('readyList().every(([t,k])=>t!=="g"||k==="apple"||!(items[k]>0)&&!missingOf(GEAR[k].need).length)'),'only gear that can really be made');
+ U('inventory[7]=40;inventory[3]=40;inventory[6]=10;inventory[9]=10;inventory[5]=8;craftUI()');assert(J('readyList().length')>J('READY_MAX'));
+ assert.equal((u.nodes.craftReady.innerHTML.match(/data-ready=/g)||[]).length,J('READY_MAX'),'capped');assert.match(u.nodes.craftReady.innerHTML,/ほかに \d+ こ/);
+ // The ready buttons craft through the same functions (costs unchanged).
+ U('craftItem("woodPick")');assert.equal(J('items.woodPick'),1);assert.equal(J('inventory[7]'),37);U('craftUI()');assert(!J('readyList().some(r=>r[1]==="woodPick")'),'made gear leaves the list');
+ U('inventory[4]=0');assert.equal(U('craftBlock("plank")'),false,'no logs, no planks');U('inventory[4]=1');assert(U('craftBlock("plank")'));assert.equal(J('[inventory[4],inventory[7]]')+'',[0,41]+'');
+ assert(!u.nodes.craftReadyBox.classList.contains('hidden'));U('setGameMode("creative");craftUI()');assert(u.nodes.craftReadyBox.classList.contains('hidden'),'creative needs no list');assert.equal(J('readyList().length'),0);
+ // Folds: records closed with a count; the dragon opens by itself once there is an egg to care for.
+ U('setGameMode("survival");dragonKey="";craftUI()');assert.match(u.nodes.recordSum.textContent,/冒険の記録・コレクション（0\/\d+・宝箱 0）/);
+ assert.match(u.nodes.dragonSum.textContent,/卵はまだ見つかっていない/);assert(!u.nodes.dragonFold.open,'no egg: the dragon fold stays closed');
+ U('items.dragonEgg=1;craftUI()');assert.match(u.nodes.dragonSum.textContent,/卵を持っている/);assert(u.nodes.dragonFold.open,'with an egg it opens');assert.match(u.nodes.dragonBox.innerHTML,/卵を巣に置く/);
+ u.nodes.dragonFold.open=false;U('dragonKey="";craftUI()');assert(!u.nodes.dragonFold.open,'a fold the player closed stays closed');
+ // Craft screen markup: 戻る is in the sticky title row (before the lists), the old bottom button is gone, records/dragon are folds.
+ const html=fs.readFileSync(__dirname+'/index.html','utf8'),panel=html.slice(html.indexOf('<div id="craft"'),html.indexOf('<div id="death"'));
+ assert.equal(panel.split('id="closeCraft"').length,2,'one 戻る');assert(panel.indexOf('id="closeCraft"')<panel.indexOf('id="gearRow"'),'戻る at the top');assert(html.includes('#craft .craft-top{position:sticky;top:0'));
+ assert(panel.indexOf('id="craftReady"')<panel.indexOf('data-recipe="plank"')&&panel.indexOf('id="craftGear"')<panel.indexOf('id="craftParts"')&&panel.indexOf('id="craftParts"')<panel.indexOf('id="dragonFold"'),'order: ready, blocks, gear, parts, folds');
+ assert(/<details id="recordFold"[^>]*>[\s\S]*id="rareRow"[\s\S]*id="adventureLog"/.test(panel),'records fold');
+ // Guide: touch devices (mock: no fine pointer) never read "PC："; a fine pointer gets the PC words.
+ U('guideStep=0;guideShown="";paused=false;guideTick()');assert.match(u.nodes.guide.innerHTML,/「⛏ 壊す」/);assert(!/PC：/.test(run(u,'GUIDE.map(g=>{try{return g()}catch(e){return""}}).join("")')),'no PC words on touch');
+ const src=fs.readFileSync(__dirname+'/index.html','utf8');assert(src.includes("(FINE_POINTER?'<small>PC：左クリック</small>'"),'mouse players still get the PC hint');
+ console.log('PASS: v20.1 tidy UI: held-only survival/peaceful hotbar (stable slot indices, selected kept, number keys, creative unchanged, save/old-save safe), craft screen ready-first list (gear→blocks→parts, capped, creative hidden), sticky 戻る, record/dragon folds, touch-worded guide');
+}
