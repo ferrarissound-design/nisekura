@@ -1953,3 +1953,34 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  // Nothing new is saved.
  assert(d.api.save());const sv=JSON.parse(d.storage['nisekura-v1']);assert(!JSON.stringify(sv).includes('mist'),'mist is not saved');
  console.log('PASS: v20.3 valley mist: mornings/evenings only, varies by day and seed, off on title/low/noon/night/underwater/caves, every program and the sky share one mist, not saved');}
+
+// ---- v20.4 fireflies: dusk to dawn only, over loaded grass (never generating chunks), a fixed pool per quality, off on the title,
+// underwater and in caves; cores go into the opaque details mesh, soft halos into one translucent buffer; nothing is saved.
+{const d=boot(),R=c=>run(d,c),J=c=>JSON.parse(R(`JSON.stringify(${c})`));
+ R(`paused=false;timeOverride=.82;dayTime=.82;player.x=vista.x+.5;player.z=vista.z+.5;player.y=vista.eye-1.62;streamChunks(true);for(let i=0;i<60;i++)streamChunks()`);
+ assert.deepEqual(J('["low","standard","high"].map(q=>QUALITY[q].fireflies)'),[16,40,60],'pool size by quality');
+ const loaded=R('blocks.size');for(let i=0;i<40;i++)R('time+=.05;fireflyTick()');
+ assert.equal(R('blocks.size'),loaded,'placing fireflies never generates chunks');
+ assert.equal(R('ffActive'),R('Q.fireflies'),'night: the whole pool is out');
+ const fl=J('fireflies.filter(f=>f.ok).map(f=>({hx:f.hx,hy:f.hy,hz:f.hz,x:f.x,y:f.y,z:f.z,g:f.glow}))');assert(fl.length>=R('Q.fireflies')*.5,`most fireflies found grass (${fl.length})`);
+ for(const f of fl){const x=Math.floor(f.hx),z=Math.floor(f.hz),h=R(`surfaceAt(${x},${z})`);assert.equal(R(`peek(${x},${h},${z})`),1,'over grass');
+  assert(f.hy-h>=1.29&&f.hy-h<=2.71,'0.3-1.7 blocks above the top of the grass block');assert(Math.hypot(f.hx-R('player.x'),f.hz-R('player.z'))<19,'near the player');
+  assert(Math.abs(f.x-f.hx)<=.91&&Math.abs(f.y-f.hy)<=.41,'drift stays around home');assert(f.g>=0&&f.g<=1)}
+ assert(fl.some(f=>f.g>.08)&&fl.some(f=>f.g<.08),'they blink: some on, some off');
+ // Drawing: cores (unlit material 30) in the details mesh, halos (30.25) in their own buffer; nothing at all by day.
+ R('drawWorldDetails()');const glowing=fl.length?R('fireflies.filter(f=>f.ok&&f.glow>=.08).length'):0;
+ assert.equal(R('ffGlow.n'),glowing*3*24*9,'three halo squares (24 vertices each) per glowing firefly');
+ assert(J('Array.from({length:ffGlow.n/9},(_,i)=>ffGlow.a[i*9+8]%32)').every(m=>Math.abs(m-30.25)<1e-4),'halos use the soft glow material');
+ const dynMats=J('Array.from({length:dyn.n/9},(_,i)=>dyn.a[i*9+8]%32)');assert.equal(dynMats.filter(m=>m===30).length,glowing*24,'one unlit core per glowing firefly');
+ for(const [t,why] of [[.5,'noon'],[.35,'morning']]){R(`timeOverride=${t};dayTime=${t};fireflyTick();drawWorldDetails()`);assert.equal(R('ffActive'),0,why);assert.equal(R('ffGlow.n'),0,why)}
+ R('timeOverride=.82;dayTime=.82;fireflyTick()');assert(R('ffActive')>0);R('caveF=.5;fireflyTick()');assert.equal(R('ffActive'),0,'caves: none');R('caveF=0;fireflyTick()');
+ R('render({x:player.x,y:player.y+1.62,z:player.z,yaw,pitch},true,320,180)');assert.equal(R('ffActive'),0,'title: none');
+ R('setQuality("low");fireflyTick()');assert.equal(R('ffActive'),16,'low quality keeps a few');R('setQuality("standard")');
+ // Shader: exact material 30 still draws the flat overlay; only the 30.25 variant gets the soft round alpha.
+ const fsrc=R('fragmentSource');assert(fsrc.includes('else if(mat<30.5){c=col;if(mat>30.05){float r=length(uv-.5)*2.;alpha=1.-smoothstep(0.,1.,r);'),'soft glow variant');
+ // Halos are one draw in the translucent pass, only while some glow.
+ const draws=[];const dd=d.c.drawData;R('__dd=drawData;drawData=(b,w)=>{if(b===ffGlowBuffer)__ffDraws.push(w.n);return __dd(b,w)};__ffDraws=[]');
+ R('timeOverride=.82;dayTime=.82;fireflyTick();initRenderer();canvas.width=320;canvas.height=180;render({x:player.x,y:player.y+1.62,z:player.z,yaw,pitch},false,320,180)');assert(J('__ffDraws').length<=1,'at most one halo draw per frame');
+ R('timeOverride=.5;dayTime=.5;fireflyTick();__ffDraws=[];render({x:player.x,y:player.y+1.62,z:player.z,yaw,pitch},false,320,180)');assert.equal(J('__ffDraws').length,0,'no halo draw by day');R('drawData=__dd');
+ assert(d.api.save());assert(!/firefl/.test(d.storage['nisekura-v1']),'fireflies are not saved');
+ console.log(`PASS: v20.4 fireflies: dusk to dawn over loaded grass (${fl.length} placed, no chunk generation), pool 16/40/60, blink and drift, cores+halos with no day draw, off on title/caves, not saved`);}
