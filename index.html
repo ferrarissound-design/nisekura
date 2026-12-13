@@ -98,6 +98,7 @@
 <p class="craft-empty">ピストンは向いている方向に最大6個押します。粘着式は戻る時に1個引きます。水バケツで水を流し、空バケツで水源を回収できます。</p>
 <button id="secretDoor">🧱 配線済みの隠し扉を作る（幅5×高さ3）</button></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><button id="buddyBack" class="primary">戻る</button><div class="eyebrow">PETS &amp; SPAWN EGGS</div><h2>ペットと生き物</h2><div id="buddies"></div><div id="buddyInfo"></div><b>生き物を置く</b><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
 <script src="src/shaders.js"></script>
+<script src="src/terrain-noise.js"></script>
 <script>
 'use strict';
 // The version shown on screen and in the performance report. check.cjs keeps it equal to the newest README section.
@@ -1328,6 +1329,7 @@ for(const [k] of [...produce,...meals])items[k]=0;
 if(saved?.items)for(const k in items)if(Number.isSafeInteger(saved.items[k]))items[k]=saved.items[k];
 let health=Number.isFinite(saved?.health)?Math.max(0,Math.min(MAX_HP,saved.health)):MAX_HP,defeated=Number.isSafeInteger(saved?.defeated)?saved.defeated:0;
 let dead=false,atkCD=0,invulT=0,protectT=0,camKick=0,hurtGlow=0,kbx=0,kbz=0,sinceHurt=99,regenT=0,darkT=0,hostileT=2,duskWarned=false,nightWarned=false,attackHeld=false;
+const {rand,noise,smooth,pn,fbm}=createTerrainNoise({seed});
 const terrainVersion=SKYLAND||FLAT?4:saved?.version===1?(saved.terrainVersion||1):11,GRAND=terrainVersion>=4,VEG=terrainVersion>=5,SCENIC=terrainVersion>=6,CAVES=terrainVersion>=7;
 // v10 adds ores (coal, iron, gold, diamond) in the rock and treasure chests in caves; v9 worlds keep their exact terrain.
 // v11 adds ruins only to new worlds; all older generators stay unchanged.
@@ -2331,8 +2333,6 @@ function set(x,y,z,t){if(!inside(x,y,z))return;worldStamp++;const i=idx(x,y,z),k
  // crystal and moss light needs the cave worlds (terrain 7+); a placed torch lights every world
  if(t===STAR_TILE||t===LAMP+1||(CAVES?isGlowBlock(t):isTorch(t)))glowChunks.add(key);if(glowChunks.has(key))glowCache.delete(key)}
 function solid(x,y,z){const t=get(x,y,z);return t!==0&&t!==10}
-function rand(x,z){let n=Math.imul(x+seed,374761393)^Math.imul(z,668265263);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295}
-function noise(x,z,s){const a=Math.floor(x/s),b=Math.floor(z/s);let u=x/s-a,v=z/s-b;u=u*u*(3-2*u);v=v*v*(3-2*v);return(rand(a,b)*(1-u)+rand(a+1,b)*u)*(1-v)+(rand(a,b+1)*(1-u)+rand(a+1,b+1)*u)*v}
 // Legacy generators (v1-v3) stay byte-identical so saved edits line up with the original terrain.
 function height(x,z){
  if(terrainVersion===3){
@@ -2348,13 +2348,8 @@ function height(x,z){
  return Math.max(3,Math.floor(h))
 }
 // ---- GRAND VISTA terrain: seeded gradient noise, continents, ridged mountains, rivers, lakes and islands.
-const smooth=(a,b,v)=>{v=(v-a)/(b-a);v=v<0?0:v>1?1:v;return v*v*(3-2*v)};
-const perm=new Uint8Array(512);
-{const p=new Uint8Array(256);for(let i=0;i<256;i++)p[i]=i;let s=(Math.imul(seed|0,2654435761)^0x9e3779b9)>>>0||1;for(let i=255;i>0;i--){s^=s<<13;s^=s>>>17;s^=s<<5;s>>>=0;const j=s%(i+1),t=p[i];p[i]=p[j];p[j]=t}for(let i=0;i<512;i++)perm[i]=p[i&255]}
-function grad(h,x,z){switch(h&7){case 0:return x+z;case 1:return z-x;case 2:return x-z;case 3:return-x-z;case 4:return x;case 5:return-x;case 6:return z;default:return-z}}
-function pn(x,z){const X=Math.floor(x),Z=Math.floor(z),xf=x-X,zf=z-Z,xi=X&255,zi=Z&255,u=xf*xf*xf*(xf*(xf*6-15)+10),v=zf*zf*zf*(zf*(zf*6-15)+10),a=perm[xi]+zi,b=perm[xi+1]+zi;
- const n00=grad(perm[a],xf,zf),n10=grad(perm[b],xf-1,zf),n01=grad(perm[a+1],xf,zf-1),n11=grad(perm[b+1],xf-1,zf-1),n0=n00+u*(n10-n00);return n0+v*(n01+u*(n11-n01)-n0)}
-function fbm(x,z,oct){let s=0,a=1,n=0;for(let o=0;o<oct;o++){s+=pn(x,z)*a;n+=a;a*=.5;x=x*2.03+17.1;z=z*2.03+9.7}return s/n}
+
+
 let gLand=0,gMount=0,gOpen=0; // gOpen: 0..1, how open (meadow-like) the scenic landform keeps the ground (v9: below 0 = lusher)
 // v9 wonders (see buildWonders): set by each height4 call once they are built. gWL water level of the column (SEA unless a stream or
 // a falls sheet stands higher), gSheet 1 on a falls sheet, gSurf a surface block override, gWF flags (1 trench floor, 2 reef hill,
@@ -4401,12 +4396,13 @@ function lodVisit(size,x0,z0,F){
 function lodWorkerSource(){
  const k=v=>JSON.stringify(v);
  return `'use strict';const SKYLAND=${SKYLAND},FLAT=${FLAT},W=${W},H=${H},SEA=${SEA},ORIGIN=${ORIGIN},GRAND=${GRAND},VEG=${VEG},SCENIC=${SCENIC},terrainVersion=${terrainVersion},seed=${k(seed)},LOD_N=${LOD_N},VOID=${VOID};
-const perm=new Uint8Array(${k(Array.from(perm))}),defsRGB=${k(defsRGB)},CANOPY=${k(CANOPY)},STONE=${k(STONE)},DIRT=${k(DIRT)},SAND=${k(SAND)},SNOW=${k(SNOW)},WATER_DEEP=${k(WATER_DEEP)};
-const smooth=${smooth},mix3=${mix3},clamp01=${clamp01},f01=${f01},VEGK=${k(VEGK)},E=${k(E)},FP=${k(FP)};let gLand=0,gMount=0,gOpen=0;const PKC=new Float64Array(8*8*5).fill(NaN);
+const {rand,noise,smooth,pn,fbm}=(${createTerrainNoise})({seed});
+const defsRGB=${k(defsRGB)},CANOPY=${k(CANOPY)},STONE=${k(STONE)},DIRT=${k(DIRT)},SAND=${k(SAND)},SNOW=${k(SNOW)},WATER_DEEP=${k(WATER_DEEP)};
+const mix3=${mix3},clamp01=${clamp01},f01=${f01},VEGK=${k(VEGK)},E=${k(E)},FP=${k(FP)};let gLand=0,gMount=0,gOpen=0;const PKC=new Float64Array(8*8*5).fill(NaN);
 const RUINS=${RUINS},ruins=${k(ruins)},ruinPlans=new Map();
 let WON=${WON},gWL=SEA,gSheet=0,gSurf=0,gWF=0,snI=-1,snT=0,snD=0,NT=null;const CHUNK=${CHUNK},WB=${WB},WBN=${WBN},WF=${k(WF)},WA=${k(WA)},WBK=${k(WBK)},FALLS_COL=${k(FALLS_COL)},ROCK_TOP=${k(ROCK_TOP)},rockLod=new Map();
 const lw={buf:new ArrayBuffer(1<<20),n:0};lw.i16=new Int16Array(lw.buf);lw.u8=new Uint8Array(lw.buf);
-${[skyDepth,rand,noise,height,grad,pn,fbm,rvf,peakBoost,height4,humidity,birchiness,surface4,treeKind,grassColor,leafColor,lgrow,lvert,tileMesh,
+${[skyDepth,height,rvf,peakBoost,height4,humidity,birchiness,surface4,treeKind,grassColor,leafColor,lgrow,lvert,tileMesh,
  fieldClump,fieldGlade,fieldTone,fieldTall,fieldBare,forestDensity,grassColor5,leafColor5,flowerPatches,palettePick,vegEnv,pickSpecies,treeRng,treeAge,
  wonderH,canyonH,seaFloorH,fallsH,segNear,chainQ,rockIn,vn3,lodFalls,lodRock,ruinWorld,ruinPlan,lodRuins].join('\n')}
 onmessage=e=>{const{id,step,x0,z0,measure}=e.data,start=measure?performance.now():0,it=tileMesh(step,x0,z0);let r;while(!(r=it.next()).done);const bytes=lw.u8.slice(0,lw.n*12);postMessage({id,bytes,r:r.value,ms:measure?performance.now()-start:0},[bytes.buffer])};`}
