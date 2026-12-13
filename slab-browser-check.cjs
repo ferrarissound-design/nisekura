@@ -6,8 +6,7 @@ const out=path.join(__dirname,'docs/screenshots');fs.mkdirSync(out,{recursive:tr
  const errors=[];
  async function open(file,name){const page=await browser.newPage({viewport:{width:852,height:393},deviceScaleFactor:1,isMobile:true,hasTouch:true});
   page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
-  const html=fs.readFileSync(file,'utf8').replaceAll('requestAnimationFrame(frame)','void 0');
-  await page.route('https://jocraft.test/**',r=>r.fulfill({status:200,contentType:'text/html',body:html}));await page.goto('https://jocraft.test/?quality=low');await page.waitForFunction(()=>window.Nisekura);
+  await require('./tests/assets.cjs').serveGame(page,file,'?quality=low');await page.waitForFunction(()=>window.Nisekura);
   await page.evaluate(()=>{paused=false;$('menu').classList.add('hidden');$('modePick').classList.add('hidden');lifeMode='off';life.length=0;timeOverride=.47;creative=true;gameMode='creative';flying=true;photoMode=false;
    window.sx=1184;window.sy=Math.floor(player.y)+2;window.sz=736;
    const l=[];for(let x=sx-2;x<sx+15;x++)for(let z=sz-2;z<sz+12;z++){l.push([x,sy-1,z,3]);for(let y=sy;y<sy+8;y++)l.push([x,y,z,0])}
