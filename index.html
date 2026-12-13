@@ -312,7 +312,9 @@ body.photo-mode #bossHUD,body:has(#menu:not(.hidden)) #bossHUD,body:has(#craft:n
 <p class="craft-empty">床・壁・屋根・ドアのある家にベッドを置こう。12マス以内の空きベッドに1人ずつ招けるよ。ベッドを壊すと退去します。</p>
 <button id="townCabin">小さな家を建てる（前方 5×6）</button>
 <div class="townJobs"><button id="townJob0">🌾 農家を招く</button><button id="townJob1">⚒ 鍛冶屋を招く</button><button id="townJob2">🧳 商人を招く</button></div></div>
-<div id="townNote" role="status"></div><div id="townList"></div></details><div id="railway" class="hidden"><div class="craft-head">🚃 鉄道・コースター</div><div class="craft-grid" id="railItems"></div><p class="craft-empty">レールを並べるとカーブや1段差の坂に。トロッコを選び、レールをタップ・右クリックで乗車。Sキーかブレーキ長押しで停車、ジャンプで降車。</p><button id="sampleTrack">🎢 空中に周回コースを作って乗る（10×16）</button></div><div id="interiors" class="hidden"><div class="craft-head">🏠 家具と建材</div><div id="furnishings" class="craft-grid"></div><details><summary>🎨 16色のブロック・色ガラス</summary><div id="swatches"></div></details></div><div id="circuits" class="hidden"><div class="craft-head">⚡ 仕掛け</div><p class="craft-empty">スイッチか感圧床から、信号線を上下左右・前後につないでドアやランプへ。感圧床は地面に埋めてね。</p><div class="craft-grid" id="deviceGrid"></div></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><div class="eyebrow">SPAWN EGGS</div><h2>生き物を置く</h2><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
+<div id="townNote" role="status"></div><div id="townList"></div></details><div id="railway" class="hidden"><div class="craft-head">🚃 鉄道・コースター</div><div class="craft-grid" id="railItems"></div><p class="craft-empty">レールを並べるとカーブや1段差の坂に。トロッコを選び、レールをタップ・右クリックで乗車。Sキーかブレーキ長押しで停車、ジャンプで降車。</p><button id="sampleTrack">🎢 空中に周回コースを作って乗る（10×16）</button></div><div id="interiors" class="hidden"><div class="craft-head">🏠 家具と建材</div><div id="furnishings" class="craft-grid"></div><details><summary>🎨 16色のブロック・色ガラス</summary><div id="swatches"></div></details></div><div id="circuits" class="hidden"><div class="craft-head">⚡ 仕掛け</div><p class="craft-empty">スイッチか感圧床から、信号線を上下左右・前後につないでドアやランプへ。感圧床は地面に埋めてね。</p><div class="craft-grid" id="deviceGrid"></div>
+<p class="craft-empty">ピストンは向いている方向に最大6個押します。粘着式は戻る時に1個引きます。水バケツで水を流し、空バケツで水源を回収できます。</p>
+<button id="secretDoor">🧱 配線済みの隠し扉を作る（幅5×高さ3）</button></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><div class="eyebrow">SPAWN EGGS</div><h2>生き物を置く</h2><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
 <script>
 'use strict';
 // The version shown on screen and in the performance report. check.cjs keeps it equal to the newest README section.
@@ -360,6 +362,133 @@ for(const [i,d] of [
  ['信号線','#95516a'],['信号線 ON','#ff5179'],
  ['ランプ','#866840'],['ランプ ON','#ffe58c'],['ジャンプ台','#75eb81']
 ].entries())defs[SWITCH+i]=d;
+// Piston bases: low two bits = DIR4, bit 2 = sticky, bit 3 = extended.
+const PISTON=200,STICKY=204,PISTON_HEAD=216,POUR=220,SCOOP=221;
+const isPiston=t=>t>=PISTON&&t<PISTON_HEAD,isHead=t=>t>=PISTON_HEAD&&t<POUR;
+const motors=new Set(),flowOwner=new Map();
+for(let t=PISTON;t<POUR;t++)defs[t]=isHead(t)?['ピストンヘッド','#e5ab62']:(t&4)?['粘着ピストン','#7ecf72']:['ピストン','#cd9152'];
+defs[POUR]=['水バケツ','#439ce1'];defs[SCOOP]=['空バケツ','#bdcfda'];
+const cellXYZ=i=>[i%W,Math.floor(i/(W*W)),Math.floor(i/W)%W];
+let motorRetry=0;
+function pistonMove(i,on){
+ const t=changes.get(i);if(!isPiston(t)||!!((t-PISTON)&8)===on)return;
+ const [x,y,z]=cellXYZ(i),[dx,dz]=DIR4[t&3],head=PISTON_HEAD+(t&3);
+ const pos=n=>[x+dx*n,y,z+dz*n],read=n=>get(...pos(n)),list=[];
+ const movable=n=>{
+  const [a,b,c]=pos(n),v=read(n);
+  return buildMaterials.includes(v)&&v!==38&&!plots.has(idx(a,b,c))&&
+   !isDoor(get(a,b+1,c))&&!isBed(get(a,b+1,c))&&!isRail(get(a,b+1,c))
+ };
+ if(on){
+  let n=1;
+  while(read(n)){if(n>6||!movable(n))return;n++}
+  if(!inside(...pos(n))||plots.has(idx(x+dx*n,y-1,z+dz*n)))return;
+  const [a,b,c]=pos(n);
+  if(Math.abs(player.x-a-.5)<.79&&Math.abs(player.z-c-.5)<.79&&player.y<b+1&&player.y+1.79>b){motorRetry=.18;return}
+  for(;n>1;n--)list.push([...pos(n),read(n-1)]);
+  list.push([...pos(1),head])
+ }else if(read(1)===head){
+  if((t&4)&&movable(2))list.push([...pos(1),read(2)],[...pos(2),0]);
+  else list.push([...pos(1),0])
+ }
+ list.push([x,y,z,PISTON+((t-PISTON)^8)]);
+ editMany(list);if(Math.hypot(player.x-x,player.y-y,player.z-z)<16)clickSound()
+}
+function breakMotor(h){
+ const {x,y,z,t}=h,[dx,dz]=DIR4[t&3],list=[[x,y,z,0]];
+ if(isHead(t)){
+  const v=get(x-dx,y,z-dz);
+  if(isPiston(v)&&v>=PISTON+8&&(v&3)===(t&3))list.push([x-dx,y,z-dz,0])
+ }else if(t>=PISTON+8&&get(x+dx,y,z+dz)===PISTON_HEAD+(t&3))list.push([x+dx,y,z+dz,0]);
+ editMany(list);clickSound()
+}
+function buildSecret(){
+ if(!creative||riding||cart)return;
+ const d=facing4(),[dx,dz]=DIR4[d],y=Math.floor(player.y),list=[];
+ const cell=(u,h,v)=>[Math.floor(player.x)+dx*v+dz*u,y+h,Math.floor(player.z)+dz*v-dx*u];
+ // Both pistons face right. The front and back walls conceal the retracted panels.
+ for(let v=2;v<=4;v++)for(let h=0;h<3;h++)for(let u=-2;u<=2;u++){
+  const p=cell(u,h,v);
+  if(!inside(...p)||p[1]<1||get(...p)||plots.has(idx(p[0],p[1]-1,p[2]))){toast('前方2〜4マスを幅5・高さ3で空けてね');return}
+  let t=8;
+  if(h<2){
+   if(u===0)t=0;
+   if(u===-2&&v===3)t=STICKY+((d+1)&3);
+   if(u===-2&&v===2)t=h?WIRE:SWITCH+1
+  }
+  if(t)list.push([...p,t])
+ }
+ editMany(list);play();circuitTick(0);toast('左のスイッチを切ると隠し扉が開くよ')
+}
+// flowOwner contains only player-created water. Natural water always forms a boundary.
+// A source owns itself. Rebuild the reachable cells after nearby terrain changes.
+const MAX_SPRINGS=24,FLOW_LIMIT=192;
+let waterDirty=false,waterDelay=0,reflowing=false,flowDir=new Map();
+function waterEdited(x,y,z,t){
+ if(reflowing||!flowOwner.size)return;
+ const i=idx(x,y,z);
+ if(flowOwner.has(i)){
+  if(t!==10){flowOwner.delete(i);flowDir.delete(i)}
+  waterDirty=true
+ }else if(!waterDirty){
+  waterDirty=flowOwner.has(i+W*W)||DIR4.some(([a,b])=>flowOwner.has(idx(x+a,y,z+b)))
+ }
+}
+function waterSources(){return [...flowOwner].filter(([i,owner])=>i===owner).map(([i])=>i)}
+function pourWater(x,y,z){
+ if(y<1||!inside(x,y,z)||get(x,y,z)!==0||plots.has(idx(x,y-1,z)))return '水は空いているマスに置いてね';
+ if(waterSources().length>=MAX_SPRINGS)return '水源は24個まで。空バケツで回収してね';
+ const i=idx(x,y,z);flowOwner.set(i,i);edit(x,y,z,10);waterDirty=true;waterDelay=.12;return '水源を置いたよ'
+}
+function collectWater(i){
+ const owner=flowOwner.get(i);
+ if(owner===undefined){showSlot(POUR);return '自然の水をくんだよ。水バケツに切り替えました'}
+ if(flowOwner.get(owner)!==owner||changes.get(owner)!==10){waterDirty=true;return '水が引くまで待ってね'}
+ flowOwner.delete(owner);edit(...cellXYZ(owner),0);waterDirty=true;waterDelay=0;
+ return '水源を回収したよ'
+}
+function waterTick(dt){
+ if(!waterDirty||(waterDelay-=dt)>0)return;
+ waterDirty=false;waterDelay=.16;
+ const next=new Map(),directions=new Map(),sources=waterSources(),delta=[];
+ for(const i of sources)next.set(i,i);
+ for(const source of sources){
+  const [sx,sy,sz]=cellXYZ(source),queue=[[sx,sy,sz,0,0]];
+  function spread(x,y,z,range,wave,dir){
+   if(y<1||!inside(x,y,z)||sy-y>48||queue.length>=FLOW_LIMIT)return false;
+   const key=idx(x,y,z);
+   if(next.has(key))return true;
+   const current=get(x,y,z);
+   if((current!==0&&!flowOwner.has(key))||plots.has(idx(x,y-1,z)))return false;
+   const depth=flowOwner.has(key)?0:wave+1;
+   if(depth>2){waterDirty=true;return true}
+   if(dir)directions.set(key,dir);
+   next.set(key,source);queue.push([x,y,z,range,depth]);return true
+  }
+  for(const [x,y,z,range,wave] of queue){
+   if(spread(x,y-1,z,range,wave))continue;
+   if(range<5)for(const dir of DIR4)spread(x+dir[0],y,z+dir[1],range+1,wave,dir)
+  }
+ }
+ for(const i of flowOwner.keys())if(!next.has(i)&&get(...cellXYZ(i))===10)delta.push([...cellXYZ(i),0]);
+ for(const i of next.keys())if(!flowOwner.has(i)||directions.get(i)!==flowDir.get(i))delta.push([...cellXYZ(i),10]);
+ flowDir=directions;flowOwner.clear();for(const [i,source] of next)flowOwner.set(i,source);
+ if(delta.length){reflowing=true;try{editMany(delta)}finally{reflowing=false}}
+}
+function bucketUse(dir,repeat){
+ const t=slots[selected];if(!creative||eggSp>=0||(t!==POUR&&t!==SCOOP))return false;
+ if(repeat)return true;
+ const h=ray(dir,8);
+ if(t===POUR)toast(h?pourWater(...h.prev):'床や壁を狙ってね');
+ else{
+  for(let r=.05;r<(h?.dist??8);r+=.08){
+   const x=Math.floor(player.x+dir[0]*r),y=Math.floor(player.y+1.62+dir[1]*r),z=Math.floor(player.z+dir[2]*r);
+   if(get(x,y,z)===10){toast(collectWater(idx(x,y,z)));return true}
+  }
+  toast('水を狙ってね')
+ }
+ return true
+}
 const sensorDelay=new Map();
 let signalDirty=true,lastFoot=-1,controlled=new Set(),retryDoor=0;
 function flipSwitch(h){
@@ -379,10 +508,11 @@ function circuitTick(dt){
   if((changes.get(foot)&~1)===SENSOR||(changes.get(lastFoot)&~1)===SENSOR)signalDirty=true;
   lastFoot=foot
  }
+ if(motorRetry>0&&(motorRetry-=dt)<=0)signalDirty=true;
  if(retryDoor>0&&(retryDoor-=dt)<=0)signalDirty=true;
  if(!signalDirty)return;
  signalDirty=false;
- if(!devices.size&&!controlled.size)return;
+ if(!devices.size&&!controlled.size&&!motors.size)return;
  const powered=new Set(),doors=new Set(),queue=[],batch=[];
  const xyz=i=>[i%W,Math.floor(i/(W*W)),Math.floor(i/W)%W];
  for(const i of devices){
@@ -398,7 +528,7 @@ function circuitTick(dt){
    if(isDoor(t))doors.add(j-((t-B_DOOR)&1)*W*W);
    if(powered.has(j))continue;
    if((t&~1)===WIRE){powered.add(j);queue.push(j)}
-   if((t&~1)===LAMP)powered.add(j)
+   if((t&~1)===LAMP||isPiston(t))powered.add(j)
   }
  }
  for(const i of devices){
@@ -408,6 +538,7 @@ function circuitTick(dt){
   if(next!==t)batch.push([...xyz(i),next])
  }
  if(batch.length)editMany(batch);
+ for(const i of motors)pistonMove(i,powered.has(i));
  // Treat a mirrored double door as one output.
  for(const i of doors){
   const t=changes.get(i);if(!isDoor(t))continue;
@@ -658,7 +789,7 @@ const meals=[
  ['pie','かぼちゃパイ',{pumpkin:1,milk:1,egg:1},10],['grill','焼き魚',{catchFish:1},5]
 ];
 const WAND=198;defs[WAND]=["範囲指定","#64e1da"];
-const slots=[1,2,3,4,6,7,8,9,5,12,13,14,15,16,26,27,28,29,36,37,38,51,41,49,45,...SLAB_MATS.map((_,i)=>B_SLAB+i*3),TORCH,SWITCH,SENSOR,WIRE,LAMP,SPRING,...decor,...Array.from({length:32},(_,i)=>PAINT+i),RAIL,BOOST,CART,...farmTools,WAND];let seed=73219,inventory={1:16,2:16,3:0,4:0,6:0,7:0,8:0,9:0},creative=false,selected=0,paused=true,yaw=.95,pitch=-.12,vy=0,ground=false,hit=null,time=0,dirty=false,lastSave=0;
+const slots=[1,2,3,4,6,7,8,9,5,12,13,14,15,16,26,27,28,29,36,37,38,51,41,49,45,...SLAB_MATS.map((_,i)=>B_SLAB+i*3),TORCH,SWITCH,SENSOR,WIRE,LAMP,SPRING,...decor,...Array.from({length:32},(_,i)=>PAINT+i),RAIL,BOOST,CART,...farmTools,WAND,PISTON,STICKY,POUR,SCOOP];let seed=73219,inventory={1:16,2:16,3:0,4:0,6:0,7:0,8:0,9:0},creative=false,selected=0,paused=true,yaw=.95,pitch=-.12,vy=0,ground=false,hit=null,time=0,dirty=false,lastSave=0;
 try{const q=new URLSearchParams(location.search).get('seed');if(q!==null&&Number.isFinite(+q))seed=+q}catch(e){}
 const BENCH=(()=>{try{return new URLSearchParams(location.search).has('bench')}catch(e){return false}})();
 let perfEnabled=BENCH;try{perfEnabled=perfEnabled||new URLSearchParams(location.search).has('perf')}catch(e){}
@@ -691,6 +822,15 @@ function validateSave(d){
   if(d.settings.hotbar!==undefined&&(!Number.isInteger(d.settings.hotbar)||d.settings.hotbar<0||d.settings.hotbar>=slots.length))bad();}
  // Survival (Phase 1). All optional: saves without them keep the original rules (creative or 素材集め = peaceful).
  if(d.gameMode!==undefined&&!['creative','survival','peaceful'].includes(d.gameMode))bad();
+ if(d.waterFlow!==undefined){
+  if(!Array.isArray(d.waterFlow)||d.waterFlow.length>MAX_SPRINGS*FLOW_LIMIT)bad();
+  const water=new Set(d.changes.filter(e=>e[1]===10).map(e=>e[0]));
+  let count=0;
+  for(const pair of d.waterFlow){
+   if(!Array.isArray(pair)||pair.length!==2||!water.delete(pair[0])||!Number.isInteger(pair[1]))bad();
+   if(pair[0]===pair[1]&&++count>MAX_SPRINGS)bad()
+  }
+ }
  if(d.plots!==undefined){
   if(!Array.isArray(d.plots)||d.plots.length>MAX_PLOTS)bad();
   const used=new Set();
@@ -1085,6 +1225,8 @@ function townUI(message=''){
  }
 }
 function set(x,y,z,t){if(!inside(x,y,z))return;worldStamp++;const i=idx(x,y,z),key=chunkKey(x,z);const before=changes.get(i);
+ if(isPiston(t))motors.add(i);else if(isPiston(before))motors.delete(i);
+ if(isPiston(before)||motors.size)signalDirty=true;
  if(t>=BED&&t<PILLOW)townBeds.add(i);
  else if(before>=BED&&before<PILLOW){townBeds.delete(i);residents.delete(i)}
  if(isDevice(before)||isDevice(t)||isDoor(before)||isDoor(t)){
@@ -2115,6 +2257,10 @@ if(saved?.version===1&&Array.isArray(saved.changes)){
   const x=i%oldW,z=Math.floor(i/oldW)%oldW,y=Math.floor(i/(oldW*oldW));if(inside(x,y,z))set(x,y,z,t)
  }
 }
+if(saved?.waterFlow){
+ for(const [i,owner] of saved.waterFlow)if(changes.get(i)===10)flowOwner.set(i,owner);
+ waterDirty=true
+}
 if(Array.isArray(saved?.restSpot)&&saved.restSpot.length===3&&saved.restSpot.every(Number.isInteger)&&inside(...saved.restSpot))restSpot=saved.restSpot;
 if(Array.isArray(saved?.signalDoors))for(const i of saved.signalDoors){
  const t=changes.get(i);if(isDoor(t)&&!((t-B_DOOR)&1))controlled.add(i)
@@ -2397,7 +2543,16 @@ else if(mat<30.5&&uv.x>1.5&&mat<30.05){
  }else if(id<3.5){if(r<4.||abs(r-5.5)<.6)c=col;}
  else if(id<5.5){if(min(a.x,a.y)<1.||r<3.)c=col;}
  else if(id<7.5){if(r<6.&&min(a.x,a.y)>1.)c=col*(1.1-.05*r);}
- else if(a.x<6.&&abs(mod(p.y+a.x+12.,5.)-2.)<1.1)c=col;
+ else if(id<8.5){if(a.x<6.&&abs(mod(p.y+a.x+12.,5.)-2.)<1.1)c=col;}
+ else if(id<9.5||id>11.5){
+  if(r<6.)c=col*(.8+.2*mod(q.x,2.));
+  if(r<3.)c=vec3(.88,.87,.65);
+  if(min(a.x,a.y)>5.&&r<7.)c=vec3(.64,.69,.72);
+ }else{
+  if(a.y>5.)c=vec3(.39,.44,.47);
+  else if(a.x>4.||abs(a.y-3.)<1.)c=col*.65;
+  if(r<2.)c=id>10.5?vec3(.4,1.,.65):col;
+ }
 }
 else if(mat<30.5){c=col;if(mat>30.05){float r=length(uv-.5)*2.;alpha=1.-smoothstep(0.,1.,r);alpha*=alpha*.8;if(alpha<.02)discard;}} // flat, unlit overlay colour (survival health bars); 30.25 = soft round glow (firefly halos)
 else if(mat>30.5){float v=floor(fract(mat)/${AQV}+.5);
@@ -3354,7 +3509,10 @@ function rebuild(cx,cz){if(cx<0||cz<0||cx>=CHUNKS||cz>=CHUNKS||!renderReady)retu
     else if(t===5)c=lcol;else if(t===14||t===15||t===16){mat=5;c=t===14?lc14:t===15?lc15:lc16}else if(t===12)mat=19;
     // v10 ores draw as stone and chests as planks; the variant rides in whole steps of 2 on the face u (the shader reads it back).
     let uvo=0;if(t>=30&&t<=35){if(t<=33){mat=3;c=defsRGB[3];uvo=2*(t-29)}else{mat=7;c=CHEST_RGB;uvo=t===34?2:4}}
-    if(t>=PAINT)mat=isGlass(t)?9:19;else if(isDevice(t)){mat=30;uvo=2+2*(t-SWITCH)}else if(t>=36){mat=t===38||t===40?26:3;c=defsRGB[t]}
+    if(isPiston(t)||isHead(t)){
+     const front=fi===[5,1,4,0][t&3],variant=isHead(t)?12:front?9:t>=PISTON+8?11:10;
+     mat=30;uvo=2+2*variant
+    }else if(t>=PAINT)mat=isGlass(t)?9:19;else if(isDevice(t)){mat=30;uvo=2+2*(t-SWITCH)}else if(t>=36){mat=t===38||t===40?26:3;c=defsRGB[t]}
     // Faces whose open neighbour lies under a roof (canopy, overhang) lose direct sunlight in the shader.
     const shaded=roofs[(z+1)*PW+x+1+F.dcol]>y+F.dy,pa=p+F.off;let cb=0;
     // Cave light: how much rock lies above the open cell in front of this face (spread one column sideways), plus baked crystal glow.
@@ -3365,11 +3523,11 @@ function rebuild(cx,cz){if(cx<0||cz<0||cx>=CHUNKS||cz>=CHUNKS||!renderReady)retu
     const code=mat+32*fi+(shaded?256:0)+(!water&&nt===10?512:0)+cb;
     for(let q=0;q<4;q++){const ao=F.ao[q],a1=occ(pad[pa+ao[0]]),a2=occ(pad[pa+ao[1]]),a3=occ(pad[pa+ao[2]]);sh[q]=1-(a1&&a2?3:a1+a2+a3)*.13}
     const flip=sh[0]+sh[2]<sh[1]+sh[3],w=water||isGlass(t)?waterW:opaqueW,drop=water&&!pad[p+PA]?.12:0;grow(w,36);
-    if(water&&fi===2&&y===SEA){if(!wfReady){waterFields(cx,cz,nb);wfReady=true}
+    if(water&&fi===2&&y===SEA&&!flowOwner.has(idx(wx,y,wz))){if(!wfReady){waterFields(cx,cz,nb);wfReady=true}
      for(let k=0;k<4;k++){const v=F.v[k],c=(z+v[2])*WC+x+v[0];vert(w,wx+v[0],y+1-drop,wz+v[2],wf.dep[c]/30,wf.shore[c],wf.sand[c],wf.fx[c],wf.fz[c],code+wf.ex[c]*.45)}}
     else if(water){let d=1,q=p-PA;while(pad[q]===10&&d<30){d++;q-=PA}
      // v9 streams above the sea: the surface drifts toward the falls
-     const pf=WON&&fi===2&&y>SEA?(wfl[0]=wfl[1]=0,wonderFlow(wx,wz,wfl),wfl):ZERO2;
+     const pf=fi===2&&flowDir.get(idx(wx,y,wz))||(WON&&fi===2&&y>SEA?(wfl[0]=wfl[1]=0,wonderFlow(wx,wz,wfl),wfl):ZERO2);
      for(let k=0;k<4;k++){const v=F.v[k],ao=F.ao[k],shore=fi===2&&(occ(pad[p+ao[0]])||occ(pad[p+ao[1]])||occ(pad[p+ao[2]]))?1:0,clip=isSlab(nt)&&!F.n[1],yy=clip?(slabState(nt)===0?.5+v[1]*(.5-drop):v[1]*.5):v[1]-(v[1]===1?drop:0);vert(w,wx+v[0],y+yy,wz+v[2],d/30,shore,pad[q]===6?1:0,pf[0],pf[1],code)}}
     else for(let q=0;q<4;q++){const kk=flip?(q+1)&3:q,v=F.v[kk],s=sh[kk],clip=isSlab(nt)&&!F.n[1],yy=clip?(slabState(nt)===0?.5+v[1]*.5:v[1]*.5):v[1];vert(w,wx+v[0],y+yy,wz+v[2],c[0]*s,c[1]*s,c[2]*s,F.uv[kk][0]+uvo,clip?yy:F.uv[kk][1],code)}}
    if(!FLAT&&t===1&&!pad[p+PA]){const ps=roofs[(z+1)*PW+x+1]>y+1;
@@ -3565,6 +3723,9 @@ canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;chunks.cle
 streamChunks(true);
 const originalChunks=new Map();
 function compactEdit(x,y,z,t){
+ waterEdited(x,y,z,t);
+ // Keep managed water explicit even in excavated cells that were originally underwater.
+ if(t===10&&flowOwner.has(idx(x,y,z)))return;
  if(plots.size){if(t!==1&&t!==2)plots.delete(idx(x,y,z));if(t)plots.delete(idx(x,y-1,z))}
  if(!inside(x,y,z))return;const key=chunkKey(x,z);let data=originalChunks.get(key);if(!data){data=generateChunk(x>>4,z>>4);if(originalChunks.size>=4)originalChunks.delete(originalChunks.keys().next().value);originalChunks.set(key,data)}
  if(data[localIdx(x,y,z)]===t){const i=idx(x,y,z);changes.delete(i);const list=changeIndex.get(key);if(list){const at=list.indexOf(i);if(at>=0)list.splice(at,1);if(!list.length)changeIndex.delete(key)}}}
@@ -3628,6 +3789,7 @@ function mine(){if(holdingWand()){if(!paused&&firstCorner){firstCorner=null;toas
 const FOUND_BIT={coal:1,iron:2,gold:4,diamond:8,coin:16,crystal:32,dragonEgg:64,chest:128};
 const FIRST_FIND={coal:['⚫ はじめての石炭！','クラフトで たいまつ がつくれるよ（石炭1＋木材1で4本）'],iron:['🎉 はじめての鉄！','クラフトで 鉄のツルハシ・鉄の剣・鉄の防具 がつくれるよ'],gold:['🌟 はじめての金！','めずらしい金属。宝物として集めよう'],diamond:['💎 ダイヤモンド発見！！','とても貴重。ダイヤの剣やツルハシの材料だよ']};
 function breakBlock(h){const t=h.t;if(doorBlocked(h))return;dig=null;
+ if(isPiston(t)||isHead(t)){breakMotor(h);return}
  if(PART[t]){breakPart(h);return}
  if(ORE_DROP[t]){const k=ORE_DROP[t],n=t===ORE_COAL&&Math.random()<.35?2:1;items[k]+=n;burst(h.x+.5,h.y+.5,h.z+.5,defs[t][1]);edit(h.x,h.y,h.z,0);dirty=true;
   if(!(items.found&FOUND_BIT[k])){items.found|=FOUND_BIT[k];announce(FIRST_FIND[k][0],FIRST_FIND[k][1],k==='diamond'||k==='gold'?'rare':'first')}else{toast(`${MAT_ICON[k]} ${MAT_NAME[k]} +${n}（${items[k]}個）`);sfx('ore')}
@@ -3645,6 +3807,8 @@ function digTick(dt){if(!dig)return;if(!(mineHeld||mouseMine)||paused){dig.idle+
 function targetLabel(h){if(holdingWand())return (buildMode==='paste'?'貼り付け':firstCorner?'終点':'範囲指定')+'　'+buildOutline(h).size.join(' × ');const t=h.t;let s=defs[t][0];
  const p=plots.get(idx(h.x,h.y,h.z));
  if(p)return produce[p.kind][1]+(p.age>=30?' 🌾 種を持って収穫':(' '+Math.floor(p.age*100/30)+'%'+(p.wet?' 💧':'')));
+ if(creative&&(slots[selected]===PISTON||slots[selected]===STICKY))return defs[slots[selected]][0]+'　押す方向：'+['南','東','北','西'][facing4()];
+ if(isPiston(t))s+='（'+['南','東','北','西'][t&3]+'向き）';
  if(creative&&isRail(t))s+='（トロッコを選んで乗車）';
  if(isBed(t))s+='（タップ・置くで朝まで眠る）';
  if((t&~1)===SWITCH)s+='（タップ・置くで切替）';
@@ -3656,7 +3820,7 @@ function targetLabel(h){if(holdingWand())return (buildMode==='paste'?'貼り付�
  if(t===39&&gameMode==='survival'){const k=sealedDoor(h.x,h.y,h.z);if(k)s+=k==='gate'?' 🔒踏み石で開く':' 🔒宝箱で開く'}
  if(dig&&dig.x===h.x&&dig.y===h.y&&dig.z===h.z){const k=Math.min(5,Math.floor(dig.p*5));s+=' '+'▰'.repeat(k)+'▱'.repeat(5-k)}
  return s}
-function place(rep){if(cart||paused||photoMode||riding)return;swing=1;if(eggSp>=0){placeEgg();return}if(holdingWand()){if(rep!==true)markBuild(ray());return}if(farmUse(viewDir(),rep===true))return;hit=ray();
+function place(rep){if(cart||paused||photoMode||riding)return;swing=1;if(eggSp>=0){placeEgg();return}if(holdingWand()){if(rep!==true)markBuild(ray());return}if(bucketUse(viewDir(),rep===true)||farmUse(viewDir(),rep===true))return;hit=ray();
  const local=townAim(viewDir(),hit);if(local){if(rep!==true)talkTo(local);return}
  if(!hit)return;
  if(slots[selected]===CART){
@@ -3670,6 +3834,13 @@ function place(rep){if(cart||paused||photoMode||riding)return;swing=1;if(eggSp>=
  if(isDoor(hit.t)){if(rep!==true)toggleDoor(hit.x,hit.y,hit.z);return}
  const[x,y,z]=hit.prev,t=slots[selected];if(isSlab(t)){placeSlab(t,hit);return}if(isTorch(t)){placeTorch(hit);return}if(!inside(x,y,z)||y===0||get(x,y,z)&&get(x,y,z)!==10)return;if(PART[t]){placePart(t,x,y,z,aimUp(hit));return}
  if(!creative&&!(inventory[t]>0)){toast('素材が足りないよ。掘るか、クラフトしよう');return}
+ if(isPiston(t)){
+  if(!creative)return;
+  const d=facing4(),[dx,dz]=DIR4[d];
+  if(!inside(x+dx,y,z+dz)||get(x,y,z)===10){toast('水のない場所で前方を空けてね');return}
+  if(Math.abs(player.x-x-.5)<.79&&Math.abs(player.z-z-.5)<.79&&player.y<y+1&&player.y+1.79>y)return;
+  edit(x,y,z,t+d);clickSound();toast('押す方向：'+['南','東','北','西'][d]);return
+ }
  const old=get(x,y,z);set(x,y,z,t);if(collides(player)){set(x,y,z,old);compactEdit(x,y,z,old);toast('自分のいる場所には置けない');return}if(!creative)inventory[t]--;edit(x,y,z,t);clickSound();refresh()}
 // ---- v19 building parts: placing, opening doors, breaking, walking up stairs and the placement preview.
 // Several cells change together (a door is two cells), then each touched chunk is rebuilt once.
@@ -3792,7 +3963,7 @@ function partPreview(){const t=slots[selected];if(!hit||!PART[t]||eggSp>=0||isBe
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],restSpot,plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
@@ -3855,7 +4026,7 @@ canvas.addEventListener('pointerup',e=>{const tap=e.pointerId===tapId&&!paused&&
  if(cart)return;
  if(tap&&eggSp>=0)placeEgg(screenDir(e.clientX,e.clientY));
  // v19: a quick tap on a door opens or closes it (破壊は「壊す」だけ)
- else if(tap&&!riding&&!dead){const dir=screenDir(e.clientX,e.clientY);if(holdingWand()){markBuild(ray(dir));return}if(farmUse(dir,false))return;const local=residents.size&&townAim(dir,ray(dir));if(local){talkTo(local);return}const h=tapDoor(dir);if(h){swing=1;if(isRail(h.t))boardCart(h.x,h.y,h.z);else if(isBed(h.t))rest(h);else if((h.t&~1)===SWITCH)flipSwitch(h);else toggleDoor(h.x,h.y,h.z)}}
+ else if(tap&&!riding&&!dead){const dir=screenDir(e.clientX,e.clientY);if(holdingWand()){markBuild(ray(dir));return}if(bucketUse(dir,false)||farmUse(dir,false))return;const local=residents.size&&townAim(dir,ray(dir));if(local){talkTo(local);return}const h=tapDoor(dir);if(h){swing=1;if(isRail(h.t))boardCart(h.x,h.y,h.z);else if(isBed(h.t))rest(h);else if((h.t&~1)===SWITCH)flipSwitch(h);else toggleDoor(h.x,h.y,h.z)}}
  tapId=null});
 canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>lookId=null);document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{if(e.target?.tagName==='INPUT'||e.target?.tagName==='SELECT')return;if(e.code==='KeyP'&&!e.repeat&&!paused){e.preventDefault();setPhotoMode(!photoMode);return}if(photoMode){if(e.code==='Escape'){e.preventDefault();setPhotoMode(false)}return}if(dead)return;if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){selected=v[n];eggSp=-1;refresh()}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>keys[e.code]=false;// Transient browser focus changes must NEVER open the title/menu.
 // Suspend simulation on actual backgrounding, then resume the same play state.
@@ -4720,6 +4891,7 @@ function copyArea(area){
  const cells=[];
  for(const [x,y,z,t] of areaCells(area)){
   if(!t)continue;
+  if(isHead(t)||isPiston(t)&&t>=PISTON+8||flowOwner.has(idx(x,y,z)))return '水を回収し、ピストンを縮めてからコピーしてね';
   if(t===B_CHEST||t===B_CHEST_OPEN||t===11)return '宝箱や岩盤はコピーできません';
   const pair=pairedCell(x,y,z,t);
   if(pair&&(!inArea(area,...pair)||get(...pair)!==pair[3]))return 'ドアやベッドは両方のマスを選んでね';
@@ -4736,6 +4908,7 @@ function applyBulk(list){
  for(const [x,y,z,t,old] of list){
   const key=idx(x,y,z);
   if(y<1||!inside(x,y,z)||get(x,y,z)!==old)return '対象が変わったため中止しました';
+  if(isHead(old)||isPiston(old)&&old>=PISTON+8||flowOwner.has(key))return '水を回収し、ピストンを縮めてから編集してね';
   if(old===11||old===B_CHEST||old===B_CHEST_OPEN||plots.has(key)||plots.has(idx(x,y-1,z))||residents.has(key)||restSpot&&idx(...restSpot)===key)return '畑・住民のベッド・復活地点・宝箱・岩盤は保護されています';
   if(t&&t!==10&&!isTorch(t)&&!isRail(t)&&Math.abs(x+.5-player.x)<.79&&Math.abs(z+.5-player.z)<.79&&y+1>player.y+.001&&y<player.y+1.79)return '自分の位置と重なります。少し離れてね';
   after.set(key,t)
@@ -4840,6 +5013,7 @@ $('flatSwitch').onclick=()=>{
  if(!save()){toast('保存できなかったので切り替えを中止しました');return}
  rememberPlaying(false);location.href=location.pathname+(FLAT?'':'?flat=1')
 };
+$('secretDoor').onclick=buildSecret;
 let devicesBuilt=false;
 $('townCabin').onclick=()=>townUI(townCabin());
 townJobs.forEach((j,i)=>{$('townJob'+i).onclick=()=>townUI(inviteResident(i))});
@@ -4866,7 +5040,7 @@ function craftUI(){
    $('swatches').appendChild(title);$('swatches').appendChild(row);
    colors.forEach((pair,i)=>option(row,base+i,pair.split(':')[0]))
   }
-  for(const t of [SWITCH,SENSOR,WIRE,LAMP,SPRING]){
+  for(const t of [SWITCH,SENSOR,WIRE,LAMP,SPRING,PISTON,STICKY,POUR,SCOOP]){
    const b=document.createElement('button');
    b.textContent=defs[t][0].replace(' OFF','');b.style.borderColor=defs[t][1];
    b.onclick=()=>{showSlot(t);play()};
@@ -5438,6 +5612,13 @@ const transform=p=>{let x=p[0],y=p[1],z=p[2];const angle=-.40-kick*.65,xx=x*Math
 cuboid(a,-.08,-.48,-.02,.16,.35,.20,'#b6835d',0,transform);cuboid(a,-.095,-.60,-.025,.19,.20,.22,'#467e83',0,transform);
 if(eggSp>=0){const m=LIFE_SPECIES[eggSp].main;cuboid(a,-.11,-.16,-.04,.22,.07,.2,'#efe6d0',0,transform);cuboid(a,-.13,-.09,-.06,.26,.2,.24,'#f4ecd8',0,transform);cuboid(a,-.1,.11,-.04,.2,.09,.2,'#f4ecd8',0,transform);cuboid(a,-.065,.2,-.02,.13,.05,.14,'#efe6d0',0,transform);
  for(const [x,y,z] of [[-.137,-.04,.03],[.117,.0,-.02],[-.03,.05,-.065],[-.06,-.07,.181]])cuboid(a,x,y,z,.02,.06,.06,m,0,transform)}
+else if(creative&&(slots[selected]===POUR||slots[selected]===SCOOP)){
+ cuboid(a,-.14,-.2,0,.28,.28,.24,'#687d91',3,transform);
+ cuboid(a,-.16,.07,-.02,.32,.04,.28,'#c1d2dc',0,transform);
+ cuboid(a,-.128,.11,.01,.256,.012,.22,slots[selected]===POUR?'#4aaaff':'#324556',0,transform);
+ for(const k of [-1,1])cuboid(a,k*.14-.013,.09,.08,.026,.17,.03,'#8193a1',0,transform);
+ cuboid(a,-.15,.26,.08,.30,.032,.03,'#936235',0,transform)
+}
 else if(holdingWand()){
  cuboid(a,-.038,-.29,.02,.076,.62,.076,'#765333',4,transform);
  cuboid(a,-.075,.245,-.016,.15,.048,.15,'#ffd97b',19,transform);
@@ -5494,6 +5675,7 @@ function moveAxis(axis,d){
 }
 function update(dt){
  if(photoMode)return;
+ waterTick(dt);
  if(cart){cartTick(dt);return}
  if(riding){rideStep(dt);return}
  circuitTick(dt);
@@ -5501,7 +5683,9 @@ function update(dt){
  const n=Math.max(1,Math.hypot(right,forward));right/=n;forward/=n;
  const water=get(Math.floor(player.x),Math.floor(player.y+1),Math.floor(player.z))===10;
  const speed=flying?(keys.ShiftLeft?16:10):water?2.8:keys.ShiftLeft?6.2:4.3;
- const dx=(Math.cos(yaw)*right+Math.sin(yaw)*forward)*speed*dt,dz=(-Math.sin(yaw)*right+Math.cos(yaw)*forward)*speed*dt;
+ const current=!flying&&flowDir.size&&flowDir.get(idx(Math.floor(player.x),Math.floor(player.y+.1),Math.floor(player.z)));
+ const dx=((Math.cos(yaw)*right+Math.sin(yaw)*forward)*speed+(current?current[0]*1.65:0))*dt;
+ const dz=((-Math.sin(yaw)*right+Math.cos(yaw)*forward)*speed+(current?current[1]*1.65:0))*dt;
  if(kbx||kbz){moveAxis('x',kbx*dt);moveAxis('z',kbz*dt);const k=Math.max(0,1-dt*7);kbx*=k;kbz*=k;if(Math.abs(kbx)+Math.abs(kbz)<.08)kbx=kbz=0}
  for(const [axis,d]of [['x',dx],['z',dz]])if(!moveAxis(axis,d)&&!flying&&ground&&!stepUp(axis,d)&&Math.hypot(joy.x,joy.y)>.2){const test={...player,[axis]:player[axis]+d,y:player.y+1.05};if(!collides(test)){vy=7;ground=false}}
  if(!flying&&ground&&vy<=0&&!water)stepDown();
