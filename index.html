@@ -24,6 +24,10 @@
 <button id="wheelBuild">🎡 観覧車　13 × 5</button>
 <button id="carouselBuild">🎠 メリーゴーランド　9 × 9</button>
 <button id="bounceBuild">トランポリン　3 × 3</button>
+<b>水遊び</b>
+<button id="slideBuild">スライダー付きプール　11 × 21</button>
+<button id="jetBuild">噴水　7 × 7</button>
+<button id="tubeLaunch">海・池で浮き輪に乗る</button>
 <div id="parkMsg" role="status"></div>
 14マス以内の遊具に乗れます。ジャンプで降車。マットは飛行を切って乗ると弾みます。
 <div id="parkList"></div></details><details id="huntPanel"><summary id="huntTitle">🗺 宝探し</summary>
@@ -104,6 +108,7 @@
 <script src="src/input.js"></script>
 <script src="src/effects.js"></script>
 <script src="src/chunks.js"></script>
+<script src="src/waterpark.js"></script>
 <script>
 'use strict';
 // The version shown on screen and in the performance report. check.cjs keeps it equal to the newest README section.
@@ -566,8 +571,9 @@ function leaveCart(message){
  if(!cart)return;
  if(cart.park){
   if(!collides(cart.home))Object.assign(player,cart.home);
-  yaw=cart.yaw;pitch=cart.pitch;document.body.classList.remove('park-ride')
+  yaw=cart.yaw;pitch=cart.pitch
  }
+ if(cart.park||cart.kind==='tube')document.body.classList.remove('park-ride');
  if(cart.loan)lifeRemove(cart.horse,false);
  else if(cart.horse){
   const h=cart.horse;h.hx=h.x;h.hz=h.z;h.want=h.yaw;h.speed=0;h.timer=2;h.mode='idle';
@@ -581,6 +587,7 @@ function leaveCart(message){
  document.body.classList.remove('on-track');flying=cart.park?cart.flying:creative;cart=null;vy=0;refresh();if(message)toast(message)
 }
 function cartTick(dt){
+ if(cart.kind==='tube')return tubeTick(dt);
  if(cart.park)return parkTick(dt);
  if(cart.kind)return travelTick(dt);
  const brake=keys.KeyS||descendHeld||joy.y>.3,fast=get(cart.s.x,cart.s.y,cart.s.z)===BOOST;
@@ -604,6 +611,7 @@ function cartTick(dt){
  $('fly').textContent=Math.round(cart.speed*3.6)+' km/h'
 }
 function cartCamera(){
+ if(cart.kind==='tube')return travelCamera();
  if(cart.park){
   const p=cart.park,b=p.dir*Math.PI/2+parkAngle(p)+cart.offset,r=p.type===1?.32:0;
   return {x:player.x+r*Math.sin(b),y:player.y+(p.type===1?1.62:1.14),z:player.z+r*Math.cos(b),yaw,pitch}
@@ -1990,8 +1998,8 @@ $('huntToggle').onclick=()=>{hunt.guide=!hunt.guide;dirty=true;huntUI()};
 $('huntCancel').onclick=cancelHunt;
 // Rides use local coordinates: u across the entrance, v away from it.
 const park=saved?.park||[];
-const parkNames=['観覧車','メリーゴーランド','トランポリン'];
-const parkSizes=[[6,2,12,12],[4,4,6,9],[1,1,11,4]];
+const parkNames=['観覧車','メリーゴーランド','トランポリン','プール','噴水'];
+const parkSizes=[[6,2,12,12],[4,4,6,9],[1,1,11,4],[5,10,10,13],[3,3,6,7]];
 const parkDistance=p=>Math.hypot(p.x+.5-player.x,p.y-player.y,p.z+.5-player.z);
 function parkExtent(p){
  const [a,b]=parkSizes[p.type];return p.dir%2?[b,a]:[a,b]
@@ -2017,8 +2025,8 @@ function parkBuild(type){
   return Math.abs(q.x-p.x)<=rx+sx&&Math.abs(q.z-p.z)<=rz+sz&&p.y<q.y+parkSizes[q.type][2]&&q.y<p.y+h
  }))return parkUI('ほかの遊具と重なるよ。向きか場所を変えてね');
  if(!parkClear(p))return parkUI('正面'+d+'マス先を中心に、幅'+(a*2+1)+'×奥行'+(b*2+1)+'、高さ'+h+'の平らな空き地が必要です。地面に降りてね');
- park.push(p);yaw=dir*Math.PI/2;pitch=[.29,.09,-.34][type];dirty=true;queueSave();refresh();play();clickSound();
- toast(type===2?'飛行を切ってマットに乗ろう！':'「遊園地」から乗れるよ')
+ park.push(p);yaw=dir*Math.PI/2;pitch=[.29,.09,-.34,-.06,.04][type];dirty=true;queueSave();refresh();play();clickSound();
+ toast(type===4?'「遊園地」で水を止めたり出したりできるよ':type===2?'飛行を切ってマットに乗ろう！':'「遊園地」から乗れるよ')
 }
 function parkRemove(p){
  const i=park.indexOf(p);
@@ -2036,11 +2044,84 @@ function parkUI(msg=''){
   const ride=document.createElement('button'),remove=document.createElement('button');
   ride.textContent=parkNames[p.type]+' '+Math.round(parkDistance(p))+'m'+(p.type===2?'':near?'・乗る':'');
   ride.disabled=!near||p.type===2;ride.onclick=()=>boardPark(p);
+  if(p.type===3){
+   ride.textContent='プール・滑る（'+Math.round(parkDistance(p))+'m）';
+   ride.onclick=()=>startTube(p,true);
+   const ring=document.createElement('button');
+   ring.textContent='浮き輪';ring.disabled=!near;ring.onclick=()=>startTube(p);
+   row.className='poolRow';row.appendChild(ring)
+  }
+  if(p.type===4){
+   ride.textContent='噴水 '+Math.round(parkDistance(p))+'m・'+(p.off?'水を出す':'止める');
+   ride.onclick=()=>{
+    if(!creative||!park.includes(p)||parkDistance(p)>14)return;
+    p.off=!p.off;dirty=true;queueSave();parkUI()
+   }
+  }
   remove.textContent='片付け';remove.disabled=!near;remove.onclick=()=>parkRemove(p);
   row.appendChild(ride);row.appendChild(remove);list.appendChild(row)
  }
 }
-['wheelBuild','carouselBuild','bounceBuild'].forEach((id,i)=>$(id).onclick=()=>parkBuild(i));
+['wheelBuild','carouselBuild','bounceBuild','slideBuild','jetBuild'].forEach((id,i)=>$(id).onclick=()=>parkBuild(i));
+$('tubeLaunch').onclick=()=>startTube();
+function startTube(p=null,slide=false){
+ if(!creative||cart||riding||dead||photoMode||starActive||storageBlocked)return;
+ if(p&&(!park.includes(p)||p.type!==3||parkDistance(p)>14))return;
+ if(p&&!parkClear(p))return parkUI('プールと滑り台の周囲を空けてね');
+ pkX=1e9;
+ const spot=p?parkPoint(p,0,slide?6.68:.68,slide?9:-5.5):launchSpot();
+ if(!spot)return parkUI('海や池の広い水面に近づいて見下ろしてね');
+ stopRace();
+ cart={kind:'tube',park:p,home:{...player},yaw,pitch,flying,cam:3.7,t:slide?0:1,speed:slide?2.5:0};
+ if(p)yaw=p.dir*Math.PI/2+(slide?Math.PI:0);
+ Object.assign(player,spot);pitch=slide?-.86:-.38;
+ document.body.classList.add('on-track');document.body.classList.add('park-ride');
+ stepEye=vy=0;ground=flying=false;dig=null;eggSp=-1;
+ clearInput();refresh();play();clickSound();toast(slide?'着水したら自由に泳げるよ':'スティックで移動・ジャンプで降りる')
+}
+function tubeTick(dt){
+ const p=cart.park;
+ if(cart.t<1){
+  const next=WaterPark.advance(cart.t,cart.speed,dt),s=WaterPark.chute(next.t);
+  const pos=parkPoint(p,s.u,s.y,s.v);
+  if(collides(pos))return leaveCart('障害物があるので降りました');
+  Object.assign(player,pos);Object.assign(cart,next);
+  $('fly').textContent=Math.round(next.speed*3.6)+' km/h';
+  if(next.t===1){
+   burst(player.x,player.y,player.z,'#a7faff',32);lifeVoice({x:player.x,y:player.y,z:player.z},'splash');
+   cart.drift=5;toast('着水！ スティックで移動・ジャンプで降りる')
+  }
+  return
+ }
+ const f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x;
+ const scale=3.6*dt/Math.max(1,Math.hypot(f,r));
+ let x=player.x+(Math.sin(yaw)*f+Math.cos(yaw)*r)*scale,z=player.z+(Math.cos(yaw)*f-Math.sin(yaw)*r)*scale;
+ if(p){
+  const [dx,dz]=DIR4[p.dir];
+  if(cart.drift>0){
+   x-=cart.drift*dx*dt;z-=cart.drift*dz*dt;
+   cart.drift=Math.max(0,cart.drift-6*dt);
+   pitch+=(-.38-pitch)*Math.min(1,dt*5)
+  }
+  const X=x-p.x-.5,Z=z-p.z-.5;
+  const q=parkPoint(p,Math.max(-4,Math.min(4,X*dz-Z*dx)),.68,Math.max(-8.45,Math.min(-2.5,X*dx+Z*dz)));
+  if(!collides(q))Object.assign(player,q)
+ }else{
+  pkX=1e9;
+  if(!boatClear(player.x,player.y,player.z))return leaveCart('水面を離れたよ');
+  if(boatClear(x,player.y,z))Object.assign(player,{x,z})
+ }
+ $('fly').textContent='浮き輪'
+}
+function drawTube(w){
+ const y=player.y+.14+.045*Math.sin(time*3);
+ for(let i=0;i<16;i++){
+  const a=i*Math.PI/8,s=Math.sin(a),c=Math.cos(a);
+  cuboid(w,-.16,-.15,.4,.32,.31,.35,i%4<2?'#ff543e':'#fff4ce',0,
+   ([u,v,k])=>[player.x+c*u+s*k,y+v,player.z+c*k-s*u])
+ }
+ drawRider(w,{x:player.x,y,z:player.z,yaw,pitch:0,roll:0,size:1},.13)
+}
 function parkPoint(p,u,y,v){
  const [dx,dz]=DIR4[p.dir];
  return {x:p.x+.5+u*dz+v*dx,y:p.y+y,z:p.z+.5+v*dz-u*dx}
@@ -2051,7 +2132,7 @@ function parkSeat(p,a){
   parkPoint(p,2.65*Math.sin(a),.78+.23*Math.sin(a*3),2.65*Math.cos(a))
 }
 function boardPark(p){
- if(!creative||cart||riding||!park.includes(p)||p.type===2||parkDistance(p)>14)return;
+ if(!creative||cart||riding||!park.includes(p)||p.type>=2||parkDistance(p)>14)return;
  if(!parkClear(p))return parkUI('遊具の中のブロックや足元を確認してね');
  const step=Math.PI/(p.type===0?4:3),a=parkAngle(p),target=p.type===0?0:Math.PI;
  const offset=Math.round((target-a)/step)*step,home={...player};
@@ -2089,6 +2170,20 @@ function drawPark(w){
     const u=x+i*cs+(vertical?-j:k)*sn,v=z+(vertical?k:k*cs-i*sn);
     return [p.x+.5+u*dz+v*dx,p.y+y+(vertical?i*sn+j*cs:j),p.z+.5+v*dz-u*dx]
    })
+  }
+  if(p.type===4){
+   WaterPark.fountain(box,time,p.off,qualityName==='low'||parkDistance(p)>28);continue
+  }
+  if(p.type===3){
+   // Sweep plank sections along the sloping centreline, keeping each cross-section level.
+   const beam=(start,end,side,lift,width,height,color)=>{
+    const du=end.u-start.u,dv=end.v-start.v,len=Math.hypot(du,dv);
+    cuboid(w,side-width/2,lift-height/2,-.12,width,height,1.24,color,0,([i,j,k])=>{
+     const u=start.u+du*k-i*dv/len,v=start.v+dv*k+i*du/len;
+     return [p.x+.5+u*dz+v*dx,p.y+start.y+(end.y-start.y)*k+j,p.z+.5+v*dz-u*dx]
+    })
+   };
+   WaterPark.pool(box,beam,time,qualityName==='low'||parkDistance(p)>32);continue
   }
   if(p.type===2){
    box(0,.04,0,2.8,.08,2.8,'#21385a');
@@ -4875,7 +4970,7 @@ for(const p of particles){p.life-=dt;p.vy-=dt*8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p
 farmTick(dt);dinerTick(dt);buddyTick(dt);villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
 }
 function drawWorldDetails(weatherCam){const a=dyn;a.n=0;doorGlass.n=0;ffGlow.n=0;
-drawRace(a);drawFestival();drawSigns(a);drawStarRealm(a);drawFarm(a);drawVillage(a);drawPark(a);if(cart&&!cart.park)drawCart(a);
+drawRace(a);drawFestival();drawSigns(a);drawStarRealm(a);drawFarm(a);drawVillage(a);drawPark(a);if(cart?.kind==='tube')drawTube(a);else if(cart&&!cart.park)drawCart(a);
 for(const p of particles)cuboid(a,p.x,p.y,p.z,.09,.09,.09,p.color);
 if(weatherCam)drawWeather(weatherCam);
 drawFireflies(a);

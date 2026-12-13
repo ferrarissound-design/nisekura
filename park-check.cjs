@@ -7,7 +7,7 @@ R('paused=false;life.length=0;player.y=69;yaw=0;pitch=0;flying=false;time=0;wind
 assert(R('park.length===1&&parkClear(park[0])'));
 R("yaw=Math.PI;parkBuild(1);yaw=Math.PI/2;parkBuild(2)");
 assert(R('park.length===3&&park.every(parkClear)'));
-assert.throws(()=>R("validateSave({...snapshot(),park:[{...park[0],type:4}]})"));
+assert.throws(()=>R("validateSave({...snapshot(),park:[{...park[0],type:5}]})"));
 assert.throws(()=>R("validateSave({...snapshot(),park:Array(9).fill(park[0])})"));
 R('dyn.n=0;drawPark(dyn);boardPark(park[0])');
 assert(R('dyn.n>0&&cart.park===park[0]&&Math.abs(player.y-69.65)<.01'));

@@ -2074,3 +2074,13 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  assert(src.includes(`<small>HOME BUILDER · ${v}</small>`)&&src.includes(`オリジナル・ブロック建築ゲーム / ${v}</span>`),'both on-screen labels show it');
  const d=boot();assert.equal(run(d,'GAME_VERSION'),v);
  console.log(`PASS: version label ${v} on the title, the HUD and the performance report, equal to the newest README section`)}
+
+// Water park: a slope feeds a controllable tube without modifying terrain.
+{
+ const world=boot(),test=code=>run(world,code);
+ assert(test('WaterPark.chute(0).y>WaterPark.chute(1).y'));
+ assert(test('WaterPark.advance(.5,3,.03).speed>3'));
+ assert(test('validateSave({...snapshot(),park:[{type:4,x:50,y:30,z:50,dir:2,off:true}]})'));
+ assert.throws(()=>test('validateSave({...snapshot(),park:[{type:4,x:50,y:30,z:50,dir:2,off:1}]})'));
+ console.log('PASS: water park slide and fountain state');
+}

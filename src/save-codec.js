@@ -341,7 +341,8 @@ function createSaveCodec({
           p.dir < 0 ||
           p.dir > 3 ||
           p.type < 0 ||
-          p.type > 2
+          p.type > 4 ||
+          (p.off !== undefined && (p.type !== 4 || typeof p.off !== 'boolean'))
         )
           bad();
     }
