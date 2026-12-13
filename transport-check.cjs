@@ -1,0 +1,35 @@
+const fs=require('node:fs');
+const setup=fs.readFileSync(__dirname+'/check.cjs','utf8').split('// ---- New GRAND')[0]
+ .replace("pathname:'/jocraft/'","search:prefs.flat?'?flat=1':'',pathname:'/jocraft/'");
+const tests=String.raw`
+const f=boot(null,{},{flat:true,'nisekura-v1':'untouched'}),R=c=>run(f,c);
+R("paused=false;life.length=0;player.y=69;yaw=0;pitch=-.3");
+assert(!R("boardTravel('boat')"));
+assert(R("boardTravel('horse')&&cart.loan&&cart.horse.sp.id==='horse'"));
+assert(!R("boardTravel('boat')"));
+R("window.steps=[];for(let x=1022;x<=1026;x++)for(let z=1028;z<=1036;z++)steps.push([x,69,z,3]);steps.push([1024,70,1034,3],[1024,71,1034,3]);editMany(steps);keys.KeyW=true;for(let i=0;i<50;i++)update(.04)");
+assert(R("cart.speed===0&&player.y===70&&player.z>1033&&player.z<1034&&cart.horse.z===player.z"));
+assert(R("snapshot().flying&&lifeSave().eggs.length===0&&cartCamera().y>player.y"));
+R("dyn.n=0;drawCart(dyn);jump();clearInput()");
+assert(R('dyn.n>0&&dyn.a.subarray(0,dyn.n).every(Number.isFinite)&&!cart&&flying&&life.length===0'));
+R("player.y=69;player.z=1024.5;window.mountTest=lifeNew(LIFE_BY_ID.horse,1024.5,69,1026.5,true,1);yaw=0;pitch=-.28");
+assert(R("boardTravel('horse')&&cart.horse===mountTest&&!cart.loan"));
+R("keys.KeyW=true;update(.1);updateLife(.03,player);jump();clearInput()");
+assert(R('life.includes(mountTest)&&lifeSave().eggs.length===1&&mountTest.z>1026.5'));
+R("window.pool=[];for(let x=1020;x<1030;x++)for(let z=1040;z<1054;z++)pool.push([x,68,z,10]);editMany(pool);Object.assign(player,{x:1024.5,y:69,z:1038.5});yaw=0;pitch=-.61");
+assert(R("boardTravel('boat')&&cart.kind==='boat'"));
+R("keys.KeyW=true;for(let i=0;i<30;i++)update(.04);dyn.n=0;drawCart(dyn)");
+assert(R("cart.speed===7&&player.z>1044&&player.y===69&&dyn.n>0&&dyn.a.subarray(0,dyn.n).every(Number.isFinite)"));
+R('descendHeld=true;for(let i=0;i<10;i++)update(.04)');
+assert.equal(R('cart.speed'),0);
+R('descendHeld=false;for(let i=0;i<60;i++)update(.04)');
+assert(R('cart.speed===0&&player.z>1052&&player.z<1054'));
+R('clearInput();keys.KeyS=true;keys.KeyD=true;for(let i=0;i<8;i++)update(.04)');
+assert(R('cart.speed<0&&yaw>0&&cart.heading>0'));
+assert(f.api.save());
+R('jump();clearInput()');assert(R('!cart&&flying'));
+const re=boot(null,{},{flat:true,'nisekura-flat-v1':f.storage['nisekura-flat-v1']});
+assert(run(re,'!cart&&flying&&life.some(c=>c.manual&&c.sp.id==="horse")'));
+console.log('PASS: ride, steps, walls, borrowed and existing horses, launch, braking, shoreline, reverse, steering, dismount and reload');
+`;
+new Function('require','__dirname',setup+'\n'+tests)(require,__dirname);

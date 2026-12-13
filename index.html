@@ -252,6 +252,10 @@ body.photo-mode #bossHUD,body:has(#menu:not(.hidden)) #bossHUD,body:has(#craft:n
 #interiors summary{cursor:pointer;padding:12px 0;color:#ffdc87;font-weight:bold}
 #interiors button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:5px;font-size:13px}
 #interiors i{display:inline-block;width:16px;height:16px;border:1px solid #ffffff80;box-shadow:inset 0 -4px #0002;border-radius:3px}
+.on-track #lifeBtn,.on-track #eggChip{display:none!important}
+#travel{background:#193d47;border:1px solid #568388;border-radius:10px;padding:8px;margin-bottom:8px}
+#travel button{font-size:14px;background:#ffd795;color:#342819;padding:9px;margin:2px}
+#travelNote{font-size:12px;color:#f6e2bf;margin-top:5px}
 .on-track #mine,.on-track #place,.on-track #craftBtn,.on-track #bar,.on-track #cross{visibility:hidden}
 .on-track #down{background:#9e3e27;color:white;font-weight:bold}
 .on-track #fly{pointer-events:none;color:#fff;background:#172b26e0}
@@ -308,7 +312,7 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
  </div>
 </div>
 <div class="title-footer"><span>JOCRAFT2 · GRAND VISTA</span><span id="saveInfo">オリジナル・ブロック建築ゲーム / v20.5</span></div>
-</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><div id="climatePanel"><label>季節 <select id="seasonPick"><option value="-1">自動</option><option value="0">春</option><option value="1">夏</option><option value="2">秋</option><option value="3">冬</option></select></label> <label>天候 <select id="weatherPick"><option value="-1">自動</option><option value="0">晴れ</option><option value="1">雨</option><option value="2">雷雨</option><option value="3">雪</option></select></label><div id="forecast"></div></div><div id="starPanel"><button id="starSwitch">✦ 星渡りの空へ</button><button id="starReward">星灯石を選ぶ</button><button id="starReplay">もう一度挑戦</button><div id="starGuide"></div></div><div id="worldPick"><button id="flatSwitch"></button><small>別々に自動保存</small></div>
+</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><div id="travel"><button id="rideHorse">🐴 馬に乗る</button><button id="launchBoat">🛶 ボートに乗る</button><div id="travelNote" role="status"></div></div><div id="climatePanel"><label>季節 <select id="seasonPick"><option value="-1">自動</option><option value="0">春</option><option value="1">夏</option><option value="2">秋</option><option value="3">冬</option></select></label> <label>天候 <select id="weatherPick"><option value="-1">自動</option><option value="0">晴れ</option><option value="1">雨</option><option value="2">雷雨</option><option value="3">雪</option></select></label><div id="forecast"></div></div><div id="starPanel"><button id="starSwitch">✦ 星渡りの空へ</button><button id="starReward">星灯石を選ぶ</button><button id="starReplay">もう一度挑戦</button><div id="starGuide"></div></div><div id="worldPick"><button id="flatSwitch"></button><small>別々に自動保存</small></div>
 <details id="builder"><summary>📐 範囲建築・コピー</summary>
 <p class="craft-empty">対角の2点をタップ・右クリックで指定。建物のコピーは「ブロック」、床の上に作るなら「隣の空間」。</p>
 <div class="builderGrid"><button id="bulkBlock">ブロックを選択</button><button id="bulkSpace">隣の空間を選択</button></div>
@@ -631,6 +635,133 @@ function emitTrack(t,x,y,z,base){
   if(fast)cuboid(opaqueW,-.045,.077,i/n,.09,.03,1/n,'#ff6737',base+30,frame)
  }
 }
+// Free travel uses the same input lock, dismount and save policy as rail carts.
+// The player's position stays at ground/water level, independent of the chase camera.
+function boatClear(x,y,z){
+ if(!dragonFree(x,y,z,.94,1.85))return false;
+ for(const a of [-.56,0,.56])for(const b of [-.56,0,.56])
+  if(peek(x+a,y-1,z+b)!==10||peek(x+a,y,z+b)===10)return false;
+ return true
+}
+function launchSpot(){
+ // Search from the swimmer first, then along a clear line of sight from shore.
+ const x=player.x,z=player.z;
+ for(let y=Math.floor(player.y)+2;y>=Math.floor(player.y)-1;y--)
+  if(boatClear(x,y,z))return{x,y,z};
+ const d=viewDir(),limit=ray(d,8)?.dist??8;
+ for(let t=.1;t<limit;t+=.12){
+  const X=x+t*d[0],Y=Math.floor(player.y+1.62+t*d[1]),Z=z+t*d[2];
+  if(peek(X,Y,Z)===10&&boatClear(X,Y+1,Z))return{x:X,y:Y+1,z:Z}
+ }
+ return null
+}
+function horseFloor(x,y,z,size){
+ // Sample the whole hoof span so the front feet can step up before the body hits the ledge.
+ const r=.42*size;
+ let g=-Infinity;
+ for(const dx of [-r,0,r])for(const dz of [-r,0,r]){
+  const floor=groundAt(x+dx,z+dz,y+.99,3);
+  if(floor<-1e7||floor>y+1.01||peek(x+dx,floor,z+dz)===10)return null;
+  g=Math.max(g,floor)
+ }
+ if(g<y-1.01||!dragonFree(x,g+.01,z,r,1.36*size+1.26))return null;
+ return g
+}
+function boardTravel(kind){
+ if(!creative||cart||riding||starActive||dead||photoMode||storageBlocked||!['boat','horse'].includes(kind))return false;
+ pkX=1e9;
+ let spot,horse=null,loan=false;
+ const fail=msg=>{$('travelNote').textContent=msg;return false};
+ if(kind==='boat'){
+  spot=launchSpot();
+  if(!spot)return fail('岸から広い水面を近くに見下ろすか、水に入ってね（幅3マス以上が目安）')
+ }else{
+  const dir=viewDir(),target=pickLife(dir,Math.min(5,ray(dir)?.dist??5));
+  if(target?.sp.id==='horse')horse=target;
+  const p=horse||player,y=horseFloor(p.x,p.y,p.z,horse?.size||1);
+  if(y===null)return fail('平らな陸地で、頭上を3マス以上空けてね');
+  spot={x:p.x,y,z:p.z};
+  if(!horse){horse=lifeNew(LIFE_BY_ID.horse,p.x,y,p.z,false,1);loan=true}
+  Object.assign(horse,spot,{yaw,want:yaw,speed:0,vy:0,mode:'idle',vanish:-1,hy:0,hp:0})
+ }
+ Object.assign(player,spot);
+ cart={kind,horse,loan,speed:0,heading:yaw,stroke:0,cam:5};
+ document.body.classList.add('on-track');
+ pitch=-.34;stepEye=vy=0;ground=flying=false;dig=null;eggSp=-1;dirty=true;
+ clearInput();refresh();if(paused)play();
+ if(horse)lifeVoice(horse,'neigh');else clickSound();
+ toast('前後で移動・左右で旋回・ジャンプで降りる');
+ return true
+}
+function travelTick(dt){
+ pkX=1e9;
+ const c=cart,h=c.horse,brake=descendHeld||keys.KeyQ;
+ if(!h&&!boatClear(player.x,player.y,player.z)){leaveCart('水面を離れたので降りたよ');return}
+ const steer=Math.max(-1,Math.min(1,joy.x+(keys.KeyD?1:0)-(keys.KeyA?1:0)));
+ const throttle=Math.max(-1,Math.min(1,-joy.y+(keys.KeyW?1:0)-(keys.KeyS?1:0)));
+ yaw+=steer*dt*2.2;
+ const turn=angTo(c.heading,yaw);
+ if(steer||throttle||Math.abs(c.speed)>.05)c.heading+=Math.max(-dt*4,Math.min(dt*4,turn));
+ const goal=brake?0:throttle*(throttle<0?3:h?9:7);
+ const accel=dt*(brake?26:h?16:throttle?8:4);
+ c.speed+=Math.max(-accel,Math.min(accel,goal-c.speed));
+ const n=Math.max(1,Math.ceil(Math.abs(c.speed)*dt/.12));
+ for(let i=0;i<n&&c.speed;i++){
+  const step=c.speed*dt/n,x=player.x+Math.sin(c.heading)*step,z=player.z+Math.cos(c.heading)*step;
+  const y=h?horseFloor(x,player.y,z,h.size):boatClear(x,player.y,z)?player.y:null;
+  if(y===null){c.speed=0;break}
+  player.x=x;player.y=y;player.z=z;c.stroke+=step*2;dirty=true
+ }
+ if(h){
+  Object.assign(h,player,{yaw:c.heading,speed:Math.abs(c.speed),dormant:false});
+  h.ph+=c.speed*dt*2.6;h.t+=dt;h.sky=skyOpen(h.x,h.y+h.sp.top,h.z)
+ }
+ $('fly').textContent=Math.round(Math.abs(c.speed)*3.6)+' km/h'
+}
+function travelCamera(){
+ const tx=player.x,ty=player.y+(cart.horse?1.55:.76),tz=player.z;
+ const p=Math.max(-1.15,Math.min(.08,pitch)),cp=Math.cos(p);
+ const dx=Math.sin(yaw)*cp,dy=Math.sin(p),dz=Math.cos(yaw)*cp;
+ let d=innerWidth<innerHeight?6.2:4.7;
+ for(let t=.25;t<=d;t+=.2){
+  const b=peek(tx-dx*t,ty-dy*t,tz-dz*t);
+  if(b!==0&&b!==10){d=Math.max(.1,t-.22);break}
+ }
+ cart.cam=Math.min(d,cart.cam+.12);
+ return{x:tx-dx*cart.cam,y:ty-dy*cart.cam,z:tz-dz*cart.cam,yaw,pitch:p}
+}
+function drawTravel(w){
+ const h=cart.horse,s=Math.sin(cart.heading),c=Math.cos(cart.heading);
+ const bob=h?Math.abs(Math.cos(h.ph))*.06*Math.min(1,h.speed):Math.sin(time*2.8)*.035;
+ const frame=([x,y,z])=>[player.x+c*x+s*z,player.y+y+bob,player.z-s*x+c*z];
+ const box=(x,y,z,l,b,d,color)=>cuboid(w,x,y,z,l,b,d,color,0,frame);
+ const seat=h?1.32*h.size:.32;
+ if(h){
+  box(-.36,seat-.12,-.37,.72,.18,.65,'#692e24');
+  for(const k of [-1,1])box(k*.34-.03,seat-.34,-.36,.06,.31,.62,'#b23e36')
+ }else{
+  box(-.58,-.19,-.94,1.16,.25,1.88,'#743922');
+  for(let i=0;i<7;i++)box(-.55,.06,-.9+i*.26,1.1,.04,.245,i%2?'#ce8a48':'#e3a960');
+  box(-.56,.26,-.22,1.12,.08,.4,'#f2bc72');
+  for(const k of [-1,1]){
+   box(k*.57-.06,-.06,-.96,.12,.42,1.92,'#217579');
+   box(k*.57-.08,.36,-.99,.16,.065,1.98,'#f1bc6c');
+   box(-.52,-.05,k*.92-.06,1.04,.42,.12,'#ae5a30');
+   box(-.55,.37,k*.92-.08,1.1,.06,.16,'#f1bc6c');
+   if(Math.abs(cart.speed)>1){
+    for(let j=0;j<7;j++){
+     const t=(Math.abs(cart.stroke)*.22+j/7)%1,trail=-(.6+1.9*t)*Math.sign(cart.speed);
+     box(k*(.6+.44*t),-.012+.025*Math.sin(j+time*4),trail,.09*(1-t),.022,.19,'#caeff3')
+    }
+   }
+   const swing=Math.sin(cart.stroke)*.53,lift=.14*Math.cos(cart.stroke);
+   const oar=([x,y,z])=>frame([k*(.23+x),.59+y-x*(.53+lift),.15+z+x*swing]);
+   cuboid(w,0,0,0,1.02,.065,.065,'#e1a95e',0,oar);
+   cuboid(w,.97,-.04,-.09,.38,.08,.24,'#994827',0,oar)
+  }
+ }
+ drawRider(w,{x:player.x,y:player.y+bob,z:player.z,yaw:cart.heading,pitch:0,roll:0,size:1},seat)
+}
 function cartPosition(s,u,sign){
  const p=trackPoint(s,u),q={x:p.x,y:p.y+.42,z:p.z};
  if(collides(q))return false;
@@ -651,9 +782,20 @@ function boardCart(x,y,z){
 }
 function leaveCart(message){
  if(!cart)return;
+ if(cart.loan)lifeRemove(cart.horse,false);
+ else if(cart.horse){
+  const h=cart.horse;h.hx=h.x;h.hz=h.z;h.want=h.yaw;h.speed=0;h.timer=2;h.mode='idle';
+  // Step down next to the horse if there is room.
+  for(const side of [-1,1]){
+   const x=h.x+Math.cos(h.yaw)*side,z=h.z-Math.sin(h.yaw)*side;
+   const y=standAt(h,x,z);
+   if(y!==null&&!collides({x,y,z})){Object.assign(player,{x,y,z});break}
+  }
+ }
  document.body.classList.remove('on-track');cart=null;vy=0;flying=creative;refresh();if(message)toast(message)
 }
 function cartTick(dt){
+ if(cart.kind)return travelTick(dt);
  const brake=keys.KeyS||descendHeld||joy.y>.3,fast=get(cart.s.x,cart.s.y,cart.s.z)===BOOST;
  const grade=(cart.s.last.h-cart.s.first.h)*cart.sign;
  cart.speed=brake?Math.max(0,cart.speed-19*dt):Math.min(16,Math.max(0,cart.speed+dt*((fast?30:cart.speed<5?12:-.85)-grade*10)));
@@ -675,10 +817,12 @@ function cartTick(dt){
  $('fly').textContent=Math.round(cart.speed*3.6)+' km/h'
 }
 function cartCamera(){
+ if(cart.kind)return travelCamera();
  const a=Math.sin(cart.heading),b=Math.cos(cart.heading);
  return {x:player.x-a*.22,y:player.y+1.15,z:player.z-b*.22,yaw,pitch}
 }
 function drawCart(w){
+ if(cart.kind)return drawTravel(w);
  const a=Math.sin(cart.heading),b=Math.cos(cart.heading);
  const frame=([x,y,z])=>[player.x+b*x+a*z,player.y+y,player.z-a*x+b*z];
  const box=(x,y,z,l,h,d,c)=>cuboid(w,x,y,z,l,h,d,c,0,frame);
@@ -4377,7 +4521,7 @@ $('play').onclick=()=>{if(!modeChosen&&!storageBlocked)openModePick();else play(
  try{sessionStorage.removeItem(playFlag)}catch(e){}location.href=worldPath()+(SKYLAND||FLAT?'&seed=':'?seed=')+Math.floor(Math.random()*1000000)
  }catch(e){resettingWorld=false;saveFailure(e)}
 };
-$('craftBtn').onclick=()=>{if(photoMode)return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();craftUI();$('craft').classList.remove('hidden')};$('closeCraft').onclick=play;const recipes={plank:[4,1,7,4],brick:[3,3,8,4],glass:[6,2,9,2]};function craftBlock(k,b){const[a,n,c,m]=recipes[k];if(!creative&&(inventory[a]||0)<n){toast('材料が足りないよ');if(b)b.textContent='材料不足 — '+defs[a][0]+' '+n+' 必要';return false}if(!creative)inventory[a]-=n;inventory[c]=(inventory[c]||0)+m;dirty=true;refresh();toast(defs[c][0]+'を'+m+'個つくった');if(b)b.textContent=defs[a][0]+' '+n+' → '+defs[c][0]+' '+m+' ✓';return true}document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>craftBlock(b.dataset.recipe,b));
+$('craftBtn').onclick=()=>{if(cart||photoMode)return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();craftUI();$('craft').classList.remove('hidden')};$('closeCraft').onclick=play;const recipes={plank:[4,1,7,4],brick:[3,3,8,4],glass:[6,2,9,2]};function craftBlock(k,b){const[a,n,c,m]=recipes[k];if(!creative&&(inventory[a]||0)<n){toast('材料が足りないよ');if(b)b.textContent='材料不足 — '+defs[a][0]+' '+n+' 必要';return false}if(!creative)inventory[a]-=n;inventory[c]=(inventory[c]||0)+m;dirty=true;refresh();toast(defs[c][0]+'を'+m+'個つくった');if(b)b.textContent=defs[a][0]+' '+n+' → '+defs[c][0]+' '+m+' ✓';return true}document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>craftBlock(b.dataset.recipe,b));
 let mineHeld=false,placeHeld=false,actionClock=0,lookId=null,stickId=null,lx=0,ly=0;
 function hold(id,fn,flag){$(id).addEventListener('pointerdown',e=>{e.preventDefault();if(paused||photoMode)return;$(id).setPointerCapture(e.pointerId);fn();if(flag==='mine')mineHeld=true;if(flag==='place')placeHeld=true;if(flag==='rise')riseHeld=true;if(flag==='down')descendHeld=true;if(flag==='attack')attackHeld=true;actionClock=.3});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,()=>{if(flag==='mine')mineHeld=false;if(flag==='place')placeHeld=false;if(flag==='rise')riseHeld=false;if(flag==='down')descendHeld=false;if(flag==='attack')attackHeld=false})}hold('attack',()=>strike(true),'attack');hold('mine',mine,'mine');hold('place',place,'place');hold('jump',jump,'rise');hold('down',()=>{},'down');$('fly').onclick=toggleFlight;
 $('stick').onpointerdown=e=>{if(paused||photoMode)return;stickId=e.pointerId;$('stick').setPointerCapture(e.pointerId);moveStick(e)};function moveStick(e){if(e.pointerId!==stickId)return;const r=$('stick').getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/40,y=(e.clientY-r.top-r.height/2)/40,n=Math.max(1,Math.hypot(x,y));joy.x=x/n;joy.y=y/n;$('knob').style.transform=`translate(${joy.x*30}px,${joy.y*30}px)`}$('stick').onpointermove=moveStick;for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('stick').addEventListener(ev,()=>{stickId=null;joy.x=joy.y=0;$('knob').style.transform='' });
@@ -4672,12 +4816,12 @@ function lifeSpawnTick(focus,night){
   return}}
 // Leave: unloaded or far away (natural only), monsters at daybreak, and surplus when the frame rate drops.
 function lifeCull(focus,night){const cap=lifeCap(),far=Math.max(80,readyR*CHUNK+40);let nat=0;
- for(let i=life.length-1;i>=0;i--){const c=life[i];if(c.manual||c.ruinId)continue;nat++;
+ for(let i=life.length-1;i>=0;i--){const c=life[i];if(c.manual||c.ruinId||c===cart?.horse)continue;nat++;
   const loaded=peek(Math.floor(c.x),1,Math.floor(c.z))>=0,d=Math.hypot(c.x-focus.x,c.z-focus.z);
   if(!loaded||d>far||(c.sp.hostile&&gameMode==='survival'&&d>64&&!c.seen)){lifeRemove(c,false);nat--;continue}
   if(gameMode==='survival'&&c.sp.cat==='monster'&&!c.sp.hostile&&c.vanish<0)c.vanish=Math.random()*3;
   if(c.vanish<0&&(lifeMode==='off'||(c.sp.cat==='monster'&&(lifeMode!=='all'||(!night&&!((c.sp.hab.dark||c.sp.cave)&&covered(Math.floor(c.x),Math.floor(c.y),Math.floor(c.z))))))))c.vanish=Math.random()*(lifeMode==='off'?2:14)}
- if(nat>cap+6){let worst=null,wd=0;for(const c of life)if(!c.manual&&!c.seen){const d=Math.hypot(c.x-focus.x,c.z-focus.z);if(d>wd){wd=d;worst=c}}if(worst)lifeRemove(worst,false)}}
+ if(nat>cap+6){let worst=null,wd=0;for(const c of life)if(!c.manual&&!c.seen&&c!==cart?.horse){const d=Math.hypot(c.x-focus.x,c.z-focus.z);if(d>wd){wd=d;worst=c}}if(worst)lifeRemove(worst,false)}}
 // ---- Behaviour. Each step gets the time since its last update; distant creatures update less often.
 const angTo=(a,b)=>{let d=b-a;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;return d};
 function standAt(c,x,z){const sp=c.sp,g=groundAt(x,z,c.y+1.1,sp.climb?3.2:2.2);if(g<-1e7||g>c.y+1.05)return null;const X=Math.floor(x),Z=Math.floor(z);
@@ -4813,7 +4957,7 @@ function updateLife(dt,focus){
  if((lifeSpawnT-=dt)<=0){lifeSpawnT=.35;lifeSpawnTick(focus,night)}
  if((lifeCullT-=dt)<=0){lifeCullT=.5;lifeCull(focus,night)}
  const vx=Math.sin(yaw)*Math.cos(pitch),vy=Math.sin(pitch),vz=Math.cos(yaw)*Math.cos(pitch);
- for(let i=life.length-1;i>=0;i--){const c=life[i];if(!c)continue;const sp=c.sp;
+ for(let i=life.length-1;i>=0;i--){const c=life[i];if(!c||c===cart?.horse)continue;const sp=c.sp;
   if(peek(Math.floor(c.x),1,Math.floor(c.z))<0){c.dormant=true;continue}c.dormant=false;
   if(c.vanish>=0&&(c.vanish-=dt)<0){lifeRemove(c,true);continue}
   c.t+=dt;if(c.talk>0)c.talk=Math.max(0,c.talk-dt);if(c.sq)c.sq*=Math.max(0,1-dt*7);
@@ -5179,7 +5323,7 @@ function lifeModeText(){return'生き物：'+(lifeMode==='all'?'すべて':lifeM
 function setLifeMode(m){lifeMode=m;dirty=true;$('lifeMenu').textContent=$('lifeMode').textContent=lifeModeText();if(gameMode==='survival'&&!paused)toast(monsterNotice()||'モンスターが出るようになった（夜に注意）')}
 // Survival needs 「生き物：すべて」 for monsters. A setting the player chose is respected, never changed silently; it is explained instead.
 function monsterNotice(){return gameMode==='survival'&&lifeMode!=='all'?`⚠ 生き物が「${lifeMode==='off'?'自然発生OFF':'動物だけ'}」なのでモンスターは出ないよ。メニューの「生き物」を「すべて」にしてね`:''}
-function openEggs(){if(photoMode||gameMode==='survival')return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();$('hint').style.opacity=0;$('eggs').querySelector?.('.egg-panel')?.scrollTo(0,0);buddyPanel();buildEggPanel();
+function openEggs(){if(cart||photoMode||gameMode==='survival')return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();$('hint').style.opacity=0;$('eggs').querySelector?.('.egg-panel')?.scrollTo(0,0);buddyPanel();buildEggPanel();
  $('lifeMode').textContent=lifeModeText();$('voices').textContent='鳴き声：'+(lifeVoices?'ON':'OFF');$('eggCount').textContent=`置いた生き物 ${life.filter(c=>c.manual).length} / ${MANUAL_MAX}`;$('eggs').classList.remove('hidden');scheduleEggIcons()}
 const eggIcons=new Map();let eggChipSpecies=-2;
 function eggChip(){const chip=$('eggChip');chip.classList.toggle('hidden',eggSp<0);if(eggSp<0){eggChipSpecies=-1;return}if(eggChipSpecies===eggSp)return;eggChipSpecies=eggSp;const sp=LIFE_SPECIES[eggSp];
@@ -5491,7 +5635,11 @@ $('starSwitch').onclick=changeRealm;
 $('starReward').onclick=()=>{if(creative&&starPrize){showSlot(STAR_TILE);play()}};
 $('starReplay').onclick=()=>{if(SKYLAND&&!star.hp){star.mask=0;star.hp=6;star.lives=3;resetStarArena();spawn();dirty=true;refresh();play()}};
 if(SKYLAND)document.body.classList.add('star-world');
+$('rideHorse').onclick=()=>boardTravel('horse');
+$('launchBoat').onclick=()=>boardTravel('boat');
 function craftUI(){
+ $('travel').classList.toggle('hidden',!creative||!!cart||riding||starActive);
+ $('travelNote').textContent='陸で馬を呼ぶか、近くのウマを狙って乗ろう。ボートは水面を狙ってね。';
  climateUI();
  $('starSwitch').textContent=SKYLAND?(skyHomeFlat?'平坦ワールドに帰る':'通常ワールドに帰る'):'✦ 星渡りの空へ';
  $('starReward').classList.toggle('hidden',!starPrize||!creative);
@@ -5875,7 +6023,7 @@ function rideCamera(){const c=pet,tx=c.x,ty=c.y+c.size*1.45+.6,tz=c.z,cp=Math.co
  let d=want;pkX=1e9;for(let t=.6;t<=want;t+=.35){const b=peek(Math.floor(tx-dx*t),Math.floor(ty-dy*t),Math.floor(tz-dz*t));if(b<0||(b>0&&b!==10)){d=Math.max(.8,t-.45);break}}
  camD+=(d-camD)*(d<camD?1:.06);return{x:tx-dx*camD,y:ty-dy*camD,z:tz-dz*camD,yaw,pitch:pitch+camKick}}
 // The rider: a few blocks on the dragon's back that follow its heading, pitch and roll (same root transform as the creature model).
-function drawRider(a){const c=pet,cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),cx=Math.cos(-c.pitch),sx=Math.sin(-c.pitch),cz=Math.cos(c.roll),sz=Math.sin(c.roll),s=seatY(c)-.05,zo=.12*c.size;
+function drawRider(a,c=pet,seat=seatY(c)-.05){const cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),cx=Math.cos(-c.pitch),sx=Math.sin(-c.pitch),cz=Math.cos(c.roll),sz=Math.sin(c.roll),s=seat,zo=.12*c.size;
  const T=p=>{const x=p[0],y=p[1],z=p[2]+zo;return[c.x+(cy*cz+sy*sx*sz)*x+(-cy*sz+sy*sx*cz)*y+sy*cx*z,c.y+cx*sz*x+cx*cz*y-sx*z,c.z+(-sy*cz+cy*sx*sz)*x+(sy*sz+cy*sx*cz)*y+cy*cx*z]};
  const w=.62*c.size/1.9;cuboid(a,-w-.14,s-.5,-.12,.16,.62,.26,'#3a4a6a',0,T);cuboid(a,w-.02,s-.5,-.12,.16,.62,.26,'#3a4a6a',0,T);cuboid(a,-w,s-.04,-.14,w*2,.2,.3,'#3a4a6a',0,T);
  cuboid(a,-.22,s+.12,-.14,.44,.62,.28,'#467e83',0,T);cuboid(a,-.36,s+.44,-.04,.13,.13,.46,'#467e83',0,T);cuboid(a,.23,s+.44,-.04,.13,.13,.46,'#467e83',0,T);
