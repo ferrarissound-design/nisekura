@@ -1,0 +1,36 @@
+const fs=require('node:fs');
+const setup=fs.readFileSync(__dirname+'/check.cjs','utf8').split('// ---- New GRAND')[0]
+ .replace("pathname:'/jocraft/'","search:prefs.flat?'?flat=1':'',pathname:'/jocraft/'");
+const tests=String.raw`
+const f=boot(null,{},{flat:true,'nisekura-v1':'untouched'}),R=c=>run(f,c);
+R('paused=false;player.y=69;yaw=0;sampleRace()');
+assert(R('course.complete&&course.gates.length===6&&changes.size===0'));
+R('startRace();raceTick(4);dyn.n=0;drawRace(dyn)');
+assert(R('race.time===0&&!flying&&dyn.n>0&&dyn.a.subarray(0,dyn.n).every(Number.isFinite)'));
+R('Object.assign(player,course.gates[5]);raceTick(.3)');
+assert(R('race.next===1&&course.best===null'));
+R('Object.assign(player,course.gates[1]);raceTick(.3);paused=true;raceTick(10)');
+assert(R('race.time===.6&&race.next===2'));
+R('startRace(true)');
+assert(R('race.next===2&&race.time===.6&&gateDistance(player,course.gates[1])===0'));
+R('toggleFlight();raceTick(.03)');
+assert(R('!race&&course.best===null'));
+R('startRace();keys.KeyW=true;for(let i=0;i<600&&race;i++){const p=course.gates[race.next];yaw=Math.atan2(p.x-player.x,p.z-player.z);update(.02);raceTick(.02)}');
+assert(R('!race&&course.best>5&&course.best<7'));
+const best=R('course.best');
+R('startRace();for(const p of course.gates.slice(1)){Object.assign(player,p);raceTick(2)}');
+assert.equal(R('course.best'),best);
+const re=boot(null,{},{flat:true,'nisekura-flat-v1':f.storage['nisekura-flat-v1']});
+assert.equal(run(re,'course.best'),best);assert(run(re,'!race&&course.complete'));
+assert.throws(()=>R('validateSave({...snapshot(),course:{...course,best:-1}})'));
+assert.throws(()=>R('validateSave({...snapshot(),course:{...course,gates:[player,player]}})'));
+R('resetCourse([],false);addGate(false);addGate(false)');
+assert.equal(R('course.gates.length'),1);
+R('player.x+=5;addGate(false);player.x+=5;addGate(true)');
+assert(R('course.complete&&course.gates.length===3&&course.best===null'));
+R('edit(Math.floor(course.gates[0].x),69,Math.floor(course.gates[0].z),7);startRace()');
+assert(!R('race'));
+assert.equal(R('raceTime(59.999)'),'1:00.00');
+console.log('PASS: sample run, ordered gates, pause, return, flight cancellation, best time, reload, custom course and blocked gate');
+`;
+new Function('require','__dirname',setup+'\n'+tests)(require,__dirname);
