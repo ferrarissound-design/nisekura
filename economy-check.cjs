@@ -1,0 +1,33 @@
+const fs=require('node:fs');
+const setup=fs.readFileSync(__dirname+'/check.cjs','utf8').split('// ---- New GRAND')[0]
+ .replace("pathname:'/jocraft/'","search:prefs.flat?'?flat=1':'',pathname:'/jocraft/'");
+const tests=String.raw`
+const f=boot(null,{},{flat:true,'nisekura-v1':'untouched'}),R=c=>run(f,c);
+R("paused=false;dayTime=.4;player.y=69;yaw=0;townCabin();inviteResident(0);window.person=[...residents.values()][0];items.carrot=2");
+assert(R('growth().level===1&&civic.peak===1'));
+assert.match(R('buyGoods(0)'),/6マス/);
+R('placePart(MARKET,1027,69,1024)');
+assert.match(R('buyGoods(0)'),/足りません/);
+assert.match(R('buyGoods(4)'),/発展/);
+assert.match(R('dayTime=.1;deliverRequest(person,0)'),/昼間/);
+assert.match(R('dayTime=.4;player.x+=20;deliverRequest(person,0)'),/12マス/);
+assert.match(R('player.x-=20;deliverRequest(person,0)'),/ありがとう/);
+assert.match(R('deliverRequest(person,0)'),/変わりました/);
+assert(R('growth().level===2&&items.coin===3&&items.carrot===0&&requestFor(person)[0]==="soup"'));
+R('buyGoods(4)');
+assert(R('items.egg===2&&items.coin===0'));
+R('diner.sales=7;items.coin=16;buyGoods(7);setCoats()');
+assert(R('growth().level===3&&items.milk===1&&items.catchFish===1&&items.carrot===1&&items.coin===12&&!civic.outfit'));
+R('diner.sales=19;setCoats();setCoats();setCoats();dyn.n=0;drawVillage(dyn)');
+assert(R('growth().level===4&&items.coin===0&&civic.outfit&&civic.wear&&dyn.n>0'));
+assert.throws(()=>R('validateSave({...snapshot(),civic:{...civic,done:[]}})'));
+assert(f.api.save());
+const re=boot(null,{},{flat:true,'nisekura-flat-v1':f.storage['nisekura-flat-v1']});
+assert(run(re,'growth().level===4&&civic.wear&&growth().count===1&&nearKitchen(MARKET)!==null'));
+R('breakPart({x:1027,y:69,z:1024,t:MARKET})');
+assert.match(R('buyGoods(0)'),/6マス/);
+const old=boot(null,{},{flat:true,'nisekura-flat-v1':R('JSON.stringify({...snapshot(),civic:undefined})')});
+assert(run(old,'growth().points===21&&civic.peak===1&&!civic.outfit'));
+console.log('PASS: errands, distance, rewards, shopping, levels, costumes, reload and legacy saves');
+`;
+new Function('require','__dirname',setup+'\n'+tests)(require,__dirname);
