@@ -467,9 +467,12 @@ const SEA_=62;
  R('for(let k=0;k<200;k++)updateLife(.05,player)');assert(R('(()=>{const c=life.find(c=>c.sp.id==="aji");return peek(Math.floor(c.x),Math.floor(c.y),Math.floor(c.z))===10})()'),'placed fish keeps swimming in water');
  // Tap placement: the centre of the screen is the view direction.
  const sd=J(`(canvas.getBoundingClientRect=()=>({left:0,top:0,width:800,height:600}),yaw=.4,pitch=-.3,screenDir(400,300))`);assert(Math.hypot(sd[0]-Math.sin(.4)*Math.cos(-.3),sd[1]-Math.sin(-.3),sd[2]-Math.cos(.4)*Math.cos(-.3))<1e-6,'tap ray matches the view');
- R(`player.x=${V.x}+.5;player.z=${V.z}+.5;player.y=surface(player.x,player.z)+1.5;yaw=0;pitch=0;streamChunks(true);const c=lifeNew(LIFE_BY_ID.sheep,player.x,player.y+1.62-LIFE_BY_ID.sheep.top*.5,player.z+3,true,1);c.dormant=false`);
+ R(`player.x=${V.x}+.5;player.z=${V.z}+.5;player.y=surface(player.x,player.z)+1.5;yaw=0;pitch=0;streamChunks(true)`);
+ // Keep the earlier horse and randomly spawned animals out of the aim ray.
+ // pickLife correctly selects the nearest animal, even if it is not the test sheep.
+ R('const previousAnimals=life.splice(0);const c=lifeNew(LIFE_BY_ID.sheep,player.x,player.y+1.62-LIFE_BY_ID.sheep.top*.5,player.z+3,true,1);c.dormant=false');
  assert(R('shooEgg([0,0,1])')===true&&!R('life.some(c=>c.manual&&c.sp.id==="sheep")'),'pointing 壊す at a creature sends it home');
- R('eggSp=LIFE_BY_ID.rabbit.i;pitch=-.7;for(let i=0;i<90;i++)placeEgg()');assert.equal(R('life.filter(c=>c.manual).length'),R('MANUAL_MAX'),'placed creatures are capped');
+ R('life.push(...previousAnimals);eggSp=LIFE_BY_ID.rabbit.i;pitch=-.7;for(let i=0;i<90;i++)placeEgg()');assert.equal(R('life.filter(c=>c.manual).length'),R('MANUAL_MAX'),'placed creatures are capped');
  // Saved and restored with the world; natural ones are not saved. Natural spawning off removes natural creatures only.
  R(`setLifeMode('off');life.push(lifeNew(COW,player.x+2,player.y,player.z,false));for(let k=0;k<40;k++)updateLife(.1,player)`);assert.equal(R('life.filter(c=>!c.manual).length'),0,'switching natural spawning off clears natural creatures');
  assert(d.api.save());const saved=JSON.parse(d.storage['nisekura-v1']);assert.equal(saved.life.mode,'off');assert.equal(saved.life.eggs.length,80,'eggs are saved');
