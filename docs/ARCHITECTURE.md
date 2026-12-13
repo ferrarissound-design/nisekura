@@ -1,0 +1,56 @@
+# JOCRAFT2 の構成と依存関係
+
+## 配布と初期化
+
+`index.html` と `src/` を同じ相対配置で公開する。GitHub Pages の `/nisekura/` 配下に対応し、ルート絶対パスやビルドは不要。ローカルでもディレクトリごと取得する。CSS は head、通常の同期 script は UI の後に置く。各ファイルは関数を定義し、最後のインラインスクリプトが依存物を渡す。初期化順を変える async は使わない。
+
+| 場所 | 責務と受け渡し |
+| --- | --- |
+| index.html | UI、ブロック定義、ゲーム状態、初期化、各システムの更新・描画・保存の順序 |
+| src/game.css | HUD、パネル、端末と向き別のレイアウト |
+| src/save-codec.js | ワールド種別・ID定義・上限を受け、検証、整合性確認、符号化を提供。ストレージには触れない |
+| src/terrain-noise.js | seed から乱数・ノイズ関数を生成。順列表を内部に持つ。同じ関数を lodWorkerSource に展開 |
+| src/chunks.js | チャンク数と読込済み集合から未生成キューと描画可能な半径を求める |
+| src/collision.js | get、partBoxes、寸法、分類表を使い身体と部品の衝突・レイ交差を判定 |
+| src/shaders.js | 海面と霧の値を受けて GLSL を構築。コンパイルとリソース寿命は initRenderer 側 |
+| src/input.js | 長押しボタンごとの pointerId と解放。画面遷移時は clearInput で全解除 |
+| src/effects.js | 効果音の音程とタイミング。sfx 側が音量、AudioContext、ノイズ資源を管理 |
+| tests/ | HTML の script 順と CSS を読む補助、VM 起動、旧版フィクスチャ |
+| ルートの *.cjs、.github/workflows/ | 検証と CI。配布時に実行しない |
+| docs/ | 仕様、検証記録、地形ハッシュ、比較画像 |
+
+新しい分離先は DOM と共有状態への直接参照を避け、必要な値と関数だけ受け取る。src 同士の相互読み込みはない。スクリプトを追加したら tests/assets.cjs の読込規則と実ブラウザの両方で確認する。
+
+## 更新経路
+
+- 読込はブロック定義 → セーブ検証 → シード・地形フラグ確定 → 生成計画と差分復元 → スポーン・座標復元 → 描画初期化 → 設定復元 → frame。入力とイベントの登録も同じスクリプトに残る。
+- frame はプレイ中に update、raceTick、animateWorld、advanceDay を呼ぶ。乗り物やドラゴンの騎乗中は専用の移動処理に分岐する。タイトル表示、撮影、バックグラウンドは更新条件が異なる。
+- 採掘・設置・範囲編集は edit / editMany → set → compactEdit → 隣接メッシュ更新。水源・回路・ピストン、看板、たいまつ、扉、農地の関連情報も確認する。地形キャッシュ破棄後も変更差分は残す。
+- 近景は streamChunks が生成・解放し、完全なリングを描画する。遠景は四分木、Worker とフォールバックで同じ地形を生成する。GPU バッファを削除し、コンテキスト復旧時に再構築する。描画順はステンシル有無で変わる。
+- 戦闘は形状判定、敵 AI、投射物、ダメージ、遺跡の進行に依存。自然発生、手動配置、魚群、ペット、ドラゴンは復元条件が異なる。ペットを通常の生き物一括削除に含めない。
+- climateTick と advanceDay が天候と季節を進め、雨は農地に影響する。牧畜・釣りの生産物は調理と経済へ渡る。住民はベッド、料理は配膳台、宝探しは宝箱の差分を参照する。レースはコースと記録を保存する。鉄道・馬・ボート・遊具の乗車状態と復帰位置は個別に検証する。
+- 通常・平坦・星の世界は別のキーを使う。異世界移動、リセット、バックアップの交換はページ遷移と保存イベントが競合し得る。詳細は SAVE_SYSTEM.md を参照。
+
+## 検証手順
+
+Node 24 でリポジトリ直下から実行する。VM は WebGL とストレージを模擬する。check.cjs の先頭を多くの個別テストが利用するため、区切りコメントと boot の変更には全件実行が必要。
+
+```bash
+set -e
+node check.cjs
+for file in *-check.cjs *perf.cjs; do
+  case "$file" in *browser-check.cjs) continue ;; esac
+  node "$file"
+done
+```
+
+ブラウザ検証は開発環境にのみ Playwright を導入する。既存の画像を上書きするため、比較用の別作業ツリーで実行する。
+
+```bash
+npm install --no-save --no-package-lock playwright@1.62.1
+npx playwright install --with-deps chromium
+export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+for file in *browser-check.cjs; do node "$file" || exit 1; done
+```
+
+browser-check と slab-browser-check は自動フレームを止めて手動描画する。live-browser-check は本番 HTML のフレームをそのまま走らせる。いずれも独立した Chromium の疑似オリジンを使用する。soak-check は30分相当を加速し、実時間や実機の発熱は測らない。制約と既知の問題は [保守記録](MAINTENANCE.md) にある。
