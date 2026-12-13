@@ -254,6 +254,19 @@ body.photo-mode #bossHUD,body:has(#menu:not(.hidden)) #bossHUD,body:has(#craft:n
 #interiors button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:5px;font-size:13px}
 #interiors i{display:inline-block;width:16px;height:16px;border:1px solid #ffffff80;box-shadow:inset 0 -4px #0002;border-radius:3px}
 .on-track #lifeBtn,.on-track #eggChip{display:none!important}
+body:has(#craft:not(.hidden)) #hint{visibility:hidden}
+#festival #festivalBlocks button{display:flex;align-items:center;justify-content:center}
+#festivalBlocks i{width:12px;height:12px;display:inline-block;margin-right:4px;vertical-align:middle}
+#festival{background:#292643;border:1px solid #8273ac;border-radius:10px;margin:8px 0;padding:10px;font-size:13px}
+#festival summary{cursor:pointer;font-size:16px;color:#ffdf86;font-weight:bold}
+#festival button,#festival select{font:inherit;padding:7px 2px;color:#fff;background:#48456c;border-radius:6px}
+#festivalBlocks,#concertPlay{margin-top:9px}
+#festival #concertPlay{width:100%;background:#f6c959;color:#262143;font-weight:bold}
+#beatGrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px 3px}
+#beatGrid button,#beatGrid select{display:block;width:100%;margin:2px 0}
+#beatGrid button[aria-pressed=true]{background:#ffa65a;color:#341631}
+#festival input{width:auto;accent-color:#ffca54}
+@media(max-width:560px){#beatGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #travel{background:#193d47;border:1px solid #568388;border-radius:10px;padding:8px;margin-bottom:8px}
 #travel button{font-size:14px;background:#ffd795;color:#342819;padding:9px;margin:2px}
 #travelNote{font-size:12px;color:#f6e2bf;margin-top:5px}
@@ -313,7 +326,15 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
  </div>
 </div>
 <div class="title-footer"><span>JOCRAFT2 · GRAND VISTA</span><span id="saveInfo">オリジナル・ブロック建築ゲーム / v20.5</span></div>
-</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><div id="travel"><button id="rideHorse">🐴 馬に乗る</button><button id="launchBoat">🛶 ボートに乗る</button><div id="travelNote" role="status"></div></div><div id="climatePanel"><label>季節 <select id="seasonPick"><option value="-1">自動</option><option value="0">春</option><option value="1">夏</option><option value="2">秋</option><option value="3">冬</option></select></label> <label>天候 <select id="weatherPick"><option value="-1">自動</option><option value="0">晴れ</option><option value="1">雨</option><option value="2">雷雨</option><option value="3">雪</option></select></label><div id="forecast"></div></div><div id="starPanel"><button id="starSwitch">✦ 星渡りの空へ</button><button id="starReward">星灯石を選ぶ</button><button id="starReplay">もう一度挑戦</button><div id="starGuide"></div></div><div id="worldPick"><button id="flatSwitch"></button><small>別々に自動保存</small></div>
+</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="festival"><summary>♫ 音楽と花火</summary>
+<div class="craft-grid" id="festivalBlocks"></div>
+<p>音符はタップで音程変更。演奏箱は下の曲を再生・停止。花火台は空の下に置こう。どれも信号で動きます。</p>
+<div id="beatGrid"></div>
+<p>上段で音を選び、下段の拍番号で花火を切り替えます。✦ は打ち上げ、休は休符です。</p>
+<label>テンポ <select id="tempoPick"><option>80</option><option>120</option><option>160</option></select> BPM</label>
+<label><input type="checkbox" id="loopPick"> 繰り返す</label>
+<button id="concertPlay">▶ 音楽と花火を試す</button></details>
+<div id="travel"><button id="rideHorse">🐴 馬に乗る</button><button id="launchBoat">🛶 ボートに乗る</button><div id="travelNote" role="status"></div></div><div id="climatePanel"><label>季節 <select id="seasonPick"><option value="-1">自動</option><option value="0">春</option><option value="1">夏</option><option value="2">秋</option><option value="3">冬</option></select></label> <label>天候 <select id="weatherPick"><option value="-1">自動</option><option value="0">晴れ</option><option value="1">雨</option><option value="2">雷雨</option><option value="3">雪</option></select></label><div id="forecast"></div></div><div id="starPanel"><button id="starSwitch">✦ 星渡りの空へ</button><button id="starReward">星灯石を選ぶ</button><button id="starReplay">もう一度挑戦</button><div id="starGuide"></div></div><div id="worldPick"><button id="flatSwitch"></button><small>別々に自動保存</small></div>
 <details id="builder"><summary>📐 範囲建築・コピー</summary>
 <p class="craft-empty">対角の2点をタップ・右クリックで指定。建物のコピーは「ブロック」、床の上に作るなら「隣の空間」。</p>
 <div class="builderGrid"><button id="bulkBlock">ブロックを選択</button><button id="bulkSpace">隣の空間を選択</button></div>
@@ -382,7 +403,9 @@ const TORCH=109,TORCH_LAST=113,isTorch=t=>t>=TORCH&&t<=TORCH_LAST;
 for(let t=TORCH;t<=TORCH_LAST;t++){defs[t]=['たいまつ','#f0a040'];PART[t]=5;OCC[t]=0}
 // Each powered variant follows its idle block. Only the idle IDs appear in the palette.
 const SWITCH=114,SENSOR=116,WIRE=118,LAMP=120,SPRING=122;
-const devices=new Set(),isDevice=t=>t>=SWITCH&&t<=SPRING;
+const NOTE=123,BLOOM=124,PLAYER_BOX=125,isMusic=t=>t>=NOTE&&t<=PLAYER_BOX;
+defs[NOTE]=['音符ブロック','#63e7fa'];defs[BLOOM]=['花火台','#ff79ae'];defs[PLAYER_BOX]=['演奏箱','#ffce57'];
+const devices=new Set(),isDevice=t=>t>=SWITCH&&t<=PLAYER_BOX;
 for(const [i,d] of [
  ['スイッチ OFF','#c85e48'],['スイッチ ON','#67ffae'],
  ['感圧床','#498cc9'],['感圧床 ON','#72faff'],
@@ -541,6 +564,7 @@ function circuitTick(dt){
  signalDirty=false;
  if(!devices.size&&!controlled.size&&!motors.size)return;
  const powered=new Set(),doors=new Set(),queue=[],batch=[];
+ let chimes=0;
  const xyz=i=>[i%W,Math.floor(i/(W*W)),Math.floor(i/W)%W];
  for(const i of devices){
   const t=changes.get(i);
@@ -555,11 +579,22 @@ function circuitTick(dt){
    if(isDoor(t))doors.add(j-((t-B_DOOR)&1)*W*W);
    if(powered.has(j))continue;
    if((t&~1)===WIRE){powered.add(j);queue.push(j)}
-   if((t&~1)===LAMP||isPiston(t))powered.add(j)
+   if((t&~1)===LAMP||isPiston(t)||isMusic(t))powered.add(j)
   }
  }
  for(const i of devices){
   const t=changes.get(i);
+  if(isMusic(t)){
+   if(powered.has(i)){
+    if(!liveOutputs.has(i)){
+     // Limit simultaneous voices on dense networks, without losing later rising edges.
+     if(t!==NOTE)festivalAction(i,false);
+     else if(chimes<12&&festivalDistance(...cellXYZ(i))<36){chimes++;festivalAction(i,false)}
+    }
+    liveOutputs.add(i)
+   }else liveOutputs.delete(i);
+   continue
+  }
   if(t<SENSOR||t>=SPRING)continue;
   const next=(t&~1)+Number(powered.has(i));
   if(next!==t)batch.push([...xyz(i),next])
@@ -996,7 +1031,7 @@ const STAR_TILE=222,STAR_PRIZE='nisekura-star-prize';
 defs[STAR_TILE]=['星灯石','#ffd479'];
 let starPrize=false;try{starPrize=localStorage.getItem(STAR_PRIZE)==='1'}catch(e){}
 const WAND=198;defs[WAND]=["範囲指定","#64e1da"];
-const slots=[1,2,3,4,6,7,8,9,5,12,13,14,15,16,26,27,28,29,36,37,38,51,41,49,45,...SLAB_MATS.map((_,i)=>B_SLAB+i*3),TORCH,SWITCH,SENSOR,WIRE,LAMP,SPRING,...decor,...Array.from({length:32},(_,i)=>PAINT+i),RAIL,BOOST,CART,...farmTools,WAND,PISTON,STICKY,POUR,SCOOP,POT,SIGN,PAINTING,DRAPE,...colors.map((_,i)=>RUG+i),...(starPrize?[STAR_TILE]:[])];let seed=73219,inventory={1:16,2:16,3:0,4:0,6:0,7:0,8:0,9:0},creative=false,selected=0,paused=true,yaw=.95,pitch=-.12,vy=0,ground=false,hit=null,time=0,dirty=false,lastSave=0;
+const slots=[1,2,3,4,6,7,8,9,5,12,13,14,15,16,26,27,28,29,36,37,38,51,41,49,45,...SLAB_MATS.map((_,i)=>B_SLAB+i*3),TORCH,SWITCH,SENSOR,WIRE,LAMP,SPRING,...decor,...Array.from({length:32},(_,i)=>PAINT+i),RAIL,BOOST,CART,...farmTools,WAND,PISTON,STICKY,POUR,SCOOP,POT,SIGN,PAINTING,DRAPE,...colors.map((_,i)=>RUG+i),NOTE,BLOOM,PLAYER_BOX,...(starPrize?[STAR_TILE]:[])];let seed=73219,inventory={1:16,2:16,3:0,4:0,6:0,7:0,8:0,9:0},creative=false,selected=0,paused=true,yaw=.95,pitch=-.12,vy=0,ground=false,hit=null,time=0,dirty=false,lastSave=0;
 try{const q=new URLSearchParams(location.search).get('seed');if(q!==null&&Number.isFinite(+q))seed=+q}catch(e){}
 const BENCH=(()=>{try{return new URLSearchParams(location.search).has('bench')}catch(e){return false}})();
 let perfEnabled=BENCH;try{perfEnabled=perfEnabled||new URLSearchParams(location.search).has('perf')}catch(e){}
@@ -1031,6 +1066,19 @@ function validateSave(d){
  for(const k of ['creative','flying'])if(d[k]!==undefined&&typeof d[k]!=='boolean')bad();
  for(const k of ['yaw','pitch','dayTime'])if(d[k]!==undefined&&!Number.isFinite(d[k]))bad();
  if(d.player!==undefined&&(!obj(d.player)||!['x','y','z'].every(k=>Number.isFinite(d.player[k]))||d.player.x<0||d.player.x>=2048||d.player.z<0||d.player.z>=2048||d.player.y<0||d.player.y>=(tv>=4?192:96)))bad();
+ if(d.melody!==undefined){
+  const m=d.melody;
+  if(!obj(m)||!Array.isArray(m.notes)||m.notes.length!==16||!m.notes.every(n=>Number.isInteger(n)&&n>=-1&&n<=7)||
+   !Number.isInteger(m.lights)||m.lights<0||m.lights>65535||![80,120,160].includes(m.bpm)||typeof m.loop!=='boolean')bad()
+ }
+ if(d.tuned!==undefined){
+  if(!Array.isArray(d.tuned)||d.tuned.length>d.changes.length)bad();
+  const placed=new Map(d.changes);
+  for(const e of d.tuned){
+   if(!Array.isArray(e)||e.length!==2||placed.get(e[0])!==NOTE||!Number.isInteger(e[1])||e[1]<1||e[1]>7)bad();
+   placed.delete(e[0])
+  }
+ }
  if(d.signNotes!==undefined){
   if(!Array.isArray(d.signNotes)||d.signNotes.length>d.changes.length)bad();
   const placed=new Map(d.changes);
@@ -1105,6 +1153,139 @@ function decodeSave(raw){if(typeof raw!=='string'||raw.length>MAX_SAVE_CHARS)thr
 function encodeSave(d){validateSave(d);const {integrity,...payload}=d,body=JSON.stringify(payload),raw=JSON.stringify({...payload,integrity:checksum(body)});decodeSave(raw);return raw}
 try{expectedRaw=localStorage.getItem(KEY);if(expectedRaw!==null){saved=decodeSave(expectedRaw);if(Number.isFinite(saved.dayTime))dayTime=((saved.dayTime%1)+1)%1;seed=saved.seed;creative=!!saved.creative;flying=!!saved.flying;Object.assign(inventory,saved.inventory)}}catch(e){saved=null;storageBlocked=true;$('saveInfo').textContent='セーブを読み込めません。元データを保護中。「保存データを復旧」を選んでください。'}
 // Climate lives in the world save. Automatic weather changes every two play minutes.
+// A sixteen-beat score belongs to the world. Playback and sky effects are temporary.
+const melody=saved?.melody||{notes:[0,2,4,7,6,4,2,-1,1,3,5,4,2,1,0,-1],lights:0x4445,bpm:120,loop:false};
+const pitchNames=['ド','レ','ミ','ファ','ソ','ラ','シ','高ド'],scaleSteps=[0,2,4,5,7,9,11,12];
+const tuned=new Map(saved?.tuned||[]),liveOutputs=new Set(),blooms=[];
+let concert=null,festivalSerial=0;
+function noteSound(n,volume=1){
+ if(n<0||!sound||sound.state!=='running'||volume<=0)return;
+ const now=sound.currentTime;
+ for(const [ratio,level,span] of [[1,.145,.64],[2,.038,.26],[3,.015,.15]]){
+  const o=sound.createOscillator(),g=sound.createGain();
+  o.type='sine';o.frequency.value=261.6256*2**(scaleSteps[n]/12)*ratio;
+  g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(level*volume,now+.009);
+  g.gain.exponentialRampToValueAtTime(.0001,now+span);
+  o.connect(g);g.connect(sound.destination);o.start(now);o.stop(now+span+.01)
+ }
+}
+function festivalDistance(x,y,z){return Math.hypot(player.x-x,player.y-y,player.z-z)}
+function chime(x,y,z,n){
+ const gain=1-festivalDistance(x,y,z)/36;
+ if(gain<=0)return;
+ noteSound(n,gain);burst(x+.5,y+1.12,z+.5,defs[PAINT+[5,6,7,8,10,11,14,15][n]][1],5)
+}
+const bloomColors=['#ff557b','#48edff','#ffd55a','#c184ff','#74ff98','#ff8e43'].map(rgb);
+function lightSky(x,y,z){
+ if(blooms.length>=10||festivalDistance(x,y,z)>60)return false;
+ let height=0;
+ for(let i=0;i<17&&y+i<H-1;i++){
+  if(peek(x,y+i,z)!==0)break;
+  height++
+ }
+ if(height<7)return false;
+ const serial=festivalSerial++;
+ blooms.push({x,y,z,height:height-1,age:0,serial});
+ sfx('whistle',{x,y,z});return true
+}
+function startConcert(x,y,z,key=null){
+ concert={x,y,z,key,beat:0,left:0};
+}
+function festivalAction(key,manual){
+ const t=changes.get(key),[x,y,z]=cellXYZ(key);
+ if(festivalDistance(x,y,z)>60)return;
+ if(t===NOTE){
+  let n=tuned.get(key)||0;
+  if(manual&&creative){
+   n=(n+1)%8;if(n)tuned.set(key,n);else tuned.delete(key);
+   dirty=true;toast('♪ '+pitchNames[n])
+  }
+  chime(x,y,z,n)
+ }else if(t===BLOOM){
+  if(!lightSky(x+.5,y+1,z+.5)&&manual)toast('上を7マス以上空けて、少し待ってね')
+ }else if(t===PLAYER_BOX){
+  if(manual&&concert?.key===key){concert=null;toast('演奏を止めました')}
+  else{startConcert(x+.5,y+1,z+.5,key);if(manual)toast('♫ 演奏開始　もう一度押すと停止')}
+ }
+}
+function festivalTick(dt){
+ for(let i=blooms.length-1;i>=0;i--){
+  const f=blooms[i];f.age+=dt;
+  if(f.age>=.95&&f.age-dt<.95)sfx('bloom',f);
+  if(f.age>2.65)blooms.splice(i,1)
+ }
+ const c=concert;if(!c)return;
+ if((c.key!==null&&changes.get(c.key)!==PLAYER_BOX)||festivalDistance(c.x,c.y,c.z)>60){concert=null;return}
+ c.left-=dt;if(c.left>0)return;
+ const i=c.beat++,n=melody.notes[i];
+ c.left+=60/melody.bpm;
+ if(n>=0)noteSound(n,Math.max(0,1-festivalDistance(c.x,c.y,c.z)/42));
+ if(melody.lights&(1<<i)){
+  const offset=c.key===null?((i*5)%9-4)*(innerWidth<innerHeight?.39:1.45):0;
+  lightSky(c.x+Math.cos(c.angle||0)*offset,c.y,c.z-Math.sin(c.angle||0)*offset)
+ }
+ if(c.beat===16){if(melody.loop)c.beat=0;else concert=null}
+}
+// Billboard sparks share the existing translucent glow batch. No block edits or terrain damage.
+function drawFestival(){
+ if(!blooms.length)return;
+ const rx=Math.cos(yaw),rz=-Math.sin(yaw),ux=rz*Math.sin(pitch),uy=Math.cos(pitch),uz=-rx*Math.sin(pitch);
+ const dot=(x,y,z,r,col)=>{
+  ffQuad(ffGlow,x-r*(rx+ux),y-r*uy,z-r*(rz+uz),2*r*rx,0,2*r*rz,2*r*ux,2*r*uy,2*r*uz,col,30.25)
+ };
+ const count=qualityName==='low'?40:84;
+ for(const f of blooms){
+  const t=f.age-.95,main=bloomColors[f.serial%6],accent=bloomColors[(f.serial+2)%6];
+  if(t<0){
+   for(let j=0;j<10;j++){
+    const a=(f.age-j*.018)/.95;
+    if(a>=0)dot(f.x,f.y+f.height*a*(1.32-.32*a),f.z,.31-j*.024,accent)
+   }
+   continue
+  }
+  for(let i=0;i<count;i++){
+   const v=1-2*(i+.5)/count,angle=i*2.39996+f.serial,rad=Math.sqrt(1-v*v);
+   const length=(i%4===0?3.4:6.3)*Math.min(1,f.height/12);
+   for(let j=0;j<3;j++){
+    const a=t-j*.037;if(a<0)continue;
+    const r=length*(1-Math.exp(-2.35*a)),size=(.41-j*.096)*(1-a/1.71);
+    dot(f.x+Math.sin(angle)*rad*r,f.y+f.height+v*r-2.6*a*a,f.z+Math.cos(angle)*rad*r,size,i%4?main:accent)
+   }
+  }
+ }
+}
+const beatControls=[];
+function festivalUI(){
+ $('festival').classList.toggle('hidden',!creative);
+ if(!creative)return;
+ $('concertPlay').textContent=concert?'■ 演奏を止める':'▶ 音楽と花火を試す';
+ $('tempoPick').value=String(melody.bpm);$('loopPick').checked=melody.loop;
+ if(beatControls.length)return;
+ for(let i=0;i<16;i++){
+  const cell=document.createElement('div'),sel=document.createElement('select'),light=document.createElement('button');
+  sel.setAttribute('aria-label',(i+1)+'拍目の音');
+  for(const [n,name] of ['休',...pitchNames].entries()){
+   const op=document.createElement('option');op.value=String(n-1);op.textContent=name;sel.appendChild(op)
+  }
+  sel.value=String(melody.notes[i]);
+  sel.onchange=()=>{melody.notes[i]=Number(sel.value);noteSound(melody.notes[i]);dirty=true};
+  const mark=()=>{
+   const on=!!(melody.lights&(1<<i));
+   light.textContent=on?'✦ '+(i+1):'· '+(i+1);
+   light.setAttribute('aria-label',(i+1)+'拍目の花火');light.setAttribute('aria-pressed',String(on))
+  };
+  light.onclick=()=>{melody.lights^=1<<i;dirty=true;mark()};mark();
+  cell.appendChild(sel);cell.appendChild(light);$('beatGrid').appendChild(cell);beatControls.push(cell)
+ }
+}
+$('tempoPick').onchange=()=>{melody.bpm=Number($('tempoPick').value);dirty=true};
+$('loopPick').onchange=()=>{melody.loop=$('loopPick').checked;dirty=true};
+$('concertPlay').onclick=()=>{
+ if(concert){concert=null;festivalUI();return}
+ const x=player.x+Math.sin(yaw)*17,z=player.z+Math.cos(yaw)*17;
+ startConcert(x,Math.ceil(player.y)+1,z);concert.angle=yaw;
+ if(melody.lights)pitch=.56;play();toast('♫ 16拍の演奏　クラフトで停止できます')
+};
 const climate={day:0,elapsed:0,season:-1,weather:-1,...saved?.climate};
 const seasons=['春','夏','秋','冬'],skies=['晴れ','雨','雷雨','雪'];
 const currentSeason=()=>SKYLAND?1:creative&&climate.season>=0?climate.season:climate.day;
@@ -1702,6 +1883,9 @@ function townUI(message=''){
  }
 }
 function set(x,y,z,t){if(!inside(x,y,z))return;worldStamp++;const i=idx(x,y,z),key=chunkKey(x,z);const before=changes.get(i);
+ if(isMusic(before)&&before!==t){
+  tuned.delete(i);liveOutputs.delete(i);if(concert?.key===i)concert=null
+ }
  if(isSign(before)&&!isSign(t))signNotes.delete(i);
  if(isPiston(t))motors.add(i);else if(isPiston(before))motors.delete(i);
  if(isPiston(before)||motors.size)signalDirty=true;
@@ -3073,7 +3257,14 @@ else if(mat<30.5&&uv.x>1.5&&mat<30.05){
  else if(id<5.5){if(min(a.x,a.y)<1.||r<3.)c=col;}
  else if(id<7.5){if(r<6.&&min(a.x,a.y)>1.)c=col*(1.1-.05*r);}
  else if(id<8.5){if(a.x<6.&&abs(mod(p.y+a.x+12.,5.)-2.)<1.1)c=col;}
- else if(id<9.5||id>11.5){
+ else if(id>12.5){
+  if(id<13.5){
+   if((abs(p.x-2.)<1.&&a.y<5.)||(a.x<3.&&abs(p.y+4.)<1.)||length(p-vec2(0.,3.))<2.6)c=col;
+  }else if(id<14.5){
+   if((min(a.x,a.y)<1.||abs(a.x-a.y)<1.)&&r<6.)c=col;
+   if(r<2.)c=vec3(1.,.9,.45);
+  }else if(p.x>-3.5&&p.x<5.&&a.y<3.-p.x*.55)c=col;
+ }else if(id<9.5||id>11.5){
   if(r<6.)c=col*(.8+.2*mod(q.x,2.));
   if(r<3.)c=vec3(.88,.87,.65);
   if(min(a.x,a.y)>5.&&r<7.)c=vec3(.64,.69,.72);
@@ -4065,7 +4256,7 @@ function rebuild(cx,cz){if(cx<0||cz<0||cx>=CHUNKS||cz>=CHUNKS||!renderReady)retu
     if(t===STAR_TILE){mat=26}else if(isPiston(t)||isHead(t)){
      const front=fi===[5,1,4,0][t&3],variant=isHead(t)?12:front?9:t>=PISTON+8?11:10;
      mat=30;uvo=2+2*variant
-    }else if(t>=PAINT)mat=isGlass(t)?9:19;else if(isDevice(t)){mat=30;uvo=2+2*(t-SWITCH)}else if(t>=36){mat=t===38||t===40?26:3;c=defsRGB[t]}
+    }else if(t>=PAINT)mat=isGlass(t)?9:19;else if(isDevice(t)){mat=30;uvo=2+2*(isMusic(t)?13+t-NOTE:t-SWITCH)}else if(t>=36){mat=t===38||t===40?26:3;c=defsRGB[t]}
     // Faces whose open neighbour lies under a roof (canopy, overhang) lose direct sunlight in the shader.
     const shaded=roofs[(z+1)*PW+x+1+F.dcol]>y+F.dy,pa=p+F.off;let cb=0;
     // Cave light: how much rock lies above the open cell in front of this face (spread one column sideways), plus baked crystal glow.
@@ -4358,6 +4549,9 @@ function digTick(dt){if(!dig)return;if(!(mineHeld||mouseMine)||paused){dig.idle+
  if((dig.chipT-=dt)<=0){dig.chipT=.17;burst(dig.x+.5+(Math.random()-.5)*.6,dig.y+.5+(Math.random()-.5)*.6,dig.z+.5+(Math.random()-.5)*.6,defs[dig.t][1],qualityName==='low'?2:3);sfx('dig')}
  if(dig.p>=1)breakBlock(h)}
 function targetLabel(h){if(holdingWand())return (buildMode==='paste'?'貼り付け':firstCorner?'終点':'範囲指定')+'　'+buildOutline(h).size.join(' × ');const t=h.t;let s=defs[t][0];
+ if(t===NOTE)return '♪ '+pitchNames[tuned.get(idx(h.x,h.y,h.z))||0]+'（タップで音程変更）';
+ if(t===PLAYER_BOX)return '♫ 演奏箱（タップで再生・停止）';
+ if(t===BLOOM)return '✦ 花火台（タップで打ち上げ）';
  if(isSign(t))return (signNotes.get(idx(h.x,h.y,h.z))||'白紙の看板')+(creative?'（タップ・置くで編集）':'');
  if(isDrape(t))return 'カーテン（タップ・置くで開閉）';
  const p=plots.get(idx(h.x,h.y,h.z));
@@ -4383,6 +4577,7 @@ function askSign(old=''){
  return value
 }
 function useDecoration(h,repeat=false){
+ if(h&&isMusic(h.t)){if(!repeat)festivalAction(idx(h.x,h.y,h.z),true);return true}
  if(!h||(!isSign(h.t)&&!isDrape(h.t)))return false;
  if(repeat)return true;
  const {x,y,z,t}=h;
@@ -4470,7 +4665,7 @@ function place(rep){if(cart||paused||photoMode||riding)return;swing=1;if(SKYLAND
   if(Math.abs(player.x-x-.5)<.79&&Math.abs(player.z-z-.5)<.79&&player.y<y+1&&player.y+1.79>y)return;
   edit(x,y,z,t+d);clickSound();toast('押す方向：'+['南','東','北','西'][d]);return
  }
- const old=get(x,y,z);set(x,y,z,t);if(collides(player)){set(x,y,z,old);compactEdit(x,y,z,old);toast('自分のいる場所には置けない');return}if(!creative)inventory[t]--;edit(x,y,z,t);clickSound();refresh()}
+ const old=get(x,y,z);set(x,y,z,t);if(collides(player)){set(x,y,z,old);compactEdit(x,y,z,old);toast('自分のいる場所には置けない');return}if(!creative)inventory[t]--;edit(x,y,z,t);if(t===NOTE)chime(x,y,z,0);else clickSound();refresh()}
 // ---- v19 building parts: placing, opening doors, breaking, walking up stairs and the placement preview.
 // Several cells change together (a door is two cells), then each touched chunk is rebuilt once.
 function editMany(list){const near=new Set();for(const [x,y,z,t] of list){set(x,y,z,t);compactEdit(x,y,z,t);for(const dx of[-1,0,1])for(const dz of[-1,0,1])near.add(chunkKey(x+dx,z+dz))}
@@ -4583,7 +4778,7 @@ function stepDown(){probe.x=player.x;probe.z=player.z;probe.y=player.y-.02;if(co
 // Preview: the shape about to be placed, outlined in warm yellow (red when it cannot go there). Recomputed only when the aim changes.
 // It gives placePart()'s verdict: the shape (partCells, cached until the aim or the world changes) plus partWhy() every frame.
 let previewKey=-1,previewStamp=-1,preview=null,previewBad=null;
-function partPreview(){const t=slots[selected];if(!hit||isSign(hit.t)||isDrape(hit.t)||!PART[t]||eggSp>=0||isBed(hit.t)||(hit.t&~1)===SWITCH||isDoor(hit.t)||hit.t===B_CHEST){previewKey=-1;return null}
+function partPreview(){const t=slots[selected];if(!hit||isMusic(hit.t)||isSign(hit.t)||isDrape(hit.t)||!PART[t]||eggSp>=0||isBed(hit.t)||(hit.t&~1)===SWITCH||isDoor(hit.t)||hit.t===B_CHEST){previewKey=-1;return null}
  if(isSlab(t)){let [x,y,z]=hit.prev,up=aimUp(hit);const s=isSlab(hit.t)?slabState(hit.t):2;if(s<2&&hit.normal?.[1]===(s===0?1:-1)){x=hit.x;y=hit.y;z=hit.z;up=s===0}
   const key=-2-((idx(x,y,z)*256+t)*2+(up?1:0));if(key!==previewKey||worldStamp!==previewStamp){previewKey=key;previewStamp=worldStamp;preview=slabPlan(t,hit)}
   const why=preview.why||partWhy(t,preview.previewCells);if(!why)return preview;if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={...preview,why};return previewBad}
@@ -4596,7 +4791,7 @@ function partPreview(){const t=slots[selected];if(!hit||isSign(hit.t)||isDrape(h
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
@@ -4822,12 +5017,12 @@ function drawTorchHalos(){if(!torchSpots.size){thN=0;return}
  const k=Math.max(smooth(.1,-.04,sunFromTime(dayTime)[1]),caveF),rx=Math.cos(yaw),rz=-Math.sin(yaw);if(k<.05)return;
  for(let i=0;i<thN;i++){const f=.86+.08*Math.sin(time*11+i*2.1)+.06*Math.sin(time*23.7+i*.7),h=.75*f*k;
   TH_C[0]=f;TH_C[1]=.62*f;TH_C[2]=.24*f;ffQuad(ffGlow,thX[i]-rx*h,thY[i]-h,thZ[i]-rz*h,rx*h*2,0,rz*h*2,0,h*2,0,TH_C,30.25)}}
-function animateWorld(dt){climateTick(dt);starTick(dt);swing=Math.max(0,swing-dt*3.5);const moving=Math.hypot(joy.x,joy.y)> .1||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD;if(moving&&ground)walkPhase+=dt*9;
+function animateWorld(dt){festivalTick(dt);climateTick(dt);starTick(dt);swing=Math.max(0,swing-dt*3.5);const moving=Math.hypot(joy.x,joy.y)> .1||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD;if(moving&&ground)walkPhase+=dt*9;
 for(const p of particles){p.life-=dt;p.vy-=dt*8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
 farmTick(dt);buddyTick(dt);villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
 }
 function drawWorldDetails(weatherCam){const a=dyn;a.n=0;doorGlass.n=0;ffGlow.n=0;
-drawSigns(a);drawStarRealm(a);drawFarm(a);drawVillage(a);if(cart)drawCart(a);
+drawFestival();drawSigns(a);drawStarRealm(a);drawFarm(a);drawVillage(a);if(cart)drawCart(a);
 for(const p of particles)cuboid(a,p.x,p.y,p.z,.09,.09,.09,p.color);
 if(weatherCam)drawWeather(weatherCam);
 drawFireflies(a);
@@ -5627,6 +5822,7 @@ function pairedCell(x,y,z,t){
  if(isBed(t))return bedMate(x,y,z,t);
  if(isDoor(t)){const dy=(t-B_DOOR)&1?-1:1;return [x,y+dy,z,t+dy]}
 }
+function blockDetail(key){return tuned.get(key)??signNotes.get(key)}
 function copyArea(area){
  const why=areaWhy(area);if(why)return why;
  const cells=[];
@@ -5636,7 +5832,7 @@ function copyArea(area){
   if(t===B_CHEST||t===B_CHEST_OPEN||t===11)return '宝箱や岩盤はコピーできません';
   const pair=pairedCell(x,y,z,t);
   if(pair&&(!inArea(area,...pair)||get(...pair)!==pair[3]))return 'ドアやベッドは両方のマスを選んでね';
-  cells.push([x-area.start[0],y-area.start[1],z-area.start[2],t,signNotes.get(idx(x,y,z))])
+  cells.push([x-area.start[0],y-area.start[1],z-area.start[2],t,blockDetail(idx(x,y,z))])
  }
  if(!cells.length)return 'コピーするブロックがありません';
  blueprint={size:area.size.slice(),cells};
@@ -5648,7 +5844,7 @@ function applyBulk(list){
  const after=new Map();
  for(const [x,y,z,t,old,note,oldNote] of list){
   const key=idx(x,y,z);
-  if(signNotes.get(key)!==oldNote)return '看板の文字が変更されています';
+  if(blockDetail(key)!==oldNote)return '看板の文字または音程が変更されています';
   if(y<1||!inside(x,y,z)||get(x,y,z)!==old)return '対象が変わったため中止しました';
   if(isHead(old)||isPiston(old)&&old>=PISTON+8||flowOwner.has(key))return '水を回収し、ピストンを縮めてから編集してね';
   if(old===11||old===B_CHEST||old===B_CHEST_OPEN||plots.has(key)||plots.has(idx(x,y-1,z))||residents.has(key)||restSpot&&idx(...restSpot)===key)return '畑・住民のベッド・復活地点・宝箱・岩盤は保護されています';
@@ -5671,7 +5867,10 @@ function applyBulk(list){
  // Keep original-chunk reads local when a selection spans multiple chunk boundaries.
  list.sort((a,b)=>(a[0]>>4)-(b[0]>>4)||(a[2]>>4)-(b[2]>>4));
  editMany(list);
- for(const [x,y,z,t,old,note] of list)if(note&&isSign(t))signNotes.set(idx(x,y,z),note);
+ for(const [x,y,z,t,old,note] of list)if(note){
+  if(isSign(t))signNotes.set(idx(x,y,z),note);
+  if(t===NOTE)tuned.set(idx(x,y,z),note)
+ }
  clickSound();return ''
 }
 function runBulk(op,material=7,anchor=null){
@@ -5702,7 +5901,7 @@ function runBulk(op,material=7,anchor=null){
   for(const [x,y,z,old] of areaCells(area)){
    if(op==='shell'&&![x,y,z].some((v,i)=>v===area.start[i]||v===area.start[i]+area.size[i]-1))continue;
    const t=op==='clear'||op==='level'&&y>area.start[1]?0:material;
-   if(t!==old)list.push([x,y,z,t,old,undefined,signNotes.get(idx(x,y,z))])
+   if(t!==old)list.push([x,y,z,t,old,undefined,blockDetail(idx(x,y,z))])
   }
  }
  const error=applyBulk(list);if(error)return error;
@@ -5768,6 +5967,7 @@ if(SKYLAND)document.body.classList.add('star-world');
 $('rideHorse').onclick=()=>boardTravel('horse');
 $('launchBoat').onclick=()=>boardTravel('boat');
 function craftUI(){
+ festivalUI();
  $('travel').classList.toggle('hidden',!creative||!!cart||riding||starActive);
  $('travelNote').textContent='陸で馬を呼ぶか、近くのウマを狙って乗ろう。ボートは水面を狙ってね。';
  climateUI();
@@ -5788,6 +5988,7 @@ function craftUI(){
    b.innerHTML='<i style="background:'+defs[t][1]+'"></i>'+label;
    b.title=defs[t][0];b.onclick=()=>{showSlot(t);play()};box.appendChild(b)
   }
+  for(const t of [NOTE,PLAYER_BOX,BLOOM])option($('festivalBlocks'),t,defs[t][0]);
   for(const t of farmTools)option($('farmPick'),t,defs[t][0]);
   for(const t of [RAIL,BOOST,CART])option($('railItems'),t,defs[t][0]);
   $('sampleTrack').onclick=buildCoaster;
@@ -6306,7 +6507,9 @@ function sfx(kind,src){if(!sound||sound.state!=='running')return;try{let vol=1;i
  const tone=(type,f0,f1,dur,g,dl=0)=>{const t=t0+dl,o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(g,t+Math.min(.03,dur*.2));a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(out);o.start(t);o.stop(t+dur+.02)};
  const noise=(dur,g,type,fq,dl=0)=>{if(!lifeNoise){lifeNoise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=lifeNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   const t=t0+dl,s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=lifeNoise;f.type=type;f.frequency.value=fq;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(out);s.start(t,Math.random()*.5);s.stop(t+dur+.02)};
- switch(kind){case'thunder':noise(.48,.68,'lowpass',280,.25);tone('triangle',92,31,1.7,.24,.32);noise(.49,.48,'lowpass',180,.62);break;
+ switch(kind){case'whistle':tone('sine',420,1260,.58,.085);break;
+ case'bloom':noise(.42,.6,'lowpass',650);tone('triangle',128,38,.48,.32);break;
+ case'thunder':noise(.48,.68,'lowpass',280,.25);tone('triangle',92,31,1.7,.24,.32);noise(.49,.48,'lowpass',180,.62);break;
  case'swing':noise(.13,.3,'bandpass',1500);break;case'hit':tone('square',240,80,.12,.3);noise(.09,.45,'lowpass',1100);break;
   case'hurt':tone('sawtooth',320,110,.25,.35);noise(.1,.3,'lowpass',700);break;case'defeat':[523,659,784,1047].forEach((f,i)=>tone('triangle',f,f*1.01,.18,.22,i*.07));noise(.3,.2,'lowpass',500);break;
   case'eat':for(let i=0;i<3;i++)noise(.07,.35,'bandpass',800,i*.13);tone('sine',660,990,.25,.15,.42);break;case'craft':tone('triangle',600,900,.1,.2);tone('triangle',900,1300,.12,.18,.09);break;

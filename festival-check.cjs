@@ -1,0 +1,33 @@
+const fs=require('node:fs');
+const setup=fs.readFileSync(__dirname+'/check.cjs','utf8').split('// ---- New GRAND')[0]
+ .replace("pathname:'/jocraft/'","search:prefs.flat?'?flat=1':'',pathname:'/jocraft/'");
+const tests=String.raw`
+const f=boot(null,{},{flat:true,'nisekura-v1':'untouched'}),R=c=>run(f,c);
+R("paused=false;player.y=69;flying=false;ground=true;life.length=0;window.key=idx(1024,69,1027);window.boxKey=idx(1027,69,1027);editMany([[1024,69,1027,NOTE],[1025,69,1027,WIRE],[1025,69,1026,SWITCH],[1026,69,1027,BLOOM],[1027,69,1027,PLAYER_BOX]])");
+R('festivalAction(key,true);festivalAction(key,true);window.toggle=()=>{edit(1025,69,1026,get(1025,69,1026)^1);circuitTick(.05)};toggle()');
+assert(R('tuned.get(key)===2&&blooms.length===1&&liveOutputs.has(key)'));
+R('signalDirty=true;circuitTick(.05);festivalTick(.05)');
+assert.equal(R('blooms.length'),1);
+R('toggle();toggle()');assert(R('blooms.length===2&&tuned.get(key)===2'));
+R('for(let i=0;i<30;i++)festivalTick(.04);ffGlow.n=0;drawFestival()');
+assert(R('ffGlow.n>0&&ffGlow.a.subarray(0,ffGlow.n).every(Number.isFinite)'));
+R('festivalTick(3);edit(1026,72,1027,7);festivalAction(idx(1026,69,1027),true)');
+assert.equal(R('blooms.length'),0);
+R('edit(1026,72,1027,0);melody.notes[0]=-1;melody.lights=2;melody.bpm=120;festivalAction(boxKey,true);festivalTick(.01)');
+assert(R('concert.beat===1&&!blooms.length'));
+R('festivalTick(.5)');assert(R('concert.beat===2&&blooms.length===1'));
+R('for(let i=0;i<14;i++)festivalTick(.5)');assert(!R('concert'));
+R('melody.loop=true;festivalAction(boxKey,true);for(let i=0;i<17;i++)festivalTick(.5)');
+assert(R('concert.beat===1'));R('festivalAction(boxKey,true)');assert(!R('concert'));
+R("buildArea=areaBetween([1024,69,1027],[1024,69,1027]);runBulk('copy');runBulk('paste',7,[1023,69,1027]);runBulk('undo');runBulk('redo')");
+assert.equal(R('tuned.get(idx(1023,69,1027))'),2);
+assert(f.api.save());
+const re=boot(null,{},{flat:true,'nisekura-flat-v1':f.storage['nisekura-flat-v1']});
+assert(run(re,'melody.notes[0]===-1&&melody.loop&&melody.lights===2&&tuned.size===2&&!concert'));
+assert.throws(()=>R('validateSave({...snapshot(),tuned:[[key,8]]})'));
+assert.throws(()=>R('validateSave({...snapshot(),melody:{...melody,bpm:0}})'));
+R('festivalAction(boxKey,true);edit(1027,69,1027,0);edit(1024,69,1027,0)');
+assert(R('!concert&&!tuned.has(key)&&!liveOutputs.has(key)'));
+console.log('PASS: tuning, circuits, sky effects, clearance, playback, looping, copy, reload and cleanup');
+`;
+new Function('require','__dirname',setup+'\n'+tests)(require,__dirname);
