@@ -256,6 +256,12 @@ body.photo-mode #bossHUD,body:has(#menu:not(.hidden)) #bossHUD,body:has(#craft:n
 #village button{width:100%;padding:7px 3px;min-height:38px;font-size:13px;margin:3px 0}
 #townCabin{background:#376947}.townJobs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 #townNote{color:#ffe3a8;font-size:14px}#townList button{text-align:left;padding-left:10px}
+#farm{margin:8px 0;padding:10px;border:1px solid #93c28277;border-radius:10px;background:#233d29}
+#farm summary{font-weight:bold;cursor:pointer;color:#d7f699;padding:4px}
+#farmPick,#kitchen{display:grid;grid-template-columns:repeat(auto-fit,minmax(103px,1fr));gap:5px;margin:8px 0}
+#kitchen{grid-template-columns:2fr 1fr}#farm button{font-size:13px;padding:6px;min-height:40px}
+#farm i{display:inline-block;width:12px;height:12px;margin-right:5px;border-radius:4px}
+#pantry,#foodNote{font-size:14px;color:#ffe4ad;line-height:1.7}
 </style><div id="bossHUD" class="hidden" aria-label="古代の石の守護者の体力"><b>古代の石の守護者</b><div id="bossTrack"><div id="bossFill"></div></div><span id="bossTell"></span></div><canvas id="world"></canvas><div class="top"><div><div class="brand">JOCRAFT2<small>HOME BUILDER · v20.5</small></div><div id="stats"><span id="statsSummary"></span><span id="statsDetails"></span></div></div><div class="hud-tools"><button id="eat" aria-label="りんごを食べる" title="りんごを食べる (R)">🍎<b>0</b></button><button id="lifeBtn" aria-label="生き物" title="生き物 (G)">🐾</button><button id="photoBtn" aria-label="スクショモード" title="スクショモード (P)">▧</button><button id="menuBtn" aria-label="メニュー">☰</button></div></div><div id="compass" class="hidden" aria-label="探索コンパス">
  <div id="compassTrack"></div>
  <div id="compassInfo"><span id="compassHeading" aria-label="現在の方角"></span><span id="compassHome"><span id="compassHomeArrow" aria-hidden="true">▲</span><span id="compassHomeText">⌂ 出発地点</span></span><span id="compassCave" class="hidden"><span id="compassCaveArrow" aria-hidden="true">▲</span><span id="compassCaveText"></span></span><span id="compassRuin" class="hidden"><span id="compassRuinArrow">▲</span><span id="compassRuinText"></span></span><span id="compassWarning" class="hidden"></span></div>
@@ -277,7 +283,11 @@ body.photo-mode #bossHUD,body:has(#menu:not(.hidden)) #bossHUD,body:has(#craft:n
  </div>
 </div>
 <div class="title-footer"><span>JOCRAFT2 · GRAND VISTA</span><span id="saveInfo">オリジナル・ブロック建築ゲーム / v20.5</span></div>
-</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="village"><summary id="townCount"></summary><div id="townBuild">
+</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="farm"><summary>🌱 農業・牧場・釣り</summary>
+<div id="farmTools"><div id="farmPick"></div>
+<p class="craft-empty">種を選び、草か土をタップ・右クリック。30秒後に同じ畑をもう一度タップで収穫。横に水があれば15秒！</p>
+<p class="craft-empty">牧場の餌は小麦1個で牛乳・卵を入手。繁殖の餌は小麦2個と近くの同じ動物2匹が必要です。釣り竿は水面に投げて、ヒットしたらもう一度タップ。</p></div>
+<div id="pantry"></div><div id="kitchen"></div><div id="foodNote" role="status"></div></details><details id="village"><summary id="townCount"></summary><div id="townBuild">
 <p class="craft-empty">床・壁・屋根・ドアのある家にベッドを置こう。12マス以内の空きベッドに1人ずつ招けるよ。ベッドを壊すと退去します。</p>
 <button id="townCabin">小さな家を建てる（前方 5×6）</button>
 <div class="townJobs"><button id="townJob0">🌾 農家を招く</button><button id="townJob1">⚒ 鍛冶屋を招く</button><button id="townJob2">🧳 商人を招く</button></div></div>
@@ -609,7 +619,21 @@ function stairMask(t,at){const d=stairDir(t),up=stairUp(t),same=n=>PART[n]===1&&
 function partBoxes(t,x,y,z){if(isRail(t))return railBoxes(x,y,z);return PART[t]===1?(stairUp(t)?STAIR_BOXES_UP:STAIR_BOXES)[stairMask(t,(dx,dz)=>get(x+dx,y,z+dz))]:PART_BOX[t]}
 let riding=false,dragonReady=false; // v18: riding the grown dragon (see the DRAGON section)
 let dayTime=.33,windStr=.5,cloudDrift=0,flying=false,suspended=false,riseHeld=false,descendHeld=false,contextLost=false,resettingWorld=false;
-const slots=[1,2,3,4,6,7,8,9,5,12,13,14,15,16,26,27,28,29,36,37,38,51,41,49,45,...SLAB_MATS.map((_,i)=>B_SLAB+i*3),TORCH,SWITCH,SENSOR,WIRE,LAMP,SPRING,...decor,...Array.from({length:32},(_,i)=>PAINT+i),RAIL,BOOST,CART];let seed=73219,inventory={1:16,2:16,3:0,4:0,6:0,7:0,8:0,9:0},creative=false,selected=0,paused=true,yaw=.95,pitch=-.12,vy=0,ground=false,hit=null,time=0,dirty=false,lastSave=0;
+// Seed packets and tools are hotbar items, never voxel types.
+const SEED0=191,FEED=195,ROD=196,PAIR=197,MAX_PLOTS=128;
+const produce=[
+ ['wheat','小麦','#edbf50'],['tomato','トマト','#ec4b38'],
+ ['carrot','にんじん','#fa8337'],['pumpkin','かぼちゃ','#f09a21'],
+ ['milk','牛乳'],['egg','卵'],['catchFish','魚']
+];
+for(let i=0;i<4;i++)defs[SEED0+i]=[produce[i][1]+'の種',produce[i][2]];
+defs[FEED]=['牧場の餌','#ceb364'];defs[ROD]=['釣り竿','#51bad2'];defs[PAIR]=['繁殖の餌','#f597a7'];
+const farmTools=[SEED0,SEED0+1,SEED0+2,SEED0+3,FEED,PAIR,ROD];
+const meals=[
+ ['bread','パン',{wheat:3},4],['soup','野菜スープ',{tomato:1,carrot:1},6],
+ ['pie','かぼちゃパイ',{pumpkin:1,milk:1,egg:1},10],['grill','焼き魚',{catchFish:1},5]
+];
+const slots=[1,2,3,4,6,7,8,9,5,12,13,14,15,16,26,27,28,29,36,37,38,51,41,49,45,...SLAB_MATS.map((_,i)=>B_SLAB+i*3),TORCH,SWITCH,SENSOR,WIRE,LAMP,SPRING,...decor,...Array.from({length:32},(_,i)=>PAINT+i),RAIL,BOOST,CART,...farmTools];let seed=73219,inventory={1:16,2:16,3:0,4:0,6:0,7:0,8:0,9:0},creative=false,selected=0,paused=true,yaw=.95,pitch=-.12,vy=0,ground=false,hit=null,time=0,dirty=false,lastSave=0;
 try{const q=new URLSearchParams(location.search).get('seed');if(q!==null&&Number.isFinite(+q))seed=+q}catch(e){}
 const BENCH=(()=>{try{return new URLSearchParams(location.search).has('bench')}catch(e){return false}})();
 let perfEnabled=BENCH;try{perfEnabled=perfEnabled||new URLSearchParams(location.search).has('perf')}catch(e){}
@@ -641,6 +665,16 @@ function validateSave(d){
   if(d.settings.hotbar!==undefined&&(!Number.isInteger(d.settings.hotbar)||d.settings.hotbar<0||d.settings.hotbar>=slots.length))bad();}
  // Survival (Phase 1). All optional: saves without them keep the original rules (creative or 素材集め = peaceful).
  if(d.gameMode!==undefined&&!['creative','survival','peaceful'].includes(d.gameMode))bad();
+ if(d.plots!==undefined){
+  if(!Array.isArray(d.plots)||d.plots.length>MAX_PLOTS)bad();
+  const used=new Set();
+  for(const row of d.plots){
+   if(!Array.isArray(row)||row.length!==5||!row.slice(0,4).every(Number.isInteger))bad();
+   const [x,y,z,k,age]=row,key=x+w*(z+w*y);
+   if(x<0||x>=w||z<0||z>=w||y<1||y>=h-1||k<0||k>=4||!Number.isFinite(age)||age<0||age>30||used.has(key))bad();
+   used.add(key)
+  }
+ }
  if(d.village!==undefined){
   if(!Array.isArray(d.village)||d.village.length>12)bad();
   const ids=new Set(),beds=new Set(d.changes.filter(e=>e[1]>=BED&&e[1]<PILLOW).map(e=>e[0]));
@@ -690,6 +724,7 @@ if(!saved&&gameMode==='survival')dayTime=.52;
 // Items (save field `items`, whole counts). v16 adds gear (pickaxes, swords, armour), ore materials, leather, the rare collection and a chest count.
 const items={woodSword:0,stoneSword:0,ironSword:0,apple:0,diamondSword:0,woodPick:0,stonePick:0,ironPick:0,diamondPick:0,leatherArmor:0,ironArmor:0,diamondArmor:0,
  coal:0,iron:0,gold:0,diamond:0,leather:0,coin:0,crystal:0,dragonEgg:0,chests:0,found:0,ancientSword:0,eggClue:0,eggChests:0}; // found: bit set of first finds (see FOUND_BIT); eggChests: legendary chests opened (v18)
+for(const [k] of [...produce,...meals])items[k]=0;
 if(saved?.items)for(const k in items)if(Number.isSafeInteger(saved.items[k]))items[k]=saved.items[k];
 let health=Number.isFinite(saved?.health)?Math.max(0,Math.min(MAX_HP,saved.health)):MAX_HP,defeated=Number.isSafeInteger(saved?.defeated)?saved.defeated:0;
 let dead=false,atkCD=0,invulT=0,protectT=0,camKick=0,hurtGlow=0,kbx=0,kbz=0,sinceHurt=99,regenT=0,darkT=0,hostileT=2,duskWarned=false,nightWarned=false,attackHeld=false;
@@ -714,6 +749,147 @@ const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
 const localIdx=(x,y,z)=>(y*CHUNK+(z&15))*CHUNK+(x&15);
 let lastCX=-1,lastCZ=-1,lastData=null;
 function get(x,y,z){if(!inside(x,y,z))return 0;const cx=x>>4,cz=z>>4;if(cx!==lastCX||cz!==lastCZ||!lastData){lastData=voxelChunk(cx,cz);lastCX=cx;lastCZ=cz}return lastData[localIdx(x,y,z)]}
+const plots=new Map();
+let floatHook=null,farmElapsed=0;
+function makePlot(x,y,z,kind,age=0){
+ const plot={x,y,z,kind,age,wet:false,stamp:-1};
+ plots.set(idx(x,y,z),plot);return plot
+}
+for(const row of saved?.plots||[])makePlot(...row);
+function plantPlot(h,kind){
+ if(!h||![1,2].includes(h.t)||h.y<1||h.y>=H-1||get(h.x,h.y+1,h.z)!==0)return '草か土の上を空けて植えてね';
+ const {x,y,z}=h,p=plots.get(idx(x,y,z));
+ if(p){
+  const [key,name,color]=produce[p.kind];
+  if(p.age<30)return name+' 成長 '+Math.floor(p.age*100/30)+'%'+(p.wet?' 💧':'');
+  items[key]+=2;p.age=0;dirty=true;burst(x+.5,y+1.35,z+.5,color,6);clickSound();
+  return name+' ＋2　植え直したよ'
+ }
+ if(plots.size>=MAX_PLOTS)return '畑は128マスまでだよ';
+ makePlot(x,y,z,kind);dirty=true;clickSound();return produce[kind][1]+'を植えたよ'
+}
+function tendAnimal(c,pair){
+ if(!c||!['cow','chicken'].includes(c.sp.id))return 'ウシかニワトリに近づいてね';
+ if(items.wheat<(pair?2:1))return '小麦を収穫してね';
+ if(pair){
+  const mate=life.find(o=>o!==c&&!o.dormant&&o.sp===c.sp&&o.size>=.8&&Math.hypot(c.x-o.x,c.y-o.y,c.z-o.z)<5);
+  if(!mate||c.size<.8)return '大人の同じ動物を2匹近づけてね';
+  if(life.filter(o=>o.manual).length>=MANUAL_MAX)return '生き物の上限に達したよ';
+  const baby=lifeNew(c.sp,c.x,c.y,c.z,true,.62);baby.leader=c;
+  items.wheat-=2;dirty=true;burst(c.x,c.y+1,c.z,'#ff92ac',6);
+  return c.sp.name+'の子どもが生まれたよ！'
+ }
+ const cow=c.sp.id==='cow';
+ if(c.size<.8)return '子どもが大きくなるのを待とう';
+ items.wheat--;items[cow?'milk':'egg']++;dirty=true;clickSound();
+ return cow?'牛乳 ＋1':'卵 ＋1'
+}
+function castLine(dir){
+ if(floatHook){
+  const caught=floatHook.biting;floatHook=null;
+  if(!caught)return 'まだ早い！ もう一度投げよう';
+  items.catchFish++;dirty=true;clickSound();return '魚を釣った！ 魚 ＋1'
+ }
+ const end=ray(dir,14)?.dist??14;
+ for(let t=.15;t<end;t+=.1){
+  const x=player.x+t*dir[0],y=Math.floor(player.y+1.62+t*dir[1]),z=player.z+t*dir[2];
+  if(get(Math.floor(x),y,Math.floor(z))!==10)continue;
+  if(get(Math.floor(x),y+1,Math.floor(z)))break;
+  floatHook={x,y:y+1,z,wait:1.6+Math.random()*2.4,biting:false};
+  return '浮きが沈んだら、もう一度タップ！'
+ }
+ return '水面に向かって投げよう'
+}
+function farmUse(dir,repeat){
+ const t=slots[selected];
+ if(!creative||eggSp>=0||!farmTools.includes(t))return false;
+ if(repeat)return true;
+ if(t===ROD)toast(castLine(dir));
+ else{
+  const h=ray(dir);
+  toast(t<FEED?plantPlot(h,t-SEED0):tendAnimal(pickLife(dir,h?h.dist:6),t===PAIR))
+ }
+ return true
+}
+function farmTick(dt){
+ if(floatHook){
+  const f=floatHook;
+  if(!creative||cart||riding||eggSp>=0||slots[selected]!==ROD||Math.hypot(player.x-f.x,player.y-f.y,player.z-f.z)>17||get(Math.floor(f.x),f.y-1,Math.floor(f.z))!==10)floatHook=null;
+  else if((f.wait-=dt)<=0){
+   if(f.biting){floatHook=null;toast('逃げられた！')}
+   else{f.biting=true;f.wait=1.8;burst(f.x,f.y+.12,f.z,'#9ae2ff',8);clickSound();toast('ヒット！ 今すぐ引こう！')}
+  }
+ }
+ farmElapsed+=dt;if(farmElapsed<.5)return;
+ const span=farmElapsed;farmElapsed=0;
+ for(const c of life)if(c.manual&&c.size<.9&&(c.sp.id==='cow'||c.sp.id==='chicken')){
+  c.size=Math.min(.9,c.size+span*.004);dirty=true
+ }
+ for(const [key,p] of plots){
+  const {x,y,z}=p;
+  if(p.stamp!==worldStamp&&Math.hypot(x-player.x,z-player.z)<36){
+   if(![1,2].includes(get(x,y,z))||get(x,y+1,z)!==0){plots.delete(key);dirty=true;continue}
+   p.wet=DIR4.some(([a,b])=>get(x+a,y,z+b)===10);p.stamp=worldStamp
+  }
+  if(p.age<30){p.age=Math.min(30,p.age+span*(p.wet?2:1));dirty=true}
+ }
+}
+function drawFarm(w){
+ if(floatHook){
+  const {x,y,z,biting}=floatHook,h=y+(biting?-.11:.015)+Math.sin(time*5)*.025;
+  cuboid(w,x-.075,h,z-.075,.15,.14,.15,'#fff7d4');
+  cuboid(w,x-.055,h+.14,z-.055,.11,.15,.11,'#f04031',30)
+ }
+ for(const p of plots.values()){
+  const {x,y,z,kind,age}=p;if(Math.hypot(player.x-x,player.z-z,player.y-y)>32)continue;
+  const ripe=age>=30,h=.14+.46*age/30,green=ripe&&kind===0?'#edc447':'#62af3f';
+  const box=(a,b,c,l,m,n,color)=>cuboid(w,x+a-l/2,y+1+b,z+c-n/2,l,m,n,color);
+  for(const a of [.2,.5,.8])box(a,0,.5,.3,.055,.98,p.wet?'#503320':'#774326');
+  for(const a of [.25,.75])for(const c of [.25,.75]){
+   box(a,.05,c,.055,h,.055,green);
+   box(a,h*.65,c,.25,.055,.1,green);
+   if(age<10)continue;
+   const color=ripe?produce[kind][2]:'#94c940';
+   if(kind===0)box(a,h,c,.105,.21,.105,color);
+   if(kind===1)box(a,h*.65+.05,c,.18,.18,.18,color);
+   if(kind===2)box(a,.05,c,.15,.16,.15,color);
+   if(kind===3)box(a,.055,c,.34,.29,.34,color)
+  }
+ }
+}
+function cookMeal(recipe){
+ const [key,name,need]=recipe;
+ if(!Object.entries(need).every(([k,n])=>items[k]>=n))return '材料が足りないよ';
+ for(const [k,n] of Object.entries(need))items[k]-=n;
+ items[key]++;dirty=true;clickSound();refresh();return name+'ができたよ！'
+}
+function eatMeal([key,name,,heal]){
+ if(!items[key])return '先に料理しよう';
+ if(gameMode==='survival'&&health>=MAX_HP)return '体力は満タンだよ';
+ items[key]--;health=Math.min(MAX_HP,health+heal);dirty=true;sfx('eat');refresh();return name+'を食べたよ'
+}
+function farmTrade(v){
+ if(!v||v.job!==0||villageNight()||townDistance(v)>12||!townRoom(v)||!residents.has(v.bed))return '昼間に農家の近くで売ろう';
+ if(items.wheat<2)return '小麦が2個必要だよ';
+ items.wheat-=2;items.coin++;dirty=true;clickSound();refresh();return '小麦を売った！ コイン ＋1'
+}
+function farmUI(){
+ if(!creative&&!plots.size&&!produce.concat(meals).some(([k])=>items[k])){$('farm').classList.add('hidden');return}
+ $('farm').classList.remove('hidden');
+ $('farmTools').classList.toggle('hidden',!creative);
+ $('pantry').textContent=produce.map(([k,name])=>name+' '+items[k]).join('　')+'　🪙 '+items.coin;
+ const box=$('kitchen');box.innerHTML='';
+ for(const r of meals){
+  const [k,name,need,heal]=r,make=document.createElement('button'),eat=document.createElement('button');
+  make.textContent=name+'を作る（'+Object.entries(need).map(([id,n])=>produce.find(a=>a[0]===id)[1]+n).join('＋')+'）';
+  eat.textContent='食べる ×'+items[k]+'　♥+'+heal/2;
+  make.disabled=!Object.entries(need).every(([id,n])=>items[id]>=n);eat.disabled=!items[k];
+  make.onclick=()=>{$('foodNote').textContent=cookMeal(r)};
+  eat.onclick=()=>{$('foodNote').textContent=eatMeal(r)};
+  box.appendChild(make);box.appendChild(eat)
+ }
+}
+
 // Village homes are keyed by the foot of a bed. Only the household records persist.
 const townNames=['ミナ','ソウ','リク','ユズ','カイ','ナギ','ノア','ハル','リン','コウ','アン','レオ'];
 const townJobs=[
@@ -875,7 +1051,11 @@ function townUI(message=''){
   const status=!near?Math.ceil(dist)+'マス先':!townRoom(v)?'家の修理が必要':villageNight()?'就寝中':'交換　'+j.label+'（所持 '+(inventory[j.cost]||0)+'）';
   const row=document.createElement('button');
   row.textContent=townNames[v.id]+'（'+j.name+'）　'+status;
-  row.disabled=!near||!v.room||villageNight();row.onclick=()=>townUI(townTrade(v));list.appendChild(row)
+  row.disabled=!near||!v.room||villageNight();row.onclick=()=>townUI(townTrade(v));list.appendChild(row);
+  if(v.job===0&&!row.disabled){
+   const sell=document.createElement('button');sell.textContent='🌾 小麦2個 → コイン1枚（所持 '+items.wheat+'）';
+   sell.onclick=()=>townUI(farmTrade(v));list.appendChild(sell)
+  }
  }
 }
 function set(x,y,z,t){if(!inside(x,y,z))return;worldStamp++;const i=idx(x,y,z),key=chunkKey(x,z);const before=changes.get(i);
@@ -3356,7 +3536,9 @@ canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;chunks.cle
  try{initRenderer();if(lodOK)startLodWorker()}catch(e){console.error(e)}streamDirty=true;streamChunks(true);last=performance.now();titleNext=0});
 streamChunks(true);
 const originalChunks=new Map();
-function compactEdit(x,y,z,t){if(!inside(x,y,z))return;const key=chunkKey(x,z);let data=originalChunks.get(key);if(!data){data=generateChunk(x>>4,z>>4);if(originalChunks.size>=4)originalChunks.delete(originalChunks.keys().next().value);originalChunks.set(key,data)}
+function compactEdit(x,y,z,t){
+ if(plots.size){if(t!==1&&t!==2)plots.delete(idx(x,y,z));if(t)plots.delete(idx(x,y-1,z))}
+ if(!inside(x,y,z))return;const key=chunkKey(x,z);let data=originalChunks.get(key);if(!data){data=generateChunk(x>>4,z>>4);if(originalChunks.size>=4)originalChunks.delete(originalChunks.keys().next().value);originalChunks.set(key,data)}
  if(data[localIdx(x,y,z)]===t){const i=idx(x,y,z);changes.delete(i);const list=changeIndex.get(key);if(list){const at=list.indexOf(i);if(at>=0)list.splice(at,1);if(!list.length)changeIndex.delete(key)}}}
 function edit(x,y,z,t){set(x,y,z,t);compactEdit(x,y,z,t);dirty=true;const near=new Set();for(const dx of[-1,0,1])for(const dz of[-1,0,1])near.add(chunkKey(x+dx,z+dz));for(const c of near)if(chunks.has(c))rebuild(...c.split(',').map(Number));if(torchSpots.size)looseTorches([[x,y,z]])}
 function collides(p){if(p.x<.3||p.z<.3||p.x>W-.3||p.z>W-.3||p.y<1||p.y+1.8>=H)return true;for(let x=Math.floor(p.x-.29);x<=Math.floor(p.x+.29);x++)for(let y=Math.floor(p.y+.001);y<=Math.floor(p.y+1.79);y++)for(let z=Math.floor(p.z-.29);z<=Math.floor(p.z+.29);z++){const t=get(x,y,z);if(t&&t!==10&&(!PART[t]||PART[t]!==5&&!isRail(t)&&partHit(t,x,y,z,p)))return true}return false}
@@ -3433,6 +3615,8 @@ function digTick(dt){if(!dig)return;if(!(mineHeld||mouseMine)||paused){dig.idle+
  if((dig.chipT-=dt)<=0){dig.chipT=.17;burst(dig.x+.5+(Math.random()-.5)*.6,dig.y+.5+(Math.random()-.5)*.6,dig.z+.5+(Math.random()-.5)*.6,defs[dig.t][1],qualityName==='low'?2:3);sfx('dig')}
  if(dig.p>=1)breakBlock(h)}
 function targetLabel(h){const t=h.t;let s=defs[t][0];
+ const p=plots.get(idx(h.x,h.y,h.z));
+ if(p)return produce[p.kind][1]+(p.age>=30?' 🌾 種を持って収穫':(' '+Math.floor(p.age*100/30)+'%'+(p.wet?' 💧':'')));
  if(creative&&isRail(t))s+='（トロッコを選んで乗車）';
  if(isBed(t))s+='（タップ・置くで朝まで眠る）';
  if((t&~1)===SWITCH)s+='（タップ・置くで切替）';
@@ -3444,7 +3628,7 @@ function targetLabel(h){const t=h.t;let s=defs[t][0];
  if(t===39&&gameMode==='survival'){const k=sealedDoor(h.x,h.y,h.z);if(k)s+=k==='gate'?' 🔒踏み石で開く':' 🔒宝箱で開く'}
  if(dig&&dig.x===h.x&&dig.y===h.y&&dig.z===h.z){const k=Math.min(5,Math.floor(dig.p*5));s+=' '+'▰'.repeat(k)+'▱'.repeat(5-k)}
  return s}
-function place(rep){if(cart||paused||photoMode||riding)return;swing=1;if(eggSp>=0){placeEgg();return}hit=ray();
+function place(rep){if(cart||paused||photoMode||riding)return;swing=1;if(eggSp>=0){placeEgg();return}if(farmUse(viewDir(),rep===true))return;hit=ray();
  const local=townAim(viewDir(),hit);if(local){if(rep!==true)talkTo(local);return}
  if(!hit)return;
  if(slots[selected]===CART){
@@ -3580,7 +3764,7 @@ function partPreview(){const t=slots[selected];if(!hit||!PART[t]||eggSp>=0||isBe
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],restSpot,village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],restSpot,plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
@@ -3643,7 +3827,7 @@ canvas.addEventListener('pointerup',e=>{const tap=e.pointerId===tapId&&!paused&&
  if(cart)return;
  if(tap&&eggSp>=0)placeEgg(screenDir(e.clientX,e.clientY));
  // v19: a quick tap on a door opens or closes it (破壊は「壊す」だけ)
- else if(tap&&!riding&&!dead){const dir=screenDir(e.clientX,e.clientY),local=residents.size&&townAim(dir,ray(dir));if(local){talkTo(local);return}const h=tapDoor(dir);if(h){swing=1;if(isRail(h.t))boardCart(h.x,h.y,h.z);else if(isBed(h.t))rest(h);else if((h.t&~1)===SWITCH)flipSwitch(h);else toggleDoor(h.x,h.y,h.z)}}
+ else if(tap&&!riding&&!dead){const dir=screenDir(e.clientX,e.clientY);if(farmUse(dir,false))return;const local=residents.size&&townAim(dir,ray(dir));if(local){talkTo(local);return}const h=tapDoor(dir);if(h){swing=1;if(isRail(h.t))boardCart(h.x,h.y,h.z);else if(isBed(h.t))rest(h);else if((h.t&~1)===SWITCH)flipSwitch(h);else toggleDoor(h.x,h.y,h.z)}}
  tapId=null});
 canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>lookId=null);document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{if(e.code==='KeyP'&&!e.repeat&&!paused){e.preventDefault();setPhotoMode(!photoMode);return}if(photoMode){if(e.code==='Escape'){e.preventDefault();setPhotoMode(false)}return}if(dead)return;if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){selected=v[n];eggSp=-1;refresh()}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>keys[e.code]=false;// Transient browser focus changes must NEVER open the title/menu.
 // Suspend simulation on actual backgrounding, then resume the same play state.
@@ -3807,10 +3991,10 @@ function drawTorchHalos(){if(!torchSpots.size){thN=0;return}
   TH_C[0]=f;TH_C[1]=.62*f;TH_C[2]=.24*f;ffQuad(ffGlow,thX[i]-rx*h,thY[i]-h,thZ[i]-rz*h,rx*h*2,0,rz*h*2,0,h*2,0,TH_C,30.25)}}
 function animateWorld(dt){swing=Math.max(0,swing-dt*3.5);const moving=Math.hypot(joy.x,joy.y)> .1||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD;if(moving&&ground)walkPhase+=dt*9;
 for(const p of particles){p.life-=dt;p.vy-=dt*8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
-villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
+farmTick(dt);villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
 }
 function drawWorldDetails(){const a=dyn;a.n=0;doorGlass.n=0;ffGlow.n=0;
-drawVillage(a);if(cart)drawCart(a);
+drawFarm(a);drawVillage(a);if(cart)drawCart(a);
 for(const p of particles)cuboid(a,p.x,p.y,p.z,.09,.09,.09,p.color);
 drawFireflies(a);
 drawTorchHalos();
@@ -4483,7 +4667,7 @@ let devicesBuilt=false;
 $('townCabin').onclick=()=>townUI(townCabin());
 townJobs.forEach((j,i)=>{$('townJob'+i).onclick=()=>townUI(inviteResident(i))});
 function craftUI(){
- townUI();
+ farmUI();townUI();
  $('railway').classList.toggle('hidden',!creative);
  $('interiors').classList.toggle('hidden',!creative);
  $('circuits').classList.toggle('hidden',!creative);
@@ -4494,6 +4678,7 @@ function craftUI(){
    b.innerHTML='<i style="background:'+defs[t][1]+'"></i>'+label;
    b.title=defs[t][0];b.onclick=()=>{showSlot(t);play()};box.appendChild(b)
   }
+  for(const t of farmTools)option($('farmPick'),t,defs[t][0]);
   for(const t of [RAIL,BOOST,CART])option($('railItems'),t,defs[t][0]);
   $('sampleTrack').onclick=buildCoaster;
   for(const t of decor)option($('furnishings'),t,defs[t][0]);
@@ -5075,6 +5260,28 @@ const transform=p=>{let x=p[0],y=p[1],z=p[2];const angle=-.40-kick*.65,xx=x*Math
 cuboid(a,-.08,-.48,-.02,.16,.35,.20,'#b6835d',0,transform);cuboid(a,-.095,-.60,-.025,.19,.20,.22,'#467e83',0,transform);
 if(eggSp>=0){const m=LIFE_SPECIES[eggSp].main;cuboid(a,-.11,-.16,-.04,.22,.07,.2,'#efe6d0',0,transform);cuboid(a,-.13,-.09,-.06,.26,.2,.24,'#f4ecd8',0,transform);cuboid(a,-.1,.11,-.04,.2,.09,.2,'#f4ecd8',0,transform);cuboid(a,-.065,.2,-.02,.13,.05,.14,'#efe6d0',0,transform);
  for(const [x,y,z] of [[-.137,-.04,.03],[.117,.0,-.02],[-.03,.05,-.065],[-.06,-.07,.181]])cuboid(a,x,y,z,.02,.06,.06,m,0,transform)}
+else if(creative&&farmTools.includes(slots[selected])){
+ const tool=slots[selected],tint=defs[tool][1];
+ const part=(x,y,z,w,h,d,c)=>cuboid(a,x,y,z,w,h,d,c,0,transform);
+ if(tool===ROD){
+  part(-.033,-.30,.04,.066,.39,.066,'#81442a');
+  part(-.017,.09,.052,.034,.58,.038,'#daae65');
+  part(-.025,.63,.045,.05,.056,.05,'#334355');
+  part(-.125,-.07,.02,.11,.13,.11,tint);
+  part(-.075,-.024,-.01,.065,.062,.04,'#ccd6db');
+  if(!floatHook){
+   part(-.145,.407,.05,.012,.246,.012,'#f4f2dd');
+   part(-.162,.36,.036,.047,.064,.046,'#fa6545');
+   part(-.162,.33,.036,.047,.03,.046,'#fff1d2')
+  }
+ }else{
+  part(-.126,-.19,.005,.252,.32,.128,'#e6c593');
+  part(-.133,.118,0,.266,.044,.14,'#a87140');
+  part(-.128,-.145,-.006,.256,.208,.016,tint);
+  for(let i=0;i<3;i++)part(i*.057-.076,-.08+(i%2)*.05,-.015,.038,.059,.012,'#fff1c2');
+  part(-.125,.01,-.018,.25,.021,.013,'#376040')
+ }
+}
 else if(showPick()){const pk=pickaxe();cuboid(a,-.04,-.36,.02,.08,.72,.08,'#6b4423',4,transform);cuboid(a,-.27,.27,-.01,.54,.1,.12,pk.head,3,transform);
  cuboid(a,-.33,.17,-.01,.1,.14,.12,pk.head,3,transform);cuboid(a,.23,.17,-.01,.1,.14,.12,pk.head,3,transform);cuboid(a,-.06,.25,-.02,.12,.14,.14,'#4a3524',0,transform)}
 else if(gameMode==='survival'&&weapon()!==FIST){const w=weapon();cuboid(a,-.04,-.34,.02,.08,.3,.08,'#6b4423',4,transform);cuboid(a,-.17,-.06,-.01,.34,.07,.14,'#4a3524',0,transform);

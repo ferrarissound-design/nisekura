@@ -1,0 +1,33 @@
+// Focused game-level regression using the existing VM harness in check.cjs.
+const fs=require('node:fs');
+const suite=fs.readFileSync(__dirname+'/check.cjs','utf8');
+const setup=suite.split('// ---- New GRAND')[0];
+const checks=String.raw`
+const d=boot(),R=c=>run(d,c);
+R("setGameMode('creative');player.x=1180;player.z=740;player.y=161;yaw=0;flying=false");
+R("paused=false;dayTime=.4;life.length=0;editMany([[1180,159,742,1],[1181,159,742,10],[1182,159,744,2]])");
+R("window.soil={x:1180,y:159,z:742,t:1};plantPlot(soil,0);plantPlot({x:1182,y:159,z:744,t:2},1);farmTick(15)");
+assert(R('plots.get(idx(1180,159,742)).age===30&&plots.get(idx(1182,159,744)).age===15'));
+assert.match(R('plantPlot(soil,0)'),/＋2/);
+R('dyn.n=0;drawFarm(dyn)');
+assert(R('dyn.n>0&&dyn.a.subarray(0,dyn.n).every(Number.isFinite)'));
+const re=boot(R('JSON.stringify(snapshot())'));
+assert(run(re,'items.wheat===2&&plots.size===2&&plots.get(idx(1182,159,744)).age===15'));
+assert.throws(()=>R('validateSave({...snapshot(),plots:[[1180,159,742,5,99]]})'));
+R('window.cow1=lifeNew(LIFE_BY_ID.cow,1181.5,160,742.5,true,1);window.hen=lifeNew(LIFE_BY_ID.chicken,1183.5,160,742.5,true,1);tendAnimal(cow1,false);tendAnimal(hen,false)');
+assert(R('items.milk===1&&items.egg===1&&!items.wheat'));
+R('lifeNew(LIFE_BY_ID.cow,1183,160,742,true,1);items.wheat=2;tendAnimal(cow1,true)');
+assert(R('life.length===4&&!items.wheat&&life[3].size<.8'));
+R('player.x=1181.5;player.z=742.5;selected=slots.indexOf(ROD);castLine([0,-1,0]);farmTick(4.1)');
+assert(R('floatHook.biting'));R('castLine([0,-1,0]);cookMeal(meals[3])');
+assert(R('items.grill===1&&!items.catchFish'));
+R('castLine([0,-1,0]);farmTick(4.1);farmTick(2)');
+assert(R('!floatHook&&!items.catchFish'));
+R("player.x=1200.5;player.z=760.5;player.y=160;yaw=0;townCabin();inviteResident(0);items.wheat=2;farmTrade([...residents.values()][0])");
+assert(R('!items.wheat&&items.coin===1'));
+R('edit(1180,160,742,3)');assert.equal(R('plots.size'),1);
+R('setGameMode("survival");health=10;eatMeal(meals[3])');
+assert(R('health===15&&!items.grill'));
+console.log('PASS: crops, irrigation, harvesting, persistence, livestock, fishing, cooking and healing');
+`;
+new Function('require','__dirname',setup+'\n'+checks)(require,__dirname);
