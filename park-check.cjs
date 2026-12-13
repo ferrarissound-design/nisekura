@@ -1,0 +1,37 @@
+const fs=require('node:fs');
+const setup=fs.readFileSync(__dirname+'/check.cjs','utf8').split('// ---- New GRAND')[0]
+ .replace("pathname:'/jocraft/'","search:prefs.flat?'?flat=1':'',pathname:'/jocraft/'");
+const tests=String.raw`
+const f=boot(null,{},{flat:true,'nisekura-v1':'untouched'}),R=c=>run(f,c);
+R('paused=false;life.length=0;player.y=69;yaw=0;pitch=0;flying=false;time=0;window.start={...player};parkBuild(0);parkBuild(0)');
+assert(R('park.length===1&&parkClear(park[0])'));
+R("yaw=Math.PI;parkBuild(1);yaw=Math.PI/2;parkBuild(2)");
+assert(R('park.length===3&&park.every(parkClear)'));
+assert.throws(()=>R("validateSave({...snapshot(),park:[{...park[0],type:4}]})"));
+assert.throws(()=>R("validateSave({...snapshot(),park:Array(9).fill(park[0])})"));
+R('dyn.n=0;drawPark(dyn);boardPark(park[0])');
+assert(R('dyn.n>0&&cart.park===park[0]&&Math.abs(player.y-69.65)<.01'));
+R('time=Math.PI/.24;update(.02)');
+assert(R('player.y>78&&cartCamera().y>player.y&&snapshot().player.y===69&&!snapshot().flying'));
+assert(f.api.save());
+const re=boot(null,{},{flat:true,'nisekura-flat-v1':f.storage['nisekura-flat-v1']});
+assert(run(re,'!storageBlocked&&park.length===3&&!cart&&player.y===69'));
+R("jump();time=0;boardPark(park[1]);window.before=yaw;time=.1;update(.1)");
+assert(R('cart.park===park[1]&&yaw>before&&player.y>69&&player.y<71'));
+R("jump()");
+assert(R('player.x===start.x&&player.z===start.z&&!flying&&!cart'));
+R("window.p=park[0];edit(p.x,p.y+1,p.z,3);boardPark(p)");
+assert(R("!cart&&get(p.x,p.y+1,p.z)===3"));
+R("parkRemove(p);yaw=0;parkBuild(0)");
+assert(R("!park.includes(p)&&get(p.x,p.y+1,p.z)===3"));
+R("player.x=park[0].x+30;boardPark(park[0]);parkRemove(park[0])");
+assert(R("!cart&&park.length===2"));
+R("player.x=park[1].x+.5;player.z=park[1].z+.5;player.y=69;vy=0;ground=true;update(.02)");
+assert(R("vy===18&&!ground"));
+R("for(let i=0;i<45;i++)update(.02)");
+assert(R("player.y>76&&player.y<78"));
+R("parkRemove(park[1]);for(let i=0;i<60;i++)update(.02)");
+assert(R("ground&&vy===0&&park.length===1"));
+console.log("PASS: park placement, collision, boarding, camera, return, reload, trampoline and removal");
+`;
+new Function('require','__dirname',setup+'\n'+tests)(require,__dirname);
