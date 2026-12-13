@@ -1985,6 +1985,87 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  assert(d.api.save());assert(!/firefl/.test(d.storage['nisekura-v1']),'fireflies are not saved');
  console.log(`PASS: v20.4 fireflies: dusk to dawn over loaded grass (${fl.length} placed, no chunk generation), pool 16/40/60, blink and drift, cores+halos with no day draw, off on title/caves, not saved`);}
 
+// ---- v20.5 torches: coal + planks → 4 torches; placed on a floor or hung on a wall (ids 109-113); nothing collides with them;
+// they light the blocks around them (warm, in every world, faint by day in the open), flicker with a halo at night, fall back into
+// the inventory when their floor or wall goes, keep monsters from being born near them, and are saved like any block.
+{const d=boot(),R=c=>run(d,c),J=c=>JSON.parse(R(`JSON.stringify(${c})`));
+ const X=1188,Y=160,Z=740;
+ R(`paused=false;gameMode='survival';creative=false;lifeMode='off';life.length=0;player.x=${X}+.5;player.y=${Y};player.z=${Z}-2;flying=true;
+  (()=>{const l=[];for(let x=${X}-4;x<${X}+20;x++)for(let z=${Z}-4;z<${Z}+10;z++){l.push([x,${Y}-1,z,3]);for(let y=${Y};y<${Y}+7;y++)l.push([x,y,z,0])}editMany(l)})()`);
+ const put=(x,y,z,t)=>R(`edit(${x},${y},${z},${t})`),at=(x,y,z)=>R(`get(${x},${y},${z})`);
+ // Ids: one item (109) and four wall states, all part kind 5, see-through for lighting, appended to the hotbar (saved slot indices keep).
+ assert.deepEqual(J('[TORCH,TORCH_LAST,slots[slots.length-1],slots.indexOf(B_SLAB+15)]'),[109,113,109,30]);
+ for(let t=109;t<=113;t++){assert.deepEqual(J(`[defs[${t}][0],PART[${t}],OCC[${t}],partItem(${t}),isGlowBlock(${t})]`),['たいまつ',5,0,109,true]);
+  const b=J(`PART_BOX[${t}][0]`);assert(b.every(v=>v>=0&&v<=1)&&b[4]<=1,'pick box inside the cell')}
+ assert(R('validateSave({version:1,seed:1,changes:[[5,113]],inventory:{109:4}})'));assert.throws(()=>R('validateSave({version:1,seed:1,changes:[[5,114]],inventory:{}})'));
+ // Crafting: 1 coal (a material) + 1 plank → 4 torches; the coal comes out of the materials, not the blocks.
+ R('items.coal=0;inventory[7]=1;inventory[109]=0');assert.equal(R("craftPart('torch')"),false);assert.match(R("$('hint').textContent"),/石炭/);
+ R('items.coal=1');assert.equal(R("craftPart('torch')"),true);assert.deepEqual(J('[items.coal,inventory[7],inventory[109],slots[selected]]'),[0,0,4,109]);
+ R('creative=true');assert(R("craftPart('torch')"));assert.equal(R('inventory[109]'),4,'creative crafts for free');R('creative=false');
+ assert(R("readyList().length>=0")&&R("FIRST_FIND.coal[1]").includes('たいまつ'),'the first-coal banner now names the recipe');
+ // Placing by aim: the top of a floor gives a standing torch, the side of a wall a hanging one leaning out (all four ways).
+ R(`player.x=${X}+.5;player.y=${Y};player.z=${Z}+.5;yaw=0;pitch=-1.2;hit=ray()`);const fl=J('hit.prev');
+ const before=R('JSON.stringify([...changes])');R('for(let i=0;i<20;i++)partPreview()');assert.equal(R('JSON.stringify([...changes])'),before,'preview never edits');
+ assert.deepEqual(J('partPreview().cells'),[[...fl,109]]);R('place()');assert.equal(at(...fl),109);assert.equal(R('inventory[109]'),3);
+ const aim=(x,y,z,n)=>JSON.stringify({x,y,z,t:R(`get(${x},${y},${z})`),prev:[x+n[0],y+n[1],z+n[2]],dist:2});
+ put(X+8,Y,Z+4,3);for(const [n,id] of [[[0,0,1],110],[[1,0,0],111],[[0,0,-1],112],[[-1,0,0],113]]){const p=J(`torchPlan(${aim(X+8,Y,Z+4,n)})`);assert.deepEqual(p.cells[0][3],id);assert(!p.why);
+  const [fx,fz]=J(`DIR4[${id-110}]`);assert.deepEqual([fx,fz],[n[0],n[2]],'leans away from its wall')}
+ put(X+14,Y+2,Z+4,3);assert.equal(J(`torchPlan(${aim(X+14,Y+2,Z+4,[0,-1,0])})`).why,'たいまつは床か壁に置こう','under a block with nothing to stand on');put(X+14,Y+2,Z+4,0);
+ put(X+10,Y,Z+4,9);assert.deepEqual(J(`torchPlan(${aim(X+10,Y,Z+4,[0,0,1])})`).cells[0][3],109,'glass is no wall: it stands on the floor instead');
+ put(X+12,Y,Z+4,10);assert.equal(J(`torchPlan(${aim(X+12,Y-1,Z+4,[0,1,0])})`).why,'たいまつは水の中には置けないよ');put(X+12,Y,Z+4,0);
+ put(X+12,Y,Z+5,92);assert(!J(`torchPlan(${aim(X+12,Y,Z+5,[0,1,0])})`).why,'an upper slab is a floor');put(X+12,Y,Z+5,91);assert(J(`torchPlan(${aim(X+12,Y,Z+5,[0,1,0])})`).why,'a lower slab is not');put(X+12,Y,Z+5,0);
+ R('inventory[109]=0');R(`placeTorch(JSON.parse('${aim(X+8,Y,Z+4,[0,0,-1])}'))`);assert.equal(at(X+8,Y,Z+3),0);assert.match(R("$('hint').textContent"),/たいまつがないよ/);R('inventory[109]=3');
+ R(`placeTorch(JSON.parse('${aim(X+8,Y,Z+4,[0,0,-1])}'))`);assert.equal(at(X+8,Y,Z+3),112);assert.equal(R('torchSpots.size'),2);
+ // Nothing collides: the player stands in the torch's cell, arrows and sight pass, creatures walk through and never stand on it.
+ assert.equal(R(`collides({x:${fl[0]}+.5,y:${fl[1]},z:${fl[2]}+.5})`),false);
+ assert.equal(R(`segmentBlocked(${fl[0]}+.5,${fl[1]}+.6,${fl[2]}-1,${fl[0]}+.5,${fl[1]}+.6,${fl[2]}+2)`),false);
+ assert.equal(R(`groundAt(${fl[0]}+.5,${fl[2]}+.5,${fl[1]}+1,3)`),fl[1],'creatures stand on the floor under it');
+ // Picking and mining: the ray hits the small box; mining gives the torch back at once (no dig time).
+ R(`player.x=${fl[0]}+.5;player.y=${fl[1]}-1;player.z=${fl[2]}-1.2;yaw=0;pitch=0;hit=ray()`);assert.deepEqual(J('[hit.t,hit.x,hit.y,hit.z]'),[109,...fl]);
+ R('mine()');assert.equal(at(...fl),0);assert.equal(R('inventory[109]'),3);assert.equal(R('torchSpots.size'),1);
+ // A torch whose wall or floor goes falls back into the inventory (any edit, also from other systems).
+ R(`breakBlock({x:${X}+8,y:${Y},z:${Z}+4,t:3})`);assert.equal(at(X+8,Y,Z+3),0);assert.equal(R('inventory[109]'),4);assert.equal(R('torchSpots.size'),0);
+ put(...fl,109);put(fl[0],fl[1]-1,fl[2],0);assert.equal(at(...fl),0,'floor dug away');assert.equal(R('inventory[109]'),5);put(fl[0],fl[1]-1,fl[2],3);
+ // Mesh: stick and flame are unlit material 30 (the stick would glow orange in its own light); a hanging torch adds its arm.
+ for(const [t,quads] of [[109,17],[110,23]]){R(`opaqueW.n=0;emitTorch(${t},${X},${Y},${Z},0)`);const m=J('Array.from({length:opaqueW.n/9},(_,i)=>opaqueW.a[i*9+8]%32)');assert.equal(m.length,quads*4);assert(m.every(v=>v===30))}
+ // Light: the bake carries the warm tint 4 out to 7 blocks; the halo list follows the nearest torches.
+ put(...fl,109);const bake=(x,y,z)=>R(`(()=>{const cx=${x}>>4,cz=${z}>>4,near=[];for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)near.push(voxelChunk(cx+dx,cz+dz));const gb=bakeGlow(cx,cz,near);return gb?gb[(${y}*GW+(${z}&15)+GR)*GW+(${x}&15)+GR]:0})()`);
+ const g1=bake(fl[0],fl[1],fl[2]+1),g4=bake(fl[0],fl[1],fl[2]+4),g8=bake(fl[0],fl[1],fl[2]+8);
+ assert.deepEqual([g1>>3,g4>>3],[4,4]);assert((g1&7)>(g4&7)&&(g4&7)>0,'fades with distance');assert.equal(g8&7,0,'gone after 7 blocks');
+ // The level table gives exactly the levels of the old per-cell formula (crystals, moss and torches together, overlapping).
+ for(const [dx,t] of [[2,26],[4,27],[6,28],[8,29],[10,38],[12,40]])put(fl[0]+dx,fl[1],fl[2]+2,t);
+ assert(R(`(()=>{const cx=${fl[0]}>>4,cz=${fl[2]}>>4,near=[];for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)near.push(voxelChunk(cx+dx,cz+dz));const got=bakeGlow(cx,cz,near).slice(),ref=new Uint8Array(got.length);
+  for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const l=glowSources(cx+dx,cz+dz,near[(dz+1)*3+dx+1])||[];for(let i=0;i<l.length;i+=4){const t=l[i+3],moss=t===29,torch=t===TORCH,rad=moss?3:torch?TORCH_R:5,amp=moss?.55:1,tint=moss?3:torch?4:t-25,x=l[i]-cx*CHUNK+GR,y=l[i+1],z=l[i+2]-cz*CHUNK+GR;
+   for(let ez=-rad;ez<=rad;ez++)for(let ex=-rad;ex<=rad;ex++)for(let ey=-rad;ey<=rad;ey++){const xx=x+ex,yy=y+ey,zz=z+ez;if(xx<0||zz<0||xx>=GW||zz>=GW||yy<0||yy>=H)continue;const d2=ex*ex+ey*ey+ez*ez;if(d2>rad*rad)continue;
+    const v=Math.round(7*amp*Math.pow(1-Math.sqrt(d2)/rad,1.2));if(v<1)continue;const gi=(yy*GW+zz)*GW+xx;if(v>(ref[gi]&7))ref[gi]=v|(tint<<3)}}}
+  return got.every((v,i)=>v===ref[i])&&got.some(v=>v>>3===1)&&got.some(v=>v>>3===4)})()`),'baked light equals the per-cell formula');
+ for(const dx of [2,4,6,8,10,12])put(fl[0]+dx,fl[1],fl[2]+2,0);
+ const fsrc=R('fragmentSource');assert(fsrc.includes('t<3.5?vec3(.22,.95,.58):vec3(1.,.58,.24)'),'warm tint 4');assert(fsrc.includes('vCave.y>.01&&vCave.z<3.5'),'torch light never turns stone into cave rock');
+ assert(fsrc.includes('(vCave.z>3.5?.14+.56*max(misc.x,vCave.x):1.)'),'faint by day in the open, full at night or underground');
+ // Halos: one camera-facing square per torch near the player at night, none by day, at most 24 (the nearest), no edits.
+ R(`player.x=${X}+.5;player.y=${Y};player.z=${Z}+.5;timeOverride=.9;dayTime=.9;caveF=0;fireflyTick=()=>{ffActive=0};thScan=-1;drawWorldDetails()`);assert.equal(R('ffGlow.n'),1*4*9);
+ R(`editMany(Array.from({length:30},(_,i)=>[${X}+(i%15),${Y},${Z}+5+Math.floor(i/15)*3,109]))`);R('thScan=-1;drawWorldDetails()');assert.equal(R('thN'),24);assert.equal(R('ffGlow.n'),24*4*9);
+ assert(J('Array.from({length:24},(_,i)=>thD[i])').every((v,i,a)=>!i||a[i-1]<=v),'nearest first');
+ R('timeOverride=.5;dayTime=.5;drawWorldDetails()');assert.equal(R('ffGlow.n'),0,'no halos by day');R('caveF=1;drawWorldDetails()');assert.equal(R('ffGlow.n'),24*4*9,'underground: full');R('caveF=0');
+ // Monsters: never born within 10 blocks of a torch (checked before every spawn).
+ assert.equal(R(`torchNear(${X}+3,${Y},${Z}+7)`),true);assert.equal(R(`torchNear(${X}+40,${Y},${Z})`),false);assert.equal(R(`torchNear(${X}+3,${Y}+9,${Z}+7)`),false);
+ R(`gameMode='survival';lifeMode='all';readyR=3;timeOverride=.9;dayTime=.9;darkT=999;defeated=9;life.length=0;flying=false;
+  (()=>{for(let r=50;r<200;r+=10)for(let a=0;a<6.28;a+=.5){const x=Math.floor(vista.x+Math.cos(a)*r),z=Math.floor(vista.z+Math.sin(a)*r),g=terrainH(x,z);let dry=0;
+   for(let b=0;b<6.28;b+=.4){const h=terrainH(Math.floor(x+Math.cos(b)*25),Math.floor(z+Math.sin(b)*25));if(h>SEA+1&&Math.abs(h-g)<10)dry++}if(dry>=12&&g>SEA+1){player.x=x+.5;player.z=z+.5;player.y=g+20;return}}})();
+  streamChunks(true);for(let i=0;i<60;i++)streamChunks();player.y=surface(player.x,player.z)`);
+ const spawns=stub=>{R(`__tn=torchNear;${stub?'torchNear=()=>true;':''}__n=0;for(let i=0;i<40;i++){life.length=0;if(hostileSpawnTick())__n++}torchNear=__tn`);return R('__n')};
+ assert(spawns(false)>0,'monsters do spawn here at night');assert.equal(spawns(true),0,'none where torches are near');
+ // Save and reload: ids, the torch registry and the light come back; a pre-cave world (terrain 6) lights torches but not its crystals.
+ R('life.length=0');assert(d.api.save());const e=boot(d.storage['nisekura-v1']);assert.equal(run(e,`get(${fl[0]},${fl[1]},${fl[2]})`),109);assert.equal(run(e,'torchSpots.size'),31);
+ assert(run(e,`glowChunks.has('${fl[0]>>4},${fl[2]>>4}')`));
+ const o=boot(JSON.stringify({version:1,worldWidth:2048,worldHeight:192,terrainVersion:6,seed:73219,changes:[],inventory:{}})),O=c=>run(o,c);
+ O(`(()=>{const l=[];for(let x=${X}-4;x<${X}+20;x++)for(let z=${Z}-4;z<${Z}+10;z++){l.push([x,${Y}-1,z,3]);for(let y=${Y};y<${Y}+7;y++)l.push([x,y,z,0])}editMany(l)})()`);
+ assert.equal(O('CAVES'),false);O(`edit(${X},${Y},${Z},26)`);assert.equal(O('glowChunks.size'),0,'old world: a crystal stays unlit as before');
+ O(`edit(${X}+2,${Y},${Z},109)`);assert(O(`glowChunks.has('${X>>4},${Z>>4}')`));
+ const og=O(`(()=>{const cx=${X}>>4,cz=${Z}>>4,near=[];for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)near.push(voxelChunk(cx+dx,cz+dz));const gb=bakeGlow(cx,cz,near);return [gb[(${Y}*GW+(${Z}&15)+GR)*GW+(${X}+3&15)+GR],gb[(${Y}*GW+(${Z}&15)+GR)*GW+(${X}-1&15)+GR]]})()`);
+ assert.equal(og[0]>>3,4,'old world: the torch lights');assert.equal(og[1]>>3,4,'the crystal two blocks away adds nothing of its own');
+ console.log('PASS: v20.5 torches: coal+plank→4 recipe, floor/4 wall ids by aim with refusals (water, ceiling, glass, lower slab, none in hand), no collision, pick/mine, fall with their support, unlit mesh, warm baked light (also pre-cave worlds), night halos (24 nearest), no monster births nearby, saved');}
+
 // ---- Version label: the title, the HUD brand, the constant used by the performance report and the newest README section agree.
 {const src=fs.readFileSync(__dirname+'/index.html','utf8'),readme=fs.readFileSync(__dirname+'/README.md','utf8');
  const v=src.match(/const GAME_VERSION='(v[\d.]+)'/)[1],num=s=>s.slice(1).split('.').map(Number),cmp=(a,b)=>{const x=num(a),y=num(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
