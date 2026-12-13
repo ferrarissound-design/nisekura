@@ -1,0 +1,33 @@
+const fs=require('node:fs');
+const setup=fs.readFileSync(__dirname+'/check.cjs','utf8').split('// ---- New GRAND')[0]
+ .replace("pathname:'/jocraft/'","search:prefs.sky?'?realm=star&home=flat':'',pathname:'/jocraft/'");
+const tests=String.raw`
+const f=boot(null,{},{sky:true,'nisekura-v1':'untouched','nisekura-flat-v1':'also untouched'}),R=c=>run(f,c);
+assert(R('SKYLAND&&creative&&player.y>105&&player.y<106&&get(1024,104,1044)&&!get(1033,104,1044)'));
+let result;
+const wc={postMessage:m=>result=m};vm.createContext(wc);vm.runInContext(R('lodWorkerSource()'),wc);
+wc.onmessage({data:{id:1,step:4,x0:992,z0:992}});assert(result.r.quads>0);
+R('paused=false;player.y=77;starTick(.1)');assert(R('player.y>105'));
+R('for(const [x,z] of stars){player.x=skyCenter+x;player.z=skyCenter+z;starTick(.1)}');
+assert.equal(R('star.mask'),7);
+R('player.x=skyCenter;player.z=skyArena+7;starTick(.1);dyn.n=0;drawStarRealm(dyn)');
+assert(R('starActive&&dyn.n>0&&dyn.a.subarray(0,dyn.n).every(Number.isFinite)'));
+R('starTick(2);starTick(2)');assert.equal(R('star.lives'),2);
+R('starTick(2);player.x+=4;starTick(2)');assert.equal(R('star.lives'),2);
+R('for(let i=0;i<4;i++)starTick(2)');
+assert(R('!starActive&&star.lives===3&&star.mask===7&&star.hp===6'));
+R('player.x=skyCenter;player.z=skyArena+7;starTick(.1);window.shoot=()=>{const [x,y,z]=starBoss();return starAction(norm([x-player.x,y-player.y-1.62,z-player.z]))};shoot();shoot()');
+assert.equal(R('star.hp'),5);
+assert(f.api.save());
+const re=boot(null,{},{sky:true,'nisekura-star-v1':f.storage['nisekura-star-v1']});
+assert(run(re,'star.hp===5&&star.mask===7'));
+R('for(let i=0;i<5;i++){starTick(.7);shoot()}');
+assert(R('star.hp===0&&starPrize&&slots.includes(STAR_TILE)'));
+assert.match(R("$('starStatus').textContent"),/討伐達成/);
+assert.equal(f.storage['nisekura-star-prize'],'1');
+assert(R('changeRealm()'));assert.equal(f.c.location.href,'/jocraft/?flat=1');
+assert.equal(f.storage['nisekura-v1'],'untouched');assert.equal(f.storage['nisekura-flat-v1'],'also untouched');
+assert.throws(()=>R('validateSave({...snapshot(),star:{mask:9,hp:1,lives:3}})'));
+console.log('PASS: floating terrain, LOD, recovery, crystals, boss, dodge, retry, save, reward and return');
+`;
+new Function('require','__dirname',setup+'\n'+tests)(require,__dirname);
