@@ -262,6 +262,14 @@ body.photo-mode #bossHUD,body:has(#menu:not(.hidden)) #bossHUD,body:has(#craft:n
 #kitchen{grid-template-columns:2fr 1fr}#farm button{font-size:13px;padding:6px;min-height:40px}
 #farm i{display:inline-block;width:12px;height:12px;margin-right:5px;border-radius:4px}
 #pantry,#foodNote{font-size:14px;color:#ffe4ad;line-height:1.7}
+#worldPick{display:flex;align-items:center;gap:10px;color:#c0e8db}
+#builder{background:#18333a;padding:12px;border:1px solid #538078;border-radius:10px;margin:8px 0}
+#builder summary{cursor:pointer;font-weight:bold;color:#95eee6}
+.builderGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;margin:7px 0}
+#builder button,#worldPick button,#bulkMaterial,#bulkH{font-size:14px;padding:8px;min-height:40px}
+#bulkH{width:64px}#bulkMaterial,#bulkH{background:#102728;color:white;border-radius:6px;border:1px solid #638484}
+#bulkMaterial{width:100%}#bulkclear{background:#883934;width:100%}
+#buildSize,#buildNote{font-size:14px;color:#ffe8ae;margin:7px 0}
 </style><div id="bossHUD" class="hidden" aria-label="古代の石の守護者の体力"><b>古代の石の守護者</b><div id="bossTrack"><div id="bossFill"></div></div><span id="bossTell"></span></div><canvas id="world"></canvas><div class="top"><div><div class="brand">JOCRAFT2<small>HOME BUILDER · v20.5</small></div><div id="stats"><span id="statsSummary"></span><span id="statsDetails"></span></div></div><div class="hud-tools"><button id="eat" aria-label="りんごを食べる" title="りんごを食べる (R)">🍎<b>0</b></button><button id="lifeBtn" aria-label="生き物" title="生き物 (G)">🐾</button><button id="photoBtn" aria-label="スクショモード" title="スクショモード (P)">▧</button><button id="menuBtn" aria-label="メニュー">☰</button></div></div><div id="compass" class="hidden" aria-label="探索コンパス">
  <div id="compassTrack"></div>
  <div id="compassInfo"><span id="compassHeading" aria-label="現在の方角"></span><span id="compassHome"><span id="compassHomeArrow" aria-hidden="true">▲</span><span id="compassHomeText">⌂ 出発地点</span></span><span id="compassCave" class="hidden"><span id="compassCaveArrow" aria-hidden="true">▲</span><span id="compassCaveText"></span></span><span id="compassRuin" class="hidden"><span id="compassRuinArrow">▲</span><span id="compassRuinText"></span></span><span id="compassWarning" class="hidden"></span></div>
@@ -283,7 +291,20 @@ body.photo-mode #bossHUD,body:has(#menu:not(.hidden)) #bossHUD,body:has(#craft:n
  </div>
 </div>
 <div class="title-footer"><span>JOCRAFT2 · GRAND VISTA</span><span id="saveInfo">オリジナル・ブロック建築ゲーム / v20.5</span></div>
-</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="farm"><summary>🌱 農業・牧場・釣り</summary>
+</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><div id="worldPick"><button id="flatSwitch"></button><small>別々に自動保存</small></div>
+<details id="builder"><summary>📐 範囲建築・コピー</summary>
+<p class="craft-empty">対角の2点をタップ・右クリックで指定。建物のコピーは「ブロック」、床の上に作るなら「隣の空間」。</p>
+<div class="builderGrid"><button id="bulkBlock">ブロックを選択</button><button id="bulkSpace">隣の空間を選択</button></div>
+<div id="buildSize"></div><div id="buildNote" role="status"></div>
+<div class="builderGrid"><label>高さ <input type="number" min="1" max="32" value="4" id="bulkH"></label><button id="bulkHeight">高さを変更</button></div>
+<select aria-label="一括設置する建材" id="bulkMaterial"></select>
+<div class="builderGrid"><button id="bulkfill">一括設置</button><button id="bulkshell">外側だけ設置</button>
+<button id="bulkcopy">コピー</button><button id="bulkPaste">貼り付け</button>
+<button id="bulkundo">↶ 元に戻す</button><button id="bulkredo">↷ やり直す</button></div>
+<div class="builderGrid"><button id="bulklevel">最下段に整地</button><button id="bulkclear">範囲内を消去</button></div>
+<p class="craft-empty">整地は最下段を選択した建材で埋め、範囲内の上の段を消去します。最大4096マス・各辺32まで。貼り付けは選んだ面から東・上・南に広がります。履歴はこのパネルで行った直近12回分。コピーと履歴は再読み込みで消えます。</p>
+</details>
+<details id="farm"><summary>🌱 農業・牧場・釣り</summary>
 <div id="farmTools"><div id="farmPick"></div>
 <p class="craft-empty">種を選び、草か土をタップ・右クリック。30秒後に同じ畑をもう一度タップで収穫。横に水があれば15秒！</p>
 <p class="craft-empty">牧場の餌は小麦1個で牛乳・卵を入手。繁殖の餌は小麦2個と近くの同じ動物2匹が必要です。釣り竿は水面に投げて、ヒットしたらもう一度タップ。</p></div>
@@ -307,7 +328,10 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)preventPageZoom(e)},{passive:
 const gl=canvas.getContext('webgl',{antialias:false,alpha:false,stencil:true,powerPreference:'high-performance'})||canvas.getContext('experimental-webgl');
 if(!gl){$('saveInfo').textContent='WebGLが使えるブラウザで開いてください。';throw Error('WebGL unavailable')}
 // The world is generated on demand. Near 16x16 columns are real voxels; everything farther is a light LOD mesh.
-const W=2048,CHUNK=16,CHUNKS=W/CHUNK,ORIGIN=W/2,KEY='nisekura-v1',QUALITY_KEY='jocraft2-quality';
+// Flat worlds use a separate save, backup and checkpoint on the same origin.
+const FLAT=/(?:^|[?&])flat=1(?:&|$)/.test(location.search||'');
+const worldPath=()=>location.pathname+(FLAT?'?flat=1':'');
+const W=2048,CHUNK=16,CHUNKS=W/CHUNK,ORIGIN=W/2,KEY=FLAT?'nisekura-flat-v1':'nisekura-v1',QUALITY_KEY='jocraft2-quality';
 const blocks=new Map(),changes=new Map(),changeIndex=new Map(),chunks=new Map(),columns=new Map();
 const defs=[null,['草','#72a542'],['土','#916444'],['石','#89918e'],['原木','#86613c'],['葉','#438449'],['砂','#d9c78d'],['木材','#b78d55'],['レンガ','#b66d54'],['ガラス','#afdce0'],['水','#417dc0'],['岩盤','#424c50'],['雪','#eef3f6'],['白樺','#e3ddcc'],['白樺の葉','#9cc95a'],['針葉','#2d5a40'],['低木の葉','#6aa341'],null,null,null,null,null,null,null,null,null,['青い結晶','#4d8cff'],['紫の結晶','#b45cff'],['翠の結晶','#38f09a'],['光ゴケ','#3fbf9a'],['石炭鉱石','#2f3133'],['鉄鉱石','#d39a6e'],['金鉱石','#f2c93a'],['ダイヤモンド鉱石','#5ee8e4'],['宝箱','#a8742f'],['開いた宝箱','#7e5626'],['古代の石材','#8b9984'],['苔むした石材','#5c8261'],['古代の灯石','#70d9e0'],['封印の石扉','#537c88'],['光る踏み石','#84dbcc']];
 // ---- v19 BUILDING PARTS: doors, stairs and windows. Every orientation and state is its own block id, so the voxel bytes, the saved
@@ -633,7 +657,8 @@ const meals=[
  ['bread','パン',{wheat:3},4],['soup','野菜スープ',{tomato:1,carrot:1},6],
  ['pie','かぼちゃパイ',{pumpkin:1,milk:1,egg:1},10],['grill','焼き魚',{catchFish:1},5]
 ];
-const slots=[1,2,3,4,6,7,8,9,5,12,13,14,15,16,26,27,28,29,36,37,38,51,41,49,45,...SLAB_MATS.map((_,i)=>B_SLAB+i*3),TORCH,SWITCH,SENSOR,WIRE,LAMP,SPRING,...decor,...Array.from({length:32},(_,i)=>PAINT+i),RAIL,BOOST,CART,...farmTools];let seed=73219,inventory={1:16,2:16,3:0,4:0,6:0,7:0,8:0,9:0},creative=false,selected=0,paused=true,yaw=.95,pitch=-.12,vy=0,ground=false,hit=null,time=0,dirty=false,lastSave=0;
+const WAND=198;defs[WAND]=["範囲指定","#64e1da"];
+const slots=[1,2,3,4,6,7,8,9,5,12,13,14,15,16,26,27,28,29,36,37,38,51,41,49,45,...SLAB_MATS.map((_,i)=>B_SLAB+i*3),TORCH,SWITCH,SENSOR,WIRE,LAMP,SPRING,...decor,...Array.from({length:32},(_,i)=>PAINT+i),RAIL,BOOST,CART,...farmTools,WAND];let seed=73219,inventory={1:16,2:16,3:0,4:0,6:0,7:0,8:0,9:0},creative=false,selected=0,paused=true,yaw=.95,pitch=-.12,vy=0,ground=false,hit=null,time=0,dirty=false,lastSave=0;
 try{const q=new URLSearchParams(location.search).get('seed');if(q!==null&&Number.isFinite(+q))seed=+q}catch(e){}
 const BENCH=(()=>{try{return new URLSearchParams(location.search).has('bench')}catch(e){return false}})();
 let perfEnabled=BENCH;try{perfEnabled=perfEnabled||new URLSearchParams(location.search).has('perf')}catch(e){}
@@ -651,6 +676,7 @@ let storageBlocked=false,expectedRaw=null,saving=false,lastPayload='',saveQueued
 function validateSave(d){
  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),bad=()=>{throw Error('セーブ形式・内容が不正、または未対応のバージョンです')};
  if(!obj(d)||d.version!==1||!Number.isFinite(d.seed)||!Array.isArray(d.changes)||!obj(d.inventory))bad();
+ if((d.flat===true)!==FLAT)throw Error('通常と平坦では保存枠が違います。対応するワールドで開いてください');
  const tv=d.terrainVersion??1,w=d.worldWidth??64,h=d.worldHeight??40;
  if(!Number.isInteger(tv)||tv<1||tv>11||!Number.isInteger(w)||w<1||w>2048||!Number.isInteger(h)||h<1||h>(tv>=4?192:96))bad();
  for(const e of d.changes)if(!Array.isArray(e)||e.length!==2||!Number.isSafeInteger(e[0])||e[0]<0||e[0]>=w*w*h||!Number.isInteger(e[1])||e[1]<0||e[1]>=defs.length||e[1]&&!defs[e[1]])bad();
@@ -716,7 +742,7 @@ try{expectedRaw=localStorage.getItem(KEY);if(expectedRaw!==null){saved=decodeSav
 // (the original 素材集め, so saves without a mode keep playing exactly as before); 'survival' = hearts, swords and monsters at night.
 // `creative` stays in the save, in sync, so older releases still open survival and peaceful worlds as 素材集め.
 const GAME_MODES=['survival','peaceful','creative'],MODE_LABEL={survival:'サバイバル',peaceful:'ピースフル',creative:'クリエイティブ'},MAX_HP=20;
-let modeFromURL=null;try{const m=new URLSearchParams(location.search).get('mode');if(GAME_MODES.includes(m))modeFromURL=m}catch(e){}
+let modeFromURL=FLAT?'creative':null;try{const m=new URLSearchParams(location.search).get('mode');if(GAME_MODES.includes(m))modeFromURL=m}catch(e){}
 let gameMode=saved?(GAME_MODES.includes(saved.gameMode)?saved.gameMode:saved.creative?'creative':'peaceful'):modeFromURL||'peaceful',modeChosen=!!(saved||modeFromURL);
 creative=gameMode==='creative';if(gameMode==='survival')flying=false;
 // A fresh survival world starts just after noon, so the first night (and its monsters) arrives about five minutes in.
@@ -728,7 +754,7 @@ for(const [k] of [...produce,...meals])items[k]=0;
 if(saved?.items)for(const k in items)if(Number.isSafeInteger(saved.items[k]))items[k]=saved.items[k];
 let health=Number.isFinite(saved?.health)?Math.max(0,Math.min(MAX_HP,saved.health)):MAX_HP,defeated=Number.isSafeInteger(saved?.defeated)?saved.defeated:0;
 let dead=false,atkCD=0,invulT=0,protectT=0,camKick=0,hurtGlow=0,kbx=0,kbz=0,sinceHurt=99,regenT=0,darkT=0,hostileT=2,duskWarned=false,nightWarned=false,attackHeld=false;
-const terrainVersion=saved?.version===1?(saved.terrainVersion||1):11,GRAND=terrainVersion>=4,VEG=terrainVersion>=5,SCENIC=terrainVersion>=6,CAVES=terrainVersion>=7;
+const terrainVersion=FLAT?4:saved?.version===1?(saved.terrainVersion||1):11,GRAND=terrainVersion>=4,VEG=terrainVersion>=5,SCENIC=terrainVersion>=6,CAVES=terrainVersion>=7;
 // v10 adds ores (coal, iron, gold, diamond) in the rock and treasure chests in caves; v9 worlds keep their exact terrain.
 // v11 adds ruins only to new worlds; all older generators stay unchanged.
 const ORES=terrainVersion>=10;
@@ -1113,6 +1139,7 @@ function peakBoost(wx,wz){const C=640,ci=Math.floor(wx/C),cj=Math.floor(wz/C);le
   if(v>best)best=v}
  return best}
 function height4(x,z){
+ if(FLAT){gLand=1;gOpen=1;return SEA+6}
  const wx=x+62*fbm(x/530+11.3,z/530+4.1,3),wz=z+62*fbm(x/530+71.9,z/530+23.7,3);
  // A long eastern coastline with bays and capes; the world rim is always ocean.
  const coastX=ORIGIN+190+125*fbm(wz/720+3.3,.5,3)+38*pn(wz/150+9.1,1.7);
@@ -1167,13 +1194,13 @@ function height4(x,z){
 }
 function humidity(x,z){return fbm(x/430+500.3,z/430+500.9,3)*.5+.5}
 function birchiness(x,z){return pn(x/170+77.7,z/170+33.3)}
-function surface4(x,z,h,slope){const alt=h-SEA,j=rand(x*7+3,z*5+1);
+function surface4(x,z,h,slope){if(FLAT)return 1;const alt=h-SEA,j=rand(x*7+3,z*5+1);
  if(alt<=1+(j>.6?1:0))return h<SEA-12||(SCENIC&&slope>=3)?3:6; // steep shores are rock, gentle ones sand
  if(alt>92+j*8)return slope>=5?3:12;
  if(slope>=(SCENIC?3:4)||alt>78+j*6)return 3;
  return 1}
 // 0 none, 1 oak, 2 big oak, 3 birch, 4 spruce, 5 bush
-function treeKind(x,z,h,slope,hum,birch,r){const alt=h-SEA;if(slope>2||alt<3||alt>=80)return 0;const forest=smooth(.5,.64,hum);
+function treeKind(x,z,h,slope,hum,birch,r){if(FLAT)return 0;const alt=h-SEA;if(slope>2||alt<3||alt>=80)return 0;const forest=smooth(.5,.64,hum);
  if(alt>=46)return r<(.14+.6*forest)*smooth(80,62,alt)?4:0;
  let p=.03+.72*forest;if(alt<6)p*=.35;
  if(r>=p)return r<p+.03*(1-forest)?5:0;
@@ -1668,7 +1695,7 @@ function wonderDist(s,x,z){const f=s.f;
  return Math.hypot(x-s.x,z-s.z)}
 function wonderReach(s){return s.kind==='falls'?40+s.size*.5:s.kind==='canyon'?36:s.kind==='arch'||s.kind==='bridge'?30+s.f.span*.6:s.kind==='hoodoo'?36:s.uw?26:40}
 buildWonders();
-const vista=GRAND?findVista():null;
+const vista=GRAND&&!FLAT?findVista():null;
 // ---- Caves (terrainVersion >= 7). A cave system is a pure function of (seed, cell): each 256x256 cell holds a few chambers (halls, lakes,
 // crystal caves), tunnels that wander down from hillside mouths, pockets, shafts, bridges and a skylight chimney. Chunks ask their cell for the
 // primitives that touch them and carve those out of the solid rock, so generation never needs a neighbouring chunk and the world stays the same
@@ -2055,6 +2082,7 @@ function generateChunk(cx,cz){
   const info=columnInfo(cx,cz);
   for(let lz=0;lz<16;lz++)for(let lx=0;lx<16;lx++){const k=lz*16+lx,h=info.h[k],top=info.surf[k],sub=top===1||top===2?2:top===6?6:3;
    data[k]=11;const soil=SCENIC&&info.slope[k]>=2?2:4;for(let y=1;y<=h;y++)data[y*256+k]=y===h?top:y>h-soil?sub:3;const wl=info.wl?info.wl[k]:SEA;for(let y=h+1;y<=wl;y++)data[y*256+k]=10}
+  if(FLAT)return data;
   if(VEG){growVegetation(write,(x,y,z,t)=>{if(x>=x0&&x<x0+CHUNK&&z>=z0&&z<z0+CHUNK&&y>=0&&y<H){const i=localIdx(x,y,z);if(!data[i])data[i]=t}},x0,z0);const caved=CAVES&&carveCaves(data,cx,cz,info);if(WON)wonderVoxels(data,cx,cz);
    if(ORES){placeOres(data,cx,cz,info,caved);placeChests(data,cx,cz)}if(RUINS)ruinVoxels(data,cx,cz);return data}
   // One tree candidate per 5x5 cell; canopies reach three blocks into neighbouring chunks.
@@ -3344,7 +3372,7 @@ function rebuild(cx,cz){if(cx<0||cz<0||cx>=CHUNKS||cz>=CHUNKS||!renderReady)retu
      const pf=WON&&fi===2&&y>SEA?(wfl[0]=wfl[1]=0,wonderFlow(wx,wz,wfl),wfl):ZERO2;
      for(let k=0;k<4;k++){const v=F.v[k],ao=F.ao[k],shore=fi===2&&(occ(pad[p+ao[0]])||occ(pad[p+ao[1]])||occ(pad[p+ao[2]]))?1:0,clip=isSlab(nt)&&!F.n[1],yy=clip?(slabState(nt)===0?.5+v[1]*(.5-drop):v[1]*.5):v[1]-(v[1]===1?drop:0);vert(w,wx+v[0],y+yy,wz+v[2],d/30,shore,pad[q]===6?1:0,pf[0],pf[1],code)}}
     else for(let q=0;q<4;q++){const kk=flip?(q+1)&3:q,v=F.v[kk],s=sh[kk],clip=isSlab(nt)&&!F.n[1],yy=clip?(slabState(nt)===0?.5+v[1]*.5:v[1]*.5):v[1];vert(w,wx+v[0],y+yy,wz+v[2],c[0]*s,c[1]*s,c[2]*s,F.uv[kk][0]+uvo,clip?yy:F.uv[kk][1],code)}}
-   if(t===1&&!pad[p+PA]){const ps=roofs[(z+1)*PW+x+1]>y+1;
+   if(!FLAT&&t===1&&!pad[p+PA]){const ps=roofs[(z+1)*PW+x+1]>y+1;
     if(VEG&&info)emitMeadow(opaqueW,wx,wz,y+1,k,info,gcol,ps,y+2<H&&!pad[p+2*PA],keep);
     else if(info){const forest=smooth(.5,.64,info.hum[k]),r1=rand(wx*23,wz*11),meadow=1-smooth(.36,.5,info.hum[k]),fp=meadow*smooth(.05,.35,pn(wx/24+12.5,wz/24+44.4))*.5+.02;
      if(r1<fp)emitPlant(opaqueW,wx,y+1,wz,true,FLOWERS[Math.floor(rand(wx*3,wz*19)*FLOWERS.length)],.7,ps);
@@ -3497,7 +3525,7 @@ function lodVisit(size,x0,z0,F){
 // ---- LOD worker: tile meshes are built off the main thread when Workers are available (falls back to frame-sliced generators).
 function lodWorkerSource(){
  const k=v=>JSON.stringify(v);
- return `'use strict';const W=${W},H=${H},SEA=${SEA},ORIGIN=${ORIGIN},GRAND=${GRAND},VEG=${VEG},SCENIC=${SCENIC},terrainVersion=${terrainVersion},seed=${k(seed)},LOD_N=${LOD_N},VOID=${VOID};
+ return `'use strict';const FLAT=${FLAT},W=${W},H=${H},SEA=${SEA},ORIGIN=${ORIGIN},GRAND=${GRAND},VEG=${VEG},SCENIC=${SCENIC},terrainVersion=${terrainVersion},seed=${k(seed)},LOD_N=${LOD_N},VOID=${VOID};
 const perm=new Uint8Array(${k(Array.from(perm))}),defsRGB=${k(defsRGB)},CANOPY=${k(CANOPY)},STONE=${k(STONE)},DIRT=${k(DIRT)},SAND=${k(SAND)},SNOW=${k(SNOW)},WATER_DEEP=${k(WATER_DEEP)};
 const smooth=${smooth},mix3=${mix3},clamp01=${clamp01},f01=${f01},VEGK=${k(VEGK)},E=${k(E)},FP=${k(FP)};let gLand=0,gMount=0,gOpen=0;const PKC=new Float64Array(8*8*5).fill(NaN);
 const RUINS=${RUINS},ruins=${k(ruins)},ruinPlans=new Map();
@@ -3589,7 +3617,7 @@ function sealedDoor(x,y,z){if(!RUINS)return null;
  return null}
 const DOOR_MSG={gate:'🔒 封印の石扉はこわせないよ。青く光る踏み石をふむと開くよ',secret:'🔒 かくし扉はこわせないよ。近くの小さな宝箱を開けると封印がとけるよ'};
 function doorBlocked(h){if(gameMode!=='survival'||h.t!==39)return false;const k=sealedDoor(h.x,h.y,h.z);if(!k)return false;dig=null;toast(DOOR_MSG[k]);sfx('clank');return true}
-function mine(){if(cart||paused||photoMode||riding)return;swing=1;if(eggSp>=0&&shooEgg([Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)]))return;if(strike(false))return;hit=ray();if(!hit)return;if(hit.t===11){toast('岩盤は壊せない');return}
+function mine(){if(holdingWand()){if(!paused&&firstCorner){firstCorner=null;toast('始点を取り消しました')}return}if(cart||paused||photoMode||riding)return;swing=1;if(eggSp>=0&&shooEgg([Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)]))return;if(strike(false))return;hit=ray();if(!hit)return;if(hit.t===11){toast('岩盤は壊せない');return}
  if(hit.t===B_CHEST){if(typeof openChest==='function')openChest(hit.x,hit.y,hit.z);return}
  if(doorBlocked(hit))return;
  // Survival: ore needs a strong enough pickaxe, and stone and ore take a moment to dig (hold 壊す / the mouse; a pickaxe is faster).
@@ -3614,7 +3642,7 @@ function digTick(dt){if(!dig)return;if(!(mineHeld||mouseMine)||paused){dig.idle+
  dig.idle=0;dig.p+=dt/dig.need;swing=Math.max(swing,.55);
  if((dig.chipT-=dt)<=0){dig.chipT=.17;burst(dig.x+.5+(Math.random()-.5)*.6,dig.y+.5+(Math.random()-.5)*.6,dig.z+.5+(Math.random()-.5)*.6,defs[dig.t][1],qualityName==='low'?2:3);sfx('dig')}
  if(dig.p>=1)breakBlock(h)}
-function targetLabel(h){const t=h.t;let s=defs[t][0];
+function targetLabel(h){if(holdingWand())return (buildMode==='paste'?'貼り付け':firstCorner?'終点':'範囲指定')+'　'+buildOutline(h).size.join(' × ');const t=h.t;let s=defs[t][0];
  const p=plots.get(idx(h.x,h.y,h.z));
  if(p)return produce[p.kind][1]+(p.age>=30?' 🌾 種を持って収穫':(' '+Math.floor(p.age*100/30)+'%'+(p.wet?' 💧':'')));
  if(creative&&isRail(t))s+='（トロッコを選んで乗車）';
@@ -3628,7 +3656,7 @@ function targetLabel(h){const t=h.t;let s=defs[t][0];
  if(t===39&&gameMode==='survival'){const k=sealedDoor(h.x,h.y,h.z);if(k)s+=k==='gate'?' 🔒踏み石で開く':' 🔒宝箱で開く'}
  if(dig&&dig.x===h.x&&dig.y===h.y&&dig.z===h.z){const k=Math.min(5,Math.floor(dig.p*5));s+=' '+'▰'.repeat(k)+'▱'.repeat(5-k)}
  return s}
-function place(rep){if(cart||paused||photoMode||riding)return;swing=1;if(eggSp>=0){placeEgg();return}if(farmUse(viewDir(),rep===true))return;hit=ray();
+function place(rep){if(cart||paused||photoMode||riding)return;swing=1;if(eggSp>=0){placeEgg();return}if(holdingWand()){if(rep!==true)markBuild(ray());return}if(farmUse(viewDir(),rep===true))return;hit=ray();
  const local=townAim(viewDir(),hit);if(local){if(rep!==true)talkTo(local);return}
  if(!hit)return;
  if(slots[selected]===CART){
@@ -3764,7 +3792,7 @@ function partPreview(){const t=slots[selected];if(!hit||!PART[t]||eggSp>=0||isBe
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],restSpot,plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],restSpot,plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
@@ -3778,7 +3806,7 @@ function queueSave(){if(saveQueued)return;saveQueued=true;const job=()=>{saveQue
 function protectCurrent(raw,preserveTarget=null){const prev=localStorage.getItem(ARCHIVE_KEY);if(prev!==null&&prev!==raw&&!confirm('前回の切り替え前データを今回の退避データで置き換えます。必要なら先に「退避データを書き出す」で保存してください。続けますか？'))return false;if(prev!==null&&prev===preserveTarget){decodeSave(prev);localStorage.setItem(BACKUP_KEY,prev)}localStorage.setItem(ARCHIVE_KEY,raw);return true}
 function switchWorld(raw){if(resettingWorld||benchLock)return false;decodeSave(raw);checkCurrent();
  const current=storageBlocked?expectedRaw:encodeSave(snapshot());if(current!==null&&!protectCurrent(current,raw))return false;
- resettingWorld=true;try{localStorage.setItem(KEY,raw);expectedRaw=raw;rememberPlaying(false);location.href=location.pathname;return true}catch(e){resettingWorld=false;throw e}}
+ resettingWorld=true;try{localStorage.setItem(KEY,raw);expectedRaw=raw;rememberPlaying(false);location.href=worldPath();return true}catch(e){resettingWorld=false;throw e}}
 function importWorld(raw){try{const d=decodeSave(raw);if(!confirm('バックアップの世界（シード '+d.seed+' / 地形 v'+(d.terrainVersion??1)+' / 変更 '+d.changes.length+'件）に切り替えますか？現在の世界を退避してから復元します。'))return false;return switchWorld(raw)}catch(e){saveFailure(e);return false}}
 function recoverWorld(){try{const raw=localStorage.getItem(BACKUP_KEY);if(raw===null)throw Error('直前の正常セーブがありません。ファイルから復元できます');return importWorld(raw)}catch(e){saveFailure(e);return false}}
 function downloadSave(raw,name){const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.textContent='バックアップを保存';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
@@ -3807,13 +3835,13 @@ $('hudMode').onclick=toggleHUD;$('hudDetails').onclick=toggleDetails;
 $('photoBtn').onclick=$('photoMenu').onclick=()=>setPhotoMode(true);$('benchMenu').onclick=()=>openBench();$('photoExit').onclick=()=>setPhotoMode(false);
 applyHUD();
 function pause(){paused=true;setPhotoMode(false);rememberPlaying(false);clearInput();document.exitPointerLock?.();$('eggs').classList.add('hidden');$('menu').classList.remove('hidden');save()}
-function rememberPlaying(on){try{sessionStorage.setItem('nisekura-playing',on?'1':'0')}catch(e){}}
+function rememberPlaying(on){try{sessionStorage.setItem((FLAT?'nisekura-flat-playing':'nisekura-playing'),on?'1':'0')}catch(e){}}
 function play(){if(storageBlocked){toast('セーブを保護中です。保存データの復旧を選んでください');return}if(dead){respawn();return}$('modePick').classList.add('hidden');paused=false;suspended=false;rememberPlaying(true);$('menu').classList.add('hidden');$('craft').classList.add('hidden');$('eggs').classList.add('hidden');try{sound??=new(window.AudioContext||window.webkitAudioContext)();sound.resume()}catch(e){}streamChunks(true);if(matchMedia('(pointer:fine)').matches){try{const lock=canvas.requestPointerLock?.();lock?.catch?.(()=>{})}catch(e){}}toast(monsterNotice()||(gameMode==='survival'?'木を集める → 木の剣をクラフト → 夜のモンスターにそなえよう':'木を集める → 木材にクラフト → ドア・窓・階段で家を建てる'))}
 function setQuality(name){if(!QUALITY[name])return;qualityName=name;qualityAuto=false;Q=QUALITY[name];renderScale=1;streamDirty=true;try{localStorage.setItem(QUALITY_KEY,name)}catch(e){}refresh()}
 $('play').onclick=()=>{if(!modeChosen&&!storageBlocked)openModePick();else play()};$('menuBtn').onclick=pause;$('mode').onclick=()=>{setGameMode(GAME_MODES[(GAME_MODES.indexOf(gameMode)+1)%GAME_MODES.length]);modeChosen=true};$('quality').onclick=()=>setQuality(qualityName==='low'?'standard':qualityName==='standard'?'high':'low');$('home').onclick=()=>{spawn();streamChunks(true);save();play()};$('spots').onclick=nextSpot;$('caves').onclick=nextCave;$('save').onclick=()=>toast(save()?'世界を保存した':'保存に失敗した');$('reset').onclick=()=>{if(resettingWorld||benchLock)return;if(storageBlocked){toast('元データを保護中です。先に復旧またはバックアップしてください');return}
  if(!confirm('現在の世界を退避して、新しい世界を作成しますか？端末故障に備え、先に「ワールドをバックアップ」でファイル保存をおすすめします。'))return;
  try{checkCurrent();if(!protectCurrent(encodeSave(snapshot())))return;resettingWorld=true;localStorage.removeItem(KEY);
- try{sessionStorage.removeItem('nisekura-playing')}catch(e){}location.href=location.pathname+'?seed='+Math.floor(Math.random()*1000000)
+ try{sessionStorage.removeItem((FLAT?'nisekura-flat-playing':'nisekura-playing'))}catch(e){}location.href=worldPath()+(FLAT?'&seed=':'?seed=')+Math.floor(Math.random()*1000000)
  }catch(e){resettingWorld=false;saveFailure(e)}
 };
 $('craftBtn').onclick=()=>{if(photoMode)return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();craftUI();$('craft').classList.remove('hidden')};$('closeCraft').onclick=play;const recipes={plank:[4,1,7,4],brick:[3,3,8,4],glass:[6,2,9,2]};function craftBlock(k,b){const[a,n,c,m]=recipes[k];if(!creative&&(inventory[a]||0)<n){toast('材料が足りないよ');if(b)b.textContent='材料不足 — '+defs[a][0]+' '+n+' 必要';return false}if(!creative)inventory[a]-=n;inventory[c]=(inventory[c]||0)+m;dirty=true;refresh();toast(defs[c][0]+'を'+m+'個つくった');if(b)b.textContent=defs[a][0]+' '+n+' → '+defs[c][0]+' '+m+' ✓';return true}document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>craftBlock(b.dataset.recipe,b));
@@ -3827,9 +3855,9 @@ canvas.addEventListener('pointerup',e=>{const tap=e.pointerId===tapId&&!paused&&
  if(cart)return;
  if(tap&&eggSp>=0)placeEgg(screenDir(e.clientX,e.clientY));
  // v19: a quick tap on a door opens or closes it (破壊は「壊す」だけ)
- else if(tap&&!riding&&!dead){const dir=screenDir(e.clientX,e.clientY);if(farmUse(dir,false))return;const local=residents.size&&townAim(dir,ray(dir));if(local){talkTo(local);return}const h=tapDoor(dir);if(h){swing=1;if(isRail(h.t))boardCart(h.x,h.y,h.z);else if(isBed(h.t))rest(h);else if((h.t&~1)===SWITCH)flipSwitch(h);else toggleDoor(h.x,h.y,h.z)}}
+ else if(tap&&!riding&&!dead){const dir=screenDir(e.clientX,e.clientY);if(holdingWand()){markBuild(ray(dir));return}if(farmUse(dir,false))return;const local=residents.size&&townAim(dir,ray(dir));if(local){talkTo(local);return}const h=tapDoor(dir);if(h){swing=1;if(isRail(h.t))boardCart(h.x,h.y,h.z);else if(isBed(h.t))rest(h);else if((h.t&~1)===SWITCH)flipSwitch(h);else toggleDoor(h.x,h.y,h.z)}}
  tapId=null});
-canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>lookId=null);document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{if(e.code==='KeyP'&&!e.repeat&&!paused){e.preventDefault();setPhotoMode(!photoMode);return}if(photoMode){if(e.code==='Escape'){e.preventDefault();setPhotoMode(false)}return}if(dead)return;if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){selected=v[n];eggSp=-1;refresh()}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>keys[e.code]=false;// Transient browser focus changes must NEVER open the title/menu.
+canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>lookId=null);document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{if(e.target?.tagName==='INPUT'||e.target?.tagName==='SELECT')return;if(e.code==='KeyP'&&!e.repeat&&!paused){e.preventDefault();setPhotoMode(!photoMode);return}if(photoMode){if(e.code==='Escape'){e.preventDefault();setPhotoMode(false)}return}if(dead)return;if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){selected=v[n];eggSp=-1;refresh()}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>keys[e.code]=false;// Transient browser focus changes must NEVER open the title/menu.
 // Suspend simulation on actual backgrounding, then resume the same play state.
 window.onblur=()=>{clearInput();save()};
 window.onfocus=()=>{clearInput();last=performance.now()};
@@ -4663,10 +4691,160 @@ function buildCraftGear(){const box=$('craftGear');if(!box||craftBuilt)return;cr
  for(const [head,set] of CRAFT_SECTIONS){const h=document.createElement('div');h.className='craft-head';h.textContent=head;box.appendChild(h);const g=document.createElement('div');g.className='craft-grid';box.appendChild(g);
   for(const id in set){const b=document.createElement('button');b.id='craft_'+id;b.className='recipe';b.onclick=()=>craftItem(id);g.appendChild(b)}}}
 let craftKey='';
+// Building selections are inclusive. History records only operations done in this panel.
+const bulkLimit=4096,bulkUndo=[],bulkRedo=[];
+const buildMaterials=slots.filter(t=>t<41||t>=PAINT&&t<CHAIR);
+let firstCorner=null,buildArea=null,blueprint=null,buildMode='block';
+function holdingWand(){return creative&&slots[selected]===WAND&&eggSp<0&&!cart&&!riding}
+function areaBetween(a,b){
+ const start=a.map((v,i)=>Math.min(v,b[i])),size=a.map((v,i)=>Math.abs(v-b[i])+1);
+ return {start,size}
+}
+function areaWhy({start,size}){
+ if(size.some(n=>!Number.isInteger(n)||n<1||n>32)||size[0]*size[1]*size[2]>bulkLimit)return '各辺32マス、合計4096マス以内で選んでね';
+ if(start[1]<1||!inside(...start)||!inside(...start.map((v,i)=>v+size[i]-1)))return 'ワールドの外や岩盤は選べないよ';
+ return ''
+}
+function areaCells(area){
+ const [x,y,z]=area.start,[w,h,d]=area.size,list=[];
+ for(let j=0;j<h;j++)for(let k=0;k<d;k++)for(let i=0;i<w;i++)list.push([x+i,y+j,z+k,get(x+i,y+j,z+k)]);
+ return list
+}
+function inArea(a,x,y,z){return [x,y,z].every((v,i)=>v>=a.start[i]&&v<a.start[i]+a.size[i])}
+function pairedCell(x,y,z,t){
+ if(isBed(t))return bedMate(x,y,z,t);
+ if(isDoor(t)){const dy=(t-B_DOOR)&1?-1:1;return [x,y+dy,z,t+dy]}
+}
+function copyArea(area){
+ const why=areaWhy(area);if(why)return why;
+ const cells=[];
+ for(const [x,y,z,t] of areaCells(area)){
+  if(!t)continue;
+  if(t===B_CHEST||t===B_CHEST_OPEN||t===11)return '宝箱や岩盤はコピーできません';
+  const pair=pairedCell(x,y,z,t);
+  if(pair&&(!inArea(area,...pair)||get(...pair)!==pair[3]))return 'ドアやベッドは両方のマスを選んでね';
+  cells.push([x-area.start[0],y-area.start[1],z-area.start[2],t])
+ }
+ if(!cells.length)return 'コピーするブロックがありません';
+ blueprint={size:area.size.slice(),cells};
+ return cells.length+'個をコピーしました。貼り付けを選んでね'
+}
+// Preflight every cell before changing the world. No partial edits on conflicts.
+function applyBulk(list){
+ if(!list.length)return '変更するブロックがありません';
+ const after=new Map();
+ for(const [x,y,z,t,old] of list){
+  const key=idx(x,y,z);
+  if(y<1||!inside(x,y,z)||get(x,y,z)!==old)return '対象が変わったため中止しました';
+  if(old===11||old===B_CHEST||old===B_CHEST_OPEN||plots.has(key)||plots.has(idx(x,y-1,z))||residents.has(key)||restSpot&&idx(...restSpot)===key)return '畑・住民のベッド・復活地点・宝箱・岩盤は保護されています';
+  if(t&&t!==10&&!isTorch(t)&&!isRail(t)&&Math.abs(x+.5-player.x)<.79&&Math.abs(z+.5-player.z)<.79&&y+1>player.y+.001&&y<player.y+1.79)return '自分の位置と重なります。少し離れてね';
+  after.set(key,t)
+ }
+ const at=(x,y,z)=>inside(x,y,z)?after.get(idx(x,y,z))??get(x,y,z):0;
+ for(const [x,y,z,t,old] of list){
+  const pair=pairedCell(x,y,z,old);
+  if(pair&&!after.has(idx(...pair)))return 'ドアやベッドは両方のマスを選んでね';
+  if(isTorch(t)){
+   const off=DIR4[t-TORCH-1];
+   if(off?!torchWall(at(x-off[0],y,z-off[1])):!torchFloor(at(x,y-1,z)))return 'たいまつを支えるブロックも必要です'
+  }
+  if(torchSpots.size){
+   if(!torchFloor(t)&&at(x,y+1,z)===TORCH)return '上のたいまつを先に外してね';
+   if(!torchWall(t))for(const [d,[dx,dz]] of DIR4.entries())if(at(x+dx,y,z+dz)===TORCH+1+d)return '壁のたいまつを先に外してね'
+  }
+ }
+ // Keep original-chunk reads local when a selection spans multiple chunk boundaries.
+ list.sort((a,b)=>(a[0]>>4)-(b[0]>>4)||(a[2]>>4)-(b[2]>>4));
+ editMany(list);clickSound();return ''
+}
+function runBulk(op,material=7,anchor=null){
+ if(!creative||cart||riding)return 'クリエイティブで乗り物を降りて使ってね';
+ const undo=op==='undo',redo=op==='redo',paste=op==='paste';
+ if(undo||redo){
+  const from=undo?bulkUndo:bulkRedo,entry=from[from.length-1];
+  if(!entry)return '履歴がありません';
+  const why=applyBulk(entry.map(([x,y,z,t,old])=>[x,y,z,old,t]));
+  if(why)return why;
+  (undo?bulkRedo:bulkUndo).push(from.pop().map(([x,y,z,t,old])=>[x,y,z,old,t]));
+  return undo?'元に戻しました':'やり直しました'
+ }
+ if(paste&&(!blueprint||!anchor))return '先にコピーしてね';
+ const area=paste?{start:anchor,size:blueprint.size}:buildArea;
+ if(!area)return '先に2点を選んでね';
+ const why=areaWhy(area);if(why)return why;
+ if(op==='copy')return copyArea(area);
+ if(!['fill','shell','level','clear','paste'].includes(op)||!buildMaterials.includes(material))return '建材を選んでね';
+ const list=[];
+ if(paste){
+  for(const [i,j,k,t] of blueprint.cells){
+   const x=anchor[0]+i,y=anchor[1]+j,z=anchor[2]+k,old=get(x,y,z);
+   if(old!==0&&old!==10)return '貼り付け先にブロックがあります';
+   if(old!==t)list.push([x,y,z,t,old])
+  }
+ }else{
+  for(const [x,y,z,old] of areaCells(area)){
+   if(op==='shell'&&![x,y,z].some((v,i)=>v===area.start[i]||v===area.start[i]+area.size[i]-1))continue;
+   const t=op==='clear'||op==='level'&&y>area.start[1]?0:material;
+   if(t!==old)list.push([x,y,z,t,old])
+  }
+ }
+ const error=applyBulk(list);if(error)return error;
+ bulkUndo.push(list);if(bulkUndo.length>12)bulkUndo.shift();bulkRedo.length=0;
+ return list.length+'個のブロックを変更しました'
+}
+function buildPoint(h){return buildMode==='block'?[h.x,h.y,h.z]:h.prev.slice()}
+function markBuild(h){
+ if(!h){toast('ブロックを狙ってね');return}
+ const p=buildPoint(h);
+ if(buildMode==='paste'&&blueprint){toast(runBulk('paste',7,p));return}
+ if(!firstCorner){firstCorner=p;buildArea=null;toast('始点を設定。反対側の角を選んでね');return}
+ const area=areaBetween(firstCorner,p),why=areaWhy(area);
+ if(why){toast(why);return}
+ firstCorner=null;buildArea=area;toastUntil=0;$('hint').style.opacity=0;$('bulkH').value=area.size[1];
+ $('craftBtn').onclick();$('builder').open=true;$('builder').scrollIntoView?.({block:'nearest'})
+}
+function buildOutline(h){
+ const p=buildPoint(h);
+ if(buildMode==='paste'&&blueprint)return {start:p,size:blueprint.size};
+ return firstCorner?areaBetween(firstCorner,p):buildArea||areaBetween(p,p)
+}
+function buildUI(message=''){
+ $('builder').classList.toggle('hidden',!creative);
+ $('flatSwitch').textContent=FLAT?'通常ワールドに戻る':'平坦ワールドへ';
+ $('buildSize').textContent=buildArea?'選択中　'+buildArea.size.join(' × ')+'（'+buildArea.size.reduce((a,b)=>a*b)+'マス）':firstCorner?'始点 '+firstCorner.join(', ')+'　反対側の角を指定':'範囲を指定してください';
+ $('buildNote').textContent=message;
+ for(const id of ['fill','shell','level','clear','copy'])$('bulk'+id).disabled=!buildArea;
+ $('bulkundo').disabled=!bulkUndo.length;$('bulkredo').disabled=!bulkRedo.length;
+ $('bulkPaste').disabled=!blueprint;
+ $('bulkPaste').textContent=blueprint?'貼り付け '+blueprint.size.join('×'):'貼り付け'
+}
+for(const t of buildMaterials){
+ const option=document.createElement('option');option.value=String(t);option.textContent=defs[t][0];$('bulkMaterial').appendChild(option)
+}
+$('bulkMaterial').value='7';
+for(const op of ['fill','shell','level','clear','copy','undo','redo'])$('bulk'+op).onclick=()=>buildUI(runBulk(op,Number($('bulkMaterial').value)));
+function useWand(mode){
+ if(!creative||riding||cart){buildUI('乗り物を降りてから選んでね');return}
+ buildMode=mode;firstCorner=null;buildArea=null;showSlot(WAND);play();
+ toast(mode==='paste'?'貼り付け先の面を選んでね':'タップ・置くで始点と終点を指定')
+}
+$('bulkBlock').onclick=()=>useWand('block');
+$('bulkSpace').onclick=()=>useWand('space');
+$('bulkPaste').onclick=()=>useWand('paste');
+$('bulkHeight').onclick=()=>{
+ if(!buildArea)return;
+ const next={start:buildArea.start,size:buildArea.size.slice()};next.size[1]=Number($('bulkH').value);
+ const why=areaWhy(next);if(!why)buildArea=next;buildUI(why)
+};
+$('flatSwitch').onclick=()=>{
+ if(!save()){toast('保存できなかったので切り替えを中止しました');return}
+ rememberPlaying(false);location.href=location.pathname+(FLAT?'':'?flat=1')
+};
 let devicesBuilt=false;
 $('townCabin').onclick=()=>townUI(townCabin());
 townJobs.forEach((j,i)=>{$('townJob'+i).onclick=()=>townUI(inviteResident(i))});
 function craftUI(){
+ buildUI();
  farmUI();townUI();
  $('railway').classList.toggle('hidden',!creative);
  $('interiors').classList.toggle('hidden',!creative);
@@ -5105,7 +5283,7 @@ if(dragon.riding&&pet&&dragon.stage==='adult'&&Math.hypot(pet.x-player.x,pet.z-p
 dragonReady=true;
 
 // ---- Modes: switching is always safe (from the title menu). Entering survival lands the player and grants a short shield.
-function setGameMode(m){if(!GAME_MODES.includes(m))return;if(cart)leaveCart();const was=gameMode;gameMode=m;creative=m==='creative';dirty=true;if(!creative&&slots[selected]>=SWITCH)selected=0;
+function setGameMode(m){if(!GAME_MODES.includes(m))return;if(cart)leaveCart();const was=gameMode;gameMode=m;creative=m==='creative';dirty=true;if(!creative){bulkUndo.length=bulkRedo.length=0;firstCorner=buildArea=blueprint=null;buildMode='block';if(slots[selected]>=SWITCH)selected=0}
  if(m==='survival'){if(flying){flying=false;vy=0}if(was!=='survival'){if(health<=0)health=MAX_HP;protectT=Math.max(protectT,3);if(monsterNotice())toast(monsterNotice())}}
  if(m!=='survival'){arrows.length=0;invulT=0;kbx=kbz=0;for(const c of life)if(HOSTILE_MODES.has(c.mode)){c.mode='idle';c.timer=1;c.flash=0}}
  refresh()}
@@ -5260,6 +5438,12 @@ const transform=p=>{let x=p[0],y=p[1],z=p[2];const angle=-.40-kick*.65,xx=x*Math
 cuboid(a,-.08,-.48,-.02,.16,.35,.20,'#b6835d',0,transform);cuboid(a,-.095,-.60,-.025,.19,.20,.22,'#467e83',0,transform);
 if(eggSp>=0){const m=LIFE_SPECIES[eggSp].main;cuboid(a,-.11,-.16,-.04,.22,.07,.2,'#efe6d0',0,transform);cuboid(a,-.13,-.09,-.06,.26,.2,.24,'#f4ecd8',0,transform);cuboid(a,-.1,.11,-.04,.2,.09,.2,'#f4ecd8',0,transform);cuboid(a,-.065,.2,-.02,.13,.05,.14,'#efe6d0',0,transform);
  for(const [x,y,z] of [[-.137,-.04,.03],[.117,.0,-.02],[-.03,.05,-.065],[-.06,-.07,.181]])cuboid(a,x,y,z,.02,.06,.06,m,0,transform)}
+else if(holdingWand()){
+ cuboid(a,-.038,-.29,.02,.076,.62,.076,'#765333',4,transform);
+ cuboid(a,-.075,.245,-.016,.15,.048,.15,'#ffd97b',19,transform);
+ cuboid(a,-.094,.295,-.034,.188,.19,.188,'#35cbbc',19,transform);
+ cuboid(a,-.06,.355,-.04,.075,.08,.01,'#9bffff',30,transform)
+}
 else if(creative&&farmTools.includes(slots[selected])){
  const tool=slots[selected],tint=defs[tool][1];
  const part=(x,y,z,w,h,d,c)=>cuboid(a,x,y,z,w,h,d,c,0,transform);
@@ -5296,7 +5480,11 @@ const UNIT_BOX=[0,0,0,1,1,1],PART_BOUND=[];for(let t=41;t<PART_BOX.length;t++){c
 // The aimed block's outline (a part shows its own shape), plus the v19 placement preview when a building part is in hand.
 function drawOutline(){if(!hit)return;const pv=partPreview(),key=(idx(hit.x,hit.y,hit.z)*256+(PART[hit.t]?hit.t-40:0))*2+(hit.half||0);bind(outline);
  // a new preview object means a new shape or verdict (they are only rebuilt when something changed)
- if(key!==outlineKey||pv!==outlinePv){const b=isSlab(hit.t)&&slabState(hit.t)===2?PART_BOUND[slabItem(hit.t)+(hit.half??slabHalf(hit))]:PART[hit.t]?PART_BOUND[hit.t]:UNIT_BOX;let n=outlineBox(0,b,hit.x,hit.y,hit.z,.10,.14,.10);
+ if(holdingWand()||key!==outlineKey||pv!==outlinePv){const b=isSlab(hit.t)&&slabState(hit.t)===2?PART_BOUND[slabItem(hit.t)+(hit.half??slabHalf(hit))]:PART[hit.t]?PART_BOUND[hit.t]:UNIT_BOX;let n=outlineBox(0,b,hit.x,hit.y,hit.z,.10,.14,.10);
+  if(holdingWand()){
+   const area=buildOutline(hit),bad=areaWhy(area);
+   n=outlineBox(n,[0,0,0,...area.size],...area.start,bad?1:.14,bad?.25:1,bad?.13:.88);outlineKey=-1
+  }
   if(pv){const ok=!pv.why;for(const [x,y,z,id] of pv.previewCells||pv.cells)for(const b of partBoxes(id,x,y,z))if(n<outlineData.length)n=outlineBox(n,b,x,y,z,ok?.98:.95,ok?.9:.3,ok?.45:.25)}
   gl.bufferData(gl.ARRAY_BUFFER,outlineData.subarray(0,n),gl.DYNAMIC_DRAW);outlineKey=key;outlinePv=pv;outlineN=n/9}perfDraw();gl.drawArrays(gl.LINES,0,outlineN)}
 function moveAxis(axis,d){
@@ -5498,7 +5686,7 @@ function frame(now){
  frameCloudMs=0;if(renderReady){render(cam,titleOpen,w,h);if(perfEnabled)perfStats.renderFrames=(perfStats.renderFrames||0)+1}
  const lodStart=performance.now();lodWork(Q.budget*.6*loadScale,64);
  if(!paused){perfFrames++;perfTime+=raw;perfBuildMs+=buildMs+frameCloudMs+performance.now()-lodStart;if(perfTime>2){adaptPerformance(perfFrames/perfTime,perfBuildMs/perfFrames);perfFrames=0;perfTime=0;perfBuildMs=0}}
- if(!titleOpen){const local=residents.size&&!cart&&!riding&&!photoMode&&townAim(viewDir(),hit),label=local?townJobs[local.job].name+'の'+townNames[local.id]+'（タップ・置くで話す）':hit?targetLabel(hit):'';if($('target').textContent!==label)$('target').textContent=label}
+ if(!titleOpen){const local=residents.size&&!holdingWand()&&!cart&&!riding&&!photoMode&&townAim(viewDir(),hit),label=local?townJobs[local.job].name+'の'+townNames[local.id]+'（タップ・置くで話す）':hit?targetLabel(hit):'';if($('target').textContent!==label)$('target').textContent=label}
  frames++;fpsTime+=raw;
  if(fpsTime>1){fps=Math.round(frames/fpsTime);frames=0;fpsTime=0;if(!paused){$('statsSummary').textContent=`${sunFromTime(dayTime)[1]>-.05?'☀':'☾'} ${clockText()} · ${riding?'🐉 騎乗':flying?'飛行':MODE_LABEL[gameMode]}${gameMode==='survival'?' · ♥'+Math.ceil(health/2)+(lifeMode==='all'?'':' · 敵なし'):''}`;$('statsDetails').textContent=`${Math.floor(player.x)}, ${Math.floor(player.y)}, ${Math.floor(player.z)} · ${fps} FPS · 画質${Q.label}${renderScale<1?' '+Math.round(renderScale*100)+'%':''} · 生き物${life.length}`}}
  if(findUntil&&now>findUntil){findUntil=0;$('find').classList.add('hidden')}else if(findUntil&&$('find').classList.contains('hidden'))$('find').classList.remove('hidden');
@@ -5509,7 +5697,7 @@ function frame(now){
 }
 if(saved?.settings){const q=saved.settings;qualityName=q.qualityName;Q=QUALITY[qualityName];hudMinimal=q.hudMinimal;hudDetails=q.hudDetails;lifeVoices=q.lifeVoices;selected=Number.isInteger(q.hotbar)&&q.hotbar>=0&&q.hotbar<slots.length?q.hotbar:Number.isInteger(q.selected)&&q.selected>=0&&q.selected<slots.length?q.selected:0;eggSp=q.eggSp;applyHUD();streamDirty=true}
 refresh();
-try{if(!BENCH&&saved&&sessionStorage.getItem('nisekura-playing')==='1'){paused=false;$('menu').classList.add('hidden');streamChunks(true);toast('前のプレイを再開した')}}catch(e){}
+try{if(!BENCH&&saved&&sessionStorage.getItem((FLAT?'nisekura-flat-playing':'nisekura-playing'))==='1'){paused=false;$('menu').classList.add('hidden');streamChunks(true);toast('前のプレイを再開した')}}catch(e){}
 // ---- Benchmark (?bench): a fixed 33 s flight (orbit over the vista, then a low pass toward the coast).
 // It never writes the save, so it is safe to run on a real device with an existing world.
 let bench=null,benchLock=false,benchReport=null;
@@ -5517,7 +5705,7 @@ let bench=null,benchLock=false,benchReport=null;
 function openBench(){if(bench||benchLock)return false;
  if(storageBlocked){if(!confirm('この環境では世界を保存できません。計測すると、いまの世界は最初の状態に戻ります。計測しますか？'))return false}
  else if(!save()){toast('保存できなかったので、計測をやめました');return false}
- location.href=location.pathname+'?bench';return true}
+ location.href=worldPath()+(FLAT?'&bench':'?bench');return true}
 function benchGpu(){try{const e=gl.getExtension('WEBGL_debug_renderer_info');return String(gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||'').slice(0,60)}catch(e){return ''}}
 function startBench(){perfEnabled=true;perfStats={};benchLock=true;paused=false;suspended=false;$('menu').classList.add('hidden');$('craft').classList.add('hidden');flying=true;clearInput();refresh();
  if(timeOverride===null)timeOverride=.45;const bx=vista?vista.x:Math.floor(player.x),bz=vista?vista.z:Math.floor(player.z);
