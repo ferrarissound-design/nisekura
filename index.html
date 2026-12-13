@@ -140,6 +140,13 @@ body:has(#craft:not(.hidden)) .top,body:has(#craft:not(.hidden)) #stick,body:has
 @media(max-height:480px){#compass{top:max(6px,env(safe-area-inset-top));width:min(220px,calc(100vw - 310px));min-width:170px}body.hud-details #compass{top:max(6px,env(safe-area-inset-top))}#stats{max-width:230px}#statsDetails{max-width:200px}.actions,#stick{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 58px)}}
 
 /* Creatures: spawn-egg picker and the small chip that shows which egg is in hand. */
+.buddy{display:flex;align-items:center;flex-wrap:wrap;gap:5px;background:#19394a;border:1px solid #497181;border-radius:12px;padding:7px;margin-bottom:6px}
+.buddy canvas{width:46px;height:46px;flex:none}
+#buddyBack{float:right;width:auto;padding:8px 16px}
+.buddy b{flex:1;min-width:105px;font-size:13px;overflow-wrap:anywhere}
+.buddy button{font-size:12px;padding:9px;color:#fff;background:#315568}
+.buddy button:first-of-type{background:#197461}
+#buddyInfo{font-size:12px;color:#ffe6aa;margin:6px 0}
 .egg-panel{width:min(580px,100%)}
 #eggGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin:10px 0 8px}
 .egg-icon-slot{display:block;width:48px;height:48px;flex-shrink:0}.egg-head{grid-column:1/-1;font-size:11px;letter-spacing:2px;color:#b7d987;margin-top:6px;border-bottom:1px solid #ffffff1c;padding-bottom:3px}
@@ -324,7 +331,7 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
 <div class="townJobs"><button id="townJob0">🌾 農家を招く</button><button id="townJob1">⚒ 鍛冶屋を招く</button><button id="townJob2">🧳 商人を招く</button></div></div>
 <div id="townNote" role="status"></div><div id="townList"></div></details><div id="railway" class="hidden"><div class="craft-head">🚃 鉄道・コースター</div><div class="craft-grid" id="railItems"></div><p class="craft-empty">レールを並べるとカーブや1段差の坂に。トロッコを選び、レールをタップ・右クリックで乗車。Sキーかブレーキ長押しで停車、ジャンプで降車。</p><button id="sampleTrack">🎢 空中に周回コースを作って乗る（10×16）</button></div><div id="interiors" class="hidden"><div class="craft-head">🏠 家具と建材</div><div id="furnishings" class="craft-grid"></div><details><summary>🎨 16色のブロック・色ガラス</summary><div id="swatches"></div></details></div><div id="circuits" class="hidden"><div class="craft-head">⚡ 仕掛け</div><p class="craft-empty">スイッチか感圧床から、信号線を上下左右・前後につないでドアやランプへ。感圧床は地面に埋めてね。</p><div class="craft-grid" id="deviceGrid"></div>
 <p class="craft-empty">ピストンは向いている方向に最大6個押します。粘着式は戻る時に1個引きます。水バケツで水を流し、空バケツで水源を回収できます。</p>
-<button id="secretDoor">🧱 配線済みの隠し扉を作る（幅5×高さ3）</button></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><div class="eyebrow">SPAWN EGGS</div><h2>生き物を置く</h2><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
+<button id="secretDoor">🧱 配線済みの隠し扉を作る（幅5×高さ3）</button></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><button id="buddyBack" class="primary">戻る</button><div class="eyebrow">PETS &amp; SPAWN EGGS</div><h2>ペットと生き物</h2><div id="buddies"></div><div id="buddyInfo"></div><b>生き物を置く</b><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
 <script>
 'use strict';
 // The version shown on screen and in the performance report. check.cjs keeps it equal to the newest README section.
@@ -843,6 +850,15 @@ function validateSave(d){
  for(const k of ['creative','flying'])if(d[k]!==undefined&&typeof d[k]!=='boolean')bad();
  for(const k of ['yaw','pitch','dayTime'])if(d[k]!==undefined&&!Number.isFinite(d[k]))bad();
  if(d.player!==undefined&&(!obj(d.player)||!['x','y','z'].every(k=>Number.isFinite(d.player[k]))||d.player.x<0||d.player.x>=2048||d.player.z<0||d.player.z>=2048||d.player.y<0||d.player.y>=(tv>=4?192:96)))bad();
+ if(d.buddies!==undefined){
+  if(!Array.isArray(d.buddies)||d.buddies.length>2)bad();
+  const seen=new Set();
+  for(const p of d.buddies){
+   if(!obj(p)||!['dog','cat'].includes(p.id)||seen.has(p.id)||typeof p.name!=='string'||!p.name.trim()||Array.from(p.name).length>12||typeof p.wait!=='boolean'||
+    ![p.x,p.y,p.z].every(Number.isFinite)||p.x<0||p.x>=2048||p.z<0||p.z>=2048||p.y<0||p.y>=(tv>=4?192:96))bad();
+   seen.add(p.id)
+  }
+ }
  if(d.life!==undefined){if(!obj(d.life)||!['all','animals','off'].includes(d.life.mode)||!Array.isArray(d.life.eggs)||d.life.eggs.length>80)bad();
  const ids='cow pig sheep chicken horse deer fox rabbit wolf squirrel goat eagle songbird gull starling aji tai ayu clown tang turtle dolphin squid zombie skeleton spider slime bomb wisp crawler'.split(' ');
  for(const e of d.life.eggs)if(!Array.isArray(e)||e.length!==6||!ids.includes(e[0])||!e.slice(1).every(Number.isFinite)||e[1]<0||e[1]>=2048||e[3]<0||e[3]>=2048||e[2]<0||e[2]>=(tv>=4?192:96)||e[5]<.5||e[5]>2)bad();}
@@ -3297,12 +3313,36 @@ const LIFE_SPECIES=[
   ['egg',0,1,0,5,2,5,'#2b386c','dots'],['egg',0,3,0,6,3.4,6,'#2b386c','dots'],['egg',0,6.4,0,5,2.4,5,'#34437e','dots'],['egg',0,8.8,0,3.4,1.4,3.4,'#3e4f8f','dots'],
   ['egg',-1.5,4.6,3.02,1.4,1,.2,'#7fe8ff','glow'],['egg',1.6,6.8,2.52,1,.8,.2,'#7fe8ff','glow'],['egg',-3.02,3.6,-1,.2,1.2,1.2,'#7fe8ff','glow'],
   ['crk',0,5.2,3.05,3.6,.4,.2,'#c8fbff','glow'],['crk',1.2,5.6,3.06,.4,1.6,.2,'#c8fbff','glow'],['crk',-3.05,4.4,0,.2,.4,3,'#c8fbff','glow'],['crk',3.05,6,.5,.2,1.4,.4,'#c8fbff','glow'],['crk',0,8.3,-1.5,.4,.4,2.6,'#c8fbff','glow']]}];
+// Companions share the quadruped rig but never enter the wild spawn or egg tables.
+const buddyModels=[
+ {id:'dog',name:'柴犬',voice:'bark',sc:1,sp:1.5,run:6,h:1.1,r:.39,
+  bones:[['body','root',0,8,0],['head','body',0,11,5],['fl','body',-2.5,6,4],['bl','body',-2.5,6,-4],['tail','body',0,10,-6]],
+  parts:[['body',0,5,0,7.5,7,12,'#ce7430','fur'],['body',0,5,5,7.6,6.7,3.5,'#fff0cf','fur'],
+   ['body',0,10,5,8,1.7,4.3,'#dc3b32','flat'],['body',0,9,7.2,1.6,1.6,.4,'#ffcd46','flat'],
+   ['head',0,11,6,8,6,6,'#db8035','fur'],['head',0,11,9,7.8,2.5,1,'#fff1d8','fur'],
+   ['head',0,11.4,10,4,2,2,'#fff1d8','fur'],['head',0,12.8,11,1.7,1,.5,'#211824','flat'],
+   ['head',-2.3,13.7,9,1.1,1.3,.3,'#301920','eye',1],['head',-2.3,15.4,9,.95,.6,.2,'#ffedc3','fur',1],
+   ['head',-2.7,17,6,2.3,2.6,2,'#b65526','fur',1],['head',-2.7,17,7,1.3,1.7,.2,'#ffb08e','flat',1],
+   ['fl',-2.5,0,4,2.2,6,2.3,'#fff1d8','fur',1],['bl',-2.5,0,-4,2.3,6,2.4,'#fff1d8','fur',1],
+   ['tail',0,9,-7,3.5,6,3,'#cd692c','fur'],['tail',0,13,-5,3.6,3,4,'#ffedcf','fur']]},
+ {id:'cat',name:'ハチワレ猫',voice:'meow',sc:.88,sp:1.3,run:6.5,h:1,r:.32,
+  bones:[['body','root',0,7,0],['head','body',0,9,5],['fl','body',-1.7,5,4],['bl','body',-1.7,5,-4],['tail','body',0,8,-5]],
+  parts:[['body',0,4,0,5.7,5.8,11,'#343246','fur'],['body',0,4,5,5.9,5,2,'#fff5ed','fur'],
+   ['body',0,8,5,6.3,1.5,3,'#219ea2','flat'],['body',0,7,6.6,1.5,1.5,.4,'#ffc453','flat'],
+   ['head',0,9,6,7.8,5.6,5,'#343246','fur'],['head',0,9,8.6,7.6,2,.5,'#fff5ed','fur'],
+   ['head',0,10,8.6,2,2.7,.5,'#fff5ed','fur'],['head',0,10.4,9,.9,.65,.3,'#ec8989','flat'],
+   ['head',-2,11.4,8.6,1.65,1.7,.3,'#9ed881','eye',1],['head',-2,11.5,8.8,.65,1.5,.2,'#111222','flat',1],
+   ['head',-2.7,14.5,6,2.3,2.8,1.6,'#343246','fur',1],['head',-2.7,14.6,6.9,1.4,1.6,.3,'#ec9799','flat',1],
+   ['fl',-1.7,0,4,1.6,5,1.8,'#fff5ed','fur',1],['bl',-1.7,0,-4,1.7,5,2,'#fff5ed','fur',1],
+   ['tail',0,7,-6,1.5,9,1.6,'#343246','fur'],['tail',0,15,-7,1.5,2,3.6,'#fff5ed','fur']]}
+];
+buddyModels.forEach((s,i)=>Object.assign(s,{i:LIFE_SPECIES.length+i,cat:'land',move:'walk',rig:'quad',buddy:true}));
 const LIFE_BY_ID={};LIFE_SPECIES.forEach((s,i)=>{s.i=i;LIFE_BY_ID[s.id]=s});
 const lifeMirror=n=>/^[a-z]l$|^legl$/.test(n)?n.slice(0,-1)+'r':/^l\d$/.test(n)?'r'+n.slice(1):n;
 // Build all species into one static vertex array (shared by every individual). Vertex material = face + 8*pattern + 128*bone;
 // uv carries the model-space position along the face, so fur and scale patterns run on across neighbouring faces.
 function buildLifeModels(){const w=writer(1<<15);
- for(const sp of LIFE_SPECIES){const names=['root'],par=[-1],piv=[0,0,0],rest=[0];
+ for(const sp of [...LIFE_SPECIES,...buddyModels]){const names=['root'],par=[-1],piv=[0,0,0],rest=[0];
   const add=(n,p,x,y,z,rx)=>{names.push(n);par.push(names.indexOf(p));piv.push(x,y,z);rest.push(rx||0)};
   for(const b of sp.bones){add(...b);const m=lifeMirror(b[0]);if(m!==b[0])add(m,lifeMirror(b[1]),-b[2],b[3],b[4],b[5])}
   sp.nb=names.length;sp.B={};names.forEach((n,i)=>sp.B[n]=i);sp.par=par;sp.piv=new Float32Array(piv);sp.rest=rest;
@@ -4285,7 +4325,7 @@ function partPreview(){const t=slots[selected];if(!hit||!PART[t]||eggSp>=0||isBe
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
@@ -4513,7 +4553,7 @@ function drawTorchHalos(){if(!torchSpots.size){thN=0;return}
   TH_C[0]=f;TH_C[1]=.62*f;TH_C[2]=.24*f;ffQuad(ffGlow,thX[i]-rx*h,thY[i]-h,thZ[i]-rz*h,rx*h*2,0,rz*h*2,0,h*2,0,TH_C,30.25)}}
 function animateWorld(dt){climateTick(dt);starTick(dt);swing=Math.max(0,swing-dt*3.5);const moving=Math.hypot(joy.x,joy.y)> .1||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD;if(moving&&ground)walkPhase+=dt*9;
 for(const p of particles){p.life-=dt;p.vy-=dt*8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
-farmTick(dt);villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
+farmTick(dt);buddyTick(dt);villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
 }
 function drawWorldDetails(weatherCam){const a=dyn;a.n=0;doorGlass.n=0;ffGlow.n=0;
 drawStarRealm(a);drawFarm(a);drawVillage(a);if(cart)drawCart(a);
@@ -4798,6 +4838,10 @@ function lifePose(c){c.poseVersion++;const sp=c.sp,B=sp.B,R=c.R,O=c.O,S=c.S,nb=s
   case'quad':{const run=g>1.3,a=s*gw*(run?.8:.5),b=run?Math.sin(ph+.9)*.8:-a;bRX('fl',a);bRX('br',run?Math.sin(ph+2.2)*.8:a);bRX('fr',b);bRX('bl',run?Math.sin(ph+3.1)*.8:-a);
    bOY('body',Math.abs(Math.cos(ph))*.5*gw+(run?Math.abs(s)*.8:0)+Math.sin(t*1.6)*.12);bRX('body',run?Math.sin(ph*1)*.05:0);
    const graze=c.mode==='graze'?.95+Math.sin(t*3)*.06:0;bRX(B.neck!==undefined?'neck':'head',graze*(B.neck!==undefined?1.1:1));bRX('head',c.hp-graze*.15);bRY('head',c.hy);if(B.neck!==undefined)bRY('neck',c.hy*.4);
+   if(sp.buddy){
+    if(c.wait){bRX('body',-.26);bOY('body',-1.6);bRX('bl',-1.15);bRX('br',-1.15);bRX('head',.26)}
+    if(c.joy>0){bRY('tail',Math.sin(t*16)*.68);bRZ('head',.23);bRX('head',-.18)}
+   }
    bRY('tail',Math.sin(t*2.3+c.id)*.35*(run?.4:1));bRX('tail',run?-.4:Math.sin(t*1.7)*.05);bRZ('head',Math.sin(t*.9+c.id)*.03);break}
   case'hop':{const air=!c.ground;bRX('fl',air?-.9:0);bRX('fr',air?-.9:0);bRX('bl',air?.9:0);bRX('br',air?.9:0);bRX('body',air?-.25:0);bRX('head',c.hp+(air?.2:0));bRY('head',c.hy);
    bRX('el',Math.sin(t*1.3+c.id)>.92?.5:-.1);bRX('er',Math.sin(t*1.1+c.id*3)>.92?.5:-.1);bRX('tail',Math.sin(t*3)*.12+(air?-.4:0));if(!air)bOY('body',Math.sin(t*9)*.08);break}
@@ -4844,13 +4888,13 @@ function lifeMatrices(c,cam){
   const l00=(a*u+e*h*w)*S[r],l01=(-a*w+e*h*u)*S[r+1],l02=e*f*S[r+2],l10=f*w*S[r],l11=f*u*S[r+1],l12=-h*S[r+2],l20=(-e*u+a*h*w)*S[r],l21=(e*w+a*h*u)*S[r+1],l22=a*f*S[r+2];
   const px=P[r],py=P[r+1],pz=P[r+2],tx=px+O[r]-(l00*px+l01*py+l02*pz),ty=py+O[r+1]-(l10*px+l11*py+l12*pz),tz=pz+O[r+2]-(l20*px+l21*py+l22*pz);
   for(let i=0;i<3;i++){const q0=M[p+i*4],q1=M[p+i*4+1],q2=M[p+i*4+2];M[o+i*4]=q0*l00+q1*l10+q2*l20;M[o+i*4+1]=q0*l01+q1*l11+q2*l21;M[o+i*4+2]=q0*l02+q1*l12+q2*l22;M[o+i*4+3]=q0*tx+q1*ty+q2*tz+M[p+i*4+3]}}}
-function drawLife(cam,F,env,fog,aspect,near,far){lifeF=F;lifeDrawn=0;fishDrawn=0;if(!lifeProg||(!life.length&&!fishSchools.length&&!dragonEnts.length))return;
+function drawLife(cam,F,env,fog,aspect,near,far){lifeF=F;lifeDrawn=0;fishDrawn=0;if(!lifeProg||(!life.length&&!buddies.length&&!fishSchools.length&&!dragonEnts.length))return;
  const R=Math.min(LIFE_Q[qualityName].draw,Math.max(24,(readyR+.5)*CHUNK)),glow=env.night;let bound=-1;
  useProgram(lifeProg,4);setEnv(lifeU,env,fog);setView(lifeU,cam,aspect,near,far);gl.uniform3f(lifeU.eyeF,cam.x,cam.y,cam.z);
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  // Reuse the global quad indices with a per-species index offset; keep transparent draw order unchanged.
  const sharedIndices=lifeModel.n/36<=MAXQ;if(sharedIndices)bind(lifeBuffer);
- for(const list of [life,dragonEnts])for(const c of list){c.seen=false;if(c.dormant)continue;const sp=c.sp,d=Math.hypot(c.x-cam.x,c.y-cam.y,c.z-cam.z);if(d>R)continue;const rr=sp.rad*c.size+.3;
+ for(const list of [life,buddies,dragonEnts])for(const c of list){c.seen=false;if(c.dormant)continue;const sp=c.sp,d=Math.hypot(c.x-cam.x,c.y-cam.y,c.z-cam.z);if(d>R)continue;const rr=sp.rad*c.size+.3;
   if(!sphereVisible(F,c.x,c.y+sp.top*c.size*.5,c.z,rr))continue;c.seen=true;lifeDrawn++;
   const poseInterval=d<45?0:d<70?1/30:1/20;if(c.t-c.poseAt>=poseInterval||c.t<c.poseAt){lifePose(c);c.poseAt=c.t}lifeMatrices(c,cam);gl.uniform4fv(lifeU.B,c.Mv);gl.uniform4f(lifeU.cL,c.sky,c.hurtF>0?-c.hurtF:c.flash,glow,c.y<SEA&&peek(Math.floor(c.x),Math.floor(c.y+.5),Math.floor(c.z))!==10?1:0); // w=1: below the sea level but in a dry cave, so no water tint
   if(!sharedIndices&&bound!==sp.i){bind(lifeBuffer,sp.q0*144);bound=sp.i}perfDraw();gl.drawElements(gl.TRIANGLES,sp.nq*6,gl.UNSIGNED_SHORT,sharedIndices?sp.q0*12:0)}
@@ -4973,7 +5017,10 @@ function lifeVoice(c,v,gm=1){if(!lifeVoices||!sound||sound.state!=='running'||pa
   const noise=(dur,g,type,fq,dl=0)=>{if(!lifeNoise){lifeNoise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=lifeNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
     const t=t0+dl,s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=lifeNoise;f.type=type;f.frequency.value=fq;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(dest);s.start(t,Math.random()*.5);s.stop(t+dur+.02)};
   const p=c.size?1/Math.sqrt(c.size):1;
-  switch(v){case'moo':tone('sawtooth',118*p,88*p,1.1,.5,0,620,5);break;case'oink':tone('square',230*p,170*p,.16,.25,0,900);tone('square',210*p,160*p,.14,.22,.2,900);break;
+  switch(v){
+   case'bark':tone('triangle',390,135,.17,.55);noise(.12,.19,'bandpass',610);tone('triangle',335,150,.14,.46,.22);break;
+   case'meow':tone('sawtooth',480,735,.23,.18,0,1300);tone('sawtooth',735,410,.46,.2,.13,1300,6);break;
+   case'moo':tone('sawtooth',118*p,88*p,1.1,.5,0,620,5);break;case'oink':tone('square',230*p,170*p,.16,.25,0,900);tone('square',210*p,160*p,.14,.22,.2,900);break;
    case'baa':tone('sawtooth',360*p,320*p,.7,.35,0,1400,7);break;case'bleat':tone('sawtooth',520,430,.5,.3,0,1800,9);break;
    case'cluck':for(let i=0;i<3;i++)tone('triangle',700,420,.07,.3,i*.11,2400);break;case'neigh':tone('sawtooth',620,900,.35,.25,0,2200,11);tone('sawtooth',900,420,.7,.22,.33,2000,13);break;
    case'yip':tone('square',980,700,.09,.18,0,2600);tone('square',1050,760,.09,.15,.16,2600);break;case'howl':if(isNight())tone('sine',380,520,1.1,.3,0,1500,4),tone('sine',520,330,1.3,.26,1.05,1500,4);else tone('triangle',160,120,.2,.2,0,600);break;
@@ -5004,6 +5051,105 @@ function placeEgg(dir){if(eggSp<0||gameMode==='survival')return;const sp=LIFE_SP
  if(sp.cat==='bird'){c.air=!h;c.mode=c.air?(sp.soar?'soar':'glide'):'perch';c.alt=sp.soar?24:8;c.timer=c.air?4:3+Math.random()*4}if(sp.cat==='water')c.mode='swim';
  for(let k=0;k<2;k++)burst(pos[0],pos[1]+.4,pos[2],k?'#fff4d6':sp.main);clickSound();dirty=true;lifeVoice(c,sp.voice||'chirp',.8);toast(`${sp.name}を置いた`)}
 function shooEgg(d){const h=ray(d),c=pickLife(d,h?h.dist:10);if(!c)return false;lifeRemove(c,true);dirty=true;toast(`${c.sp.name}が帰っていった`);return true}
+const buddies=[];
+function newBuddy(sp,pos,name,wait=false){
+ const c=lifeNew(sp,pos.x,pos.y,pos.z,true,1);
+ life.pop(); // Kept separately so clearing eggs cannot dismiss a companion.
+ Object.assign(c,{nickname:name,wait,recall:0,blocked:0,joy:0});
+ c.yaw=c.want=Math.atan2(player.x-c.x,player.z-c.z);
+ buddies.push(c);return c
+}
+for(const p of saved?.buddies||[])newBuddy(buddyModels.find(s=>s.id===p.id),p,p.name,p.wait);
+function buddySave(){
+ return buddies.map(({sp,x,y,z,nickname,wait})=>({id:sp.id,x,y,z,name:nickname,wait}))
+}
+function buddySpot(sp){
+ const side=sp.id==='dog'?-1:1;
+ for(const radius of [2.9,2.1,1.6])for(let i=0;i<12;i++){
+  const a=yaw+side*(.33+i*Math.PI/6);
+  const x=Math.floor(player.x+radius*Math.sin(a))+.5,z=Math.floor(player.z+radius*Math.cos(a))+.5;
+  if(Math.hypot(x-player.x,z-player.z)<1.25||buddies.some(c=>Math.hypot(c.x-x,c.z-z)<1.1))continue;
+  const y=standAt({sp,size:1,y:player.y},x,z);
+  if(y!==null&&y>0&&y<H-2&&peek(x,y,z)!==10)return{x,y,z}
+ }
+ return null
+}
+function recallBuddy(c){
+ const spot=buddySpot(c.sp);
+ if(!spot)return false;
+ Object.assign(c,spot,{wait:false,dormant:false,vy:0,speed:0,blocked:0,detour:0});
+ c.yaw=c.want=Math.atan2(player.x-c.x,player.z-c.z);
+ dirty=true;return true
+}
+function buddyTick(dt){
+ for(const c of buddies){
+  c.recall-=dt;
+  const dx=player.x-c.x,dz=player.z-c.z,d=Math.hypot(dx,dz);
+  c.dormant=peek(c.x,1,c.z)<0;
+  if(!c.wait&&c.recall<=0&&(c.dormant||d>16||Math.abs(c.y-player.y)>6||c.blocked>3)){
+   c.recall=1;
+   if(recallBuddy(c))continue
+  }
+  if(c.dormant)continue;
+  c.t+=dt;c.joy=Math.max(0,c.joy-dt);
+  c.detour-=dt;
+  const moving=!c.wait&&d>2.35;
+  if(!moving||c.detour<=0){
+   c.want=Math.atan2(dx,dz);
+   if(moving&&buddies.length===2){
+    const other=buddies[0]===c?buddies[1]:buddies[0];
+    if(Math.hypot(other.x-c.x,other.z-c.z)<1.35)c.want+=c.sp.id==='dog'?-.62:.62
+   }
+  }
+  c.speed=moving?Math.min(c.sp.run,(d-1.65)*2.4):0;
+  if(moving&&Math.abs(angTo(c.yaw,c.want))>1.2)c.speed=0;
+  lifeWalk(c,dt);lifeGravity(c,dt);
+  c.blocked=moving&&d>3&&d-Math.hypot(player.x-c.x,player.z-c.z)<dt*.2?c.blocked+dt:0;
+  lifeLook(c,dt,dx,player.y-c.y,dz,d);
+  if((c.skyT-=dt)<=0){c.skyT=1;c.sky=skyOpen(c.x,c.y+c.sp.top,c.z)}
+ }
+}
+function buddyPanel(){
+ const info=$('buddyInfo');
+ info.textContent='「置いた生き物を全部帰す」を押してもペットは残ります。';
+ const box=$('buddies');box.innerHTML='';
+ for(const sp of buddyModels){
+  const c=buddies.find(o=>o.sp===sp),row=document.createElement('div');
+  row.className='buddy';box.appendChild(row);row.appendChild(lifeIcon(sp,46));
+  const label=document.createElement('b');
+  label.textContent=c?c.nickname+' · '+(c.wait?'待機中':'同行中'):sp.name;
+  row.appendChild(label);
+  function button(text,fn){
+   const b=document.createElement('button');b.textContent=text;b.onclick=fn;row.appendChild(b)
+  }
+  const noRoom=()=>info.textContent='地面に降りて、近くに足場を空けてね';
+  if(!c){
+   button('迎える',()=>{
+    const spot=buddySpot(sp);if(!spot){noRoom();return}
+    const friend=newBuddy(sp,spot,sp.id==='dog'?'コロ':'モモ');
+    dirty=true;play();lifeVoice(friend,sp.voice);toast(friend.nickname+'が仲間になった！ 🐾で名前を変えられるよ')
+   });
+   continue
+  }
+  button('名前',()=>{
+   const name=prompt('名前をつける（12文字まで）',c.nickname)?.trim();
+   if(!name)return;
+   if(Array.from(name).length>12){info.textContent='12文字以内で入力してね';return}
+   c.nickname=name;dirty=true;buddyPanel()
+  });
+  button(c.wait?'ついてきて':'待て',()=>{c.wait=!c.wait;c.speed=0;dirty=true;buddyPanel()});
+  button('呼ぶ',()=>{if(!recallBuddy(c)){noRoom();return}play();lifeVoice(c,sp.voice);toast(c.nickname+'が来た！')});
+  button('なでる',()=>{
+   if(Math.hypot(c.x-player.x,c.y-player.y,c.z-player.z)>4){info.textContent='近くに呼んでからなでてね';return}
+   c.joy=2;play();lifeVoice(c,sp.voice);
+   burst(c.x,c.y+c.sp.top,c.z,'#ff81a4',12);toast('♥ '+c.nickname+'はうれしそう！')
+  });
+  button('お別れ',()=>{
+   if(!confirm(c.nickname+'とお別れしますか？'))return;
+   buddies.splice(buddies.indexOf(c),1);dirty=true;buddyPanel()
+  })
+ }
+}
 function lifeSave(){return{mode:lifeMode,eggs:life.filter(c=>c.manual).slice(0,MANUAL_MAX).map(c=>[c.sp.id,+c.x.toFixed(2),+c.y.toFixed(2),+c.z.toFixed(2),+c.yaw.toFixed(2),+c.size.toFixed(2)])}}
 if(Array.isArray(saved?.life?.eggs))for(const e of saved.life.eggs.slice(0,MANUAL_MAX)){const sp=Array.isArray(e)&&LIFE_BY_ID[e[0]];
  if(sp&&e.slice(1,6).every(Number.isFinite)&&inside(Math.floor(e[1]),Math.floor(e[2]),Math.floor(e[3]))){const c=lifeNew(sp,e[1],e[2],e[3],true,Math.max(.5,Math.min(2,e[5])));c.yaw=c.want=e[4];c.hx=e[1];c.hz=e[3];if(sp.cat==='water')c.mode='swim';if(sp.cat==='bird'){c.air=false;c.mode='perch'}}}
@@ -5033,13 +5179,13 @@ function lifeModeText(){return'生き物：'+(lifeMode==='all'?'すべて':lifeM
 function setLifeMode(m){lifeMode=m;dirty=true;$('lifeMenu').textContent=$('lifeMode').textContent=lifeModeText();if(gameMode==='survival'&&!paused)toast(monsterNotice()||'モンスターが出るようになった（夜に注意）')}
 // Survival needs 「生き物：すべて」 for monsters. A setting the player chose is respected, never changed silently; it is explained instead.
 function monsterNotice(){return gameMode==='survival'&&lifeMode!=='all'?`⚠ 生き物が「${lifeMode==='off'?'自然発生OFF':'動物だけ'}」なのでモンスターは出ないよ。メニューの「生き物」を「すべて」にしてね`:''}
-function openEggs(){if(photoMode||gameMode==='survival')return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();buildEggPanel();
+function openEggs(){if(photoMode||gameMode==='survival')return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();$('hint').style.opacity=0;$('eggs').querySelector?.('.egg-panel')?.scrollTo(0,0);buddyPanel();buildEggPanel();
  $('lifeMode').textContent=lifeModeText();$('voices').textContent='鳴き声：'+(lifeVoices?'ON':'OFF');$('eggCount').textContent=`置いた生き物 ${life.filter(c=>c.manual).length} / ${MANUAL_MAX}`;$('eggs').classList.remove('hidden');scheduleEggIcons()}
 const eggIcons=new Map();let eggChipSpecies=-2;
 function eggChip(){const chip=$('eggChip');chip.classList.toggle('hidden',eggSp<0);if(eggSp<0){eggChipSpecies=-1;return}if(eggChipSpecies===eggSp)return;eggChipSpecies=eggSp;const sp=LIFE_SPECIES[eggSp];
  if(!eggIcons.has(sp.i))eggIcons.set(sp.i,lifeIcon(sp,40));chip.innerHTML='';chip.appendChild(eggIcons.get(sp.i));const t=document.createElement('span');t.textContent=sp.name+'を置く · 変更';chip.appendChild(t)}
 const cycleLife=()=>setLifeMode(lifeMode==='all'?'animals':lifeMode==='animals'?'off':'all');
-$('lifeBtn').onclick=openEggs;$('eggChip').onclick=openEggs;$('closeEggs').onclick=play;$('lifeMenu').onclick=cycleLife;$('lifeMode').onclick=cycleLife;$('lifeMenu').textContent=lifeModeText();
+$('lifeBtn').onclick=openEggs;$('eggChip').onclick=openEggs;$('buddyBack').onclick=$('closeEggs').onclick=play;$('lifeMenu').onclick=cycleLife;$('lifeMode').onclick=cycleLife;$('lifeMenu').textContent=lifeModeText();
 $('voices').onclick=()=>{lifeVoices=!lifeVoices;try{localStorage.setItem(VOICE_KEY,lifeVoices?'1':'0')}catch(e){}$('voices').textContent='鳴き声：'+(lifeVoices?'ON':'OFF')};
 $('clearEggs').onclick=()=>{const m=life.filter(c=>c.manual);if(!m.length){toast('置いた生き物はいないよ');return}if(!confirm(`置いた生き物${m.length}匹を帰しますか？`))return;for(const c of m)lifeRemove(c,true);dirty=true;$('eggCount').textContent=`置いた生き物 0 / ${MANUAL_MAX}`};
 // ---- SURVIVAL (Phase 1): hearts, swords, three hostile monsters, arrows, death and respawn. Creative and peaceful never take damage.
