@@ -251,6 +251,11 @@ body.photo-mode #bossHUD,body:has(#menu:not(.hidden)) #bossHUD,body:has(#craft:n
 #railItems{grid-template-columns:repeat(3,1fr)}#railItems button,#sampleTrack{font-size:13px;min-height:40px;padding:6px}#sampleTrack{width:100%;background:#854528;color:#fff4d0}
 #furnishings{grid-template-columns:repeat(3,1fr)}
 #swatches section{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:5px;margin:6px 0 10px}
+#village{margin:8px 0;border:1px solid #75957877;padding:8px 10px;border-radius:10px;background:#17372e}
+#townCount{cursor:pointer;color:#ffdf93;font-weight:bold;padding:4px}
+#village button{width:100%;padding:7px 3px;min-height:38px;font-size:13px;margin:3px 0}
+#townCabin{background:#376947}.townJobs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#townNote{color:#ffe3a8;font-size:14px}#townList button{text-align:left;padding-left:10px}
 </style><div id="bossHUD" class="hidden" aria-label="古代の石の守護者の体力"><b>古代の石の守護者</b><div id="bossTrack"><div id="bossFill"></div></div><span id="bossTell"></span></div><canvas id="world"></canvas><div class="top"><div><div class="brand">JOCRAFT2<small>HOME BUILDER · v20.5</small></div><div id="stats"><span id="statsSummary"></span><span id="statsDetails"></span></div></div><div class="hud-tools"><button id="eat" aria-label="りんごを食べる" title="りんごを食べる (R)">🍎<b>0</b></button><button id="lifeBtn" aria-label="生き物" title="生き物 (G)">🐾</button><button id="photoBtn" aria-label="スクショモード" title="スクショモード (P)">▧</button><button id="menuBtn" aria-label="メニュー">☰</button></div></div><div id="compass" class="hidden" aria-label="探索コンパス">
  <div id="compassTrack"></div>
  <div id="compassInfo"><span id="compassHeading" aria-label="現在の方角"></span><span id="compassHome"><span id="compassHomeArrow" aria-hidden="true">▲</span><span id="compassHomeText">⌂ 出発地点</span></span><span id="compassCave" class="hidden"><span id="compassCaveArrow" aria-hidden="true">▲</span><span id="compassCaveText"></span></span><span id="compassRuin" class="hidden"><span id="compassRuinArrow">▲</span><span id="compassRuinText"></span></span><span id="compassWarning" class="hidden"></span></div>
@@ -272,7 +277,11 @@ body.photo-mode #bossHUD,body:has(#menu:not(.hidden)) #bossHUD,body:has(#craft:n
  </div>
 </div>
 <div class="title-footer"><span>JOCRAFT2 · GRAND VISTA</span><span id="saveInfo">オリジナル・ブロック建築ゲーム / v20.5</span></div>
-</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><div id="railway" class="hidden"><div class="craft-head">🚃 鉄道・コースター</div><div class="craft-grid" id="railItems"></div><p class="craft-empty">レールを並べるとカーブや1段差の坂に。トロッコを選び、レールをタップ・右クリックで乗車。Sキーかブレーキ長押しで停車、ジャンプで降車。</p><button id="sampleTrack">🎢 空中に周回コースを作って乗る（10×16）</button></div><div id="interiors" class="hidden"><div class="craft-head">🏠 家具と建材</div><div id="furnishings" class="craft-grid"></div><details><summary>🎨 16色のブロック・色ガラス</summary><div id="swatches"></div></details></div><div id="circuits" class="hidden"><div class="craft-head">⚡ 仕掛け</div><p class="craft-empty">スイッチか感圧床から、信号線を上下左右・前後につないでドアやランプへ。感圧床は地面に埋めてね。</p><div class="craft-grid" id="deviceGrid"></div></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><div class="eyebrow">SPAWN EGGS</div><h2>生き物を置く</h2><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
+</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="village"><summary id="townCount"></summary><div id="townBuild">
+<p class="craft-empty">床・壁・屋根・ドアのある家にベッドを置こう。12マス以内の空きベッドに1人ずつ招けるよ。ベッドを壊すと退去します。</p>
+<button id="townCabin">小さな家を建てる（前方 5×6）</button>
+<div class="townJobs"><button id="townJob0">🌾 農家を招く</button><button id="townJob1">⚒ 鍛冶屋を招く</button><button id="townJob2">🧳 商人を招く</button></div></div>
+<div id="townNote" role="status"></div><div id="townList"></div></details><div id="railway" class="hidden"><div class="craft-head">🚃 鉄道・コースター</div><div class="craft-grid" id="railItems"></div><p class="craft-empty">レールを並べるとカーブや1段差の坂に。トロッコを選び、レールをタップ・右クリックで乗車。Sキーかブレーキ長押しで停車、ジャンプで降車。</p><button id="sampleTrack">🎢 空中に周回コースを作って乗る（10×16）</button></div><div id="interiors" class="hidden"><div class="craft-head">🏠 家具と建材</div><div id="furnishings" class="craft-grid"></div><details><summary>🎨 16色のブロック・色ガラス</summary><div id="swatches"></div></details></div><div id="circuits" class="hidden"><div class="craft-head">⚡ 仕掛け</div><p class="craft-empty">スイッチか感圧床から、信号線を上下左右・前後につないでドアやランプへ。感圧床は地面に埋めてね。</p><div class="craft-grid" id="deviceGrid"></div></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><div class="eyebrow">SPAWN EGGS</div><h2>生き物を置く</h2><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
 <script>
 'use strict';
 // The version shown on screen and in the performance report. check.cjs keeps it equal to the newest README section.
@@ -632,6 +641,16 @@ function validateSave(d){
   if(d.settings.hotbar!==undefined&&(!Number.isInteger(d.settings.hotbar)||d.settings.hotbar<0||d.settings.hotbar>=slots.length))bad();}
  // Survival (Phase 1). All optional: saves without them keep the original rules (creative or 素材集め = peaceful).
  if(d.gameMode!==undefined&&!['creative','survival','peaceful'].includes(d.gameMode))bad();
+ if(d.village!==undefined){
+  if(!Array.isArray(d.village)||d.village.length>12)bad();
+  const ids=new Set(),beds=new Set(d.changes.filter(e=>e[1]>=BED&&e[1]<PILLOW).map(e=>e[0]));
+  for(const row of d.village){
+   if(!Array.isArray(row)||row.length!==3||!row.every(Number.isInteger))bad();
+   const [bed,job,id]=row;
+   if(!beds.delete(bed)||job<0||job>2||id<0||id>=12||ids.has(id))bad();
+   ids.add(id)
+  }
+ }
  if(d.health!==undefined&&(!Number.isFinite(d.health)||d.health<0||d.health>20))bad();
  if(d.items!==undefined){if(!obj(d.items))bad();for(const [k,v] of Object.entries(d.items))if(!/^[a-zA-Z]\w{0,31}$/.test(k)||!Number.isSafeInteger(v)||v<0)bad()}
  if(d.defeated!==undefined&&(!Number.isSafeInteger(d.defeated)||d.defeated<0))bad();
@@ -695,7 +714,173 @@ const chunkKey=(x,z)=>Math.floor(x/CHUNK)+','+Math.floor(z/CHUNK);
 const localIdx=(x,y,z)=>(y*CHUNK+(z&15))*CHUNK+(x&15);
 let lastCX=-1,lastCZ=-1,lastData=null;
 function get(x,y,z){if(!inside(x,y,z))return 0;const cx=x>>4,cz=z>>4;if(cx!==lastCX||cz!==lastCZ||!lastData){lastData=voxelChunk(cx,cz);lastCX=cx;lastCZ=cz}return lastData[localIdx(x,y,z)]}
+// Village homes are keyed by the foot of a bed. Only the household records persist.
+const townNames=['ミナ','ソウ','リク','ユズ','カイ','ナギ','ノア','ハル','リン','コウ','アン','レオ'];
+const townJobs=[
+ {name:'農家',coat:'#498357',hat:'#efbc5b',cost:5,n:4,reward:'apple',label:'葉4枚 → りんご2個',amount:2},
+ {name:'鍛冶屋',coat:'#43526a',hat:'#768699',cost:3,n:8,reward:'iron',label:'石8個 → 鉄1個',amount:1},
+ {name:'商人',coat:'#924f84',hat:'#d87447',cost:4,n:3,reward:'coin',label:'原木3個 → コイン1枚',amount:1}
+];
+const townBeds=new Set(),residents=new Map();
+function newResident(bed,job,id){
+ const x=bed%W,y=Math.floor(bed/W/W),z=Math.floor(bed/W)%W;
+ return {bed,job,id,x,y,z,px:x+.5,pz:z+.5,stamp:-1,wait:0,angle:Math.PI,stride:0,step:0}
+}
+for(const [bed,job,id] of saved?.village||[])residents.set(bed,newResident(bed,job,id));
+function townDistance(v){return Math.hypot(player.x-v.x-.5,player.z-v.z-.5,player.y-v.y)}
+function townRoom(v){
+ if(v.stamp===worldStamp)return v.room;
+ v.stamp=worldStamp;v.room=null;
+ const {x,y,z}=v,t=get(x,y,z);
+ if(t<BED||t>=PILLOW)return null;
+ const [a,b,c,id]=bedMate(x,y,z,t);
+ if(get(a,b,c)!==id)return null;
+ // Flood the enclosed floor, treating even an open door as a room boundary.
+ const seen=new Set(),queue=[[x,z]],floor=new Map();
+ let door=false;
+ for(const [i,k] of queue){
+  if(!inside(i,y,k))return null;
+  const key=i+W*k;
+  if(seen.has(key))continue;
+  seen.add(key);
+  const lo=get(i,y,k),hi=get(i,y+1,k);
+  if(isDoor(lo)&&hi===lo+1){door=true;continue}
+  const wall=t=>PFULL[t]||isGlass(t)||PART[t]===2;
+  if(wall(lo)&&wall(hi))continue;
+  if(seen.size>225||!solid(i,y-1,k))return null;
+  let roof=false;
+  for(let j=2;j<=7;j++){const r=get(i,y+j,k);if(wall(r)||isSlab(r)||PART[r]===1){roof=true;break}}
+  if(!roof)return null;
+  if(!lo&&!hi)floor.set(key,[i+.5,k+.5]);
+  for(const [dx,dz] of DIR4)queue.push([i+dx,k+dz])
+ }
+ if(!door||!floor.size)return null;
+ v.room=floor;
+ if(!floor.has(Math.floor(v.px)+W*Math.floor(v.pz))||v.target!=null&&!floor.has(v.target)){
+  [v.px,v.pz]=floor.values().next().value;v.target=null
+ }
+ return floor
+}
+function inviteResident(job){
+ if(!creative||residents.size>=townNames.length)return '住民は12人までです';
+ const id=townNames.findIndex((_,i)=>![...residents.values()].some(v=>v.id===i));
+ const options=[];
+ for(const bed of townBeds)if(!residents.has(bed)){
+  const v=newResident(bed,job,id);
+  if(townDistance(v)<=12)options.push(v)
+ }
+ const v=options.sort((a,b)=>townDistance(a)-townDistance(b)).find(townRoom);
+ if(!v)return options.length?'床・壁・屋根・ドアと、立てる空きマスを確認してね':'12マス以内に空きベッドを置いてね';
+ residents.set(v.bed,v);dirty=true;clickSound();
+ return townJobs[job].name+'の'+townNames[id]+'が引っ越してきたよ！'
+}
+function villageNight(){return dayTime<.23||dayTime>.77}
+function villageTick(dt){
+ for(const v of residents.values()){
+  if(townDistance(v)>32)continue;
+  const room=townRoom(v);if(!room||villageNight())continue;
+  const key=Math.floor(v.px)+W*Math.floor(v.pz);
+  if(v.target==null){
+   if((v.wait-=dt)>0)continue;
+   const choices=[key+1,key-1,key+W,key-W].filter(k=>room.has(k));
+   if(!choices.length)continue;
+   v.target=choices[Math.floor(Math.random()*choices.length)]
+  }
+  const [tx,tz]=room.get(v.target),dx=tx-v.px,dz=tz-v.pz,n=Math.hypot(dx,dz);
+  if(n<=dt){v.px=tx;v.pz=tz;v.wait=.6+Math.random()*2;v.step=0;v.target=null;continue}
+  v.angle=Math.atan2(dx,dz);v.px+=dt*dx/n;v.pz+=dt*dz/n;v.stride+=dt*8;v.step=Math.sin(v.stride)*.105
+ }
+}
+function drawVillage(w){
+ for(const v of residents.values()){
+  if(townDistance(v)>32||!townRoom(v))continue;
+  const job=townJobs[v.job],night=villageNight(),[dx,dz]=DIR4[changes.get(v.bed)&3];
+  const sn=Math.sin(v.angle),cs=Math.cos(v.angle),s=night?0:v.step;
+  const pose=([x,y,z])=>night?
+   [v.x+.5+dx*(y-.24)+dz*x,v.y+.72+z,v.z+.5+dz*(y-.24)-dx*x]:
+   [v.px+cs*x+sn*z,v.y+y,v.pz-sn*x+cs*z];
+  const box=(x,y,z,a,b,c,color)=>cuboid(w,x-a/2,y,z-c/2,a,b,c,color,0,pose);
+  const skin=['#cf8557','#f0b483','#a46140'][v.id%3];
+  for(const side of [-1,1]){
+   box(side*.106,.08,side*s,.176,.46,.2,'#374050');box(side*.106,0,.035+side*s,.19,.12,.26,'#432d27');
+   box(side*.265,.64,-side*s,.12,.39,.18,job.coat);box(side*.265,.54,-side*s,.115,.12,.16,skin)
+  }
+  box(0,.51,0,.42,.57,.3,job.coat);box(0,.64,0,.43,.075,.31,'#72432b');
+  box(0,.76,.16,.24,.24,.025,'#f6dfb8');box(0,1.07,0,.46,.43,.42,skin);
+  box(0,1.31,-.04,.48,.18,.39,'#513228');
+  for(const side of [-1,1])box(side*.102,1.22,.218,.049,night?.015:.072,.024,'#261f29');
+  box(0,1.14,.215,.077,.019,.017,'#983f35');
+  box(0,1.45,0,v.job===0?.69:.51,.065,v.job===0?.64:.48,job.hat);
+  box(0,1.515,0,.38,.115,.36,job.hat)
+ }
+}
+function townCabin(){
+ if(!creative||cart||riding)return '降りてから建ててね';
+ const d=facing4(),[dx,dz]=DIR4[d],y=Math.floor(player.y)+1,cells=[];
+ for(let i=-2;i<=2;i++)for(let j=2;j<=7;j++)for(let h=-1;h<=3;h++){
+  const x=Math.floor(player.x)+dx*j+dz*i,z=Math.floor(player.z)+dz*j-dx*i;
+  if(!inside(x,y+h,z)||get(x,y+h,z)!==0)return '前方2〜7マスに幅5・高さ5の空間が必要です';
+  let t=0;
+  if(h===-1)t=7;
+  else if(h===3)t=8;
+  else if(!i&&j===2&&h<2)t=B_DOOR+4*d+h;
+  else if(Math.abs(i)===2||j===2||j===7)t=h===1&&(j===4||j===5||j===7&&!i)?9:Math.abs(i)===2&&(j===2||j===7)?4:7;
+  else if(!h&&i===-1&&j>=5)t=(j===5?BED:PILLOW)+d;
+  else if(!h&&i===1&&j===6)t=TABLE+d;
+  if(t)cells.push([x,y+h,z,t])
+ }
+ editMany(cells);clickSound();return '小さな家が完成！ 招きたい職業を選んでね'
+}
+// Pick the nearest visible villager, stopping at the first solid block.
+function townAim(dir,block){
+ if(!residents.size||villageNight()||eggSp>=0)return null;
+ let best=null,limit=Math.min(4,block?.dist??4);
+ const eye=[player.x,player.y+1.62,player.z];
+ for(const v of residents.values()){
+  if(townDistance(v)>10||!townRoom(v))continue;
+  const center=[v.px,v.y+.82,v.pz],r=[.31,.82,.31];
+  let enter=0,exit=limit;
+  for(let i=0;i<3;i++){
+   const delta=center[i]-eye[i];
+   if(Math.abs(dir[i])<1e-6){if(Math.abs(delta)>r[i])exit=-1;continue}
+   const a=delta/dir[i],b=r[i]/Math.abs(dir[i]);
+   enter=Math.max(enter,a-b);exit=Math.min(exit,a+b)
+  }
+  if(exit>=enter&&enter>.05){best=v;limit=enter}
+ }
+ return best
+}
+function talkTo(v){
+ v.angle=Math.atan2(player.x-v.px,player.z-v.pz);
+ $('craftBtn').onclick();$('village').open=true;
+ const greeting=['畑のりんごを持ってきたよ！','石を持ってきたら、鉄と交換するよ。','原木を探しているんだ。'][v.job];
+ townUI(townNames[v.id]+'「'+greeting+'」');
+ $('village').scrollIntoView?.({block:'nearest'})
+}
+function townTrade(v){
+ const j=townJobs[v.job];
+ if(!residents.has(v.bed)||townDistance(v)>12||!townRoom(v)||villageNight())return '昼間に家の近くで交換してね';
+ if(!(inventory[j.cost]>=j.n))return defs[j.cost][0]+'が足りないよ。壊して集めよう';
+ inventory[j.cost]-=j.n;items[j.reward]+=j.amount;dirty=true;clickSound();refresh();
+ return townNames[v.id]+'と交換したよ！ '+j.label
+}
+function townUI(message=''){
+ $('village').classList.toggle('hidden',!creative&&!residents.size);
+ $('townCount').textContent='🏡 街づくり　人口 '+residents.size+' / 12';
+ $('townBuild').classList.toggle('hidden',!creative);
+ $('townNote').textContent=message;
+ const list=$('townList');list.innerHTML='';
+ for(const v of residents.values()){
+  const dist=townDistance(v),j=townJobs[v.job],near=dist<=12;
+  const status=!near?Math.ceil(dist)+'マス先':!townRoom(v)?'家の修理が必要':villageNight()?'就寝中':'交換　'+j.label+'（所持 '+(inventory[j.cost]||0)+'）';
+  const row=document.createElement('button');
+  row.textContent=townNames[v.id]+'（'+j.name+'）　'+status;
+  row.disabled=!near||!v.room||villageNight();row.onclick=()=>townUI(townTrade(v));list.appendChild(row)
+ }
+}
 function set(x,y,z,t){if(!inside(x,y,z))return;worldStamp++;const i=idx(x,y,z),key=chunkKey(x,z);const before=changes.get(i);
+ if(t>=BED&&t<PILLOW)townBeds.add(i);
+ else if(before>=BED&&before<PILLOW){townBeds.delete(i);residents.delete(i)}
  if(isDevice(before)||isDevice(t)||isDoor(before)||isDoor(t)){
   signalDirty=true;if(isDevice(t))devices.add(i);else devices.delete(i)
  }
@@ -3259,7 +3444,9 @@ function targetLabel(h){const t=h.t;let s=defs[t][0];
  if(t===39&&gameMode==='survival'){const k=sealedDoor(h.x,h.y,h.z);if(k)s+=k==='gate'?' 🔒踏み石で開く':' 🔒宝箱で開く'}
  if(dig&&dig.x===h.x&&dig.y===h.y&&dig.z===h.z){const k=Math.min(5,Math.floor(dig.p*5));s+=' '+'▰'.repeat(k)+'▱'.repeat(5-k)}
  return s}
-function place(rep){if(cart||paused||photoMode||riding)return;swing=1;if(eggSp>=0){placeEgg();return}hit=ray();if(!hit)return;
+function place(rep){if(cart||paused||photoMode||riding)return;swing=1;if(eggSp>=0){placeEgg();return}hit=ray();
+ const local=townAim(viewDir(),hit);if(local){if(rep!==true)talkTo(local);return}
+ if(!hit)return;
  if(slots[selected]===CART){
   if(rep!==true){if(isRail(hit.t))boardCart(hit.x,hit.y,hit.z);else toast('レールを狙って乗ろう')}
   return
@@ -3393,7 +3580,7 @@ function partPreview(){const t=slots[selected];if(!hit||!PART[t]||eggSp>=0||isBe
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],restSpot,signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],restSpot,village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
@@ -3456,7 +3643,7 @@ canvas.addEventListener('pointerup',e=>{const tap=e.pointerId===tapId&&!paused&&
  if(cart)return;
  if(tap&&eggSp>=0)placeEgg(screenDir(e.clientX,e.clientY));
  // v19: a quick tap on a door opens or closes it (破壊は「壊す」だけ)
- else if(tap&&!riding&&!dead){const h=tapDoor(screenDir(e.clientX,e.clientY));if(h){swing=1;if(isRail(h.t))boardCart(h.x,h.y,h.z);else if(isBed(h.t))rest(h);else if((h.t&~1)===SWITCH)flipSwitch(h);else toggleDoor(h.x,h.y,h.z)}}
+ else if(tap&&!riding&&!dead){const dir=screenDir(e.clientX,e.clientY),local=residents.size&&townAim(dir,ray(dir));if(local){talkTo(local);return}const h=tapDoor(dir);if(h){swing=1;if(isRail(h.t))boardCart(h.x,h.y,h.z);else if(isBed(h.t))rest(h);else if((h.t&~1)===SWITCH)flipSwitch(h);else toggleDoor(h.x,h.y,h.z)}}
  tapId=null});
 canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>lookId=null);document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{if(e.code==='KeyP'&&!e.repeat&&!paused){e.preventDefault();setPhotoMode(!photoMode);return}if(photoMode){if(e.code==='Escape'){e.preventDefault();setPhotoMode(false)}return}if(dead)return;if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){selected=v[n];eggSp=-1;refresh()}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>keys[e.code]=false;// Transient browser focus changes must NEVER open the title/menu.
 // Suspend simulation on actual backgrounding, then resume the same play state.
@@ -3620,10 +3807,10 @@ function drawTorchHalos(){if(!torchSpots.size){thN=0;return}
   TH_C[0]=f;TH_C[1]=.62*f;TH_C[2]=.24*f;ffQuad(ffGlow,thX[i]-rx*h,thY[i]-h,thZ[i]-rz*h,rx*h*2,0,rz*h*2,0,h*2,0,TH_C,30.25)}}
 function animateWorld(dt){swing=Math.max(0,swing-dt*3.5);const moving=Math.hypot(joy.x,joy.y)> .1||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD;if(moving&&ground)walkPhase+=dt*9;
 for(const p of particles){p.life-=dt;p.vy-=dt*8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
-fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
+villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
 }
 function drawWorldDetails(){const a=dyn;a.n=0;doorGlass.n=0;ffGlow.n=0;
-if(cart)drawCart(a);
+drawVillage(a);if(cart)drawCart(a);
 for(const p of particles)cuboid(a,p.x,p.y,p.z,.09,.09,.09,p.color);
 drawFireflies(a);
 drawTorchHalos();
@@ -4293,7 +4480,10 @@ function buildCraftGear(){const box=$('craftGear');if(!box||craftBuilt)return;cr
   for(const id in set){const b=document.createElement('button');b.id='craft_'+id;b.className='recipe';b.onclick=()=>craftItem(id);g.appendChild(b)}}}
 let craftKey='';
 let devicesBuilt=false;
+$('townCabin').onclick=()=>townUI(townCabin());
+townJobs.forEach((j,i)=>{$('townJob'+i).onclick=()=>townUI(inviteResident(i))});
 function craftUI(){
+ townUI();
  $('railway').classList.toggle('hidden',!creative);
  $('interiors').classList.toggle('hidden',!creative);
  $('circuits').classList.toggle('hidden',!creative);
@@ -5101,7 +5291,7 @@ function frame(now){
  frameCloudMs=0;if(renderReady){render(cam,titleOpen,w,h);if(perfEnabled)perfStats.renderFrames=(perfStats.renderFrames||0)+1}
  const lodStart=performance.now();lodWork(Q.budget*.6*loadScale,64);
  if(!paused){perfFrames++;perfTime+=raw;perfBuildMs+=buildMs+frameCloudMs+performance.now()-lodStart;if(perfTime>2){adaptPerformance(perfFrames/perfTime,perfBuildMs/perfFrames);perfFrames=0;perfTime=0;perfBuildMs=0}}
- if(!titleOpen){const label=hit?targetLabel(hit):'';if($('target').textContent!==label)$('target').textContent=label}
+ if(!titleOpen){const local=residents.size&&!cart&&!riding&&!photoMode&&townAim(viewDir(),hit),label=local?townJobs[local.job].name+'の'+townNames[local.id]+'（タップ・置くで話す）':hit?targetLabel(hit):'';if($('target').textContent!==label)$('target').textContent=label}
  frames++;fpsTime+=raw;
  if(fpsTime>1){fps=Math.round(frames/fpsTime);frames=0;fpsTime=0;if(!paused){$('statsSummary').textContent=`${sunFromTime(dayTime)[1]>-.05?'☀':'☾'} ${clockText()} · ${riding?'🐉 騎乗':flying?'飛行':MODE_LABEL[gameMode]}${gameMode==='survival'?' · ♥'+Math.ceil(health/2)+(lifeMode==='all'?'':' · 敵なし'):''}`;$('statsDetails').textContent=`${Math.floor(player.x)}, ${Math.floor(player.y)}, ${Math.floor(player.z)} · ${fps} FPS · 画質${Q.label}${renderScale<1?' '+Math.round(renderScale*100)+'%':''} · 生き物${life.length}`}}
  if(findUntil&&now>findUntil){findUntil=0;$('find').classList.add('hidden')}else if(findUntil&&$('find').classList.contains('hidden'))$('find').classList.remove('hidden');

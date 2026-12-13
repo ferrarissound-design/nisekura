@@ -1,0 +1,35 @@
+// Focused game-level regression using the existing VM harness in check.cjs.
+const fs=require('node:fs');
+const suite=fs.readFileSync(__dirname+'/check.cjs','utf8');
+const setup=suite.split('// ---- New GRAND')[0];
+const checks=String.raw`
+const d=boot(),R=c=>run(d,c);
+R("setGameMode('creative');player.x=1180;player.z=740;player.y=161;yaw=0;flying=false");
+R("paused=false;dayTime=.4");
+assert.match(R('inviteResident(0)'),/空きベッド/);
+assert.match(R('townCabin()'),/完成/);
+assert.match(R('townCabin()'),/空間/);
+assert.match(R('inviteResident(0)'),/引っ越し/);
+assert.equal(R('residents.size'),1);
+assert.match(R('inviteResident(1)'),/空きベッド/);
+R('window.person=[...residents.values()][0];villageTick(.1);inventory[5]=4');
+assert(R('person.target!=null'));
+assert(R("player.x=person.px;player.y=person.y;player.z=person.pz-2;townAim([0,0,1],null)===person&&!townAim([0,0,1],{dist:1})"));
+assert.match(R('townTrade(person)'),/交換した/);
+assert(R('items.apple===2&&inventory[5]===0'));
+assert.match(R('townTrade(person)'),/足りない/);
+R('dayTime=.9;dyn.n=0;drawVillage(dyn)');
+assert(R('dyn.n>0&&dyn.a.subarray(0,dyn.n).every(Number.isFinite)'));
+assert.match(R('townTrade(person)'),/昼間/);
+const re=boot(R('JSON.stringify(snapshot())'));
+assert(run(re,'residents.size===1&&!!townRoom([...residents.values()][0])'));
+R('edit(person.x,person.y+3,person.z,0)');
+assert(R('!townRoom(person)'));
+R('edit(person.x,person.y+3,person.z,8)');
+assert(R('!!townRoom(person)'));
+assert.throws(()=>R('validateSave({...snapshot(),village:[[person.bed,99,0]]})'));
+R('breakPart({x:person.x,y:person.y,z:person.z,t:BED})');
+assert(R('!residents.size&&!townBeds.size'));
+console.log('PASS: house, invitation, trade, movement, sleep, repair, save/load and move-out');
+`;
+new Function('require','__dirname',setup+'\n'+checks)(require,__dirname);
