@@ -3,8 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{chromium}=require('playwright');
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  try{const page=await browser.newPage({viewport:{width:1280,height:800}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
- const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8').replaceAll('requestAnimationFrame(frame)','void 0');
- await page.route('https://jocraft.test/**',r=>r.fulfill({status:200,contentType:'text/html',body:html}));await page.goto('https://jocraft.test/?quality=low&mode=survival');await page.waitForFunction(()=>window.Nisekura);assert(await page.evaluate(()=>renderReady&&!!mainProg&&!!lifeProg),'WebGL programs initialized');
+ await require('./tests/assets.cjs').serveGame(page,path.join(__dirname,'index.html'),'?quality=low&mode=survival');await page.waitForFunction(()=>window.Nisekura);assert(await page.evaluate(()=>renderReady&&!!mainProg&&!!lifeProg&&lodOK&&(!gl.getParameter(gl.STENCIL_BITS)||!!depthFillProg)),'WebGL programs initialized');
  await page.evaluate(()=>{paused=false;$('menu').classList.add('hidden');$('modePick').classList.add('hidden');timeOverride=.47;window.testR=ruins.find(r=>r.kind==='forest');
   const r=testR,p=ruinWorld(r,16,-20);player.x=p.x+.5;player.z=p.z+.5;player.y=r.base+17;flying=true;yaw=Math.atan2(r.x-player.x,r.z-player.z);pitch=-.48;
   streamChunks(true);for(let i=0;i<90&&readyR<2;i++)streamChunks();updateCompass();canvas.width=1280;canvas.height=800;gl.viewport(0,0,1280,800);render({...player,y:player.y+1.62,yaw,pitch},false,1280,800)});

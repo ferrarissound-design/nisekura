@@ -1,368 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#172b26"><title>JOCRAFT2 — 遠くまで続く、ブロックの大地</title><style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;overflow:hidden;background:#172b26;color:#fff;font-family:system-ui,sans-serif;touch-action:none;user-select:none}canvas{display:block;width:100vw;height:100dvh}button{font:inherit;color:inherit;border:1px solid #ffffff44;background:#142c2bdd;border-radius:10px;padding:12px;cursor:pointer;touch-action:none}button:active{background:#5e9264}.top{position:fixed;top:max(12px,env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;pointer-events:none}.top>*{pointer-events:auto}.brand{font-weight:900;letter-spacing:3px;text-shadow:0 2px 4px #000}.brand small{display:block;font-size:10px;letter-spacing:1px;color:#def0dc}#stats{font-size:11px;margin-top:6px;text-shadow:0 1px 3px #000}#cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;text-shadow:0 1px 2px #000;pointer-events:none}#bar{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px;background:#102322ad;padding:5px;border-radius:12px}#bar button{padding:4px;width:48px;height:56px;border-radius:6px;font-size:10px;position:relative}#bar button.selected{border:2px solid #efffc5;background:#668155}#bar i{display:block;width:22px;height:22px;margin:0 auto 3px;box-shadow:inset -5px -5px #0003,inset 3px 3px #fff3}#bar b{position:absolute;right:3px;top:1px;font-size:10px}#hint{position:fixed;left:50%;top:65%;transform:translateX(-50%);background:#132b26bb;border-radius:20px;padding:7px 15px;font-size:12px;pointer-events:none;white-space:nowrap}#stick{position:fixed;bottom:105px;left:24px;width:112px;height:112px;border:2px solid #fff5;background:#fff1;border-radius:50%}#knob{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:#ffffff66;border:2px solid #fff8;pointer-events:none}.actions{position:fixed;right:18px;bottom:104px;display:grid;grid-template-columns:64px 64px;gap:8px}.actions button{height:54px;font-size:12px;background:#17352a99}.actions #jump{grid-column:2;background:#47735ac9}.overlay{position:fixed;inset:0;background:linear-gradient(120deg,#102823d9,#122b2a66);display:flex;align-items:center;justify-content:center;padding:22px;backdrop-filter:blur(5px)}.panel{width:min(440px,100%);background:#142c28ed;border:1px solid #a9c69766;border-radius:22px;padding:28px;box-shadow:0 24px 80px #0005}.eyebrow{color:#b7d987;font-size:11px;letter-spacing:4px}h1{font-size:52px;margin:12px 0 4px;letter-spacing:6px}p{font-size:13px;line-height:1.9;color:#c6d8cc}.primary{background:#b9d68b;color:#203927;font-weight:800;width:100%;margin:12px 0}.row{display:flex;gap:8px;margin-top:8px}.row button{flex:1;font-size:12px}.hidden{display:none!important}#craft button{display:block;width:100%;margin:8px 0}#target{position:fixed;top:56%;width:100%;text-align:center;font-size:11px;text-shadow:0 1px 3px #000;pointer-events:none}@media(pointer:fine){#stick,.actions{opacity:.65}}@media(max-height:480px){.panel{padding:16px}h1{font-size:34px}p{margin:8px 0}.actions{bottom:85px}#stick{bottom:85px;width:100px;height:100px}#knob{left:26px;top:26px}}
-
-/* Compact pixel HUD leaves the center and landscape unobstructed. */
-.panel{max-height:calc(100dvh - 32px);overflow-y:auto;touch-action:pan-y}.panel button{touch-action:manipulation}
-#bar{border-radius:3px;background:#252722d9;border:2px solid #84857b;gap:2px;padding:3px}
-#bar button{border-radius:1px;background:#65675bbf;border:2px solid #33392e;width:46px;height:49px;font-size:9px;text-shadow:1px 1px #000}
-#bar button.selected{border:2px solid #eff2d9;background:#7d8667;box-shadow:0 0 0 1px #20291d}
-#bar .block-icon{background:repeating-linear-gradient(0deg,#ffffff0d 0 3px,#0002 3px 5px),repeating-linear-gradient(90deg,transparent 0 5px,#0002 5px 7px),var(--block);width:24px;height:24px;transform:skewY(-5deg);border:1px solid #0004}
-#bar .block-1{border-top:7px solid #7daf49;background:#886444}
-#bar .block-7{background:repeating-linear-gradient(0deg,#b48b54 0 5px,#795939 5px 7px)}
-#bar .block-9{background:#a8dae166;border:2px solid #c9f5f1}
-#hint{top:72%;z-index:8}#target{top:54%;font-size:12px}.top .brand{font-size:16px;letter-spacing:2px}.top .brand small{font-size:8px}.actions button{border-radius:9px;background:#19302866;border-color:#fff5}#stick{background:#18302622}#menuBtn{background:#18302666;padding:8px 13px}
-@media(max-width:450px){#bar button{width:38px;font-size:8px}#bar{gap:1px}#stick{left:15px;width:104px;height:104px}#knob{left:28px;top:28px}.actions{right:12px;grid-template-columns:58px 58px}}
-
-.actions button{height:46px}.actions #fly.active{background:#5283aacc;border-color:#beeeff}.actions #down:disabled{opacity:.3;pointer-events:none}
-@media(max-height:480px){.actions{bottom:78px;gap:5px}.actions button{height:40px}.top{top:max(6px,env(safe-area-inset-top))}}
-/* Prevent browser viewport zoom without disabling one-finger scrolling in menus. */
-html{touch-action:none;overscroll-behavior:none}
-#world{touch-action:none}
-/* iOS/iPadOS Safari: disable native text selection, blue hold highlight and callout
-   on game controls, without changing pointer/hold handlers or menu scrolling. */
-html,body,body *,body *::before,body *::after{
- -webkit-user-select:none;
- user-select:none;
- -webkit-touch-callout:none;
- -webkit-tap-highlight-color:transparent;
-}
-body *::selection{background:transparent;color:inherit}
-
-/* JOCRAFT2: scenic voxel-world title screen inspired by classic block-game menus. */
-#menu.title-screen{
- backdrop-filter:none;
- background:linear-gradient(180deg,rgba(4,8,12,.12) 0%,rgba(0,0,0,.02) 38%,rgba(4,8,10,.31) 100%);
- flex-direction:column;justify-content:space-between;align-items:center;
- padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
-}
-body:has(#menu:not(.hidden)) .top,body:has(#menu:not(.hidden)) #cross,
-body:has(#menu:not(.hidden)) #target,body:has(#menu:not(.hidden)) #hint,
-body:has(#menu:not(.hidden)) #stick,body:has(#menu:not(.hidden)) .actions,
-body:has(#menu:not(.hidden)) #bar{display:none}
-.title-stage{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:clamp(16px,5vh,44px);overflow-y:auto;touch-action:pan-y;padding:12px 0}
-.title-logo{flex-shrink:0;position:relative;width:max-content;max-width:100%;text-align:center;transform:rotate(-1.5deg);padding:0 12px 22px}
-.title-logo h1{position:relative;display:block;margin:0;font-family:Impact,'Arial Black',system-ui,sans-serif;font-size:clamp(46px,10.2vw,94px);line-height:1.03;letter-spacing:-.045em;font-weight:1000;color:#e8eaeb;background:linear-gradient(#fff 0%,#eceeee 26%,#b8c0c3 53%,#edf0ee 56%,#8b9696 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:clamp(1.5px,.36vw,3.5px) #242729;paint-order:stroke fill;filter:drop-shadow(0 6px 0 #181b1c) drop-shadow(0 9px 0 #0b0e0d) drop-shadow(4px 11px 1px #0008)}
-.title-logo .edition{display:block;margin-top:7px;font:bold clamp(10px,2.4vw,18px)/1 Impact,'Arial Black',system-ui,sans-serif;letter-spacing:.22em;text-shadow:2px 3px 0 #101010,0 0 7px #000}
-.title-logo .splash{position:absolute;right:-9%;bottom:4px;transform:rotate(-16deg);color:#ffea48;font-weight:900;font-size:clamp(10px,2.3vw,17px);white-space:nowrap;text-shadow:2px 2px #49370c,0 0 4px #000}
-.title-menu{flex-shrink:0;display:flex;flex-direction:column;gap:7px;width:min(356px,83vw);max-width:100%}
-#menu .title-button{display:block;width:100%;margin:0;padding:0 8px;height:43px;min-height:0;border-radius:1px;border:2px solid #17191a;background:linear-gradient(180deg,#a7a7a7,#828282 46%,#737373 52%,#969696);box-shadow:inset 2px 2px 0 #d4d4d4,inset -2px -2px 0 #4e4e4e,0 3px 0 #0008;color:#f5f5f5;text-shadow:1px 2px 1px #333;font-size:15px;font-weight:650;text-align:center;touch-action:manipulation}
-#menu .title-button:hover{background:linear-gradient(#bac4ab,#859d7c)}
-#menu .title-button:active{background:linear-gradient(#607858,#a0b497);box-shadow:inset 2px 2px 0 #32472e,inset -2px -2px 0 #d4e5c6}
-.title-pair{display:flex;gap:8px;margin-top:8px}
-.title-menu>.title-pair:first-of-type{margin-top:0}
-.title-pair .title-button{flex:1;min-width:0}
-.title-help{margin:9px auto 0;color:#fff;text-align:center;font-size:11px;text-shadow:1px 2px 3px #000;max-width:100%}
-.title-help summary{cursor:pointer;touch-action:manipulation;list-style:none;text-decoration:underline;text-underline-offset:3px}
-.title-help summary::-webkit-details-marker{display:none}
-.title-help[open]{background:#101b18df;padding:7px 11px;border:1px solid #ffffff5c;max-height:35vh;overflow-y:auto;touch-action:pan-y}
-.title-help p{color:#f0f4ef;font-size:11px;line-height:1.65;margin:6px 0}
-.title-footer{flex-shrink:0;display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;font:11px/1.4 monospace;color:#f7f9f8;text-shadow:1px 2px 2px #000;padding:5px 4px}
-.title-footer #saveInfo{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:normal;max-width:70%}
-@media(max-height:520px){
- .title-stage{gap:clamp(7px,2vh,14px);padding:3px 0}
- .title-logo{padding-bottom:8px}
- .title-logo h1{font-size:clamp(40px,9vw,67px)}
- .title-logo .edition{margin-top:3px;font-size:11px}
- .title-logo .splash{bottom:0;font-size:11px}
- .title-menu{gap:5px;width:min(330px,64vw)}
- #menu .title-button{height:34px;font-size:12px}
- .title-pair{gap:6px;margin-top:4px}
- .title-help{margin:3px 0 0;font-size:10px}
- .title-footer{font-size:9px;padding:0 3px}
-}
-@media(max-width:400px) and (min-height:521px){
- .title-logo h1{font-size:clamp(41px,11vw,55px)}
- .title-logo .splash{right:-3%;font-size:10px}
- #menu .title-button{height:45px}
-}
-
-
-/* Exploration compass: unobtrusive, read-only HUD for touch and desktop. */
-#compass{position:fixed;z-index:7;top:calc(max(12px,env(safe-area-inset-top)) + 80px);left:50%;transform:translateX(-50%);width:min(292px,calc(100vw - 36px));pointer-events:none;text-align:center;font-size:11px;color:#f4faf4;text-shadow:0 1px 3px #071717}
-#compassTrack{position:relative;height:28px;overflow:hidden;background:#112b30b9;border:1px solid #e8fff277;border-radius:7px;box-shadow:0 2px 8px #0004;backdrop-filter:blur(4px)}
-#compassTrack::after{content:"";position:absolute;top:0;left:50%;height:28px;width:2px;background:#ffda8c;box-shadow:0 0 5px #0009;transform:translateX(-50%)}
-.compass-tick{position:absolute;top:6px;transform:translateX(-50%);font-size:10px;white-space:nowrap;color:#e6f4f2}
-.compass-tick.cardinal{font-weight:900;font-size:12px;top:4px;color:#fff4ce}
-#compassHeading{position:static;flex:0 0 auto;font-size:9px;line-height:1.4;white-space:nowrap;color:#d8eef2;background:#183338b8;padding:2px 5px;border-radius:3px}
-#compassInfo{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;margin-top:4px;max-width:100%}
-#compassHome,#compassWarning,#compassCave{display:flex;align-items:center;gap:5px;background:#10292bd9;border:1px solid #ffffff46;border-radius:6px;padding:3px 7px;white-space:nowrap}
-#compassHomeArrow{display:inline-block;font-size:13px;color:#ffe49e;transform-origin:center}
-#compassWarning{color:#ffe4bd;background:#64371ddd;border-color:#ffd39b80;font-weight:700}
-body:has(#menu:not(.hidden)) #compass,body:has(#craft:not(.hidden)) #compass{display:none!important}
-@media(max-height:480px){#compass{top:calc(max(6px,env(safe-area-inset-top)) + 56px);width:min(255px,calc(100vw - 220px));min-width:172px}#compassInfo{font-size:10px}}
-
-
-/* Scenic HUD: visual weight is reduced independently of touch target size. */
-.top{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));align-items:flex-start}
-.top .brand{display:none}.top>div:first-child{pointer-events:none}
-#stats{font-size:11px;margin-top:5px;line-height:1.5;max-width:calc(100vw - 132px)}
-#statsDetails{display:none;font-size:10px;color:#edf4ef}
-body.hud-details #statsDetails{display:block}
-.hud-tools{display:flex;gap:4px}
-.hud-tools button,#photoExit{min-width:44px;height:44px;padding:6px;border-color:#ffffff30;background:#10272140;border-radius:8px;text-shadow:0 1px 3px #000}
-#compass{top:calc(max(12px,env(safe-area-inset-top)) + 47px);width:min(240px,calc(100vw - 32px));font-size:10px}
-body.hud-details #compass{top:calc(max(12px,env(safe-area-inset-top)) + 66px)}
-#compassTrack{height:23px;background:#112b3059;border-color:#ffffff38;border-radius:5px;box-shadow:none;backdrop-filter:none}
-#compassTrack::after{height:23px;width:1px}.compass-tick{top:4px}.compass-tick.cardinal{top:3px;font-size:11px}
-#compassHeading{background:#10272180}
-#compassInfo{gap:4px;margin-top:2px;flex-wrap:wrap}
-#compassHome,#compassWarning{padding:2px 5px;border-color:#ffffff26;background:#10292b66}
-#compassWarning{background:#64371dbb}#compassCave{display:flex;align-items:center;gap:4px;padding:2px 5px;border-radius:6px;border:1px solid #ffffff26;background:#2a234699;white-space:nowrap}#compassCaveArrow{font-size:11px;color:#c9b8ff}#compassHomeArrow{font-size:11px}
-#stick{left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px);width:104px;height:104px;border:1px solid #ffffff40;background:#1830260d}
-#knob{width:36px;height:36px;left:33px;top:33px;border:1px solid #ffffff70;background:#ffffff40}
-.actions{right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px);grid-template-columns:60px 60px;gap:5px}
-.actions button{height:44px;min-width:44px;padding:4px;font-size:11px;background:#10272140;border:1px solid #ffffff38;border-radius:7px;text-shadow:0 1px 3px #000}
-.actions #jump{background:#315b434d}.actions #fly.active{background:#225d897d;border-color:#b6e7ff;box-shadow:inset 0 -2px #b6e7ff}
-.actions button:active,.hud-tools button:active{background:#467857aa}
-#bar{width:max-content;max-width:calc(100vw - 16px);padding:2px;gap:1px;border:1px solid #ffffff30;border-radius:7px;background:#10232240;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
-#bar::-webkit-scrollbar{display:none}
-#bar button{flex:0 0 auto;width:44px;height:46px;border:1px solid #ffffff26;border-radius:4px;background:#25362d45;font-size:9px;touch-action:pan-x}
-#bar button.selected{border:1px solid #efffc5;background:#61764985;box-shadow:none}
-#bar .block-icon{width:20px;height:20px;margin-bottom:2px}
-#cross{font-size:22px;color:#ffffffcf}#target{font-size:11px}
-#hint{max-width:calc(100vw - 32px);white-space:normal;text-align:center;padding:5px 10px;background:#132b268c;font-size:11px}
-body.hud-minimal #stats,body.hud-minimal #photoBtn{display:none}
-body.hud-minimal #compass{width:190px;top:max(12px,env(safe-area-inset-top))}
-body.hud-minimal #compassHomeText{font-size:9px}
-body.hud-minimal #stick{border-color:#ffffff29;background:transparent}
-body.hud-minimal #knob{width:30px;height:30px;left:36px;top:36px;background:#ffffff30}
-body.hud-minimal .actions button{background:#10272126;border-color:#ffffff24}
-body.hud-minimal .actions #fly.active{background:#225d8970;border-color:#b6e7ff}
-body.hud-minimal #bar{background:transparent;border-color:transparent}
-body.hud-minimal #bar button{background:#10272126}
-body.hud-minimal #bar button.selected{background:#61764970;border-color:#efffc5}
-body.hud-minimal #cross{font-size:18px}
-#photoExit{display:none;position:fixed;z-index:20;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));font-size:11px}
-body.photo-mode .top,body.photo-mode #compass,body.photo-mode #bar,body.photo-mode #stick,body.photo-mode .actions,body.photo-mode #hint,body.photo-mode #cross,body.photo-mode #target{display:none!important}
-body.photo-mode #photoExit{display:block}
-body:has(#craft:not(.hidden)) .top,body:has(#craft:not(.hidden)) #stick,body:has(#craft:not(.hidden)) .actions,body:has(#craft:not(.hidden)) #bar{visibility:hidden}
-@media(max-width:374px){#bar{width:calc(100vw - 16px);overflow-x:auto;justify-content:flex-start;touch-action:pan-x}}
-@media(max-height:480px){#compass{top:max(6px,env(safe-area-inset-top));width:min(220px,calc(100vw - 310px));min-width:170px}body.hud-details #compass{top:max(6px,env(safe-area-inset-top))}#stats{max-width:230px}#statsDetails{max-width:200px}.actions,#stick{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 58px)}}
-
-/* Creatures: spawn-egg picker and the small chip that shows which egg is in hand. */
-.buddy{display:flex;align-items:center;flex-wrap:wrap;gap:5px;background:#19394a;border:1px solid #497181;border-radius:12px;padding:7px;margin-bottom:6px}
-.buddy canvas{width:46px;height:46px;flex:none}
-#buddyBack{float:right;width:auto;padding:8px 16px}
-.buddy b{flex:1;min-width:105px;font-size:13px;overflow-wrap:anywhere}
-.buddy button{font-size:12px;padding:9px;color:#fff;background:#315568}
-.buddy button:first-of-type{background:#197461}
-#buddyInfo{font-size:12px;color:#ffe6aa;margin:6px 0}
-.egg-panel{width:min(580px,100%)}
-#eggGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin:10px 0 8px}
-.egg-icon-slot{display:block;width:48px;height:48px;flex-shrink:0}.egg-head{grid-column:1/-1;font-size:11px;letter-spacing:2px;color:#b7d987;margin-top:6px;border-bottom:1px solid #ffffff1c;padding-bottom:3px}
-#eggGrid .egg{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:5px 2px 6px;border-radius:10px;font-size:10px;line-height:1.25;min-height:78px;background:#1b3a34cc;touch-action:manipulation}
-#eggGrid .egg canvas{width:46px;height:46px;image-rendering:auto}
-.egg-row{display:flex;gap:8px;align-items:center;margin:6px 0}.egg-row button{flex:1;padding:9px 6px;font-size:12px;touch-action:manipulation}#eggCount{font-size:11px;color:#cfe3c7;flex:1}
-#eggChip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px);z-index:6;padding:3px 11px 3px 5px;font-size:11px;border-radius:16px;background:#20403acc;border-color:#efffc566;display:flex;align-items:center;gap:6px;text-shadow:0 1px 2px #000;touch-action:manipulation}
-#eggChip canvas{width:26px;height:26px}
-#lifeBtn{font-size:17px}
-body.photo-mode #eggChip,body:has(#menu:not(.hidden)) #eggChip,body:has(#eggs:not(.hidden)) #eggChip,body:has(#craft:not(.hidden)) #eggChip{display:none!important}
-body:has(#eggs:not(.hidden)) .top,body:has(#eggs:not(.hidden)) #stick,body:has(#eggs:not(.hidden)) .actions,body:has(#eggs:not(.hidden)) #bar{visibility:hidden}
-body:has(#eggs:not(.hidden)) #compass{display:none!important}
-@media(max-height:480px){#eggChip{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 52px)}#eggGrid{grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}#eggGrid .egg{min-height:68px}#eggGrid .egg canvas{width:38px;height:38px}}
-
-/* Survival: hearts above the hotbar, a wide attack button on top of the right-hand grid (flight is off in survival),
-   apples beside the menu buttons, a red hurt vignette, the respawn screen, the mode picker and a one-time guide. */
-#attack,#eat,#survHud{display:none}
-body.mode-survival .actions #attack{display:block;grid-column:1/3;order:-1;height:52px;margin-bottom:7px;background:#7d2a2499;border-color:#ffc9b8b0;font-size:14px;font-weight:800;line-height:1.15}
-#attack small{display:block;font-size:9px;font-weight:600;opacity:.85}
-body.mode-survival .actions #fly,body.mode-survival .actions #down{display:none}
-body.mode-survival #eat{display:block}
-/* Survival has no creature-placing UI: monsters and animals come only from the world. */
-body.mode-survival #lifeBtn,body.mode-survival #eggChip{display:none!important}
-#eat{position:relative;font-size:17px}#eat b{position:absolute;right:3px;bottom:1px;font-size:10px;text-shadow:1px 1px #000}#eat:disabled{opacity:.45}
-body.mode-survival #survHud{display:flex}
-#survHud{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 55px);height:16px;align-items:center;gap:6px;pointer-events:none}
-#hearts{display:flex;gap:1px;filter:drop-shadow(0 0 1px #1a0606) drop-shadow(0 1px 1px #000a)}
-#hearts i{display:block;width:14px;height:12px;background:#3b1a1acc;clip-path:polygon(14.3% 0,42.9% 0,42.9% 16.7%,57.1% 16.7%,57.1% 0,85.7% 0,85.7% 16.7%,100% 16.7%,100% 50%,85.7% 50%,85.7% 66.7%,71.4% 66.7%,71.4% 83.3%,57.1% 83.3%,57.1% 100%,42.9% 100%,42.9% 83.3%,28.6% 83.3%,28.6% 66.7%,14.3% 66.7%,14.3% 50%,0 50%,0 16.7%,14.3% 16.7%)}
-#hearts i.full{background:linear-gradient(#ff8a7a 0 30%,#e8322e 30% 80%,#a61c1c 80%)}
-#hearts i.half{background:linear-gradient(90deg,#e8322e 50%,#3b1a1acc 50%)}
-#hearts.protect{animation:heartBlink .45s steps(2) infinite}#hearts.low i.full,#hearts.low i.half{animation:heartBeat .7s ease-in-out infinite}
-@keyframes heartBlink{50%{opacity:.35}}@keyframes heartBeat{50%{transform:translateY(-2px)}}
-#kills{font:bold 10px/1 system-ui,sans-serif;color:#ffe8b0;text-shadow:0 1px 2px #000;white-space:nowrap}
-#hurtFx{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 42%,#d0101c55 72%,#a00010cc 100%)}
-#guide{position:fixed;z-index:9;left:50%;transform:translateX(-50%);top:calc(max(12px,env(safe-area-inset-top)) + 104px);width:max-content;max-width:calc(100vw - 32px);padding:8px 14px;border-radius:12px;background:#10282af0;border:1px solid #ffe49e88;color:#fff8e2;font-size:13px;line-height:1.5;text-align:center;box-shadow:0 4px 18px #0006;pointer-events:none}
-#guide small{display:block;font-size:10px;color:#cfe3c7}
-#craft .craft-head{margin:14px 0 2px;font-size:11px;letter-spacing:2px;color:#ffc9a8}
-/* v16 craft screen: equipment, materials and the rare collection on top, then recipes in a grid that says exactly what is missing. */
-.craft-panel{width:min(640px,100%)}.craft-panel h2{margin:4px 0 6px}
-.gear-row,.mat-row,.rare-row{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;font-size:12px;line-height:1.4}
-.gear-row span{background:#284a3f;border:1px solid #efffc566;border-radius:8px;padding:4px 9px;font-weight:700}
-.mat-row span{background:#ffffff14;border-radius:6px;padding:3px 7px}.mat-row b,.rare-row b{color:#ffe49e}
-.rare-row span{border-radius:6px;padding:3px 7px;background:#3a2d5a99}.rare-row .unknown{opacity:.5}.rare-row .rare-title{background:none;color:#ffd98a;font-weight:700;padding-left:0}.rare-row .chest-count{background:#5a3d1a99}
-.craft-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:6px}
-#craft .craft-grid button{margin:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:7px 10px;font-size:12px;line-height:1.35;touch-action:manipulation;min-height:44px}
-#craft .recipe b{font-size:13px}#craft .recipe span{font-size:10px;color:#cfe3c7}#craft .recipe em{font-style:normal;font-size:10px;margin-top:2px;color:#ffc9a8}
-#craft .recipe em.ok{color:#b9f28b;font-weight:700}#craft .recipe.ready{border-color:#b9f28b;background:#2c5a3cdd}#craft .recipe.owned{opacity:.62}
-#find{position:fixed;z-index:11;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:9px 18px;border-radius:14px;
- background:linear-gradient(#3d2c0cf2,#21180af2);border:2px solid #ffd968;color:#fff6d6;text-align:center;font-size:17px;font-weight:900;text-shadow:0 1px 2px #000;box-shadow:0 0 22px #ffcf4d66;pointer-events:none;animation:findPop .35s ease-out}
-#find small{display:block;font-size:11px;font-weight:600;color:#ffe9b0;margin-top:2px}#find.first{border-color:#b9f28b;background:linear-gradient(#173d24f2,#0f2617f2);box-shadow:0 0 18px #9be86a55}
-@keyframes findPop{0%{transform:translateX(-50%) scale(.85)}70%{transform:translateX(-50%) scale(1.07)}100%{transform:translateX(-50%) scale(1)}}
-body:has(#find:not(.hidden)) #guide{display:none!important}
-#loot{position:fixed;z-index:10;right:max(12px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 52px);width:min(230px,calc(100vw - 32px));padding:8px 11px;border-radius:12px;background:#1d1608e8;border:1px solid #ffd96899;font-size:12px;line-height:1.55;pointer-events:none;text-shadow:0 1px 2px #000}
-#loot b{display:block;color:#ffd968;font-size:12px;margin-bottom:2px}#loot .rare{color:#e7b8ff;font-weight:800}
-#openChest{position:fixed;z-index:8;left:50%;top:62%;transform:translateX(-50%);padding:10px 22px;font-size:16px;font-weight:900;border-radius:14px;background:#7a5220e6;border:2px solid #ffd968;color:#fff6d6;box-shadow:0 0 16px #ffcf4d77;touch-action:manipulation}
-body.photo-mode #find,body.photo-mode #loot,body.photo-mode #openChest,body:has(#menu:not(.hidden)) #openChest,body:has(#craft:not(.hidden)) #openChest,body:has(#death:not(.hidden)) #openChest,body:has(#menu:not(.hidden)) #find,body:has(#menu:not(.hidden)) #loot{display:none!important}
-@media(max-height:480px){#find{top:calc(max(6px,env(safe-area-inset-top)) + 40px);font-size:15px;padding:6px 14px}#loot{top:calc(max(6px,env(safe-area-inset-top)) + 40px);font-size:11px}#openChest{top:56%;padding:8px 18px;font-size:15px}}
-#armorIco{font:bold 10px/1 system-ui,sans-serif;color:#dff4ff;text-shadow:0 1px 2px #000;white-space:nowrap}
-.overlay.death{background:linear-gradient(#6b0d0dcc,#1a0505ee);backdrop-filter:blur(2px)}
-.death .panel{text-align:center}.death h2{font-size:28px;margin:6px 0}
-.mode-panel button.mode-choice{display:block;width:100%;margin:8px 0;text-align:left;padding:11px 14px;touch-action:manipulation}
-.mode-choice b{display:block;font-size:16px}.mode-choice span{font-size:11px;color:#cfe3c7}.mode-choice.current{border:2px solid #efffc5}
-body.photo-mode #survHud,body.photo-mode #guide,body:has(#menu:not(.hidden)) #survHud,body:has(#menu:not(.hidden)) #guide,body:has(#craft:not(.hidden)) #survHud,body:has(#eggs:not(.hidden)) #survHud,body:has(#death:not(.hidden)) #survHud,body:has(#death:not(.hidden)) #guide,body:has(#death:not(.hidden)) .actions,body:has(#death:not(.hidden)) #stick,body:has(#modePick:not(.hidden)) #guide,body:has(#craft:not(.hidden)) #guide,body:has(#eggs:not(.hidden)) #guide,body:has(#death:not(.hidden)) #hint{display:none!important}
-body.mode-survival #eggChip{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 76px)}
-body:not(.mode-survival) #guide{display:none!important}
-@media(max-height:480px){body.mode-survival .actions #attack{height:44px;margin-bottom:5px}#survHud{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 53px)}#guide{top:calc(max(6px,env(safe-area-inset-top)) + 62px);font-size:12px;padding:6px 12px}body.mode-survival #eggChip{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 72px)}}
-@media(max-width:450px){#hearts i{width:12px;height:11px}#survHud{height:13px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 53px)}}
-
-/* v18 dragon: one context button above the stick (pet / ride / get off); while riding only the stick and ↑↓ stay on screen. */
-#dragonAct{position:fixed;z-index:8;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 186px);padding:9px 16px;font-size:14px;font-weight:800;border-radius:14px;background:#1d5a6ae6;border:2px solid #9ff3ff;color:#effeff;box-shadow:0 0 14px #6fe6ff66;touch-action:manipulation}
-body.photo-mode #dragonAct,body:has(#menu:not(.hidden)) #dragonAct,body:has(#craft:not(.hidden)) #dragonAct,body:has(#death:not(.hidden)) #dragonAct,body:has(#eggs:not(.hidden)) #dragonAct,body:has(#modePick:not(.hidden)) #dragonAct{display:none!important}
-body.riding .actions #mine,body.riding .actions #place,body.riding .actions #craftBtn,body.riding .actions #attack,body.riding .actions #fly,body.riding #bar,body.riding #cross,body.riding #target,body.riding #openChest{display:none!important}
-body.riding .actions #down{display:block!important}body.riding .actions #down,body.riding .actions #jump{background:#1d5a6acc;border-color:#9ff3ffaa}
-.dragon-box{margin:8px 0;padding:2px 12px 10px;background:#123a4a88;border:1px solid #8ff4ff44;border-radius:8px;font-size:12px;line-height:1.55}.dragon-box p{margin:4px 0}
-.dragon-bar{height:8px;background:#0d2a33;border:1px solid #8acbd1;border-radius:5px;overflow:hidden;margin:4px 0 2px}.dragon-bar i{display:block;height:100%;background:linear-gradient(90deg,#3a9b96,#a4f3ff)}
-.dragon-note{font-size:10px;color:#cfe3c7}.dragon-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#craft .dragon-row button{flex:1 1 40%;width:auto;display:block;margin:0;padding:8px 10px;font-size:12px;min-height:40px;touch-action:manipulation}.dragon-log{margin-top:6px;font-size:10px;color:#bfe9f0}
-@media(max-height:480px){#dragonAct{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 170px);padding:7px 13px;font-size:13px}}
-#compassRuin{display:flex;gap:4px;padding:2px 5px;background:#183f46bb;border-radius:5px;color:#bff7ee}
-#adventureLog{white-space:pre-line;font-size:12px;line-height:1.7;padding:12px;background:#183f3966;border:1px solid #8dceba55;border-radius:8px;margin:10px 0}
-#bossHUD{position:fixed;pointer-events:none;z-index:6;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 126px);transform:translateX(-50%);width:min(280px,60vw);text-align:center;font-size:12px;text-shadow:0 1px 3px #000}
-#bossTrack{height:8px;background:#163035;border:1px solid #8acbd1;border-radius:5px;overflow:hidden;margin:4px 0}#bossFill{height:100%;background:linear-gradient(90deg,#3a9b96,#a4f3ff)}#bossTell{font-size:11px;color:#d6fcff}
-body.photo-mode #bossHUD,body:has(#menu:not(.hidden)) #bossHUD,body:has(#craft:not(.hidden)) #bossHUD{display:none!important}
-@media(max-height:480px){#bossHUD{top:max(8px,env(safe-area-inset-top));width:180px;left:14px;transform:none;font-size:10px}}
-/* v19 building parts: pixel icons for the hotbar and the craft screen, recipe buttons with the icon beside the text. */
-#bar .block-51,.part-icon.block-51{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='3' width='10' height='16' fill='%235a391c'/%3E%3Crect x='4' y='1' width='8' height='15' fill='%23a5743f'/%3E%3Crect x='5' y='2' width='6' height='5' fill='%235a391c'/%3E%3Crect x='6' y='3' width='4' height='3' fill='%23c8eef5'/%3E%3Crect x='7.5' y='3' width='1' height='3' fill='%235a391c'/%3E%3Crect x='5' y='9' width='6' height='5' fill='%238a5c2f'/%3E%3Crect x='10' y='8' width='1.5' height='1.5' fill='%23ffd04a'/%3E%3C/svg%3E") center/contain no-repeat}
-#bar .block-41,.part-icon.block-41{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M1 15V11h4V7h4V3h6v12z' fill='%23b78d55'/%3E%3Cpath d='M1 11h4V7h4V3h6' fill='none' stroke='%236e4b26'/%3E%3Cpath d='M1 15h14' stroke='%236e4b26'/%3E%3C/svg%3E") center/contain no-repeat}
-#bar .block-45,.part-icon.block-45{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M1 15V11h4V7h4V3h6v12z' fill='%23a3abab'/%3E%3Cpath d='M1 11h4V7h4V3h6' fill='none' stroke='%235b6262'/%3E%3Cpath d='M1 15h14' stroke='%235b6262'/%3E%3C/svg%3E") center/contain no-repeat}
-#bar .block-49,.part-icon.block-49{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='1' y='1' width='14' height='14' fill='%238a6234'/%3E%3Crect x='3' y='3' width='4.5' height='4.5' fill='%23c8eef5'/%3E%3Crect x='8.5' y='3' width='4.5' height='4.5' fill='%23c8eef5'/%3E%3Crect x='3' y='8.5' width='4.5' height='4.5' fill='%23a9dfe9'/%3E%3Crect x='8.5' y='8.5' width='4.5' height='4.5' fill='%23a9dfe9'/%3E%3Crect x='3.5' y='3.5' width='1' height='2' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat}
-#bar .block-109,.part-icon.block-109{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect x='7' y='7' width='2' height='9' fill='%236e4a29'/%3E%3Crect x='6' y='3' width='4' height='4' fill='%23ff8f24'/%3E%3Crect x='7' y='1' width='2' height='3' fill='%23ffe680'/%3E%3C/svg%3E") center/contain no-repeat}
-#bar .block-41,#bar .block-45,#bar .block-49,#bar .block-51,#bar .block-109{border:0;transform:none}
-.part-icon{display:block;width:34px;height:34px;flex:0 0 34px;image-rendering:pixelated}
-#craft .craft-grid button.part-recipe{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}#craft .part-recipe>span{flex:0 0 50px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;color:#ffe49e;white-space:nowrap}#craft .part-recipe div{display:flex;flex-direction:column}
-#craft .craft-head small{font-size:10px;letter-spacing:0;color:#cfe3c7;margin-left:4px}
-/* v20.1 tidy UI: survival hotbars show only what the player holds; the craft screen keeps 戻る on top and lists what can be made first. */
-#bar button.empty{display:none}
-.craft-panel{padding-top:0!important}#craft .craft-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 8px;margin-bottom:2px;background:#142c28;border-bottom:1px solid #a9c69733}
-#craft .craft-top h2{margin:2px 0 0;font-size:20px}#craft .craft-top .primary{width:auto;min-width:96px;min-height:44px;margin:0;padding:10px 18px;flex:0 0 auto;touch-action:manipulation}
-#craftReadyBox .craft-head{color:#b9f28b}.craft-empty{margin:4px 0;font-size:12px;color:#cfe3c7}
-.craft-fold{margin:10px 0 4px;border:1px solid #8dceba55;border-radius:8px;background:#183f3944}.craft-fold>summary{min-height:44px;display:flex;align-items:center;padding:6px 12px;font-size:12px;color:#ffc9a8;cursor:pointer;list-style:none;touch-action:manipulation}
-.craft-fold>summary::-webkit-details-marker{display:none}.craft-fold>summary::before{content:"▸";margin-right:8px;color:#cfe3c7}.craft-fold[open]>summary::before{content:"▾"}.craft-fold>div{margin:0 10px 10px}.craft-fold #adventureLog{margin:6px 0 0}
-#bar .block-icon.slab-icon,.part-icon.slab-icon{height:12px;margin-top:12px;background:repeating-linear-gradient(0deg,#ffffff12 0 3px,#0002 3px 5px),var(--block);border:1px solid #0005;box-shadow:inset -3px -3px #0002,inset 2px 2px #fff2}
-.part-icon.slab-icon{height:17px;margin:8px 0;background-color:var(--block)}
-#target.reading-sign{top:33%;max-width:86vw;white-space:normal;overflow-wrap:anywhere;text-align:center}
-#interiors summary{cursor:pointer;padding:12px 0;color:#ffdc87;font-weight:bold}
-#interiors button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:5px;font-size:13px}
-#interiors i{display:inline-block;width:16px;height:16px;border:1px solid #ffffff80;box-shadow:inset 0 -4px #0002;border-radius:3px}
-.on-track #lifeBtn,.on-track #eggChip{display:none!important}
-body:has(#craft:not(.hidden)) #hint{visibility:hidden}
-#festival #festivalBlocks button{display:flex;align-items:center;justify-content:center}
-#festivalBlocks i{width:12px;height:12px;display:inline-block;margin-right:4px;vertical-align:middle}
-#festival{background:#292643;border:1px solid #8273ac;border-radius:10px;margin:8px 0;padding:10px;font-size:13px}
-#festival summary{cursor:pointer;font-size:16px;color:#ffdf86;font-weight:bold}
-#festival button,#festival select{font:inherit;padding:7px 2px;color:#fff;background:#48456c;border-radius:6px}
-#festivalBlocks,#concertPlay{margin-top:9px}
-#festival #concertPlay{width:100%;background:#f6c959;color:#262143;font-weight:bold}
-#beatGrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px 3px}
-#beatGrid button,#beatGrid select{display:block;width:100%;margin:2px 0}
-#beatGrid button[aria-pressed=true]{background:#ffa65a;color:#341631}
-#festival input{width:auto;accent-color:#ffca54}
-@media(max-width:560px){#beatGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-#travel{background:#193d47;border:1px solid #568388;border-radius:10px;padding:8px;margin-bottom:8px}
-#travel button{font-size:14px;background:#ffd795;color:#342819;padding:9px;margin:2px}
-#travelNote{font-size:12px;color:#f6e2bf;margin-top:5px}
-.on-track #mine,.on-track #place,.on-track #craftBtn,.on-track #bar,.on-track #cross{visibility:hidden}
-.on-track #down{background:#9e3e27;color:white;font-weight:bold}
-.on-track #fly{pointer-events:none;color:#fff;background:#172b26e0}
-#railItems{grid-template-columns:repeat(3,1fr)}#railItems button,#sampleTrack{font-size:13px;min-height:40px;padding:6px}#sampleTrack{width:100%;background:#854528;color:#fff4d0}
-#furnishings{grid-template-columns:repeat(3,1fr)}
-#swatches section{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:5px;margin:6px 0 10px}
-#village{margin:8px 0;border:1px solid #75957877;padding:8px 10px;border-radius:10px;background:#17372e}
-#townCount{cursor:pointer;color:#ffdf93;font-weight:bold;padding:4px}
-#village button{width:100%;padding:7px 3px;min-height:38px;font-size:13px;margin:3px 0}
-#townCabin{background:#376947}.townJobs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-#townNote{color:#ffe3a8;font-size:14px}#townList button{text-align:left;padding-left:10px}
-#market{background:#132e38;border:1px solid #45838b;margin:8px 0;border-radius:12px;padding:11px;font-size:13px}
-#market summary{font-size:clamp(13px,3.6vw,16px);font-weight:bold;color:#ffdf95;cursor:pointer}
-#market b{display:block;font-size:14px;margin-top:12px;color:#ffdf95}
-#market button{margin:0;background:#315663;color:white;font-size:13px;min-height:38px;padding:7px;border-radius:7px}
-#market button:disabled{background:#243e46;color:#b5c3ce;opacity:1}
-#growthStats,#marketNotice{margin:8px 0;color:#a9f7dc}
-#growthBar{width:100%;height:11px;accent-color:#71e4b3}
-#growthGuide,#requests{color:#cfdee3;font-size:12px;line-height:1.65}
-.marketActions,#goods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:7px 0}
-#market #chooseMarket{background:#ffda89;color:#251825}
-#market #festivalCoats{width:100%;background:#8a4560}
-#market #festivalCoats:disabled{background:#3c3744}
-#goods small{display:block;color:#ffde98}
-#requests>div{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #365862;padding:6px 0}
-#market #requests button{flex-shrink:0;width:auto;margin:0}
-#diner{background:#38272a;border:1px solid #b97d58;border-radius:12px;padding:10px;margin:8px 0;font-size:13px}
-#diner summary{font-size:16px;cursor:pointer;font-weight:bold;color:#ffd891}
-#diner p,#dinerStock{color:#f2dfca;font-size:12px;line-height:1.6}
-#diner button{background:#694135;color:white;min-height:38px;border-radius:8px;font-size:13px;padding:7px}
-#diner button:disabled{opacity:.52}
-#dinerTools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#diner #dinerTools button{display:flex;align-items:center;justify-content:center}
-#dinerTools i{display:inline-block;width:12px;height:12px;margin-right:4px}
-#diner #dinerStarter,#diner #takeBack{width:100%;background:#ffd891;color:#392024;margin-top:6px}
-#dinerStats{color:#ffda8c;margin:10px 0 4px;font-weight:bold}
-#dinerNote{margin:8px 0;color:#89efd2}
-#dinerMenu>div{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:5px;border-top:1px solid #825b4f;padding:6px 0}
-#dinerMenu small{display:block;color:#efc8a3}
-#dinerMenu button:last-child{background:#18685b}
-#farm{margin:8px 0;padding:10px;border:1px solid #93c28277;border-radius:10px;background:#233d29}
-#farm summary{font-weight:bold;cursor:pointer;color:#d7f699;padding:4px}
-#farmPick,#kitchen{display:grid;grid-template-columns:repeat(auto-fit,minmax(103px,1fr));gap:5px;margin:8px 0}
-#kitchen{grid-template-columns:2fr 1fr}#farm button{font-size:13px;padding:6px;min-height:40px}
-#farm i{display:inline-block;width:12px;height:12px;margin-right:5px;border-radius:4px}
-#pantry,#foodNote{font-size:14px;color:#ffe4ad;line-height:1.7}
-#worldPick{display:flex;align-items:center;gap:10px;color:#c0e8db}
-#builder{background:#18333a;padding:12px;border:1px solid #538078;border-radius:10px;margin:8px 0}
-#builder summary{cursor:pointer;font-weight:bold;color:#95eee6}
-.builderGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;margin:7px 0}
-#builder button,#worldPick button,#bulkMaterial,#bulkH{font-size:14px;padding:8px;min-height:40px}
-#bulkH{width:64px}#bulkMaterial,#bulkH{background:#102728;color:white;border-radius:6px;border:1px solid #638484}
-#bulkMaterial{width:100%}#bulkclear{background:#883934;width:100%}
-#buildSize,#buildNote{font-size:14px;color:#ffe8ae;margin:7px 0}
-#starPanel{border-radius:12px;padding:10px;margin:8px 0;background:linear-gradient(108deg,#342754,#153c51);border:1px solid #9584bd}
-#climatePanel{background:#21394c;border:1px solid #8dbec855;border-radius:10px;padding:9px;margin:8px 0;color:#e3f6ff}
-#climatePanel select{font:inherit;background:#122837;color:#fff;padding:6px;border-radius:6px;margin:3px}
-#forecast{font-size:12px;color:#ade5e2;margin-top:4px}
-#starPanel button{margin:2px;padding:9px 13px;font-size:14px}#starSwitch{background:#ebd398;color:#342348}
-#starGuide{font-size:13px;color:#eee1ff;margin:6px 2px 0}
-#starStatus{display:none;position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 122px);left:50%;transform:translateX(-50%);font-size:13px;max-width:94vw;width:max-content;pointer-events:none;color:#ffebbc;font-weight:bold;background:#241f44df;border:1px solid #e7ce8a80;border-radius:14px;padding:6px 12px}
-body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.hidden) #starStatus:not(:empty){display:block}
-@media(min-width:800px){#starStatus{left:14px;transform:none;top:calc(env(safe-area-inset-top) + 96px)}}
-@media(max-height:480px){#starStatus{top:52px;left:8px;transform:none;font-size:11px}}
-#racePanel{background:#143339;border:1px solid #408080;padding:10px;border-radius:10px;margin:8px 0;font-size:13px}
-#racePanel summary{cursor:pointer;color:#ffdb77;font-size:16px;font-weight:bold}
-.raceBtns{display:flex;gap:6px;margin:7px 0}
-#racePanel button{flex:1;padding:10px 3px;background:#31545e;color:white;font-size:13px}
-#racePanel button:disabled{opacity:.45}
-#racePanel #raceGo{background:#ffcc62;color:#242230;font-weight:bold}
-#raceInfo,#raceNotice{margin-top:8px;color:#a1f6df}
-#raceNotice{color:#ffda92}
-#raceHUD{position:fixed;top:calc(env(safe-area-inset-top) + 112px);left:50%;transform:translateX(-50%);z-index:7;pointer-events:none;font-size:14px;white-space:nowrap;font-weight:bold;font-variant-numeric:tabular-nums;background:#102032eb;padding:7px 13px;color:#ffe09a;border:1px solid #ffc451;border-radius:9px}
-#raceHUD:empty,body:has(.overlay:not(.hidden)) #raceHUD,body.photo-mode #raceHUD{display:none}
-@media(max-height:480px){#raceHUD{top:56px;font-size:12px}}
-#huntPanel{margin:8px 0;padding:11px;border-radius:12px;border:1px solid #c99959;background:#352c26;color:#ffe5ad;font-size:13px;line-height:1.6}
-#huntPanel summary{font-weight:bold;font-size:14px;cursor:pointer}
-#huntStats,#huntMsg{color:#f0cca1;margin:4px 0}
-#huntPanel button{background:#624632;color:#fff3da;font-size:13px;padding:9px;margin:6px 0;border-radius:8px}
-#huntPanel #huntStart,#huntPanel #huntToggle{background:#fbd58a;color:#402910}
-#huntMap{background:radial-gradient(#fff1c9,#dfb575);border-radius:7px;line-height:0}
-#huntCompass:not(:empty){color:#ffe6ac;background:#462c17e6;border-radius:5px;padding:3px 7px;font-size:12px}
-#parkPanel{background:#162f48;color:#d8edff;padding:11px;border:1px solid #4d87a9;margin:8px 0;border-radius:12px;font-size:13px;line-height:1.6}
-#parkPanel summary{font-size:15px;color:#ffdf8a;font-weight:bold;cursor:pointer}
-#parkPanel button{font-size:13px;border-radius:8px;margin:4px 0;background:#346280;color:white;min-height:40px;padding:7px}
-#parkPanel button:disabled{opacity:.65}
-#parkPanel #wheelBuild{background:#b33352}
-#parkPanel #carouselBuild{background:#ffcb60;color:#472818}
-#parkPanel #bounceBuild{background:#16786f}
-#parkMsg{color:#ffe49b}
-#parkList>div{display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:6px}
-.park-ride #down{visibility:hidden}
-</style><div id="raceHUD"></div><div id="starStatus"></div><div id="bossHUD" class="hidden" aria-label="古代の石の守護者の体力"><b>古代の石の守護者</b><div id="bossTrack"><div id="bossFill"></div></div><span id="bossTell"></span></div><canvas id="world"></canvas><div class="top"><div><div class="brand">JOCRAFT2<small>HOME BUILDER · v20.5</small></div><div id="stats"><span id="statsSummary"></span><span id="statsDetails"></span></div></div><div class="hud-tools"><button id="eat" aria-label="りんごを食べる" title="りんごを食べる (R)">🍎<b>0</b></button><button id="lifeBtn" aria-label="生き物" title="生き物 (G)">🐾</button><button id="photoBtn" aria-label="スクショモード" title="スクショモード (P)">▧</button><button id="menuBtn" aria-label="メニュー">☰</button></div></div><div id="compass" class="hidden" aria-label="探索コンパス">
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#172b26"><title>JOCRAFT2 — 遠くまで続く、ブロックの大地</title><link rel="stylesheet" href="src/game.css"><div id="raceHUD"></div><div id="starStatus"></div><div id="bossHUD" class="hidden" aria-label="古代の石の守護者の体力"><b>古代の石の守護者</b><div id="bossTrack"><div id="bossFill"></div></div><span id="bossTell"></span></div><canvas id="world"></canvas><div class="top"><div><div class="brand">JOCRAFT2<small>HOME BUILDER · v20.5</small></div><div id="stats"><span id="statsSummary"></span><span id="statsDetails"></span></div></div><div class="hud-tools"><button id="eat" aria-label="りんごを食べる" title="りんごを食べる (R)">🍎<b>0</b></button><button id="lifeBtn" aria-label="生き物" title="生き物 (G)">🐾</button><button id="photoBtn" aria-label="スクショモード" title="スクショモード (P)">▧</button><button id="menuBtn" aria-label="メニュー">☰</button></div></div><div id="compass" class="hidden" aria-label="探索コンパス">
  <div id="compassTrack"></div>
  <div id="compassInfo"><span id="compassHeading" aria-label="現在の方角"></span><span id="compassHome"><span id="compassHomeArrow" aria-hidden="true">▲</span><span id="compassHomeText">⌂ 出発地点</span></span><span id="compassCave" class="hidden"><span id="compassCaveArrow" aria-hidden="true">▲</span><span id="compassCaveText"></span></span><span id="compassRuin" class="hidden"><span id="compassRuinArrow">▲</span><span id="compassRuinText"></span></span><span id="huntCompass"></span><span id="compassWarning" class="hidden"></span></div>
 </div><div id="cross">+</div><div id="target"></div><div id="hint">木を集めて、自分の家を建てよう</div><div id="stick"><div id="knob"></div></div><div class="actions"><button id="attack" aria-label="攻撃">⚔ 攻撃<small>素手</small></button><button id="mine">⛏ 壊す</button><button id="place">▣ 置く</button><button id="craftBtn">クラフト</button><button id="fly">✦ 飛ぶ</button><button id="down" disabled>↓ 下降</button><button id="jump">↑ ジャンプ</button></div><div id="bar"></div><div id="survHud" aria-label="体力"><div id="hearts"></div><span id="armorIco"></span><span id="kills"></span></div><div id="hurtFx"></div><div id="guide" class="hidden" role="status"></div><div id="find" class="hidden" role="status"></div><div id="loot" class="hidden" role="status"></div><button id="openChest" class="hidden" aria-label="宝箱を開ける">🎁 開ける</button><button id="dragonAct" class="hidden" aria-label="ドラゴン"></button><button id="eggChip" class="hidden" aria-label="選んだ生き物を変える"></button><button id="photoExit" aria-label="スクショモードを終了">↩ 戻る</button><div id="menu" class="overlay title-screen" role="dialog" aria-label="JOCRAFT2 タイトル画面">
@@ -461,6 +97,13 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
 <button id="showRequests">📜 住民の依頼と商店を開く</button><div id="townNote" role="status"></div><div id="townList"></div></details><div id="railway" class="hidden"><div class="craft-head">🚃 鉄道・コースター</div><div class="craft-grid" id="railItems"></div><p class="craft-empty">レールを並べるとカーブや1段差の坂に。トロッコを選び、レールをタップ・右クリックで乗車。Sキーかブレーキ長押しで停車、ジャンプで降車。</p><button id="sampleTrack">🎢 空中に周回コースを作って乗る（10×16）</button></div><div id="interiors" class="hidden"><div class="craft-head">🏠 家具と建材</div><div id="furnishings" class="craft-grid"></div><p class="craft-empty">看板は16文字まで。看板・カーテンをタップまたは右クリックで編集・開閉。</p><details><summary>🎨 16色のブロック・色ガラス・カーペット</summary><div id="swatches"></div></details></div><div id="circuits" class="hidden"><div class="craft-head">⚡ 仕掛け</div><p class="craft-empty">スイッチか感圧床から、信号線を上下左右・前後につないでドアやランプへ。感圧床は地面に埋めてね。</p><div class="craft-grid" id="deviceGrid"></div>
 <p class="craft-empty">ピストンは向いている方向に最大6個押します。粘着式は戻る時に1個引きます。水バケツで水を流し、空バケツで水源を回収できます。</p>
 <button id="secretDoor">🧱 配線済みの隠し扉を作る（幅5×高さ3）</button></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><button id="buddyBack" class="primary">戻る</button><div class="eyebrow">PETS &amp; SPAWN EGGS</div><h2>ペットと生き物</h2><div id="buddies"></div><div id="buddyInfo"></div><b>生き物を置く</b><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
+<script src="src/shaders.js"></script>
+<script src="src/terrain-noise.js"></script>
+<script src="src/collision.js"></script>
+<script src="src/save-codec.js"></script>
+<script src="src/input.js"></script>
+<script src="src/effects.js"></script>
+<script src="src/chunks.js"></script>
 <script>
 'use strict';
 // The version shown on screen and in the performance report. check.cjs keeps it equal to the newest README section.
@@ -1180,144 +823,8 @@ const player={x:32.5,y:25,z:32.5},keys={},joy={x:0,y:0};let saved=null;
 // Keep the v1 payload readable by older releases. Never replace unreadable input automatically.
 const BACKUP_KEY=KEY+'-backup',ARCHIVE_KEY=KEY+'-protected',MAX_SAVE_CHARS=12*1024*1024;
 let storageBlocked=false,expectedRaw=null,saving=false,lastPayload='',saveQueued=false;
-function validateSave(d){
- const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),bad=()=>{throw Error('セーブ形式・内容が不正、または未対応のバージョンです')};
- if(!obj(d)||d.version!==1||!Number.isFinite(d.seed)||!Array.isArray(d.changes)||!obj(d.inventory))bad();
- if(d.climate!==undefined){
-  const c=d.climate,valid=(v,min)=>Number.isInteger(v)&&v>=min&&v<=3;
-  if(!obj(c)||!valid(c.day,0)||!valid(c.season,-1)||!valid(c.weather,-1)||!Number.isFinite(c.elapsed)||c.elapsed<0||c.elapsed>=120000)bad()
- }
- if((d.star!==undefined)!==SKYLAND)throw Error('星渡りの空と他の世界は別の保存枠です');
- if(SKYLAND){
-  const a=d.star;
-  if(!obj(a)||!Number.isInteger(a.mask)||a.mask<0||a.mask>7||!Number.isInteger(a.hp)||a.hp<0||a.hp>6||a.mask!==7&&a.hp!==6||!Number.isInteger(a.lives)||a.lives<1||a.lives>3)bad()
- }
- if((d.flat===true)!==FLAT)throw Error('通常と平坦では保存枠が違います。対応するワールドで開いてください');
- const tv=d.terrainVersion??1,w=d.worldWidth??64,h=d.worldHeight??40;
- if(!Number.isInteger(tv)||tv<1||tv>11||!Number.isInteger(w)||w<1||w>2048||!Number.isInteger(h)||h<1||h>(tv>=4?192:96))bad();
- for(const e of d.changes)if(!Array.isArray(e)||e.length!==2||!Number.isSafeInteger(e[0])||e[0]<0||e[0]>=w*w*h||!Number.isInteger(e[1])||e[1]<0||e[1]>=defs.length||e[1]&&!defs[e[1]])bad();
- for(const [k,v]of Object.entries(d.inventory))if(!/^[1-9]\d*$/.test(k)||+k>=defs.length||!defs[+k]||!Number.isSafeInteger(v)||v<0)bad();
- for(const k of ['creative','flying'])if(d[k]!==undefined&&typeof d[k]!=='boolean')bad();
- for(const k of ['yaw','pitch','dayTime'])if(d[k]!==undefined&&!Number.isFinite(d[k]))bad();
- if(d.player!==undefined&&(!obj(d.player)||!['x','y','z'].every(k=>Number.isFinite(d.player[k]))||d.player.x<0||d.player.x>=2048||d.player.z<0||d.player.z>=2048||d.player.y<0||d.player.y>=(tv>=4?192:96)))bad();
- if(d.course!==undefined){
-  const c=d.course;
-  if(!obj(c)||!Array.isArray(c.gates)||c.gates.length>14||typeof c.complete!=='boolean'||(c.complete?c.gates.length<2:c.gates.length>13)||
-    c.best!==null&&(!c.complete||!Number.isFinite(c.best)||c.best<=0))bad();
-  for(const [i,p] of c.gates.entries()){
-   if(!obj(p)||![p.x,p.y,p.z].every(Number.isFinite)||p.x<.3||p.z<.3||p.x>w-.3||p.z>w-.3||p.y<1||p.y+1.8>=h||
-    c.gates.slice(0,i).some(q=>Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z)<3))bad()
-  }
- }
- if(d.melody!==undefined){
-  const m=d.melody;
-  if(!obj(m)||!Array.isArray(m.notes)||m.notes.length!==16||!m.notes.every(n=>Number.isInteger(n)&&n>=-1&&n<=7)||
-   !Number.isInteger(m.lights)||m.lights<0||m.lights>65535||![80,120,160].includes(m.bpm)||typeof m.loop!=='boolean')bad()
- }
- if(d.tuned!==undefined){
-  if(!Array.isArray(d.tuned)||d.tuned.length>d.changes.length)bad();
-  const placed=new Map(d.changes);
-  for(const e of d.tuned){
-   if(!Array.isArray(e)||e.length!==2||placed.get(e[0])!==NOTE||!Number.isInteger(e[1])||e[1]<1||e[1]>7)bad();
-   placed.delete(e[0])
-  }
- }
- if(d.signNotes!==undefined){
-  if(!Array.isArray(d.signNotes)||d.signNotes.length>d.changes.length)bad();
-  const placed=new Map(d.changes);
-  for(const entry of d.signNotes){
-   if(!Array.isArray(entry)||entry.length!==2||!isSign(placed.get(entry[0]))||typeof entry[1]!=='string'||!entry[1]||Array.from(entry[1]).length>16)bad();
-   placed.delete(entry[0])
-  }
- }
- if(d.buddies!==undefined){
-  if(!Array.isArray(d.buddies)||d.buddies.length>2)bad();
-  const seen=new Set();
-  for(const p of d.buddies){
-   if(!obj(p)||!['dog','cat'].includes(p.id)||seen.has(p.id)||typeof p.name!=='string'||!p.name.trim()||Array.from(p.name).length>12||typeof p.wait!=='boolean'||
-    ![p.x,p.y,p.z].every(Number.isFinite)||p.x<0||p.x>=2048||p.z<0||p.z>=2048||p.y<0||p.y>=(tv>=4?192:96))bad();
-   seen.add(p.id)
-  }
- }
- if(d.life!==undefined){if(!obj(d.life)||!['all','animals','off'].includes(d.life.mode)||!Array.isArray(d.life.eggs)||d.life.eggs.length>80)bad();
- const ids='cow pig sheep chicken horse deer fox rabbit wolf squirrel goat eagle songbird gull starling aji tai ayu clown tang turtle dolphin squid zombie skeleton spider slime bomb wisp crawler'.split(' ');
- for(const e of d.life.eggs)if(!Array.isArray(e)||e.length!==6||!ids.includes(e[0])||!e.slice(1).every(Number.isFinite)||e[1]<0||e[1]>=2048||e[3]<0||e[3]>=2048||e[2]<0||e[2]>=(tv>=4?192:96)||e[5]<.5||e[5]>2)bad();}
- if(d.settings!==undefined){if(!obj(d.settings))bad();for(const k of ['hudMinimal','hudDetails','lifeVoices'])if(typeof d.settings[k]!=='boolean')bad();if(!['low','standard','high'].includes(d.settings.qualityName)||!Number.isInteger(d.settings.selected)||d.settings.selected<0||d.settings.selected>=8||!Number.isInteger(d.settings.eggSp)||d.settings.eggSp< -1||d.settings.eggSp>=30)bad();
-  if(d.settings.hotbar!==undefined&&(!Number.isInteger(d.settings.hotbar)||d.settings.hotbar<0||d.settings.hotbar>=slots.length))bad();}
- // Survival (Phase 1). All optional: saves without them keep the original rules (creative or 素材集め = peaceful).
- if(d.gameMode!==undefined&&!['creative','survival','peaceful'].includes(d.gameMode))bad();
- if(d.waterFlow!==undefined){
-  if(!Array.isArray(d.waterFlow)||d.waterFlow.length>MAX_SPRINGS*FLOW_LIMIT)bad();
-  const water=new Set(d.changes.filter(e=>e[1]===10).map(e=>e[0]));
-  let count=0;
-  for(const pair of d.waterFlow){
-   if(!Array.isArray(pair)||pair.length!==2||!water.delete(pair[0])||!Number.isInteger(pair[1]))bad();
-   if(pair[0]===pair[1]&&++count>MAX_SPRINGS)bad()
-  }
- }
- if(d.plots!==undefined){
-  if(!Array.isArray(d.plots)||d.plots.length>MAX_PLOTS)bad();
-  const used=new Set();
-  for(const row of d.plots){
-   if(!Array.isArray(row)||row.length!==5||!row.slice(0,4).every(Number.isInteger))bad();
-   const [x,y,z,k,age]=row,key=x+w*(z+w*y);
-   if(x<0||x>=w||z<0||z>=w||y<1||y>=h-1||k<0||k>=4||!Number.isFinite(age)||age<0||age>30||used.has(key))bad();
-   used.add(key)
-  }
- }
- if(d.park!==undefined){
-  if(!Array.isArray(d.park)||d.park.length>8)bad();
-  for(const p of d.park)if(!obj(p)||![p.x,p.y,p.z,p.dir,p.type].every(Number.isInteger)||
-   p.x<0||p.x>=w||p.z<0||p.z>=w||p.y<2||p.y>=h-2||p.dir<0||p.dir>3||p.type<0||p.type>2)bad()
- }
- if(d.hunt!==undefined){
-  const a=d.hunt;
-  if(!obj(a)||!Number.isSafeInteger(a.found)||a.found<0||typeof a.guide!=='boolean')bad();
-  const p=a.spot;
-  if(p!==null&&(!obj(p)||typeof p.custom!=='boolean'||![p.x,p.y,p.z].every(Number.isInteger)||
-   p.x<0||p.x>=w||p.z<0||p.z>=w||p.y<2||p.y>=h-2||new Map(d.changes).get(p.x+w*(p.z+w*p.y))!==34))bad()
- }
- if(d.civic!==undefined){
-  const c=d.civic;
-  if(!obj(c)||!Number.isInteger(c.peak)||c.peak<0||c.peak>12||
-   !Array.isArray(c.done)||c.done.length!==12||!c.done.every(n=>Number.isSafeInteger(n)&&n>=0&&n<1e9)||
-   typeof c.outfit!=='boolean'||typeof c.wear!=='boolean'||(c.wear&&!c.outfit))bad()
- }
- if(d.diner!==undefined){
-  const a=d.diner;
-  if(!obj(a)||typeof a.starter!=='boolean'||![a.sales,a.earned].every(n=>Number.isSafeInteger(n)&&n>=0))bad();
-  const p=a.plate;
-  if(p!==null&&(!obj(p)||new Map(d.changes).get(p.key)!==COUNTER||!meals.some(r=>r[0]===p.dish)))bad()
- }
- if(d.village!==undefined){
-  if(!Array.isArray(d.village)||d.village.length>12)bad();
-  const ids=new Set(),beds=new Set(d.changes.filter(e=>e[1]>=BED&&e[1]<PILLOW).map(e=>e[0]));
-  for(const row of d.village){
-   if(!Array.isArray(row)||row.length!==3||!row.every(Number.isInteger))bad();
-   const [bed,job,id]=row;
-   if(!beds.delete(bed)||job<0||job>2||id<0||id>=12||ids.has(id))bad();
-   ids.add(id)
-  }
- }
- if(d.health!==undefined&&(!Number.isFinite(d.health)||d.health<0||d.health>20))bad();
- if(d.items!==undefined){if(!obj(d.items))bad();for(const [k,v] of Object.entries(d.items))if(!/^[a-zA-Z]\w{0,31}$/.test(k)||!Number.isSafeInteger(v)||v<0)bad()}
- if(d.defeated!==undefined&&(!Number.isSafeInteger(d.defeated)||d.defeated<0))bad();
- if(d.adventure!==undefined){const a=d.adventure;if(!obj(a)||!obj(a.ruins)||Object.keys(a.ruins).length>64)bad();
-  for(const [id,r] of Object.entries(a.ruins)){if(!/^r[0-9]{1,2}$/.test(id)||!obj(r))bad();
-   for(const k of ['discovered','gate','secret','defeated','claimed','cleared'])if(typeof r[k]!=='boolean')bad();
-   if(!Number.isFinite(r.hp)||r.hp<0||r.hp>96||!Number.isInteger(r.guards)||r.guards<0||r.guards>3)bad();
-   if(r.defeated&&r.hp!==0||r.claimed&&!r.cleared)bad();}}
- // v18 dragon partner (optional). Riding is only possible on a grown dragon.
- if(d.dragon!==undefined){const g=d.dragon,num=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b;
-  if(!obj(g)||!['none','egg','baby','young','adult'].includes(g.stage)||typeof g.name!=='string'||g.name.length>12||typeof g.follow!=='boolean'||typeof g.riding!=='boolean')bad();
-  if(!num(g.warmth,0,1e6)||!num(g.growth,0,1e8)||!num(g.joy,0,100)||!num(g.x,0,2047.999)||!num(g.z,0,2047.999)||!num(g.y,0,tv>=4?192:96)||!Number.isFinite(g.yaw)||!num(g.flyDist,0,1e10))bad();
-  for(const k of ['fed','pets','flights','sense'])if(!Number.isSafeInteger(g[k])||g[k]<0)bad();
-  if(g.riding&&g.stage!=='adult')bad();}
- return d;
-}
-function checksum(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(16)}
-function decodeSave(raw){if(typeof raw!=='string'||raw.length>MAX_SAVE_CHARS)throw Error('ファイルが大きすぎます');const d=JSON.parse(raw);if(d?.integrity!==undefined){const {integrity,...payload}=d;if(integrity!==checksum(JSON.stringify(payload)))throw Error('セーブの整合性を確認できません')}return validateSave(d)}
-function encodeSave(d){validateSave(d);const {integrity,...payload}=d,body=JSON.stringify(payload),raw=JSON.stringify({...payload,integrity:checksum(body)});decodeSave(raw);return raw}
+const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
+
 try{expectedRaw=localStorage.getItem(KEY);if(expectedRaw!==null){saved=decodeSave(expectedRaw);if(Number.isFinite(saved.dayTime))dayTime=((saved.dayTime%1)+1)%1;seed=saved.seed;creative=!!saved.creative;flying=!!saved.flying;Object.assign(inventory,saved.inventory)}}catch(e){saved=null;storageBlocked=true;$('saveInfo').textContent='セーブを読み込めません。元データを保護中。「保存データを復旧」を選んでください。'}
 // Climate lives in the world save. Automatic weather changes every two play minutes.
 // A sixteen-beat score belongs to the world. Playback and sky effects are temporary.
@@ -1691,6 +1198,7 @@ for(const [k] of [...produce,...meals])items[k]=0;
 if(saved?.items)for(const k in items)if(Number.isSafeInteger(saved.items[k]))items[k]=saved.items[k];
 let health=Number.isFinite(saved?.health)?Math.max(0,Math.min(MAX_HP,saved.health)):MAX_HP,defeated=Number.isSafeInteger(saved?.defeated)?saved.defeated:0;
 let dead=false,atkCD=0,invulT=0,protectT=0,camKick=0,hurtGlow=0,kbx=0,kbz=0,sinceHurt=99,regenT=0,darkT=0,hostileT=2,duskWarned=false,nightWarned=false,attackHeld=false;
+const {rand,noise,smooth,pn,fbm}=createTerrainNoise({seed});
 const terrainVersion=SKYLAND||FLAT?4:saved?.version===1?(saved.terrainVersion||1):11,GRAND=terrainVersion>=4,VEG=terrainVersion>=5,SCENIC=terrainVersion>=6,CAVES=terrainVersion>=7;
 // v10 adds ores (coal, iron, gold, diamond) in the rock and treasure chests in caves; v9 worlds keep their exact terrain.
 // v11 adds ruins only to new worlds; all older generators stay unchanged.
@@ -1713,6 +1221,7 @@ const localIdx=(x,y,z)=>(y*CHUNK+(z&15))*CHUNK+(x&15);
 let lastCX=-1,lastCZ=-1,lastData=null;
 function get(x,y,z){if(!inside(x,y,z))return 0;const cx=x>>4,cz=z>>4;if(cx!==lastCX||cz!==lastCZ||!lastData){lastData=voxelChunk(cx,cz);lastCX=cx;lastCZ=cz}return lastData[localIdx(x,y,z)]}
 // Star crossing: only progress is persisted. Transient attack timers restart on arrival.
+const {collides,partHit,rayPartHit}=createCollision({W,H,get,PART,isRail,partBoxes});
 const star={mask:0,hp:6,lives:3};
 if(SKYLAND&&saved?.star)Object.assign(star,{mask:saved.star.mask,hp:saved.star.hp,lives:saved.star.lives});
 const stars=[[0,32,'南','#ffb854'],[32,0,'東','#69fff1'],[-32,0,'西','#e894ff']];
@@ -2694,8 +2203,6 @@ function set(x,y,z,t){if(!inside(x,y,z))return;worldStamp++;const i=idx(x,y,z),k
  // crystal and moss light needs the cave worlds (terrain 7+); a placed torch lights every world
  if(t===STAR_TILE||t===LAMP+1||(CAVES?isGlowBlock(t):isTorch(t)))glowChunks.add(key);if(glowChunks.has(key))glowCache.delete(key)}
 function solid(x,y,z){const t=get(x,y,z);return t!==0&&t!==10}
-function rand(x,z){let n=Math.imul(x+seed,374761393)^Math.imul(z,668265263);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295}
-function noise(x,z,s){const a=Math.floor(x/s),b=Math.floor(z/s);let u=x/s-a,v=z/s-b;u=u*u*(3-2*u);v=v*v*(3-2*v);return(rand(a,b)*(1-u)+rand(a+1,b)*u)*(1-v)+(rand(a,b+1)*(1-u)+rand(a+1,b+1)*u)*v}
 // Legacy generators (v1-v3) stay byte-identical so saved edits line up with the original terrain.
 function height(x,z){
  if(terrainVersion===3){
@@ -2711,13 +2218,8 @@ function height(x,z){
  return Math.max(3,Math.floor(h))
 }
 // ---- GRAND VISTA terrain: seeded gradient noise, continents, ridged mountains, rivers, lakes and islands.
-const smooth=(a,b,v)=>{v=(v-a)/(b-a);v=v<0?0:v>1?1:v;return v*v*(3-2*v)};
-const perm=new Uint8Array(512);
-{const p=new Uint8Array(256);for(let i=0;i<256;i++)p[i]=i;let s=(Math.imul(seed|0,2654435761)^0x9e3779b9)>>>0||1;for(let i=255;i>0;i--){s^=s<<13;s^=s>>>17;s^=s<<5;s>>>=0;const j=s%(i+1),t=p[i];p[i]=p[j];p[j]=t}for(let i=0;i<512;i++)perm[i]=p[i&255]}
-function grad(h,x,z){switch(h&7){case 0:return x+z;case 1:return z-x;case 2:return x-z;case 3:return-x-z;case 4:return x;case 5:return-x;case 6:return z;default:return-z}}
-function pn(x,z){const X=Math.floor(x),Z=Math.floor(z),xf=x-X,zf=z-Z,xi=X&255,zi=Z&255,u=xf*xf*xf*(xf*(xf*6-15)+10),v=zf*zf*zf*(zf*(zf*6-15)+10),a=perm[xi]+zi,b=perm[xi+1]+zi;
- const n00=grad(perm[a],xf,zf),n10=grad(perm[b],xf-1,zf),n01=grad(perm[a+1],xf,zf-1),n11=grad(perm[b+1],xf-1,zf-1),n0=n00+u*(n10-n00);return n0+v*(n01+u*(n11-n01)-n0)}
-function fbm(x,z,oct){let s=0,a=1,n=0;for(let o=0;o<oct;o++){s+=pn(x,z)*a;n+=a;a*=.5;x=x*2.03+17.1;z=z*2.03+9.7}return s/n}
+
+
 let gLand=0,gMount=0,gOpen=0; // gOpen: 0..1, how open (meadow-like) the scenic landform keeps the ground (v9: below 0 = lusher)
 // v9 wonders (see buildWonders): set by each height4 call once they are built. gWL water level of the column (SEA unless a stream or
 // a falls sheet stands higher), gSheet 1 on a falls sheet, gSurf a surface block override, gWF flags (1 trench floor, 2 reef hill,
@@ -3789,467 +3291,7 @@ let mistDay=0,mistNow=0;
 function mistStrength(t,day){const r=hashMist(day),k=day===0?.75:r<.2?0:.45+.55*hashMist(day+977);
  const morning=smooth(.19,.25,t)*(1-smooth(.31,.40,t)),evening=.4*smooth(.70,.76,t)*(1-smooth(.80,.86,t));return k*Math.max(morning,evening)}
 function hashMist(n){let h=(Math.imul(n|0,0x9e3779b1)^Math.imul(seed|0,0x85ebca6b))>>>0;h=Math.imul(h^(h>>>15),0x2c1b3c6d)>>>0;h=Math.imul(h^(h>>>12),0x297a2d39)>>>0;return((h^(h>>>15))>>>0)/4294967296}
-const SKY_GLSL=`
-uniform vec3 sunDir; uniform vec3 zenithCol; uniform vec3 horizonCol; uniform vec3 sunCol; uniform vec4 fogP;
-uniform vec3 dirLight; uniform vec3 dirCol; uniform vec3 ambCol; uniform vec4 misc; uniform vec4 skyP; uniform vec3 deckEye; // skyP: x cloud drift (blocks), y cloud cover 0..1, z sky quality 0..2
-float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
-float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
-vec3 skyColor(vec3 d){float y=d.y;vec3 c=mix(horizonCol,zenithCol,sqrt(clamp(y,0.,1.)));float s=max(dot(d,sunDir),0.);
- c+=sunCol*(.18*pow(s,5.)+.45*pow(s,40.));return mix(c,horizonCol*.9,clamp(-y*4.,0.,1.));}
-vec3 caveGlow(float t){return t<1.5?vec3(.30,.55,1.):t<2.5?vec3(.72,.38,1.):t<3.5?vec3(.22,.95,.58):vec3(1.,.58,.24);}
-// Light lost per block of water: red first, then green, so depth turns sand turquoise and then blue.
-const vec3 WABS=vec3(.22,.055,.038);
-// Shallow water is a clear, bright azure (reefs read from far away); with depth it closes in to a dark blue.
-vec3 underCol(float cd){float k=smoothstep(0.,26.,cd);return mix(vec3(.09,.45,.66),vec3(.03,.15,.33),k)*min(vec3(1.),ambCol*1.5+dirCol*.35);}
-// v20.3 valley mist (skyP.w = strength 0..1, mornings and evenings only): density falls off exponentially above sea level, so the
-// light that crosses low ground is integrated exactly along the ray: valleys and the sea fill with mist, peaks stand clear above it.
-float mistAt(vec3 rel,float wy){if(skyP.w<.001||fogP.w>.5)return 0.;float d=length(rel);
- float a=clamp((wy-rel.y-${SEA+MIST_Y}.)/${MIST_H}.,-1.,14.),b=clamp((wy-${SEA+MIST_Y}.)/${MIST_H}.,-1.,14.),e1=exp(-a),e2=exp(-b);
- float avg=abs(b-a)>.001?(e1-e2)/(b-a):e1;
- // Banks and gaps drift with the wind; the first blocks around the player stay clear.
- vec2 wp=(deckEye.xz+rel.xz)*.007+vec2(skyP.x*.004,0.);float n=vnoise(wp)*.65+vnoise(wp*2.3+7.1)*.35;
- return min(.9,(1.-exp(-${MIST_K}*max(d-${MIST_CLEAR}.,0.)*avg*(.25+1.5*n)))*skyP.w)*(1.-misc.w);}
-vec3 mistCol(vec3 dir){float l=max(max(horizonCol.r,horizonCol.g),horizonCol.b);
- return mix(horizonCol,vec3(.93,.95,.98)*l,.45)+sunCol*.3*pow(max(dot(dir,sunDir),0.),6.);}
-vec3 fogMix(vec3 c,vec3 rel,float wy){float d=length(rel);vec3 dir=rel/max(d,.001);
- // Underwater (fogP.w = 1 + camera depth): colours shift toward blue-green with distance; light glows from the surface above.
- if(fogP.w>.5){float cd=fogP.w-1.,k=smoothstep(0.,26.,cd);vec3 u=underCol(cd)+dirCol*.07*pow(max(dir.y,0.),3.)*(1.-k);
-  u*=1.-.85*misc.w;return mix(c*exp(-WABS*d*.35),u,1.-exp(-d*mix(.03,.07,k)));}
- float f=1.-exp(-pow(d/fogP.x,1.6));f*=1.-.45*clamp((wy-${SEA+25}.)/140.,0.,1.);f=max(f,smoothstep(fogP.y,fogP.z,d));
- vec3 r=mix(c,mix(skyColor(normalize(vec3(dir.x,max(dir.y,0.)*.25+.01,dir.z))),vec3(.022,.03,.056),misc.w),clamp(f,0.,1.));
- return mix(r,mistCol(dir),mistAt(rel,wy));}
-vec3 faceNormal(float f){return f<.5?vec3(1.,0.,0.):f<1.5?vec3(-1.,0.,0.):f<2.5?vec3(0.,1.,0.):f<3.5?vec3(0.,-1.,0.):f<4.5?vec3(0.,0.,1.):f<5.5?vec3(0.,0.,-1.):vec3(0.,1.,0.);}
-// Shared broad cloud field: two noise octaves, world anchored, same wind as the visible deck.
-// Detail octaves remain sky-only; ground penumbrae deliberately use the broad silhouette.
-float deckBroad(vec2 p){vec2 q=p/820.+vec2(3.1,1.7);return .5*vnoise(q)+.25*vnoise(q*2.07+vec2(11.3,7.9));}
-float cloudSun(vec3 w){
- if(skyP.z<.5||sunDir.y<=0.)return 1.;
- float dy=max(0.,520.-w.y);
- vec2 p=w.xz+sunDir.xz*(dy/max(sunDir.y,.18))-vec2(skyP.x,0.);
- float th=.67-skyP.y*.27;
- // A wider penumbra and a stronger core make the moving shade visible at walking height.
- float cover=smoothstep(th-.10,th+.13,deckBroad(p));
- return 1.-cover*.58*smoothstep(.005,.16,sunDir.y)*smoothstep(0.,50.,dy);
-}
-// Sun (or moon) direct light plus a sky/ground ambient. Faces under a roof keep only drifting canopy gaps.
-vec3 lighting(vec3 n,float shade,vec3 w,float soft){
- float nd=mix(max(dot(n,dirLight),0.),.3+.45*max(dirLight.y,0.),soft);vec3 amb=ambCol*(.8+.2*n.y);
- float cloud=1.-cloudSun(w);
- // Under clouds the sky fill turns a little cooler while direct sunlight softens.
- amb*=mix(vec3(1.),vec3(.82,.88,1.),cloud*.55);
- if(shade>.5){vec2 p=floor(w.xz*8.)/8.*.42+misc.y*vec2(.11,.06)*(.4+misc.z);float g=vnoise(p)*.65+vnoise(p*2.7+5.3)*.35;nd*=smoothstep(.56,.66,g)*step(.5,n.y)*.95;amb*=.76;}
- return amb+dirCol*nd*(1.-cloud);}
-float caustic(vec2 p,float t){p=floor(p*16.)/16.;vec2 q=p*.62+vec2(sin(p.y*.37+t*.4),cos(p.x*.41-t*.33))*.35;
- float a=vnoise(q+vec2(t*.23,t*.13)),b=vnoise(q*1.31+vec2(-t*.17,t*.21)+5.3);return pow(clamp(1.-abs(a-b)*3.2,0.,1.),5.);}
-// ---- Sky cloud layers (also used for reflections). Both are flat layers seen in perspective; the lower one is a patchy deck lit from the sun's side.
-float cfbm(vec2 p,float oct){float s=0.,a=.5;for(int i=0;i<4;i++){if(float(i)>=oct)break;s+=a*vnoise(p);p=p*2.07+vec2(11.3,7.9);a*=.5;}return s;}
-// Mid deck: rgb + alpha. q = sky quality (0 unlit and cheap, 1 lit, 2 finer detail).
-vec4 skyDeck(vec3 d,float q){
- if(d.y<.02)return vec4(0.);
- float hz=smoothstep(.02,.24,d.y),oct=q>1.5?4.:q>.5?3.:q<-.5?1.:2.;
- vec2 p=deckEye.xz+d.xz/max(d.y,.02)*max(0.,520.-deckEye.y)-vec2(skyP.x,0.),pn=p/820.+vec2(3.1,1.7);
- float n=cfbm(pn,oct),th=.67-skyP.y*.27;
- if(q>.5)n-=.07*(1.-vnoise(p/175.));
- float dens=smoothstep(th,th+.26,n);
- if(dens<.01)return vec4(0.);
- float lit=.7;
- if(q>.5){vec2 sd=sunDir.xz/max(sunDir.y,.25);float nS=cfbm(pn+sd*.11,oct-1.);lit=clamp(.78+(nS-n)*4.6-.22*smoothstep(0.,.3,n-th),0.,1.);}
- vec3 litC=ambCol*.95+dirCol*.95,shC=ambCol*vec3(.74,.80,.98)*.9;
- vec3 c=mix(shC,litC,lit);
- c=mix(c,horizonCol*1.05,smoothstep(.5,0.,d.y)*.45);
- float sl=pow(max(dot(d,sunDir),0.),6.)*(1.-smoothstep(0.,.35,n-th))*.55;
- c+=sunCol*sl;
- return vec4(c,dens*hz*.97);}
-// High thin streaks (cirrus), stretched along the wind.
-vec4 skyCirrus(vec3 d){
- if(d.y<.04)return vec4(0.);
- vec2 p=d.xz/(d.y+.16)*900.-vec2(skyP.x*.35,skyP.x*.06);
- float n=cfbm(vec2(p.x/2700.,p.y/640.)+vec2(7.7,2.3),3.);
- float a=smoothstep(.5-skyP.y*.08,.76,n)*.5*smoothstep(.04,.3,d.y);
- vec3 c=(ambCol*.95+dirCol*.8)*1.08;
- return vec4(c,a);}`;
-// ---- Water. Shared by the near voxel water and the far LOD sea so both read the same at the seam.
-const WATER_GLSL=`
-uniform float wq;
-// Value noise with its analytic gradient (one lookup set gives a slope).
-vec3 noiseD(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f),du=6.*f*(1.-f);float a=hash(i),b=hash(i+vec2(1.,0.)),c=hash(i+vec2(0.,1.)),d=hash(i+vec2(1.,1.));
- return vec3(a+(b-a)*u.x+(c-a)*u.y+(a-b-c+d)*u.x*u.y,du*(vec2(b-a,c-a)+(a-b-c+d)*u.yx));}
-// One wave train; it fades out once a pixel covers about half its wavelength (fp = blocks per pixel), so far water never aliases into stripes.
-vec2 wv(vec2 p,vec2 d,float k,float a,float ph,float t,float fp){return d*(a*cos(dot(p,d)*k-t*sqrt(9.8*k)*.75+ph)*clamp(1.6-fp*k*1.3,0.,1.));}
-// Surface slope: wave trains in irregular directions and non-harmonic lengths, broken up by drifting noise.
-vec2 waveSlope(vec2 p,float t,float fp,float amp){
- // The long swells come in groups, so their crests break into patches instead of running in straight lines.
- float grp=vnoise(p*.021+t*vec2(.012,.007)),grp2=vnoise(p*.033-t*vec2(.009,.014)+4.7);
- vec2 s=wv(p,vec2(.82,.57),.19,.11*(.3+.7*grp*grp),0.,t,fp)+wv(p,vec2(.30,.95),.31,.09*(.3+.7*grp2*grp2),1.3,t,fp)+wv(p,vec2(.97,-.24),.53,.055,4.1,t,fp)
-  +wv(p,vec2(-.55,.83),.83,.045,2.2,t,fp)+wv(p,vec2(.64,-.77),1.37,.035,.7,t,fp);
- #ifndef WATER_LITE
- if(wq>.5){float f1=clamp(1.6-fp*.8,0.,1.),f2=clamp(1.6-fp*1.9,0.,1.);
-  if(f1>0.)s+=noiseD(p*.6+t*vec2(.23,.15)).yz*.6*.16*f1;
-  if(wq>1.5&&f2>0.)s+=noiseD(p*1.45-t*vec2(.19,.31)+7.3).yz*1.45*.07*f2;}
- #endif
- return s*amp;}
-// Surface shading for a pixel with view v, slope g, depth D and sandy bed share: rgb = reflection*F + in-scatter + sun glint,
-// a = how much the water hides what lies below (Fresnel plus haze along the path to the bed).
-vec4 waterShade(vec3 v,vec2 g,float D,float sand,float fp,float cav){
- vec3 nrm=normalize(vec3(-g.x,1.,-g.y));float F=min(.02+.98*pow(1.-max(dot(-v,nrm),0.),5.),.9);
- vec3 r=reflect(v,nrm);r.y=abs(r.y);float rough=smoothstep(.5,8.,fp),T=exp(-D/max(-v.y,.1)*.2);
- vec3 sc=mix(mix(vec3(.10,.45,.50),vec3(.18,.62,.63),sand),vec3(.025,.12,.30),smoothstep(1.,20.,D))*(ambCol+dirCol*max(dirLight.y,0.)*.8);
- sc=mix(sc,mix(vec3(.09,.40,.38),vec3(.04,.18,.27),smoothstep(1.,20.,D)),cav); // underground lakes glow a faint emerald of their own
- vec3 glint=dirCol*pow(max(dot(r,dirLight),0.),mix(900.,60.,rough))*mix(1.7,.6,rough)*(1.-cav);
- vec3 refl=mix(skyColor(r),vec3(.03,.045,.07),cav);
- #ifndef WATER_LITE
- if(skyP.z>.5&&fp<60.&&cav<.5){vec4 dk=skyDeck(r,fp>3.?-1.:0.);refl=mix(refl,dk.rgb,dk.a*.8);}  // clouds are mirrored in the sea (one octave far away)
- #endif
- return vec4(refl*F+(1.-F)*(1.-T)*sc+glint,F+(1.-F)*(1.-T));}`;
-const PRECISION=`#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-`;
-// aMat packs material + 32*face (0-5 cube faces, 6 plant, 7 unlit) + 256 when the face is under a roof + 512 when it faces water.
-// Water surfaces keep their shore exposure in the fraction of the material (10.00-10.45).
-// Underwater decoration variants step by AQV in the material id (31 + v*AQV stays below 31.5 for v <= 7).
-const AQV=.06;
-const foliageGLSL=`
-uniform float seasonIndex;
-vec3 foliage(vec3 c){
- if(seasonIndex<.5)return mix(c,vec3(.71,.89,.37),.36);
- if(seasonIndex<1.5)return c;
- if(seasonIndex<2.5)return vec3(.55+c.g*.7,.06+c.r*1.12,.045+c.b*.22);
- return mix(c,vec3(.82,.92,1.),.63);
-}`;
-const mainVS=wind=>`${foliageGLSL}
-attribute vec3 aPos; attribute vec3 aColor; attribute vec2 aUV; attribute float aMat;
-uniform vec3 eye; uniform float yaw; uniform float pitch; uniform float aspect; uniform vec2 proj; uniform float clock; uniform float wind; uniform float fade;
-varying vec3 col; varying vec2 uv; varying float mat; varying vec3 rel; varying float vClk; varying float vFace; varying float vShade; varying float vWet; varying vec3 vCave;
-void main(){
-float code=aMat;float cv=floor(code/1024.);code-=cv*1024.;vCave=vec3(mod(cv,8.)/7.,mod(floor(cv/8.),8.)/7.,floor(cv/64.));float wet=step(511.5,code);code-=wet*512.;float shade=step(255.5,code);code-=shade*256.;vWet=wet;float face=floor((code+.5)/32.);float m=code-face*32.;
-vec3 pos=aPos;
-${wind?`// Plants (grass 15/20-22, flowers 17/23-25) bend from a fixed root; leaves (5) drift. Ground, trunks and animals stay still.
-if((m>14.5&&m<15.99)||(m>16.5&&m<17.99)||(m>19.5&&m<25.99)){
- float xFixed=step(.25,fract(aPos.x));
- // The two crossed quads share a stable plant cell (rounded, because v5 plants sit off-centre).
- vec2 root=floor(vec2(aPos.x-mix(aUV.x,.5,xFixed),aPos.z-mix(.5,aUV.x,xFixed))+.5);
- // Distance thinning: plants drop out randomly toward the fade distance, so far meadows cost no fill.
- float keep=1.-smoothstep(fade*.55,fade,length(root+.5-eye.xz));
- if(fract(sin(dot(root,vec2(12.9898,78.233)))*43758.5453)>keep){gl_Position=vec4(0.,0.,2.,1.);col=aColor;uv=aUV;mat=m;rel=vec3(0.);vClk=clock;vFace=face;vShade=shade;return;}
- // Gust fronts travel across the land, so neighbouring plants lean together; a small per-plant flutter rides on top.
- float phase=dot(root,vec2(1.73,2.41)),front=dot(root,vec2(.82,.57));
- float gust=pow(.5+.5*sin(front*.085-clock*(.8+wind*1.7)),2.4)*(.25+.95*wind),ripple=sin(front*.31-clock*(1.7+wind*2.2)+sin(root.y*.11)*1.8);
- float amp=m<16.?.55:m<18.?1.1:m<21.?1.65:m<22.?.9:m<23.?.55:m<24.?1.1:m<25.?1.3:.8;
- float bend=((m>16.5&&m<18.)||m>22.5)?aUV.y*aUV.y:pow(aUV.y,1.35);
- pos.xz+=(vec2(.82,.57)*(gust*(.1+.03*ripple)+.014*sin(clock*1.35+phase)*(.4+wind))+vec2(-.57,.82)*.012*sin(clock*1.9+phase*.7)*(.5+wind))*amp*bend;
-}
-else if(m>30.5&&face>5.5){
- // Water plants (31.x billboards) sway in the current: a slow wave runs up tall stalks, and river plants lean downstream.
- // uv.x = side + 2*(height in quarter blocks + 64*lean direction), uv.y = height above the root (see emitAquaPlant).
- float lu=mod(aUV.x,2.),cd=floor(aUV.x/2.),S=mod(cd,64.)*.25,di=floor(cd/64.),xFixed=step(.25,fract(aPos.x));
- vec2 root=floor(vec2(aPos.x-mix(lu,.5,xFixed),aPos.z-mix(.5,lu,xFixed))+.5);
- float keep=1.-smoothstep(fade*.6,fade*1.1,length(root+.5-eye.xz));
- if(fract(sin(dot(root,vec2(12.9898,78.233)))*43758.5453)>keep){gl_Position=vec4(0.,0.,2.,1.);col=aColor;uv=aUV;mat=m;rel=vec3(0.);vClk=clock;vFace=face;vShade=shade;return;}
- float vr=floor(fract(m)/${AQV}+.5),h=aUV.y,ph=dot(root,vec2(1.37,2.11));
- float amp=vr<.5?.16:vr<1.5?.24:vr<2.5?.28:vr<3.5?.05:vr<4.5?0.:vr<5.5?.035:.09;
- float bend=pow(h/max(S,.25),1.5)*min(S,6.);
- vec2 dir=di>.5?vec2(cos((di-1.)*.3927),sin((di-1.)*.3927)):vec2(cos(ph),sin(ph));
- float osc=sin(clock*.9+ph-h*.6)*.65+sin(clock*.53+ph*1.9-h*.3)*.35;
- pos.xz+=(dir*(osc*(di>.5?.45:1.)+(di>.5?.75:0.))+vec2(-dir.y,dir.x)*sin(clock*.71+ph*2.3-h*.45)*.35)*amp*bend;
-}
-else if(m>4.5&&m<5.5){
- // The offset depends only on the vertex position, so neighbouring leaf faces stay joined; gust fronts sway whole crowns.
- float ph=dot(aPos,vec3(.71,.37,.53)),g=.5+.5*sin(dot(aPos.xz,vec2(.82,.57))*.07-clock*(.8+wind*1.7));
- pos+=vec3(sin(clock*1.9+ph),.5*sin(clock*2.3+ph*1.3),cos(clock*1.6+ph*.8))*(.012+.03*wind)+vec3(.82,0.,.57)*g*g*.05*wind;
-}`:''}
-vec3 p=pos-eye;float xx=cos(yaw)*p.x-sin(yaw)*p.z;float zz=sin(yaw)*p.x+cos(yaw)*p.z;
-float yy=cos(pitch)*p.y-sin(pitch)*zz;float dd=sin(pitch)*p.y+cos(pitch)*zz;
-gl_Position=vec4(xx*1.35/aspect,yy*1.35,dd*proj.x-proj.y,dd);col=abs(m-5.)<.5?foliage(aColor):aColor;uv=aUV;mat=m;rel=p;vClk=clock;vFace=face;vShade=shade;}`;
-// Pixel materials are evaluated in face-local UVs: no external texture/CDN requests.
-const fragmentSource=PRECISION+`
-varying vec3 col; varying vec2 uv; varying float mat; varying vec3 rel; varying float vClk; varying float vFace; varying float vShade; varying float vWet; varying vec3 vCave;
-uniform vec3 eyeF;`+SKY_GLSL+`
-void main(){vec2 q=floor(uv*16.);float n=hash(q);vec3 c=col*(.82+n*.32);float alpha=1.,aw=.5;vec3 w=rel+eyeF;vec3 oreG=vec3(0.);
-if(mat<.5){c=col;}
-else if(mat<1.5){float fleck=step(.77,n);c=col*(.76+n*.40)+vec3(.025,.045,.008)*fleck;}
-else if(mat<2.5){float pebble=step(.84,n);c=mix(col*(.70+n*.5),col*1.32,pebble*.55);}
-else if(mat<3.5){float ov=floor(uv.x*.5+.25);if(ov>.5){q=floor((uv-vec2(ov*2.,0.))*16.);n=hash(q);}
- vec2 r=floor((q+vec2(mod(floor(q.y/4.),2.)*3.,0.))/vec2(5.,4.));float seam=step(4.,mod(q.x+mod(floor(q.y/4.),2.)*3.,5.))+step(3.,mod(q.y,4.));c=col*(.80+hash(r)*.28+n*.14-seam*.13);
- if(vCave.x>.01||vCave.y>.01&&vCave.z<3.5){float band=hash(vec2(floor(w.y/2.5),floor((w.x+w.z)/9.)));c=col*(.50+.34*band+.20*n+.12*step(.82,hash(floor(q/2.)+3.)))*vec3(.86,.92,1.1);}
- if(ov>.5){ // v10 ores (variant 1 coal, 2 iron, 3 gold, 4 diamond): 2x2 nuggets in about half of the 4x4 cells, metals with a bright corner.
-  vec3 oc=ov<1.5?vec3(.09,.09,.10):ov<2.5?vec3(.96,.70,.50):ov<3.5?vec3(1.,.80,.22):vec3(.36,.97,.95);vec2 cl=floor(q/4.),o=floor(vec2(hash(cl+ov),hash(cl+ov+5.))*2.99),p=mod(q,4.)-o;
-  float on=step(.42,hash(cl*1.7+ov*3.1))*step(0.,p.x)*step(p.x,1.)*step(0.,p.y)*step(p.y,1.);
-  c=mix(c,oc*(.78+.32*n)+vec3(.16)*step(1.5,ov)*step(p.x+p.y,.5),on);
-  // gold and diamond catch the lantern light and twinkle a little, so a find shows up in a dark cave
-  oreG=oc*on*((ov<1.5?0.:ov<2.5?.10:ov<3.5?.22:.38)+step(2.5,ov)*.5*step(.94,hash(q+floor(vClk*1.4)+ov)));}}
-else if(mat<4.5){float bark=hash(vec2(q.x,floor(q.y/5.)));c=col*(.56+bark*.62+n*.18);}
-else if(mat<5.5){float clump=hash(floor(q/2.));c=col*(.54+clump*.65+n*.18);}
-else if(mat<6.5){c=col*(.90+n*.16);if(n>.94)c*=.80;}
-else if(mat<7.5){float ov=floor(uv.x*.5+.25);
- if(ov<.5){float seam=step(3.,mod(q.y,4.));float knot=step(.86,hash(vec2(floor(q.x/3.),floor(q.y/4.))));c=col*(.93+n*.14-seam*.28-knot*.15);}
- else if(ov>2.5){ // v19 wooden door (variant 3 lower half, 4 upper half). uv.x runs from the hinge, so the knob is on the free side from both faces.
-  q=floor((uv-vec2(ov*2.,0.))*16.);n=hash(q);float up=step(3.5,ov),rail=up>.5?step(14.,q.y)+step(q.y,1.):step(q.y,1.)+step(14.,q.y);
-  float frame=min(1.,step(q.x,1.)+step(14.,q.x)+rail),inner=step(3.,q.x)*step(q.x,12.)*step(3.,q.y)*step(q.y,12.),edge=inner*min(1.,step(q.x,3.)+step(12.,q.x)+step(q.y,3.)+step(12.,q.y));
-  c=col*(.94+n*.12-step(3.,mod(q.x,4.))*.2);c=mix(c,col*(.66+n*.1),frame);
-  if(up<.5){c=mix(c,col*(.74+n*.1),edge);c=mix(c,vec3(1.,.8,.32)*(.8+.35*n),step(11.,q.x)*step(q.x,12.)*step(13.,q.y)*step(q.y,14.));}
-  else if(inner>.5){if(edge>.5||abs(q.x-7.5)<1.||abs(q.y-7.5)<1.)c=col*(.6+n*.1);else discard;}}
- else{ // v10 treasure chest (variant 1 closed, 2 opened): planks in a dark frame, gold corners, a gold band at the lid and a lock on every side
-  q=floor((uv-vec2(ov*2.,0.))*16.);n=hash(q);vec3 gold=vec3(1.,.78,.25)*(.85+.3*n),dark=vec3(.24,.15,.07);
-  float frame=step(q.x,0.)+step(15.,q.x)+step(q.y,0.)+step(15.,q.y),corner=(1.-step(abs(q.x-7.5),5.5))*(1.-step(abs(q.y-7.5),5.5));
-  c=col*(.9+n*.14-step(3.,mod(q.y,4.))*.22);
-  float g=0.;
-  if(vFace>1.5&&vFace<2.5){ // lid seen from above; an opened chest shows its dark inside with a few coins
-   if(ov>1.5&&step(abs(q.x-7.5),5.5)*step(abs(q.y-7.5),5.5)>.5){c=vec3(.10,.06,.03)*(.8+.4*n);g=step(.86,hash(floor(q/2.)))*step(abs(q.x-7.5),4.)*step(abs(q.y-7.5),4.);}
-   g=max(g,corner);}
-  else if(vFace<2.5||vFace>3.5){ // sides: the band where the lid meets the box, and a lock with a keyhole in the middle
-   float band=step(9.,q.y)*step(q.y,10.),lock=step(abs(q.x-7.5),2.)*step(5.,q.y)*step(q.y,10.),hole=step(abs(q.x-7.5),.5)*step(6.,q.y)*step(q.y,7.);
-   g=max(max(band,lock*(1.-hole)),corner*step(13.,q.y));if(ov>1.5)g*=.55;if(hole>.5)c=dark;}
-  c=mix(mix(c,dark,step(.5,frame)*(1.-g)),gold,g);
-  // closed chests glint now and then, so a chest is easy to notice in the dark
-  oreG=gold*g*(ov<1.5?.22+.5*step(.96,hash(q+floor(vClk*1.2))):.06);}}
-else if(mat<8.5){float seam=max(step(3.,mod(q.y,4.)),step(7.,mod(q.x+floor(q.y/4.)*4.,8.)));c=mix(col*(.80+n*.26),vec3(.69,.64,.55)*length(col),seam*.75);}
-else if(mat<9.5){float edge=step(.94,max(abs(uv.x-.5),abs(uv.y-.5))*2.);float shine=step(.91,mod(uv.x+uv.y,.9));c=mix(col*.70,vec3(.86,.96,1.),max(edge,shine*.65));alpha=.22+edge*.48+shine*.12;}
-else if(mat<10.5){c=mix(vec3(.10,.42,.50),vec3(.03,.16,.36),col.r*2.)*(ambCol+dirCol*.6);alpha=.75;}
-else if(mat<11.5){c=col*(.65+n*.5);}
-else if(mat<12.5){float grass=step(12.+floor(hash(vec2(q.x,1.))*3.),q.y);c=mix(vec3(.48,.32,.18),vec3(.35,.57,.17),grass)*(.78+n*.38)*col;}
-else if(mat<13.5){float ring=mod(floor(max(abs(q.x-7.5),abs(q.y-7.5))),3.);c=col*(.70+step(.5,ring)*.3+n*.12);}
-else if(mat<14.5){float bark=step(.76,hash(vec2(floor(q.x/3.),floor(q.y/2.))));c=mix(vec3(.84,.83,.73),vec3(.23,.23,.20),bark)*col*(.9+n*.12);}
-else if(mat<15.5){float blade=mod(q.x,4.);float tip=7.+hash(vec2(floor(q.x/4.),0.))*9.;if(q.y>tip-abs(blade-1.)*3.||blade>2.)discard;c=col*(.7+uv.y*.3+n*.16);}
-else if(mat<16.5){float patch=step(.60,hash(floor(q/4.)));c=mix(vec3(.26,.16,.105),vec3(.91,.88,.76),patch)*col*(.91+n*.12);}
-else if(mat<17.5){float fv=floor(fract(mat)*10.+.5),hx=abs(q.x-8.),hy=abs(q.y-12.),r2=hx*hx+hy*hy;
- // Petal variants (v4 flowers are variant 0, unchanged).
- float head=fv<.5?step(hx,4.)*step(hy,3.):fv<1.5?step(hx+hy,4.5):fv<2.5?max(step(hx,1.)*step(hy,4.),step(hy,1.)*step(hx,4.)):fv<3.5?step(r2,13.):step(r2,16.)*(step(4.,r2)+step(r2,1.5));
- float stem=step(abs(q.x-8.),1.)*step(q.y,10.);if(max(stem,head)<.5)discard;c=mix(vec3(.24,.44,.1),col*(.9+n*.18),head);if(hx<2.&&hy<2.)c=vec3(1.,.82,.2);}
-else if(mat<18.5){
- // Cloud faces: col.r = height in the cloud, col.g = tint, col.b = depth inside it (0 at the surface of a thin part, 1 deep in a thick one).
- // Close to the eye (a mountain top or a flight at cloud height) a cloud thins into an even screen-door pattern (4x4 ordered dither) instead of a white wall.
- float cnear=1.-smoothstep(12.,44.,length(rel));if(cnear>0.){vec2 bq=mod(floor(gl_FragCoord.xy*.5),4.);vec2 bh=floor(bq*.5);float bd=fract(dot(bh,vec2(.5,bh.y*.75)))*.25+fract(dot(bq,vec2(.5,bq.y*.75)));if(bd<cnear)discard;}
- vec3 n3=faceNormal(vFace),v3=normalize(rel);float lam=dot(n3,dirLight),puff=vnoise(w.xz*.085+w.y*.06);
- vec3 sh=ambCol*vec3(.92,.97,1.08)*(.74+.26*col.r);
- vec3 sun=dirCol*(.5+.65*max(lam,0.))*(1.-.6*col.b)*clamp(.5+.6*lam,0.,1.);
- c=(sh+sun*1.2)*mix(.9,1.07,puff)*(.9+.12*col.g);
- if(vFace>2.5&&vFace<3.5)c*=.9;
- c+=dirCol*pow(max(dot(v3,dirLight),0.),5.)*(1.-col.b)*(.35+.65*(1.-col.r))*.5;}
-else if(mat<19.5){c=col*(.93+n*.08);if(n>.97)c=vec3(1.);}
-else if(mat<20.5){float b=mod(q.x,3.),tip=7.+hash(vec2(floor(q.x/3.),2.))*9.;if(b>1.||q.y>tip||(q.y>tip-2.&&b>.5))discard;c=col*(.68+uv.y*.42+n*.12);if(q.y>tip-1.5&&hash(vec2(floor(q.x/3.),5.))>.6)c=mix(c,vec3(.78,.70,.45),.6);}
-else if(mat<21.5){float dx=abs(q.x-8.),w=(1.+5.*sin(clamp(q.y/14.,0.,1.)*3.1416))*(1.-q.y/22.);if(dx>w||q.y>14.||(mod(q.y,3.)<1.&&dx>1.&&dx>w-1.5))discard;c=col*(.72+n*.2+step(dx,.9)*.12);}
-else if(mat<22.5){vec2 d=(q-vec2(7.5,5.5))/vec2(7.5,6.5);if(dot(d,d)>1.-.4*hash(q))discard;c=col*(.62+n*.35+uv.y*.2);}
-else if(mat<23.5){float hx=abs(q.x-7.5),cup=step(hx,1.2+1.6*sin(clamp((q.y-8.)/7.,0.,1.)*3.1416))*step(8.,q.y)*step(q.y,15.);if(q.y>13.&&mod(q.x,2.)<1.)cup=0.;float stem=step(abs(q.x-7.5),.6)*step(q.y,9.);if(max(cup,stem)<.5)discard;c=mix(vec3(.24,.44,.1),col*(.85+n*.25),cup);}
-else if(mat<24.5){float stem=step(abs(q.x-7.5),.6)*step(q.y,6.),sp=step(6.,q.y)*step(q.y,15.)*step(abs(q.x-7.5),q.y>12.?.6:1.6)*step(.3,hash(q));if(max(stem,sp)<.5)discard;c=mix(vec3(.24,.44,.1),col*(.82+n*.3),sp);}
-else if(mat<25.5){vec2 a=q-vec2(4.,9.),b=q-vec2(11.,11.),d=q-vec2(8.,6.);float head=min(1.,step(dot(a,a),3.)+step(dot(b,b),3.)+step(dot(d,d),2.5)),stem=step(abs(q.x-7.5),.6)*step(q.y,6.);if(max(head,stem)<.5)discard;c=mix(vec3(.26,.46,.12),col,head);}
-else if(mat<28.5){ // crystals: facets and ribs, always glowing
- float f=hash(floor(q/4.)+mat),rib=step(.5,fract((q.x*.5+q.y*.35)/3.));c=mix(col*(.78+.5*f),col*1.55+vec3(.12),.32*rib+.22*step(.9,n));}
-else if(mat<29.5){ // luminous moss: soft patches with a few bright spores
- float m=smoothstep(.25,.7,hash(floor(q/4.)+3.)*.6+n*.4);c=mix(col*.55,col*1.35+vec3(.03,.14,.09),m);if(n>.93)c=vec3(.75,1.,.9);}
-else if(mat<30.5&&uv.x>1.5&&mat<30.05){
- float id=floor(uv.x*.5)-1.;
- vec2 p=floor(vec2(mod(uv.x,2.),uv.y)*16.)-7.5;
- vec2 a=abs(p);
- float r=max(a.x,a.y);
- c=vec3(.105,.14,.19)*(.88+n*.25);
- if(r>6.)c=col*.32;
- if(id<1.5){
-  if(a.x<3.&&a.y<6.)c=vec3(.045);
-  if(a.x<4.&&abs(p.y-(id<.5?-3.:3.))<2.)c=col;
- }else if(id<3.5){if(r<4.||abs(r-5.5)<.6)c=col;}
- else if(id<5.5){if(min(a.x,a.y)<1.||r<3.)c=col;}
- else if(id<7.5){if(r<6.&&min(a.x,a.y)>1.)c=col*(1.1-.05*r);}
- else if(id<8.5){if(a.x<6.&&abs(mod(p.y+a.x+12.,5.)-2.)<1.1)c=col;}
- else if(id>12.5){
-  if(id<13.5){
-   if((abs(p.x-2.)<1.&&a.y<5.)||(a.x<3.&&abs(p.y+4.)<1.)||length(p-vec2(0.,3.))<2.6)c=col;
-  }else if(id<14.5){
-   if((min(a.x,a.y)<1.||abs(a.x-a.y)<1.)&&r<6.)c=col;
-   if(r<2.)c=vec3(1.,.9,.45);
-  }else if(p.x>-3.5&&p.x<5.&&a.y<3.-p.x*.55)c=col;
- }else if(id<9.5||id>11.5){
-  if(r<6.)c=col*(.8+.2*mod(q.x,2.));
-  if(r<3.)c=vec3(.88,.87,.65);
-  if(min(a.x,a.y)>5.&&r<7.)c=vec3(.64,.69,.72);
- }else{
-  if(a.y>5.)c=vec3(.39,.44,.47);
-  else if(a.x>4.||abs(a.y-3.)<1.)c=col*.65;
-  if(r<2.)c=id>10.5?vec3(.4,1.,.65):col;
- }
-}
-else if(mat<30.5){c=col;if(mat>30.05){float r=length(uv-.5)*2.;alpha=1.-smoothstep(0.,1.,r);alpha*=alpha*.8;if(alpha<.02)discard;}} // flat, unlit overlay colour (survival health bars); 30.25 = soft round glow (firefly halos)
-else if(mat>30.5){float v=floor(fract(mat)/${AQV}+.5);
- // Corals lose less colour to the water than plants and stones, so a reef reads as colourful from further away.
- aw=vFace>5.5?(v>3.5?.12:.5):(v<1.5||(v>2.5&&v<3.5)||v>4.5?.12:.5);
- if(vFace>5.5){float u=mod(uv.x,2.),S=mod(floor(uv.x/2.),64.)*.25,f=uv.y/max(S,.25),qx=floor(u*16.),qy=floor(uv.y*16.),T=S*16.;
-  if(qy>T)discard;
-  if(v<.5){ // short seagrass: ribbon blades of different lengths
-   float b=floor(qx/3.),bx=mod(qx,3.),tip=T*(.45+.55*hash(vec2(b,7.)));if(bx>1.5||qy>tip||(qy>tip-3.&&bx>.5))discard;c=col*(.62+.5*f+n*.12);}
-  else if(v<1.5){ // long waterweed: a stem with whorls of small leaves
-   float dx=abs(qx-7.5),ly=mod(qy+floor(hash(vec2(floor(qy/4.),3.))*2.),4.),lw=(1.5+2.6*hash(vec2(floor(qy/4.),qx>7.5?9.:5.))-ly*.7)*(1.-.15*f);if(dx>1.&&(dx>lw||ly>2.5||qy>T-1.))discard;c=col*(.6+.45*f+n*.14)*(dx<1.?.85:1.);}
-  else if(v<2.5){ // kelp: a stipe with broad wavy blades, gas bladders at their base
-   float dx=qx-7.5,yy=mod(qy,9.),side=mod(floor(qy/9.),2.)*2.-1.,wv=sin(yy/9.*3.1416)*(5.5-1.5*f)*(qy>T-3.?.4:1.),bl=step(0.,dx*side)*step(abs(dx),wv+.5)*step(2.,yy);
-   vec2 bd=vec2(dx-side*1.5,yy-1.);float bb=step(dot(bd,bd),2.2);if(abs(dx)>1.&&bl<.5&&bb<.5)discard;c=col*(.7+.35*f+n*.14)*(1.+bb*.45)*(.92+.15*sin(yy*.7));}
-  else if(v<3.5){ // small plant: a low clump of rounded leaves
-   vec2 d=(vec2(qx,qy)-vec2(7.5,0.))/vec2(7.5,max(T,2.));if(dot(d,d)>1.-.45*hash(vec2(qx,qy)))discard;c=col*(.68+n*.36+f*.2);}
-  else if(v<4.5){ // branching coral: upright branches forking from a short trunk, pale tips
-   float b=floor(qx/3.),bx=mod(qx,3.),top=T*(.5+.5*hash(vec2(b,11.))),base=T*.32*hash(vec2(b,5.));
-   float br=step(bx,1.5)*step(qy,top)*step(base,qy),jn=step(abs(qy-floor(base)),1.)*step(abs(qx-7.5),abs(b*3.-6.)+2.)*step(base,T*.4),tr=step(abs(qx-7.5),1.5)*step(qy,T*.35);
-   if(br+jn+tr<.5)discard;c=col*(.75+n*.2)*(br>.5&&qy>top-2.?1.35:1.);}
-  else if(v<5.5){ // sea fan: a lace of fine ribs spreading from a short stalk
-   float dx=abs(qx-7.5),r=(qy-1.)/max(T-1.,1.),wd=7.6*sqrt(clamp(r*1.25,0.,1.))*(1.-.25*smoothstep(.85,1.,r));
-   float lace=step(mod(qx+floor(qy*.5),3.),.99)+step(mod(qy,3.),.99),stalk=step(dx,.9)*step(qy,T*.25);
-   if(stalk<.5&&(dx>wd||lace<.5||qy<2.))discard;c=col*(.7+n*.3)*(stalk>.5?.75:1.)*(dx>wd-1.2?1.25:1.);}
-  else{ // soft coral: a crown of tentacles with bright tips on a squat stalk
-   float b=floor(qx/2.),tip=T*(.55+.45*hash(vec2(b,17.))),body=step(abs(qx-7.5),5.)*step(qy,T*.35);
-   if(body<.5&&(mod(qx,2.)>.99||qy>tip||qy<T*.2))discard;c=col*(.68+n*.25)*(body<.5&&qy>tip-2.?1.45:1.)*(body>.5?.85:1.);}}
- else{ // coral and pebbles on the floor (boxes): brain-coral grooves, tube coral, pebbles, table coral pores
-  vec2 g=uv*16.;
-  if(v<.5){float mz=abs(sin(g.x*.55+sin(g.y*.4)*2.2)+sin(g.y*.5+sin(g.x*.33)*1.6));c=col*(.62+.45*smoothstep(.2,.9,mz)+n*.1);}
-  else if(v<1.5){c=col*(.8+n*.25)*(vFace>1.5&&vFace<2.5?.55:1.);}
-  else if(v<2.5){c=col*(.7+n*.42);}
-  else if(v<3.5){c=col*(.86+n*.2)*(1.-step(.8,hash(floor(g/2.)))*.35);}
-  else if(v<4.5){ // reef rock: weathered stone with crusts of pink coralline algae, a film of green on top
-   float cr=step(.78,hash(floor(g/2.)+3.));c=col*(.66+n*.4);c=mix(c,vec3(.86,.46,.56)*(.8+n*.3),cr*.75);if(vFace>1.5&&vFace<2.5)c=mix(c,vec3(.36,.52,.26)*(.8+n*.4),.45);}
-  else{ // finger and staghorn coral: paler toward the growing tips, dotted with polyps
-   c=col*(.66+.75*min(uv.y,.55)+n*.16)*(1.+step(.86,n)*.25)*(vFace>1.5&&vFace<2.5?1.2:1.);}}}
-else discard;
-if(mat<9.5||mat>10.5){
- vec3 nrm=faceNormal(vFace);
- if(mat>17.5&&mat<18.5){}
- else if(mat>25.5&&mat<30.5){}
- else if(vFace>6.5)c*=ambCol+dirCol*.5;
- else{vec3 Lt=lighting(nrm,vShade,w,step(6.,vFace));
-  if(vCave.x>.004||vCave.y>.004){
-   // Underground: the sky light baked into the face fades to a cool dark; crystals add their colour, and the player's lantern a warm pool.
-   // A torch (tint 4) is warm; in the open its light is faint by day and full at night (underground always full). It never turns stone into cave rock.
-   float sk=1.-vCave.x;sk=sk*sk*(3.-2.*sk);vec3 cav=vec3(.33,.37,.48)*(.7+.3*nrm.y);Lt=mix(cav,Lt,sk);
-   float lamp=misc.w*vCave.x*(1.-smoothstep(3.,36.,length(rel)))*(.4+.6*max(dot(nrm,-normalize(rel)),0.));
-   Lt+=vec3(1.,.78,.5)*.8*lamp+caveGlow(vCave.z)*(vCave.y*vCave.y*1.7)*(vCave.z>3.5?.14+.56*max(misc.x,vCave.x):1.);}
-  c*=Lt;c+=oreG*(.4+.6*vCave.x);}
- // Faces under water: rippling sun caustics, then light loses red and green along its way down and back up to the eye.
- if(vWet>.5){float ds=max(${SEA}.88-w.y,0.);c+=caustic(w.xz+vec2(w.y*.3),vClk)*dirCol*(vFace>1.5&&vFace<2.5?.55:.25)*exp(-ds*.12)*smoothstep(.0,.25,dirLight.y)*(1.-.7*misc.x)*(1.-vCave.x);
-  c*=exp(-WABS*(ds+(eyeF.y>${SEA}.88?ds/max(-normalize(rel).y,.1):0.))*(mat>30.5?aw:1.));}
- // Corals also keep most of their colour across the water between them and a diving eye (fogMix takes red first).
- if(aw<.2){if(fogP.w>.5)c*=exp(WABS*min(length(rel),24.)*.24);c=max(mix(vec3(dot(c,vec3(.3,.5,.2))),c,1.25),0.)*1.12;}}
-vec3 fc=fogMix(c,rel,w.y);if(mat>25.5&&mat<30.5)fc=mix(fc,c,.6*(1.-smoothstep(50.,260.,length(rel))));
-gl_FragColor=vec4(fc,alpha);}`;
-// Translucent pass (water surfaces and glass) has its own program, so the heavy water code never weighs on terrain pixels.
-const waterFragmentSource=PRECISION+`
-varying vec3 col; varying vec2 uv; varying float mat; varying vec3 rel; varying float vClk; varying float vFace; varying float vShade; varying float vWet; varying vec3 vCave;
-uniform vec3 eyeF;`+SKY_GLSL+WATER_GLSL+`
-void main(){vec2 q=floor(uv*16.);float n=hash(q);vec3 c=col;float alpha=1.;vec3 w=rel+eyeF;
-if(mat>29.5){
- float fm=fract(mat);
- if(fm>.55&&fm<.65){
-  // v9 falls mist: spray boiling up from the plunge pool (col.r = strength, col.g = phase), thinner on low quality. Where sunlight
-  // reaches it at 40-42 degrees from the point opposite the sun, the spray shows a rainbow (violet inside, red outside).
-  float edge=1.-abs(uv.x*2.-1.),v=uv.y;vec2 p=vec2(uv.x*5.+col.g*13.,v*2.2-vClk*.55);
-  float dens=smoothstep(.25,.85,vnoise(p+vec2(0.,-vClk*.2))*.62+vnoise(p*2.3+vec2(4.1,-vClk*1.1))*.38);
-  alpha=smoothstep(0.,.45,edge)*pow(1.-v,1.35)*(.12+.42*dens)*col.r*(wq<.5?.6:1.);c=(ambCol*1.15+dirCol*.75)*vec3(.94,.97,1.);
-  float ang=degrees(acos(clamp(dot(normalize(rel),-sunDir),-1.,1.))),rb=smoothstep(39.4,40.4,ang)*(1.-smoothstep(41.6,42.6,ang))*smoothstep(.02,.15,sunDir.y)*(1.-misc.x);
-  if(rb>0.){float k=clamp((ang-39.6)/2.8,0.,1.);vec3 hue=clamp(abs(fract(vec3(.78*(1.-k))+vec3(1.,.6667,.3333))*6.-3.)-1.,0.,1.);
-   c=mix(c,hue*(dirCol*1.2+.25),rb*.75);alpha=max(alpha,rb*.32*smoothstep(0.,.3,edge)*(1.-smoothstep(.55,1.,v))*(wq<.5?.6:1.));}
-  if(alpha<.004)discard;gl_FragColor=vec4(fogMix(c,rel,w.y),alpha);return;}
- if(fm>.65&&fm<.75){
-  // v9 plunge pool: rings of ripples running out from the foot of the fall, foam churning where the water lands (col.r = radius/40).
-  float r=length(uv);if(r>1.)discard;float d=r*col.r*40.;
-  float ring=pow(.5+.5*sin(d*1.35-vClk*4.2+vnoise(w.xz*.3)*2.),8.)*smoothstep(1.,.25,r)*smoothstep(0.,.12,r);
-  float fo=smoothstep(.5,.85,vnoise(floor(w.xz*8.)/8.*.9+vec2(vClk*.6,-vClk*.45)))*(1.-smoothstep(.12,.5,r));
-  alpha=(ring*.22+fo*.7)*(wq<.5?.7:1.);c=vec3(.93,.97,1.)*(ambCol+dirCol*.7);if(alpha<.004)discard;gl_FragColor=vec4(fogMix(c,rel,w.y),alpha);return;}
- // Hide reef shafts immediately when switching to low quality; cave shafts remain unchanged.
- if(fract(mat)>.2&&wq<.5)discard;
- // Light shaft from a skylight chimney: a soft column that fades at its edges and ends, streaked a little, only while the sun is up.
- float edge=1.-abs(uv.x*2.-1.),sun=smoothstep(.12,.5,dirLight.y)*(1.-misc.x);
- alpha=.5*smoothstep(0.,.55,edge)*smoothstep(0.,.18,uv.y)*smoothstep(1.,.78,uv.y)*sun*(.65+.35*vnoise(vec2(uv.x*7.+w.x*.3,w.y*.12-vClk*.06)));
- c=vec3(1.,.93,.76)*1.5;
- if(fract(mat)>.2){alpha*=.62*smoothstep(.2,.6,uv.y+.2)*(.8+.4*uv.y);c=vec3(.78,.94,1.)*1.45;} // sea shaft: bluer, brightest near the surface
- if(alpha<.004)discard;gl_FragColor=vec4(c,alpha);return;}
-else if(mat<9.5){float edge=step(.94,max(abs(uv.x-.5),abs(uv.y-.5))*2.);float shine=step(.91,mod(uv.x+uv.y,.9));c=mix(col*.70,vec3(.86,.96,1.),max(edge,shine*.65));alpha=.22+edge*.48+shine*.12;}
-else{
- // Water: col.r = depth (0..1 for 0..30 blocks), col.g = shore nearness (1 at the land edge, 0 from 3.5 blocks out),
- // col.b = sandy bed share, uv = river flow (blocks/s), fract(mat) = exposure to the open sea. All are smooth per corner.
- float D=col.r*30.,s=col.g,sand=col.b,ex=clamp(fract(mat)*2.23,0.,1.),sp=length(uv);vec3 v=normalize(rel);float d=length(rel);
- if((vFace<1.5||(vFace>3.5&&vFace<5.5))&&w.y>${SEA}.95+.3){
-  // v9 falling water: a vertical water face above the sea is a falls sheet or a cascade. Pixel streaks race down at different
-  // speeds, the sheet whitens toward the foot, and a few bright drops flicker.
-  vec2 g=floor(vec2(vFace<1.5?w.z:w.x,w.y)*8.)/8.;
-  float st=vnoise(vec2(g.x*2.1,g.y*.09+vClk*1.9))*.55+vnoise(vec2(g.x*5.3+3.7,g.y*.25+vClk*3.3))*.45,foot=1.-smoothstep(0.,5.,w.y-${SEA+1}.);
-  c=mix(vec3(.2,.44,.54),vec3(.86,.93,.97),clamp(smoothstep(.3,.75,st)+foot*.6,0.,1.))*(ambCol*1.05+dirCol*(.45+.35*max(dot(faceNormal(vFace),dirLight),0.)));
-  c+=(ambCol+dirCol)*.15*step(.93,hash(floor(vec2(g.x*8.,g.y*2.+vClk*16.))));c*=1.-.85*vCave.x;
-  gl_FragColor=vec4(fogMix(c,rel,w.y),.72+.22*smoothstep(.3,.8,st));return;}
- if(rel.y>0.&&vFace>1.5&&vFace<2.5){
-  // From below: the sky shows only inside Snell's window; outside it the surface mirrors the deep water.
-  vec2 g=waveSlope(w.xz,vClk,d*.004,.6);float win=smoothstep(.62,.72,v.y+dot(g,v.xz)*.8);vec3 u=underCol(max(${SEA}.88-eyeF.y,0.));
-  c=mix(u*1.15,skyColor(normalize(vec3(v.x*1.5,max(v.y,.05),v.z*1.5)))+dirCol*pow(max(dot(v,dirLight),0.),24.)*.7,win*(1.-vCave.x));c*=1.-.8*vCave.x;alpha=mix(.92,.7,win);}
- else{
-  float fp=d/(500.*max(abs(v.y),.04));
-  // Open sea rolls; lakes, coves and rivers stay calm. Wind strength lifts every wave a little.
-  vec2 g=waveSlope(w.xz,vClk,fp,mix(.35,1.,ex)*(.75+.5*misc.z)*(1.-.7*smoothstep(0.,.6,sp)));
-  #ifndef WATER_LITE
-  if(sp>.02){
-   // Rivers: ripples stretched along the flow drift downstream; two phases cross-fade so the pattern never smears.
-   vec2 dir=uv/sp,nr=vec2(-dir.y,dir.x);float ph=fract(vClk*.25),ph2=fract(vClk*.25+.5),bl=abs(ph*2.-1.);
-   vec2 pa=w.xz-uv*ph*4.,pb=w.xz-uv*ph2*4.+vec2(5.2,1.3);
-   vec3 na=noiseD(vec2(dot(pa,dir)*.7,dot(pa,nr)*2.2)),nb=noiseD(vec2(dot(pb,dir)*.7,dot(pb,nr)*2.2));
-   vec2 lg=mix(na.yz,nb.yz,bl)*vec2(.7,2.2);g+=(dir*lg.x+nr*lg.y)*.035*(.5+sp)*clamp(1.6-fp*2.,0.,1.);}
-  #endif
-  vec4 ws=waterShade(v,g,D,sand,fp,vCave.x);float a=ws.a;c=ws.rgb/max(a,.02);
-  // Shoreline: a thin wash line slides up and back, breakers roll in on exposed coasts, rocks fizz, river banks streak.
-  // Every stretch of coast has its own timing, and foam only exists within a few blocks of land.
-  float foam=0.;
-  if(s>.02){vec2 pq=floor(w.xz*16.)/16.;float off=vnoise(w.xz*.045)*6.283+vnoise(w.xz*.17+3.)*2.5,calm=1.-smoothstep(.05,.3,sp);
-   float swash=.5+.5*sin(vClk*.5+off),line=.80+.17*swash*(.35+.65*ex),lace=vnoise(pq*1.6+vec2(vClk*.13,-vClk*.09)+off);
-   float sw=s+(vnoise(w.xz*.8+off)-.5)*.14; // wobble, so foam does not follow the block grid
-   float edge=(1.-smoothstep(0.,(.04+.07*lace)*(.7+.5*ex),abs(sw-line)))*step(.18,lace);
-   float wash=(smoothstep(line,line+.03,sw)*(1.-swash)*step(.62,lace)+smoothstep(line-.16,line-.02,sw)*(1.-step(line,sw))*step(.55,lace)*.8)*.7;
-   float brk=smoothstep(.86,.98,fract(sw*2.6-vClk*.16*(.6+ex)+off*.25))*smoothstep(.15,.5,s)*(1.-smoothstep(.85,.95,s))*(.35+.65*ex)*step(.45,lace)*(1.-smoothstep(3.,7.,D));
-   float rock=(1.-sand)*smoothstep(.72,.95,s)*step(.7,fract(hash(pq)+vClk*.35));
-   foam=max(max(edge,wash),max(brk*.85,rock*.7))*calm;
-   if(sp>.02)foam=max(foam,smoothstep(.55,.9,s)*step(.7,vnoise((pq-uv*vClk)*vec2(2.3,2.3)))*.6);
-   foam*=.85;}
-  c=mix(c,vec3(.95,.98,1.)*(ambCol+dirCol*.7)*(1.-.85*vCave.x),foam);alpha=mix(a,1.,foam*.85);}}
-gl_FragColor=vec4(fogMix(c,rel,w.y),alpha);}`;
-const vertexSource=mainVS(true),fallbackVertexSource=mainVS(false),liteWaterSource=waterFragmentSource.replace(PRECISION,PRECISION+'#define WATER_LITE\n');
-// Far LOD terrain: 16-bit positions relative to the tile origin, origin relative to the camera (precise far away).
-// lPos.w packs material + 8*face.
-const lodVertexSource=`${foliageGLSL}
-attribute vec4 lPos; attribute vec4 lCol;
-uniform vec3 org; uniform float yaw; uniform float pitch; uniform float aspect; uniform vec2 proj; uniform float clock;
-varying vec3 vCol; varying vec3 vRel; varying float vMat; varying float vClk; varying float vFace;
-void main(){vec3 p=lPos.xyz*.125+org;float xx=cos(yaw)*p.x-sin(yaw)*p.z;float zz=sin(yaw)*p.x+cos(yaw)*p.z;
-float yy=cos(pitch)*p.y-sin(pitch)*zz;float dd=sin(pitch)*p.y+cos(pitch)*zz;
-float face=floor((lPos.w+.5)/8.);
-gl_Position=vec4(xx*1.35/aspect,yy*1.35,dd*proj.x-proj.y,dd);vCol=lCol.rgb;vRel=p;vMat=lPos.w-face*8.;if(abs(vMat-2.)<.5)vCol=foliage(vCol);vFace=face;vClk=clock;}`;
-const lodFragmentSource=PRECISION+`
-varying vec3 vCol; varying vec3 vRel; varying float vMat; varying float vClk; varying float vFace;
-uniform vec4 hole; uniform vec3 eyeF;`+SKY_GLSL+WATER_GLSL+`
-void main(){
- // The near voxel field covers this square; LOD fragments under it are hidden. Far water stays: the near pass
- // overdraws it wherever it has geometry, and it fills the gaps seen through the near water at the square's edge.
- if(vRel.x>hole.x&&vRel.x<hole.z&&vRel.z>hole.y&&vRel.z<hole.w&&(vMat<.5||vMat>1.5))discard;
- vec3 w=vRel+eyeF;float d=length(vRel);vec3 c=vCol;
- if((vMat>.5&&vMat<1.5)||(vMat>3.5&&vMat<4.5)){
-  // Far water: vCol.r = depth (0..40 blocks), vCol.g = sandy bed share. The bed is not drawn here, so it is folded in analytically.
-  // Material 4 is a v9 stream above the sea (same shading; hidden under the near field like the land).
-  float D=vCol.r*40.;vec3 v=vRel/max(d,.001);float fp=d/(500.*max(abs(v.y),.03));vec4 ws=waterShade(v,waveSlope(w.xz,vClk,fp,1.),D,vCol.g,fp,0.);
-  vec3 bed=mix(vec3(.40,.40,.38),vec3(.86,.80,.58),vCol.g)*(ambCol+dirCol*max(dirLight.y,0.))*exp(-WABS*(D+D/max(-v.y,.1)));
-  c=ws.rgb+(1.-ws.a)*bed;}
- else if(vMat>2.5&&vMat<3.5){ // v9 far falls: streaks running down the sheet
-  float hc=abs(faceNormal(vFace).x)>.5?w.z:w.x,st=vnoise(vec2(hc*.9,w.y*.07+vClk*1.6))*.6+vnoise(vec2(hc*2.3+4.,w.y*.16+vClk*2.6))*.4;
-  c=mix(vec3(.5,.7,.8),vec3(.95,.98,1.),smoothstep(.3,.75,st))*(ambCol*1.05+dirCol*.55);}
- else{float n=hash(floor(w.xz-.01)+floor(w.y-.01)*17.);c*=1.+(n-.5)*.16*(1.-smoothstep(90.,380.,d));if(vMat>1.5)c*=.9+.14*hash(floor(w.xz*.5-.01)+3.7);
-  c*=lighting(faceNormal(vFace),0.,w,0.);}
- gl_FragColor=vec4(fogMix(c,vRel,w.y),1.);}`;
-const skyVertexSource=`attribute vec2 sPos; varying vec2 vNdc; void main(){vNdc=sPos;gl_Position=vec4(sPos,.9999,1.);}`;
-// Depth fill: puts the depth back to the far plane (1.0, as a clear would) where the far pass drew; color writes are masked off.
-const depthFillVertexSource=`attribute vec2 sPos; void main(){gl_Position=vec4(sPos,1.,1.);}`,depthFillFragmentSource=PRECISION+`void main(){gl_FragColor=vec4(0.);}`;
-const skyFragmentSource=PRECISION+`varying vec2 vNdc; uniform vec3 cFwd; uniform vec3 cRight; uniform vec3 cUp; uniform vec2 cScale;`+SKY_GLSL+`
-void main(){vec3 d=normalize(cFwd+cRight*vNdc.x*cScale.x+cUp*vNdc.y*cScale.y);vec3 c=skyColor(d);
- c=mix(c,vec3(1.,.97,.88),smoothstep(.9986,.9994,dot(d,sunDir))*(1.-misc.x));
- // Stars and moon first, then cloud layers over them (clouds hide stars).
-
- // Night: a moon opposite the sun and pixel stars above the horizon.
- if(misc.x>.01){c=mix(c,vec3(.86,.9,1.),smoothstep(.9991,.9995,dot(d,-sunDir))*misc.x);
-  float s=step(.9972,hash(floor(d.xz/(abs(d.y)+.35)*190.)))*smoothstep(.02,.25,d.y);c+=vec3(.85,.9,1.)*s*misc.x;}
- if(skyP.z>-.5&&d.y>.02){
-  if(skyP.z>.5){vec4 ci=skyCirrus(d);c=mix(c,ci.rgb,ci.a);}
-  vec4 dk=skyDeck(d,skyP.z);c=mix(c,dk.rgb,dk.a);}
- c=mix(c,mistCol(d),mistAt(d*fogP.z,deckEye.y+d.y*fogP.z));
- gl_FragColor=vec4(c,1.);}`;
+const {PRECISION,SKY_GLSL,AQV,vertexSource,fallbackVertexSource,fragmentSource,waterFragmentSource,liteWaterSource,lodVertexSource,lodFragmentSource,skyVertexSource,depthFillVertexSource,depthFillFragmentSource,skyFragmentSource}=createShaderSources({SEA,MIST_Y,MIST_H,MIST_K,MIST_CLEAR});
 
 // ---- LIFE (v10): animals, birds, sea life and monsters. Every species is a small voxel model in 1/16-block pixels.
 // Bones [name, parent, pivot x, y, z, rest pitch] carry the animation (names ending in l / starting l<n> get a mirrored r twin).
@@ -5104,9 +4146,9 @@ function rebuild(cx,cz){if(cx<0||cz<0||cx>=CHUNKS||cz>=CHUNKS||!renderReady)retu
 
 // ---- Near-field streaming. Chunks load in square rings; only complete rings are drawn, LOD covers the rest.
 let relevelQueue=[],chunkQueue=[],centerCX=null,centerCZ=null,readyR=-1,streamDirty=true;
-const chunkInWorld=(x,z)=>x>=0&&z>=0&&x<CHUNKS&&z<CHUNKS;
+const chunkGrid=createChunkGrid(CHUNKS);
 const CAVE_NEAR=4,nearN=()=>caveUnder?Math.min(Q.near,CAVE_NEAR):Q.near;
-function computeReady(){const R=nearN()+1;readyR=-1;for(let r=0;r<=R;r++){for(let i=-r;i<=r;i++)for(const [x,z]of[[centerCX+i,centerCZ-r],[centerCX+i,centerCZ+r],[centerCX-r,centerCZ+i],[centerCX+r,centerCZ+i]])if(chunkInWorld(x,z)&&!chunks.has(x+','+z))return;readyR=r}}
+function computeReady(){readyR=chunkGrid.readyRadius(chunks,centerCX,centerCZ,nearN()+1)}
 function isTitleOpen(){return paused&&!$('menu').classList.contains('hidden')}
 function currentFocus(){return isTitleOpen()?titleCamera():player}
 function streamChunks(initial=false){
@@ -5117,9 +4159,7 @@ function streamChunks(initial=false){
   // Keep old edits in the sparse changes map, not in ever-growing voxel buffers.
   for(const key of blocks.keys()){const [bx,bz]=key.split(',').map(Number);if(cheb(bx,bz)>R+3)blocks.delete(key)}
   for(const key of columns.keys()){const [bx,bz]=key.split(',').map(Number);if(cheb(bx,bz)>R+5)columns.delete(key)}
-  lastData=null;chunkQueue=[];
-  for(let x=cx-R;x<=cx+R;x++)for(let z=cz-R;z<=cz+R;z++)if(chunkInWorld(x,z)&&!chunks.has(x+','+z))chunkQueue.push([x,z]);
-  chunkQueue.sort((a,b)=>cheb(a[0],a[1])-cheb(b[0],b[1])||(a[0]-cx)**2+(a[1]-cz)**2-(b[0]-cx)**2-(b[1]-cz)**2);
+  lastData=null;chunkQueue=chunkGrid.missing(chunks,cx,cz,R);
   computeReady();
   // Quality changes must also re-mesh already-loaded reef shafts (low <-> standard/high).
   // Reuse the one-chunk-per-frame vegetation queue instead of rebuilding the world at once.
@@ -5224,12 +4264,13 @@ function lodVisit(size,x0,z0,F){
 function lodWorkerSource(){
  const k=v=>JSON.stringify(v);
  return `'use strict';const SKYLAND=${SKYLAND},FLAT=${FLAT},W=${W},H=${H},SEA=${SEA},ORIGIN=${ORIGIN},GRAND=${GRAND},VEG=${VEG},SCENIC=${SCENIC},terrainVersion=${terrainVersion},seed=${k(seed)},LOD_N=${LOD_N},VOID=${VOID};
-const perm=new Uint8Array(${k(Array.from(perm))}),defsRGB=${k(defsRGB)},CANOPY=${k(CANOPY)},STONE=${k(STONE)},DIRT=${k(DIRT)},SAND=${k(SAND)},SNOW=${k(SNOW)},WATER_DEEP=${k(WATER_DEEP)};
-const smooth=${smooth},mix3=${mix3},clamp01=${clamp01},f01=${f01},VEGK=${k(VEGK)},E=${k(E)},FP=${k(FP)};let gLand=0,gMount=0,gOpen=0;const PKC=new Float64Array(8*8*5).fill(NaN);
+const {rand,noise,smooth,pn,fbm}=(${createTerrainNoise})({seed});
+const defsRGB=${k(defsRGB)},CANOPY=${k(CANOPY)},STONE=${k(STONE)},DIRT=${k(DIRT)},SAND=${k(SAND)},SNOW=${k(SNOW)},WATER_DEEP=${k(WATER_DEEP)};
+const mix3=${mix3},clamp01=${clamp01},f01=${f01},VEGK=${k(VEGK)},E=${k(E)},FP=${k(FP)};let gLand=0,gMount=0,gOpen=0;const PKC=new Float64Array(8*8*5).fill(NaN);
 const RUINS=${RUINS},ruins=${k(ruins)},ruinPlans=new Map();
 let WON=${WON},gWL=SEA,gSheet=0,gSurf=0,gWF=0,snI=-1,snT=0,snD=0,NT=null;const CHUNK=${CHUNK},WB=${WB},WBN=${WBN},WF=${k(WF)},WA=${k(WA)},WBK=${k(WBK)},FALLS_COL=${k(FALLS_COL)},ROCK_TOP=${k(ROCK_TOP)},rockLod=new Map();
 const lw={buf:new ArrayBuffer(1<<20),n:0};lw.i16=new Int16Array(lw.buf);lw.u8=new Uint8Array(lw.buf);
-${[skyDepth,rand,noise,height,grad,pn,fbm,rvf,peakBoost,height4,humidity,birchiness,surface4,treeKind,grassColor,leafColor,lgrow,lvert,tileMesh,
+${[skyDepth,height,rvf,peakBoost,height4,humidity,birchiness,surface4,treeKind,grassColor,leafColor,lgrow,lvert,tileMesh,
  fieldClump,fieldGlade,fieldTone,fieldTall,fieldBare,forestDensity,grassColor5,leafColor5,flowerPatches,palettePick,vegEnv,pickSpecies,treeRng,treeAge,
  wonderH,canyonH,seaFloorH,fallsH,segNear,chainQ,rockIn,vn3,lodFalls,lodRock,ruinWorld,ruinPlan,lodRuins].join('\n')}
 onmessage=e=>{const{id,step,x0,z0,measure}=e.data,start=measure?performance.now():0,it=tileMesh(step,x0,z0);let r;while(!(r=it.next()).done);const bytes=lw.u8.slice(0,lw.n*12);postMessage({id,bytes,r:r.value,ms:measure?performance.now()-start:0},[bytes.buffer])};`}
@@ -5269,14 +4310,9 @@ function compactEdit(x,y,z,t){
  if(plots.size){if(t!==1&&t!==2)plots.delete(idx(x,y,z));if(t)plots.delete(idx(x,y-1,z))}
  if(!inside(x,y,z))return;const key=chunkKey(x,z);let data=originalChunks.get(key);if(!data){data=generateChunk(x>>4,z>>4);if(originalChunks.size>=4)originalChunks.delete(originalChunks.keys().next().value);originalChunks.set(key,data)}
  if(data[localIdx(x,y,z)]===t){const i=idx(x,y,z);changes.delete(i);const list=changeIndex.get(key);if(list){const at=list.indexOf(i);if(at>=0)list.splice(at,1);if(!list.length)changeIndex.delete(key)}}}
-function edit(x,y,z,t){set(x,y,z,t);compactEdit(x,y,z,t);dirty=true;const near=new Set();for(const dx of[-1,0,1])for(const dz of[-1,0,1])near.add(chunkKey(x+dx,z+dz));for(const c of near)if(chunks.has(c))rebuild(...c.split(',').map(Number));if(torchSpots.size)looseTorches([[x,y,z]])}
-function collides(p){if(p.x<.3||p.z<.3||p.x>W-.3||p.z>W-.3||p.y<1||p.y+1.8>=H)return true;for(let x=Math.floor(p.x-.29);x<=Math.floor(p.x+.29);x++)for(let y=Math.floor(p.y+.001);y<=Math.floor(p.y+1.79);y++)for(let z=Math.floor(p.z-.29);z<=Math.floor(p.z+.29);z++){const t=get(x,y,z);if(t&&t!==10&&(!PART[t]||PART[t]!==5&&!isRail(t)&&partHit(t,x,y,z,p)))return true}return false}
-// v19: stairs, doors and windows collide with their real boxes (the player is 0.58 wide and 1.8 tall).
-function partHit(t,x,y,z,p){for(const b of partBoxes(t,x,y,z))if(x+b[0]<p.x+.29&&x+b[3]>p.x-.29&&y+b[1]<p.y+1.79&&y+b[4]>p.y+.001&&z+b[2]<p.z+.29&&z+b[5]>p.z-.29)return true;return false}
-// A ray only picks a part where it meets one of the boxes, so the floor beyond an open door or above a stair step stays reachable.
-function rayPartHit(t,c,o,d){let best=null;for(const b of partBoxes(t,c[0],c[1],c[2])){let t0=0,t1=1e9,axis=-1;for(let i=0;i<3&&t0<=t1;i++){const lo=c[i]+b[i],hi=c[i]+b[i+3];
-  if(Math.abs(d[i])<1e-9){if(o[i]<lo||o[i]>hi)t0=2e9}else{let a=(lo-o[i])/d[i],e=(hi-o[i])/d[i];if(a>e){const s=a;a=e;e=s}if(a>t0){t0=a;axis=i}if(e<t1)t1=e}}
-  if(t0<=t1&&(!best||t0<best.dist)){const normal=[0,0,0];if(axis>=0)normal[axis]=d[axis]>0?-1:1;best={dist:t0,normal,point:o.map((v,i)=>v+d[i]*t0)}}}return best}
+function edit(x,y,z,t){editMany([[x,y,z,t]])}
+
+
 // Voxel traversal for combat, testing actual part geometry rather than treating whole cells as solid.
 function segmentBlocked(x0,y0,z0,x1,y1,z1){
  const dx=x1-x0,dy=y1-y0,dz=z1-z0,length=Math.hypot(dx,dy,dz);if(length<1e-6)return false;
@@ -5478,7 +4514,7 @@ function place(rep){if(cart||paused||photoMode||riding)return;swing=1;if(SKYLAND
 // ---- v19 building parts: placing, opening doors, breaking, walking up stairs and the placement preview.
 // Several cells change together (a door is two cells), then each touched chunk is rebuilt once.
 function editMany(list){const near=new Set();for(const [x,y,z,t] of list){set(x,y,z,t);compactEdit(x,y,z,t);for(const dx of[-1,0,1])for(const dz of[-1,0,1])near.add(chunkKey(x+dx,z+dz))}
- dirty=true;for(const c of near)if(chunks.has(c))rebuild(...c.split(',').map(Number));looseTorches(list)}
+ dirty=true;for(const c of near)if(chunks.has(c))rebuild(...c.split(',').map(Number));if(torchSpots.size)looseTorches(list)}
 const facing4=()=>((Math.round(yaw/(Math.PI/2))%4)+4)%4;
 // What placing item t at (x,y,z) would do: the cells with their oriented ids, or why it cannot go there.
 // Stairs rise away from the player; aimed at a ceiling (the underside of a block) or the upper half of a wall they go in upside down. A window lines up with the wall or the windows beside it, else it faces the player.
@@ -5600,13 +4636,15 @@ function partPreview(){const t=slots[selected];if(!hit||hit.t===MARKET||hit.t===
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
- try{checkCurrent();const payload=JSON.stringify(snapshot());if(payload===lastPayload){dirty=false;return true}const raw=encodeSave(JSON.parse(payload));
+ try{checkCurrent();const payload=JSON.stringify(snapshot());if(payload===lastPayload){dirty=false;return true}const raw=encodePayload(payload);
  // setItem is atomic on failure. Backup MUST succeed before touching the current save.
- if(expectedRaw!==null){decodeSave(expectedRaw);localStorage.setItem(BACKUP_KEY,expectedRaw)}
+ // expectedRaw is an immutable, previously decoded string. Recheck after serialization.
+ checkCurrent();
+ if(expectedRaw!==null)localStorage.setItem(BACKUP_KEY,expectedRaw);
  localStorage.setItem(KEY,raw);expectedRaw=raw;lastPayload=payload;dirty=false;$('saveInfo').textContent='保存済み '+new Date().toLocaleTimeString('ja-JP');return true;
  }catch(e){saveFailure(e);return false}finally{saving=false}}
 function queueSave(){if(saveQueued)return;saveQueued=true;const job=()=>{saveQueued=false;save()};if(typeof requestIdleCallback==='function')requestIdleCallback(job,{timeout:2000});else if(typeof setTimeout==='function')setTimeout(job,0);else job()}
@@ -5624,7 +4662,7 @@ $('importFile').onchange=async e=>{const file=e.target.files?.[0];try{if(!file)r
 $('recoverWorld').onclick=recoverWorld;
 $('restoreProtected').onclick=()=>{try{const raw=localStorage.getItem(ARCHIVE_KEY);if(raw===null)throw Error('退避データがありません');importWorld(raw)}catch(e){saveFailure(e)}};
 $('exportProtected').onclick=()=>{try{const raw=localStorage.getItem(ARCHIVE_KEY);if(raw===null)throw Error('退避データがありません');downloadSave(raw,'JOCRAFT2-protected-'+Date.now()+'.json')}catch(e){saveFailure(e)}};
-function clearInput(){for(const k in keys)delete keys[k];joy.x=joy.y=0;$('knob').style.transform='';mineHeld=placeHeld=riseHeld=descendHeld=attackHeld=false;mouseMine=false;lookId=stickId=null}
+function clearInput(){for(const k in keys)delete keys[k];joy.x=joy.y=0;$('knob').style.transform='';mineHeld=placeHeld=riseHeld=descendHeld=attackHeld=false;mouseMine=false;tapId=lookId=stickId=null;holds.reset()}
 function applyHUD(){
  document.body.classList.toggle('hud-minimal',hudMinimal);document.body.classList.toggle('hud-details',hudDetails);
  $('hudMode').textContent='HUD：'+(hudMinimal?'最小':'通常');$('hudMode').setAttribute('aria-pressed',String(hudMinimal));
@@ -5654,19 +4692,25 @@ $('play').onclick=()=>{if(!modeChosen&&!storageBlocked)openModePick();else play(
 };
 $('craftBtn').onclick=()=>{if(cart||photoMode)return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();craftUI();$('craft').classList.remove('hidden')};$('closeCraft').onclick=play;const recipes={plank:[4,1,7,4],brick:[3,3,8,4],glass:[6,2,9,2]};function craftBlock(k,b){const[a,n,c,m]=recipes[k];if(!creative&&(inventory[a]||0)<n){toast('材料が足りないよ');if(b)b.textContent='材料不足 — '+defs[a][0]+' '+n+' 必要';return false}if(!creative)inventory[a]-=n;inventory[c]=(inventory[c]||0)+m;dirty=true;refresh();toast(defs[c][0]+'を'+m+'個つくった');if(b)b.textContent=defs[a][0]+' '+n+' → '+defs[c][0]+' '+m+' ✓';return true}document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>craftBlock(b.dataset.recipe,b));
 let mineHeld=false,placeHeld=false,actionClock=0,lookId=null,stickId=null,lx=0,ly=0;
-function hold(id,fn,flag){$(id).addEventListener('pointerdown',e=>{e.preventDefault();if(paused||photoMode)return;$(id).setPointerCapture(e.pointerId);fn();if(flag==='mine')mineHeld=true;if(flag==='place')placeHeld=true;if(flag==='rise')riseHeld=true;if(flag==='down')descendHeld=true;if(flag==='attack')attackHeld=true;actionClock=.3});for(const ev of ['pointerup','pointercancel','lostpointercapture'])$(id).addEventListener(ev,()=>{if(flag==='mine')mineHeld=false;if(flag==='place')placeHeld=false;if(flag==='rise')riseHeld=false;if(flag==='down')descendHeld=false;if(flag==='attack')attackHeld=false})}hold('attack',()=>strike(true),'attack');hold('mine',mine,'mine');hold('place',place,'place');hold('jump',jump,'rise');hold('down',()=>{},'down');$('fly').onclick=toggleFlight;
-$('stick').onpointerdown=e=>{if(paused||photoMode)return;stickId=e.pointerId;$('stick').setPointerCapture(e.pointerId);moveStick(e)};function moveStick(e){if(e.pointerId!==stickId)return;const r=$('stick').getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/40,y=(e.clientY-r.top-r.height/2)/40,n=Math.max(1,Math.hypot(x,y));joy.x=x/n;joy.y=y/n;$('knob').style.transform=`translate(${joy.x*30}px,${joy.y*30}px)`}$('stick').onpointermove=moveStick;for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('stick').addEventListener(ev,()=>{stickId=null;joy.x=joy.y=0;$('knob').style.transform='' });
+const holds=createHoldControls({enabled:()=>!paused&&!photoMode,onAction:()=>{actionClock=.3}});
+holds.bind($('attack'),()=>strike(true),on=>attackHeld=on);
+holds.bind($('mine'),mine,on=>mineHeld=on);
+holds.bind($('place'),place,on=>placeHeld=on);
+holds.bind($('jump'),jump,on=>riseHeld=on);
+holds.bind($('down'),()=>{},on=>descendHeld=on);
+$('fly').onclick=toggleFlight;
+$('stick').onpointerdown=e=>{if(paused||photoMode||stickId!==null)return;stickId=e.pointerId;$('stick').setPointerCapture(e.pointerId);moveStick(e)};function moveStick(e){if(e.pointerId!==stickId)return;const r=$('stick').getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/40,y=(e.clientY-r.top-r.height/2)/40,n=Math.max(1,Math.hypot(x,y));joy.x=x/n;joy.y=y/n;$('knob').style.transform=`translate(${joy.x*30}px,${joy.y*30}px)`}$('stick').onpointermove=moveStick;for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('stick').addEventListener(ev,e=>{if(e&&stickId!==e.pointerId)return;stickId=null;joy.x=joy.y=0;$('knob').style.transform='' });
 let tapX=0,tapY=0,tapT=0,tapId=null;
-canvas.onpointerdown=e=>{if(paused)return;if(!photoMode&&e.pointerType==='mouse'&&document.pointerLockElement===canvas){if(e.button===0){mouseMine=true;actionClock=.3;mine()}if(e.button===2)place();return}lookId=e.pointerId;lx=tapX=e.clientX;ly=tapY=e.clientY;tapT=performance.now();tapId=e.pointerId;canvas.setPointerCapture(e.pointerId)};
+canvas.onpointerdown=e=>{if(paused)return;if(!photoMode&&e.pointerType==='mouse'&&document.pointerLockElement===canvas){if(e.button===0){mouseMine=true;actionClock=.3;mine()}if(e.button===2)place();return}if(lookId!==null)return;lookId=e.pointerId;lx=tapX=e.clientX;ly=tapY=e.clientY;tapT=performance.now();tapId=e.pointerId;canvas.setPointerCapture(e.pointerId)};
 // With a spawn egg in hand, a quick tap (not a look-around drag) places the creature where the finger touched.
-canvas.addEventListener('pointerup',e=>{const tap=e.pointerId===tapId&&!paused&&!photoMode&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<12&&performance.now()-tapT<400;
+canvas.addEventListener('pointerup',e=>{if(e.pointerId!==tapId)return;tapId=null;const tap=!paused&&!photoMode&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<12&&performance.now()-tapT<400;
  if(cart)return;
  if(tap&&SKYLAND&&starAction(screenDir(e.clientX,e.clientY)))return;
  if(tap&&eggSp>=0)placeEgg(screenDir(e.clientX,e.clientY));
  // v19: a quick tap on a door opens or closes it (破壊は「壊す」だけ)
  else if(tap&&!riding&&!dead){const dir=screenDir(e.clientX,e.clientY);if(holdingWand()){markBuild(ray(dir));return}if(bucketUse(dir,false)||farmUse(dir,false))return;const local=residents.size&&townAim(dir,ray(dir));if(local){talkTo(local);return}if(useDecoration(ray(dir)))return;const h=tapDoor(dir);if(h){swing=1;if(isRail(h.t))boardCart(h.x,h.y,h.z);else if(isBed(h.t))rest(h);else if((h.t&~1)===SWITCH)flipSwitch(h);else toggleDoor(h.x,h.y,h.z)}}
- tapId=null});
-canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>lookId=null);document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{if(e.target?.tagName==='INPUT'||e.target?.tagName==='SELECT')return;if(e.code==='KeyP'&&!e.repeat&&!paused){e.preventDefault();setPhotoMode(!photoMode);return}if(photoMode){if(e.code==='Escape'){e.preventDefault();setPhotoMode(false)}return}if(dead)return;if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){selected=v[n];eggSp=-1;refresh()}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>keys[e.code]=false;// Transient browser focus changes must NEVER open the title/menu.
+});
+canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>{if(e.pointerId===lookId)lookId=tapId=null});document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{if(e.target?.tagName==='INPUT'||e.target?.tagName==='SELECT')return;if(e.code==='KeyP'&&!e.repeat&&!paused){e.preventDefault();setPhotoMode(!photoMode);return}if(photoMode){if(e.code==='Escape'){e.preventDefault();setPhotoMode(false)}return}if(dead)return;if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){selected=v[n];eggSp=-1;refresh()}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>keys[e.code]=false;// Transient browser focus changes must NEVER open the title/menu.
 // Suspend simulation on actual backgrounding, then resume the same play state.
 window.onblur=()=>{clearInput();save()};
 window.onfocus=()=>{clearInput();last=performance.now()};
@@ -6384,13 +5428,19 @@ function buddyTick(dt){
   if((c.skyT-=dt)<=0){c.skyT=1;c.sky=skyOpen(c.x,c.y+c.sp.top,c.z)}
  }
 }
+const buddyIcons=new Map();
 function buddyPanel(){
  const info=$('buddyInfo');
  info.textContent='「置いた生き物を全部帰す」を押してもペットは残ります。';
  const box=$('buddies');box.innerHTML='';
  for(const sp of buddyModels){
   const c=buddies.find(o=>o.sp===sp),row=document.createElement('div');
-  row.className='buddy';box.appendChild(row);row.appendChild(lifeIcon(sp,46));
+  row.className='buddy';box.appendChild(row);if(!buddyIcons.has(sp)){
+   const icon=document.createElement('canvas');
+   buddyIcons.set(sp,icon);
+   eggIconQueue.push({sp,icon})
+  }
+  row.appendChild(buddyIcons.get(sp));
   const label=document.createElement('b');
   label.textContent=c?c.nickname+' · '+(c.wait?'待機中':'同行中'):sp.name;
   row.appendChild(label);
@@ -6433,7 +5483,7 @@ if(lifeMode!=='off'){const cx0=vista?vista.x-10:ORIGIN-7,cz0=vista?vista.z-10:OR
  for(let i=0;i<300&&n<7;i++){const x=cx0+rand(i,321)*22,z=cz0+rand(i,632)*21,y=surface(x,z);
   if(Math.hypot(x-player.x,z-player.z)>3&&life.every(c=>Math.hypot(c.x-x,c.z-z)>2)&&y>SEA+1&&y<H-5&&get(Math.floor(x),y-1,Math.floor(z))===1&&cowFits(x,y,z)){const c=lifeNew(COW,x,y,z,false);c.yaw=c.want=rand(i,13)*6.28;n++}}}
 // Icons for the egg picker: the model drawn in a 3/4 view on a 2D canvas, rest pose.
-function lifeIcon(sp,size){const cv=document.createElement('canvas');cv.width=cv.height=size;const ctx=cv.getContext('2d');if(!ctx||!ctx.fillRect)return cv;
+function lifeIcon(sp,size,cv=document.createElement('canvas')){cv.width=cv.height=size;const ctx=cv.getContext('2d');if(!ctx||!ctx.fillRect)return cv;
  const a=.75,el=.42,ca=Math.cos(a),sa=Math.sin(a),ce=Math.cos(el),se=Math.sin(el),polys=[],a8=lifeModel.a;
  const P=(x,y,z)=>{const X=x*ca-z*sa,Z=x*sa+z*ca;return[X,-(y*ce-Z*se),y*se+Z*ce]};
  for(let q=sp.q0;q<sp.q0+sp.nq;q++){const o=q*36,code=a8[o+8],pt=Math.floor((code%128)/8),fi=code%8;if(pt===7)continue;const fn=faces[fi].n;if(fn[1]*se+(fn[0]*sa+fn[2]*ca)*ce<=.01)continue;
@@ -6445,7 +5495,7 @@ function lifeIcon(sp,size){const cv=document.createElement('canvas');cv.width=cv
  return cv}
 let eggBuilt=false,eggIconQueue=[],eggIconScheduled=false;
 function scheduleEggIcons(){if(eggIconScheduled||!eggIconQueue.length)return;eggIconScheduled=true;requestAnimationFrame(pumpEggIcons)}
-function pumpEggIcons(){eggIconScheduled=false;if($('eggs').classList.contains('hidden')||suspended||contextLost)return;const start=performance.now();let count=0;while(eggIconQueue.length&&count<2&&(count===0||performance.now()-start<3)){const {sp,slot}=eggIconQueue.shift();slot.appendChild(lifeIcon(sp,48));count++}if(perfEnabled)perfSample('eggIcons',performance.now()-start);scheduleEggIcons()}
+function pumpEggIcons(){eggIconScheduled=false;if($('eggs').classList.contains('hidden')||suspended||contextLost)return;const start=performance.now();let count=0;while(eggIconQueue.length&&count<2&&(count===0||performance.now()-start<3)){const {sp,slot,icon}=eggIconQueue.shift();if(icon)lifeIcon(sp,46,icon);else slot.appendChild(lifeIcon(sp,48));count++}if(perfEnabled)perfSample('eggIcons',performance.now()-start);scheduleEggIcons()}
 function buildEggPanel(){if(eggBuilt)return;const stamp=perfEnabled?performance.now():0;eggBuilt=true;const grid=$('eggGrid');
  for(const g of LIFE_GROUPS){const hd=document.createElement('div');hd.className='egg-head';hd.textContent=g;grid.appendChild(hd);
   for(const sp of LIFE_SPECIES.filter(s=>s.group===g)){const b=document.createElement('button');b.className='egg';b.setAttribute('data-sp',sp.i);const slot=document.createElement('span');slot.className='egg-icon-slot';b.appendChild(slot);eggIconQueue.push({sp,slot});const s=document.createElement('span');s.textContent=sp.name;b.appendChild(s);
@@ -7334,23 +6384,7 @@ function sfx(kind,src){if(!sound||sound.state!=='running')return;try{let vol=1;i
  const tone=(type,f0,f1,dur,g,dl=0)=>{const t=t0+dl,o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(g,t+Math.min(.03,dur*.2));a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(out);o.start(t);o.stop(t+dur+.02)};
  const noise=(dur,g,type,fq,dl=0)=>{if(!lifeNoise){lifeNoise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=lifeNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   const t=t0+dl,s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=lifeNoise;f.type=type;f.frequency.value=fq;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(out);s.start(t,Math.random()*.5);s.stop(t+dur+.02)};
- switch(kind){case'whistle':tone('sine',420,1260,.58,.085);break;
- case'bloom':noise(.42,.6,'lowpass',650);tone('triangle',128,38,.48,.32);break;
- case'thunder':noise(.48,.68,'lowpass',280,.25);tone('triangle',92,31,1.7,.24,.32);noise(.49,.48,'lowpass',180,.62);break;
- case'swing':noise(.13,.3,'bandpass',1500);break;case'hit':tone('square',240,80,.12,.3);noise(.09,.45,'lowpass',1100);break;
-  case'hurt':tone('sawtooth',320,110,.25,.35);noise(.1,.3,'lowpass',700);break;case'defeat':[523,659,784,1047].forEach((f,i)=>tone('triangle',f,f*1.01,.18,.22,i*.07));noise(.3,.2,'lowpass',500);break;
-  case'eat':for(let i=0;i<3;i++)noise(.07,.35,'bandpass',800,i*.13);tone('sine',660,990,.25,.15,.42);break;case'craft':tone('triangle',600,900,.1,.2);tone('triangle',900,1300,.12,.18,.09);break;
-  case'draw':tone('triangle',180,420,.5,.08);break;case'shoot':tone('triangle',700,180,.16,.25);noise(.1,.2,'highpass',2500);break;case'thunk':noise(.05,.3,'lowpass',700);break;
-  case'dig':noise(.05,.22,'bandpass',700+Math.random()*500);break;case'clank':tone('square',300,260,.08,.12);noise(.05,.2,'highpass',2400);break;
-  case'ore':noise(.06,.3,'lowpass',900);tone('triangle',880,1320,.12,.16,.04);break;
-  case'first':[523,659,784,1047].forEach((f,i)=>tone('triangle',f,f,.2,.2,i*.08));tone('sine',1568,1568,.35,.12,.34);break;
-  case'rare':[784,988,1175,1568,1976].forEach((f,i)=>tone('sine',f,f*1.005,.22,.18,i*.07));noise(.4,.08,'highpass',5000,.1);break;
-  case'chest':noise(.25,.25,'lowpass',420);[523,659,784,1047,1319].forEach((f,i)=>tone('triangle',f,f,.18,.16,.12+i*.06));break;
-  case'hatch':for(let i=0;i<4;i++)noise(.06,.4,'bandpass',1800+i*300,i*.12);[659,784,988,1319,1568].forEach((f,i)=>tone('sine',f,f*1.004,.3,.16,.55+i*.09));break;
-  case'pet':tone('sine',880,1320,.16,.12);tone('sine',1320,1760,.18,.1,.12);break;case'flap':noise(.35,.35,'lowpass',380);noise(.3,.25,'lowpass',420,.32);break;
-  case'breath':noise(.6,.3,'bandpass',2600);tone('sine',1700,900,.5,.06);break;
-  case'door':tone('triangle',190,240,.28,.08);noise(.06,.25,'lowpass',600,.02);break;case'doorShut':noise(.08,.45,'lowpass',380);tone('square',120,80,.1,.12);break;
-  case'down':tone('triangle',392,196,.6,.3);tone('triangle',294,147,.8,.25,.3);break;case'revive':[392,523,659,784].forEach((f,i)=>tone('sine',f,f,.25,.2,i*.09));break}}catch(e){}}
+ playEffect(kind,tone,noise)}catch(e){}}
 // A world saved on the respawn screen comes back at the start point with full hearts.
 if(gameMode==='survival'&&health<=0){health=MAX_HP;spawn();protectT=5}
 // Clouds are blocky like the rest of the world but have real volume: each is a small voxel body (towering cumulus with a flat base,

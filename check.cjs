@@ -1,9 +1,9 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const script=fs.readFileSync(__dirname+'/index.html','utf8').match(/<script>([\s\S]*)<\/script>/)[1];
+const {scripts,markup}=require(__dirname+'/tests/assets.cjs').readGame(__dirname+'/index.html');
 function boot(saved,session={},prefs={}){const nodes={},storage={...prefs},events={},windowEvents={};if(saved)storage['nisekura-v1']=saved;let triangles=0;
 const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,createBuffer:()=>({}),getAttribLocation:()=>1,bufferData:(_,data)=>{if(typeof data==='number'){assert(Number.isFinite(data)&&data>=0);return}assert(data.every(Number.isFinite));triangles+=data.length},bufferSubData:(_,offset,data)=>{assert(data.every(Number.isFinite));triangles+=data.length}}, {get:(o,k)=>k in o?o[k]:(()=>({}))});
 const node=()=>({style:{},classList:{values:new Set(),add(n){this.values.add(n)},remove(n){this.values.delete(n)},toggle(n,on){if(on)this.values.add(n);else this.values.delete(n)},contains(n){return this.values.has(n)}},setAttribute(){},focus(){},listeners:{},addEventListener(n,f){(this.listeners[n]??=[]).push(f)},appendChild(){},getContext:()=>gl,setPointerCapture(){},getBoundingClientRect:()=>({left:0,top:0,width:112,height:112})});
-const c={console,Math,Uint8Array,Float32Array,Map,Set,JSON,Number,Error,Date,performance:{now:()=>0},sessionStorage:{getItem:k=>session[k]||null,setItem:(k,v)=>session[k]=v,removeItem:k=>{delete session[k]}},localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v,removeItem:k=>{delete storage[k]}},document:{body:node(),getElementById:id=>nodes[id]??=node(),createElement:node,querySelectorAll:()=>[],hidden:false,addEventListener:(n,f)=>events[n]=f},matchMedia:()=>({matches:false}),requestAnimationFrame(){},innerWidth:800,innerHeight:600,devicePixelRatio:1};c.window=c;c.addEventListener=(n,f)=>windowEvents[n]=f;c.confirm=()=>true;c.location={pathname:'/jocraft/',href:'/jocraft/'};vm.createContext(c);vm.runInContext(script,c);return {gl,c,api:c.Nisekura,storage,get triangles(){return triangles},events,windowEvents,nodes,session}}
+const c={console,Math,Uint8Array,Float32Array,Map,Set,JSON,Number,Error,Date,performance:{now:()=>0},sessionStorage:{getItem:k=>session[k]||null,setItem:(k,v)=>session[k]=v,removeItem:k=>{delete session[k]}},localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v,removeItem:k=>{delete storage[k]}},document:{body:node(),getElementById:id=>nodes[id]??=node(),createElement:node,querySelectorAll:()=>[],hidden:false,addEventListener:(n,f)=>events[n]=f},matchMedia:()=>({matches:false}),requestAnimationFrame(){},innerWidth:800,innerHeight:600,devicePixelRatio:1};c.window=c;c.addEventListener=(n,f)=>windowEvents[n]=f;c.confirm=()=>true;c.location={pathname:'/jocraft/',href:'/jocraft/'};vm.createContext(c);for(const script of scripts)vm.runInContext(script,c);return {gl,c,api:c.Nisekura,storage,get triangles(){return triangles},events,windowEvents,nodes,session}}
 const run=(b,code)=>vm.runInContext(code,b.c);const SEA0=62;
 function fingerprint(api,x0,x1,z0,z1,y1){let h=2166136261;for(let x=x0;x<x1;x++)for(let z=z0;z<z1;z++)for(let y=0;y<y1;y++){h^=api.get(x,y,z);h=Math.imul(h,16777619)}return h>>>0}
 
@@ -17,8 +17,8 @@ run(b,'paused=false;for(let i=0;i<120;i++)update(1/60)');assert(!b.api.collides(
 console.log('PASS: finite mesh, safe spawn, bedrock, boundary collision, save/reload, gravity landing');
 
 // ---- Mobile browser zoom prevention: keep game gestures and menu scrolling working.
-assert.match(fs.readFileSync(__dirname+'/index.html','utf8'),/<meta name="viewport" content="[^"]*user-scalable=no/);
-assert(fs.readFileSync(__dirname+'/index.html','utf8').includes('#world{touch-action:none}'));
+assert.match(markup,/<meta name="viewport" content="[^"]*user-scalable=no/);
+assert(markup.includes('#world{touch-action:none}'));
 const zoomEvent=(props={})=>({cancelable:true,defaultPrevented:false,...props,preventDefault(){this.defaultPrevented=true}});
 for(const eventName of ['gesturestart','gesturechange','dblclick']){
  const e=zoomEvent();a.events[eventName](e);assert(e.defaultPrevented,eventName+' must not zoom the page');
@@ -539,7 +539,7 @@ const SEA_=62;
  d.c.URL={createObjectURL:()=> 'blob:test',revokeObjectURL:()=>{revoked=true}};d.c.setTimeout=(cb,ms)=>{delay=ms;return 1};
  const create=d.c.document.createElement;d.c.document.createElement=tag=>tag==='a'?{click(){clicked=true},remove(){removed=true}}:create(tag);
  run(d,'exportWorld()');assert(clicked&&removed);assert.equal(delay,60000);assert(!revoked,'Safari download URL is not revoked immediately');assert.equal(JSON.parse(downloaded).seed,73219);d.c.downloaded=downloaded;assert(run(d,'decodeSave(downloaded)'));
- assert.match(fs.readFileSync(__dirname+'/index.html','utf8'),/type="file" accept=".json,application\/json"/);
+ assert.match(markup,/type="file" accept=".json,application\/json"/);
  console.log('PASS: JSON export roundtrip, Blob download and file-input compatibility structure (real Safari unverified)');
 }
 {
@@ -582,8 +582,8 @@ const SEA_=62;
  console.log('PASS: title 30Hz, unchanged physics/clock, full play resume, hidden suspension and quality hysteresis');
 }
 {
- const d=boot(legacy);let callbacks=[],icons=0;d.c.requestAnimationFrame=fn=>callbacks.push(fn);d.c.iconStub=()=>{icons++;return d.c.document.createElement('canvas')};run(d,'lifeIcon=iconStub;openEggs()');assert.equal(icons,0);assert.equal(run(d,'eggIconQueue.length'),30);assert.equal(callbacks.length,1);
- callbacks.shift()();assert.equal(icons,2);run(d,'play()');callbacks.shift()();assert.equal(icons,2,'closed UI generates no icons');run(d,'openEggs()');while(callbacks.length)callbacks.shift()();assert.equal(icons,30);run(d,'play();openEggs()');assert.equal(callbacks.length,0,'reopen uses cached panel');
+ const d=boot(legacy);let callbacks=[],icons=0;d.c.requestAnimationFrame=fn=>callbacks.push(fn);d.c.iconStub=()=>{icons++;return d.c.document.createElement('canvas')};run(d,'lifeIcon=iconStub;openEggs()');assert.equal(icons,0);assert.equal(run(d,'eggIconQueue.length'),32);assert.equal(callbacks.length,1);
+ callbacks.shift()();assert.equal(icons,2);run(d,'play()');callbacks.shift()();assert.equal(icons,2,'closed UI generates no icons');run(d,'openEggs()');while(callbacks.length)callbacks.shift()();assert.equal(icons,32);run(d,'play();openEggs()');assert.equal(callbacks.length,0,'reopen uses cached panel');assert.equal(icons,32,'pet icons reused');
  const buttons=run(d,'hotbarButtons.slice()');run(d,'refresh();refresh()');assert(buttons.every((b,i)=>b===run(d,`hotbarButtons[${i}]`)),'hotbar nodes reused');
  console.log('PASS: immediate egg labels, 2 icons per callback, pause/resume, cached reopen and stable hotbar DOM');
 }
@@ -712,7 +712,7 @@ const SEA_=62;
  d.api.edit(px,py+2,pz,28);assert(d.api.save());const re=boot(d.storage['nisekura-v1']);assert.equal(re.api.get(px,py+2,pz),28,'a cave edit survives reload');assert.equal(run(re,'terrainVersion'),11);
  assert.equal(run(re,`(()=>{let h=2166136261;for(const [x,y,z] of[[${Math.floor(hall.x)},${Math.floor(hall.y)},${Math.floor(hall.z)},],[${Math.floor(lake.x)},60,${Math.floor(lake.z)}]]){h^=get(x,y,z);h=Math.imul(h,16777619)}return h>>>0})()`),R(`(()=>{let h=2166136261;for(const [x,y,z] of[[${Math.floor(hall.x)},${Math.floor(hall.y)},${Math.floor(hall.z)},],[${Math.floor(lake.x)},60,${Math.floor(lake.z)}]]){h^=get(x,y,z);h=Math.imul(h,16777619)}return h>>>0})()`),'reloading does not change the caves');
  // Save format: new block ids are accepted, the unused plant-material ids are not, and future versions are rejected.
- const base=JSON.parse(d.storage['nisekura-v1']);for(const [patch,ok] of[[{changes:[[5000,26]]},true],[{changes:[[5000,29]]},true],[{changes:[[5000,17]]},false],[{changes:[[5000,25]]},false],[{inventory:{27:3}},true],[{inventory:{20:3}},false],[{terrainVersion:8},true],[{terrainVersion:9},true],[{terrainVersion:10},true],[{terrainVersion:11},true],[{terrainVersion:12},false],[{changes:[[5000,31]]},true],[{changes:[[5000,35]]},true],[{changes:[[5000,36]]},true],[{changes:[[5000,41]]},true],[{changes:[[5000,66]]},true],[{changes:[[5000,82]]},true],[{changes:[[5000,90]]},true],[{changes:[[5000,123]]},false]]){
+ const base=JSON.parse(d.storage['nisekura-v1']);for(const [patch,ok] of[[{changes:[[5000,26]]},true],[{changes:[[5000,29]]},true],[{changes:[[5000,17]]},false],[{changes:[[5000,25]]},false],[{inventory:{27:3}},true],[{inventory:{20:3}},false],[{terrainVersion:8},true],[{terrainVersion:9},true],[{terrainVersion:10},true],[{terrainVersion:11},true],[{terrainVersion:12},false],[{changes:[[5000,31]]},true],[{changes:[[5000,35]]},true],[{changes:[[5000,36]]},true],[{changes:[[5000,41]]},true],[{changes:[[5000,66]]},true],[{changes:[[5000,82]]},true],[{changes:[[5000,90]]},true],[{changes:[[5000,123]]},true],[{changes:[[5000,256]]},false]]){
   const t=()=>run(d,`validateSave(${JSON.stringify({...base,...patch})})`);if(ok)t();else assert.throws(t,/不正/)}
  console.log(`PASS: caves: lake ${lk.water} water voxels (${lk.exposed} open sides), ${cr.n} crystals lighting ${cr.glowFaces} faces, ${dec.hang}/${dec.stand} stalactites/stalagmites, underground factor ${deep.toFixed(2)}, ${spots} spots visited, edits/save/validation`)}
 {// Underground life: dark-loving monsters appear on cave floors only, and the surface is left alone while the player is below.
@@ -754,7 +754,7 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  d.api.edit(X,Y,Z,10);assert(!aquaQuads(d,cx,cz).some(q=>Math.floor(q[2])===X&&Math.floor(q[5])===Z&&q[3]===Y+1),'no plant left floating over a dug hole');d.api.edit(X,Y,Z,t);
  assert.deepEqual(aquaQuads(d,cx,cz),hi,'restoring the floor restores the plant');
  // Saves: nothing new is stored.
- const snap=JSON.parse(R('JSON.stringify(snapshot())'));assert.deepEqual(Object.keys(snap).sort(),['adventure','changes','creative','dayTime','flying','inventory','life','pitch','player','seed','settings','terrainVersion','version','worldHeight','worldWidth','yaw','gameMode','health','items','defeated'].sort());
+ const snap=JSON.parse(R('JSON.stringify(snapshot())'));assert.deepEqual(Object.keys(snap).sort(),['civic','climate','diner','hunt','melody','park','plots','restSpot','signalDoors','tuned','village','waterFlow','adventure','changes','creative','dayTime','flying','inventory','life','pitch','player','seed','settings','terrainVersion','version','worldHeight','worldWidth','yaw','gameMode','health','items','defeated'].sort());
  assert(!JSON.stringify(snap.life).includes('medaka'),'fish are not saved');
  console.log(`PASS: underwater flora: river ${[...found.river]} / lake ${[...found.lake]} / reef ${[...found.reef]} / kelp sea ${[...found.kelp]} (${Object.values(stat).join('/')} quads), on floors under water, deterministic, quality subset ${lo.length}/${hi.length}, edits, saves unchanged`)}
 {// Fish: models, habitats, staying in water, flight from the player, bounded numbers and determinism.
@@ -1070,7 +1070,7 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  assert.match(g.nodes.guide.innerHTML,/安全地帯の外へ冒険しよう/);assert.match(g.nodes.guide.innerHTML,/夜になるとモンスター/);assert(!g.nodes.guide.classList.contains('hidden'));assert(g.nodes.guide.innerHTML.length<140,'the tip is short');
  G('player.x=homeX+SAFE_R+3;updateSurvival(.1)');assert.match(g.nodes.guide.innerHTML,/攻撃/);assert(!/安全地帯の外へ/.test(g.nodes.guide.innerHTML));
  G('guideSince=-20000;updateSurvival(.1)');assert(g.nodes.guide.classList.contains('hidden'),'the tip fades after 15 s');
- const css=fs.readFileSync(__dirname+'/index.html','utf8');assert(/#guide\{[^}]*pointer-events:none/.test(css),'the tip lets touches through to the camera');assert(css.includes("body:has(#craft:not(.hidden)) #guide"),'tip hides behind panels');
+ const css=markup;assert(/#guide\{[^}]*pointer-events:none/.test(css),'the tip lets touches through to the camera');assert(css.includes("body:has(#craft:not(.hidden)) #guide"),'tip hides behind panels');
  // Safe zone: nothing attacks inside it, even when a monster is right next to the player; outside, the same monster fights.
  const s=boot(),S=c=>run(s,c);S(`paused=false;setGameMode('survival');timeOverride=.95;dayTime=.95;protectT=0;for(let i=0;i<120&&readyR<2;i++)streamChunks();life.length=0;spawn();streamChunks(true);
   var z=lifeNew(LIFE_BY_ID.zombie,player.x+1.2,player.y,player.z,false);z.aggro=4;z.los=true;for(let k=0;k<200;k++){update(.03);updateLife(.03,player);updateSurvival(.03)}`);
@@ -1203,7 +1203,7 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  R('items.woodPick=items.stonePick=1;updateSurvival(.1)');assert.match(d.nodes.guide.innerHTML,/鉄鉱石/);R('items.found|=FOUND_BIT.iron;items.ironPick=1;updateSurvival(.1)');assert.match(d.nodes.guide.innerHTML,/宝箱/);
  R('caveAimT=0;updateCompass()');const mouth=J('caveAim');assert(mouth&&Number.isFinite(mouth.d),'the nearest cave mouth is known');
  R(`caveUnder=true;caveAimT=0;updateCompass()`);assert(!d.nodes.compassCave.classList.contains('hidden'));assert.match(d.nodes.compassCaveText.textContent,/出口/,'underground the compass points the way out');R('caveUnder=false');
- const html=fs.readFileSync(__dirname+'/index.html','utf8');
+ const html=markup;
  for(const sel of ['#find{','#loot{','#openChest{','body:has(#find:not(.hidden)) #guide','body:has(#craft:not(.hidden)) #openChest'])assert(html.includes(sel),'HUD rule '+sel);
  assert(/#find\{[^}]*pointer-events:none/.test(html)&&/#loot\{[^}]*pointer-events:none/.test(html),'banners never take touches');
  assert(!/@keyframes findPop\{[^}]*opacity:0/.test(html),'banners never start invisible');
@@ -1889,20 +1889,20 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  U('items.dragonEgg=1;craftUI()');assert.match(u.nodes.dragonSum.textContent,/卵を持っている/);assert(u.nodes.dragonFold.open,'with an egg it opens');assert.match(u.nodes.dragonBox.innerHTML,/卵を巣に置く/);
  u.nodes.dragonFold.open=false;U('dragonKey="";craftUI()');assert(!u.nodes.dragonFold.open,'a fold the player closed stays closed');
  // Craft screen markup: 戻る is in the sticky title row (before the lists), the old bottom button is gone, records/dragon are folds.
- const html=fs.readFileSync(__dirname+'/index.html','utf8'),panel=html.slice(html.indexOf('<div id="craft"'),html.indexOf('<div id="death"'));
+ const html=markup,panel=html.slice(html.indexOf('<div id="craft"'),html.indexOf('<div id="death"'));
  assert.equal(panel.split('id="closeCraft"').length,2,'one 戻る');assert(panel.indexOf('id="closeCraft"')<panel.indexOf('id="gearRow"'),'戻る at the top');assert(html.includes('#craft .craft-top{position:sticky;top:0'));
  assert(panel.indexOf('id="craftReady"')<panel.indexOf('data-recipe="plank"')&&panel.indexOf('id="craftGear"')<panel.indexOf('id="craftParts"')&&panel.indexOf('id="craftParts"')<panel.indexOf('id="dragonFold"'),'order: ready, blocks, gear, parts, folds');
  assert(/<details id="recordFold"[^>]*>[\s\S]*id="rareRow"[\s\S]*id="adventureLog"/.test(panel),'records fold');
  // Guide: touch devices (mock: no fine pointer) never read "PC："; a fine pointer gets the PC words.
  U('guideStep=0;guideShown="";paused=false;guideTick()');assert.match(u.nodes.guide.innerHTML,/「⛏ 壊す」/);assert(!/PC：/.test(run(u,'GUIDE.map(g=>{try{return g()}catch(e){return""}}).join("")')),'no PC words on touch');
- const src=fs.readFileSync(__dirname+'/index.html','utf8');assert(src.includes("(FINE_POINTER?'<small>PC：左クリック</small>'"),'mouse players still get the PC hint');
+ const src=markup;assert(src.includes("(FINE_POINTER?'<small>PC：左クリック</small>'"),'mouse players still get the PC hint');
  console.log('PASS: v20.1 tidy UI: held-only survival/peaceful hotbar (stable slot indices, selected kept, number keys, creative unchanged, save/old-save safe), craft screen ready-first list (gear→blocks→parts, capped, creative hidden), sticky 戻る, record/dragon folds, touch-worded guide');
 }
 
 // ---- v20.2 bench button: 性能を測る saves the world, then reloads into ?bench; refuses when the save fails;
 // the report names the screen, pixel ratio and GPU; the copy button reports success or falls back to selecting the text.
 {const d=boot(),R=c=>run(d,c);
- assert(fs.readFileSync(__dirname+'/index.html','utf8').includes('<button id="benchMenu" class="title-button">性能を測る</button>'),'title menu has the button');
+ assert(markup.includes('<button id="benchMenu" class="title-button">性能を測る</button>'),'title menu has the button');
  R('edit(Math.floor(player.x),Math.floor(player.y)+3,Math.floor(player.z),7)');const before=d.storage['nisekura-v1'];
  d.nodes.benchMenu.onclick();assert.equal(d.c.location.href,'/jocraft/?bench','reloads into the benchmark');
  assert.notEqual(d.storage['nisekura-v1'],before,'the world is saved before leaving');assert(R('validateSave(JSON.parse(localStorage.getItem("nisekura-v1")))'),'the saved world is valid');
@@ -2067,7 +2067,7 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  console.log('PASS: v20.5 torches: coal+plank→4 recipe, floor/4 wall ids by aim with refusals (water, ceiling, glass, lower slab, none in hand), no collision, pick/mine, fall with their support, unlit mesh, warm baked light (also pre-cave worlds), night halos (24 nearest), no monster births nearby, saved');}
 
 // ---- Version label: the title, the HUD brand, the constant used by the performance report and the newest README section agree.
-{const src=fs.readFileSync(__dirname+'/index.html','utf8'),readme=fs.readFileSync(__dirname+'/README.md','utf8');
+{const src=markup,readme=fs.readFileSync(__dirname+'/README.md','utf8');
  const v=src.match(/const GAME_VERSION='(v[\d.]+)'/)[1],num=s=>s.slice(1).split('.').map(Number),cmp=(a,b)=>{const x=num(a),y=num(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
  const newest=[...readme.matchAll(/^## (v\d+(?:\.\d+)*)\b/gm)].map(m=>m[1]).sort(cmp).pop();
  assert.equal(v,newest,'GAME_VERSION matches the newest README section');

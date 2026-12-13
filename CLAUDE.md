@@ -15,15 +15,15 @@
 ## 2. コード構造と主要システム
 
 **【事実】**
-- `index.html`（約3800行）＝CSS＋HTML＋1つの `<script>`。**ファイルは `index.html` 1つ**。システムは `// ---- 見出し` のコメントで区切られている（`grep -n "^// ----" index.html` で一覧）。行番号は変わるので見出しで探す。
+- 配布には `index.html` と `src/` が必要。HTML は UI と状態、ゲームループを持ち、CSS と機能別の同期スクリプトを読み込む。詳細は [構成と依存関係](docs/ARCHITECTURE.md) と [開発手順](AGENTS.md) を参照。
 - `check.cjs`：回帰テスト（Node `vm` 上でスクリプトを実行、WebGLはモック）。`perf.cjs`：CPU処理回数の比較（実機FPSではない）。`docs/`：`SAVE_SYSTEM.md`（保存仕様）、`MOBILE_PERFORMANCE.md`、スクショ（`docs/screenshots/phaseNN-*.png`）。`README.md` はバージョンごとの節で仕様・検証・未検証を記録。
 - **世界**：チャンク16×16×192の `Uint8Array`。地形・植生・洞窟・ワールダー（大滝/渓谷/アーチ）・鉱石・宝箱は **シードと座標だけで決まる純関数**で、保存しない。保存するのはプレイヤーの変更（`changes`: 座標インデックス→ブロックID）のみ。
 - **地形バージョン** `terrainVersion` 1〜11（新規は11）。v4 GRAND、v5 植生、v6 景観、v7 洞窟・水中生態系、v8 川底、v9 絶景（滝・渓谷・アーチ・海底地形）、v10 鉱石・宝箱、v11 遺跡。**古いバージョンは当時の地形をビット単位で保つ**（`GRAND` `VEG` `SCENIC` `CAVES` `WON` `ORES` フラグで分岐）。
-- **ブロックID**：`defs`（0〜113）。17〜25は植物描画用の予約で保存時に拒否。26〜29 結晶・光ゴケ、30〜33 鉱石、34/35 宝箱（閉/開）、36〜40 遺跡、41〜108 建築パーツ（階段・窓・ドア・ハーフ。向き・状態ごとに別ID）、109〜113 たいまつ（床・壁4向き）。`validateSave` が受理範囲を決める。
+- **ブロックID**：`defs`（0〜255）。17〜25は植物描画用の予約で保存時に拒否。26〜29 結晶・光ゴケ、30〜33 鉱石、34/35 宝箱（閉/開）、36〜40 遺跡、41〜108 建築パーツ（階段・窓・ドア・ハーフ。向き・状態ごとに別ID）、109〜113 たいまつ（床・壁4向き）。114以降に回路、料理、家具、乗り物、農業、機械、星灯石、装飾など。`src/save-codec.js` の `validateSave` が受理範囲を決める。
 - **描画**：近景はボクセルメッシュ（`rebuild`、頂点9float＝36バイト、`aMat` に材質・面・影・水・洞窟光を詰める）。遠景は四分木LOD（`lodVisit`/`lodTile`）で、Workerが `lodWorkerSource()`（地形関数のソース文字列を埋め込む）で生成。空・雲・水は専用シェーダー。生き物は共有モデルバッファ（ボーン配列uniform）。新しい見た目は既存の材質＋面UVの変種で描いており、頂点形式は増やしていない。
 - **生き物**：`LIFE_SPECIES`（動物・鳥・海の生き物・モンスター・洞窟モンスター）、魚は群れ単位（`FISH_*`）。自然発生・AI距離間引き・個体プールあり。サバイバルの敵は `HOSTILE` + `hostileThink`。
 - **サバイバル/進行**：ゲームモード3種（survival/peaceful/creative）、`items`（装備・素材・レア）、`PICKS` `SWORDS` `ARMORS`、`craftItem`、`openChest`、`goalHint`。
-- **保存**：localStorage `nisekura-v1`（＋`-backup` `-protected`）、`version: 1`、チェックサム、検証付き読み込み・バックアップ・復旧。詳細は `docs/SAVE_SYSTEM.md`。
+- **保存**：localStorage `nisekura-v1`、`nisekura-flat-v1`、`nisekura-star-v1`（＋`-backup` `-protected`）、`version: 1`、チェックサム、検証付き読み込み・バックアップ・復旧。詳細は `docs/SAVE_SYSTEM.md`。
 - テスト用に `window.Nisekura` を公開。
 
 ## 3. グラフィック品質を守るルール
@@ -67,8 +67,8 @@
 ## 7. バグ修正・テスト・GitHub運用
 
 **【事実】**
-- テスト：`node check.cjs`（全体で約14分。58項目前後のPASS行が出て、失敗するとassertionで止まる）。`perf.cjs` は比較用。CI（`.github`）は無い。`CLAUDE.md` は今回が初。
-- 画面確認：`/opt/pw-browsers` のChromium＋Playwright（SwiftShader）。実機ではない。
+- 総合回帰は `node check.cjs`。個別テスト、性能比較、Playwright の実行方法は docs/ARCHITECTURE.md を参照。CI は .github/workflows/quality.yml。
+- 画面確認は CHROMIUM_PATH で指定する Chromium と Playwright（SwiftShader）。実機確認は別途必要。
 - 慣例：PRタイトルは `vNN 名前: 内容（#番号）`、スクワッシュでマージ。README に版ごとの節（実装・検証・未検証）、`docs/SAVE_SYSTEM.md` に保存互換、`docs/screenshots/` にスクショ。
 - 版を上げたら `index.html` の `GAME_VERSION`（タイトル・HUD・性能計測に出る）も同じ版にする。`check.cjs` が README の最新の版の節と一致するかを確かめる。
 - 今後の候補は README の「今後の候補」節に一本化している（各版の節の候補はその時点のメモ）。実装したらそこから消す。提案する前に、コードに既にないかを確かめる。
