@@ -1,0 +1,55 @@
+name: JOCRAFT2 quality
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node check.cjs
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Game systems, soak and performance
+        shell: bash
+        run: |
+          for suite in *-check.cjs *perf.cjs; do
+            case "$suite" in *browser-check.cjs) continue ;; esac
+            echo "::group::$suite"
+            node "$suite"
+            echo "::endgroup::"
+          done
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install test-only browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+          echo "CHROMIUM_PATH=$(node -p "require('playwright').chromium.executablePath()")" >> "$GITHUB_ENV"
+      - name: WebGL, touch and storage
+        run: |
+          for suite in *browser-check.cjs; do
+            node "$suite"
+          done

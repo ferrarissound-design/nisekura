@@ -19,12 +19,13 @@ function readGame(file) {
   };
 }
 
-async function serveGame(page, file, query) {
+async function serveGame(page, file, query, { live = false } = {}) {
   const root = path.dirname(file);
   await page.route('https://jocraft.test/**', (route) => {
     const url = new URL(route.request().url());
     if (url.pathname === '/nisekura/') {
-      const html = fs.readFileSync(file, 'utf8').replaceAll('requestAnimationFrame(frame)', 'void 0');
+      const source = fs.readFileSync(file, 'utf8');
+      const html = live ? source : source.replaceAll('requestAnimationFrame(frame)', 'void 0');
       return route.fulfill({ contentType: 'text/html', body: html });
     }
     if (/^\/nisekura\/src\/[a-z-]+\.(js|css)$/.test(url.pathname))
