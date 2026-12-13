@@ -249,6 +249,7 @@ body.photo-mode #bossHUD,body:has(#menu:not(.hidden)) #bossHUD,body:has(#craft:n
 .craft-fold>summary::-webkit-details-marker{display:none}.craft-fold>summary::before{content:"▸";margin-right:8px;color:#cfe3c7}.craft-fold[open]>summary::before{content:"▾"}.craft-fold>div{margin:0 10px 10px}.craft-fold #adventureLog{margin:6px 0 0}
 #bar .block-icon.slab-icon,.part-icon.slab-icon{height:12px;margin-top:12px;background:repeating-linear-gradient(0deg,#ffffff12 0 3px,#0002 3px 5px),var(--block);border:1px solid #0005;box-shadow:inset -3px -3px #0002,inset 2px 2px #fff2}
 .part-icon.slab-icon{height:17px;margin:8px 0;background-color:var(--block)}
+#target.reading-sign{top:33%;max-width:86vw;white-space:normal;overflow-wrap:anywhere;text-align:center}
 #interiors summary{cursor:pointer;padding:12px 0;color:#ffdc87;font-weight:bold}
 #interiors button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:5px;font-size:13px}
 #interiors i{display:inline-block;width:16px;height:16px;border:1px solid #ffffff80;box-shadow:inset 0 -4px #0002;border-radius:3px}
@@ -333,7 +334,7 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
 <p class="craft-empty">床・壁・屋根・ドアのある家にベッドを置こう。12マス以内の空きベッドに1人ずつ招けるよ。ベッドを壊すと退去します。</p>
 <button id="townCabin">小さな家を建てる（前方 5×6）</button>
 <div class="townJobs"><button id="townJob0">🌾 農家を招く</button><button id="townJob1">⚒ 鍛冶屋を招く</button><button id="townJob2">🧳 商人を招く</button></div></div>
-<div id="townNote" role="status"></div><div id="townList"></div></details><div id="railway" class="hidden"><div class="craft-head">🚃 鉄道・コースター</div><div class="craft-grid" id="railItems"></div><p class="craft-empty">レールを並べるとカーブや1段差の坂に。トロッコを選び、レールをタップ・右クリックで乗車。Sキーかブレーキ長押しで停車、ジャンプで降車。</p><button id="sampleTrack">🎢 空中に周回コースを作って乗る（10×16）</button></div><div id="interiors" class="hidden"><div class="craft-head">🏠 家具と建材</div><div id="furnishings" class="craft-grid"></div><details><summary>🎨 16色のブロック・色ガラス</summary><div id="swatches"></div></details></div><div id="circuits" class="hidden"><div class="craft-head">⚡ 仕掛け</div><p class="craft-empty">スイッチか感圧床から、信号線を上下左右・前後につないでドアやランプへ。感圧床は地面に埋めてね。</p><div class="craft-grid" id="deviceGrid"></div>
+<div id="townNote" role="status"></div><div id="townList"></div></details><div id="railway" class="hidden"><div class="craft-head">🚃 鉄道・コースター</div><div class="craft-grid" id="railItems"></div><p class="craft-empty">レールを並べるとカーブや1段差の坂に。トロッコを選び、レールをタップ・右クリックで乗車。Sキーかブレーキ長押しで停車、ジャンプで降車。</p><button id="sampleTrack">🎢 空中に周回コースを作って乗る（10×16）</button></div><div id="interiors" class="hidden"><div class="craft-head">🏠 家具と建材</div><div id="furnishings" class="craft-grid"></div><p class="craft-empty">看板は16文字まで。看板・カーテンをタップまたは右クリックで編集・開閉。</p><details><summary>🎨 16色のブロック・色ガラス・カーペット</summary><div id="swatches"></div></details></div><div id="circuits" class="hidden"><div class="craft-head">⚡ 仕掛け</div><p class="craft-empty">スイッチか感圧床から、信号線を上下左右・前後につないでドアやランプへ。感圧床は地面に埋めてね。</p><div class="craft-grid" id="deviceGrid"></div>
 <p class="craft-empty">ピストンは向いている方向に最大6個押します。粘着式は戻る時に1個引きます。水バケツで水を流し、空バケツで水源を回収できます。</p>
 <button id="secretDoor">🧱 配線済みの隠し扉を作る（幅5×高さ3）</button></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><button id="buddyBack" class="primary">戻る</button><div class="eyebrow">PETS &amp; SPAWN EGGS</div><h2>ペットと生き物</h2><div id="buddies"></div><div id="buddyInfo"></div><b>生き物を置く</b><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
 <script>
@@ -888,6 +889,42 @@ for(const id of [BED,PILLOW]){
  furnish(id,'ベッド','#ce364c',b)
 }
 furnish(FENCE,'フェンス',oak,[[6,0,6,10,16,10],...[4,11].flatMap(y=>[[0,y,7,6,y+3,9],[10,y,7,16,y+3,9]])]);
+// One byte per block. Only wall pieces and signs need four headings.
+const POT=223,SIGN=224,PAINTING=228,DRAPE=232,DRAWN=236,RUG=240;
+const isSign=t=>t>=SIGN&&t<PAINTING,isDrape=t=>t>=DRAPE&&t<RUG;
+const signNotes=new Map(),letterCache=new Map();
+function fixedDecor(t,name,color,boxes){
+ defs[t]=[name,color];PART[t]=6;OCC[t]=0;
+ PART_BOX[t]=boxes.map(b=>b.slice(0,6).map(n=>n/16));
+ furniturePaint[t]=boxes.map(b=>[2,rgb(b[6]||color)])
+}
+fixedDecor(POT,'花の植木鉢','#cc6140',[
+ [5,0,5,11,5,11],[4,4,4,12,6,12,'#ef895b'],[5,6,5,11,6.2,11,dark],
+ [7.5,6,7.5,8.5,13,8.5,'#438944'],[5,8,7,8,9,9,'#81b745'],[8,9,7,11,10,9,'#50984c'],
+ [5.5,11,7,10.5,14,9,'#fa4662'],[7,10,7,9,15,9,'#ff6384'],[7,12,6.7,9,13.5,9.3,'#ffdf6b']
+]);
+furnish(SIGN,'看板','#f2c578',[
+ [7,0,7,9,7,9,dark],[0,6,7,16,16,9,dark],[.45,6.45,6.8,15.55,15.55,7,'#ffd994',2]
+]);
+// A framed sunset with layered mountains, a lake and a reflected sun.
+furnish(PAINTING,'夕映えの絵','#fbb863',[
+ [0,0,14.6,16,16,16,dark],[.65,.65,14.4,15.35,15.35,14.6,'#e8af5c',2],
+ [1,1,14.2,15,15,14.4,'#df7894',2],[1,6,14,15,10,14.2,'#ffb46a',2],
+ [9,8,13.8,13,12,14,'#ffeb97',2],[1,1,13.6,15,6,13.8,'#337e98',2],
+ [1,5,13.4,10,7,13.6,'#3b416a',2],[2,7,13.4,8,9,13.6,'#474675',2],
+ [3,9,13.4,7,11,13.6,'#5b5686',2],[4,11,13.4,6,12,13.6,linen,2],
+ [12,5,13.4,15,8,13.6,'#27465d',2],[13,8,13.4,15,9,13.6,'#27465d',2],
+ [8,4,13.4,12,4.6,13.6,'#ffdc84',2],[9,2.5,13.4,11,3,13.6,'#f3a263',2]
+]);
+const rod=[0,14,13,16,15,14,'#c48b43'];
+furnish(DRAPE,'カーテン','#ae354e',[rod,...Array.from({length:8},(_,i)=>[2*i,0,12+i%2,2*i+2,14,15,i%2?'#992846':'#d7475e',2])]);
+furnish(DRAWN,'カーテン（開）','#ae354e',[rod,...[0,13].flatMap(x=>[
+ [x,0,12,x+3,14,15,'#c73755',2],[x,6,11.7,x+3,7,15.2,'#ffcb69',2]
+])]);
+colors.forEach((pair,i)=>{
+ const color=defs[PAINT+i][1];
+ fixedDecor(RUG+i,pair.split(':')[0]+'のカーペット',color,[[0,0,0,16,1,16]])
+});
 function bedMate(x,y,z,t){
  const [dx,dz]=DIR4[t&3],s=t<PILLOW?1:-1;
  return [x+s*dx,y,z+s*dz,t+s*4]
@@ -959,7 +996,7 @@ const STAR_TILE=222,STAR_PRIZE='nisekura-star-prize';
 defs[STAR_TILE]=['星灯石','#ffd479'];
 let starPrize=false;try{starPrize=localStorage.getItem(STAR_PRIZE)==='1'}catch(e){}
 const WAND=198;defs[WAND]=["範囲指定","#64e1da"];
-const slots=[1,2,3,4,6,7,8,9,5,12,13,14,15,16,26,27,28,29,36,37,38,51,41,49,45,...SLAB_MATS.map((_,i)=>B_SLAB+i*3),TORCH,SWITCH,SENSOR,WIRE,LAMP,SPRING,...decor,...Array.from({length:32},(_,i)=>PAINT+i),RAIL,BOOST,CART,...farmTools,WAND,PISTON,STICKY,POUR,SCOOP,...(starPrize?[STAR_TILE]:[])];let seed=73219,inventory={1:16,2:16,3:0,4:0,6:0,7:0,8:0,9:0},creative=false,selected=0,paused=true,yaw=.95,pitch=-.12,vy=0,ground=false,hit=null,time=0,dirty=false,lastSave=0;
+const slots=[1,2,3,4,6,7,8,9,5,12,13,14,15,16,26,27,28,29,36,37,38,51,41,49,45,...SLAB_MATS.map((_,i)=>B_SLAB+i*3),TORCH,SWITCH,SENSOR,WIRE,LAMP,SPRING,...decor,...Array.from({length:32},(_,i)=>PAINT+i),RAIL,BOOST,CART,...farmTools,WAND,PISTON,STICKY,POUR,SCOOP,POT,SIGN,PAINTING,DRAPE,...colors.map((_,i)=>RUG+i),...(starPrize?[STAR_TILE]:[])];let seed=73219,inventory={1:16,2:16,3:0,4:0,6:0,7:0,8:0,9:0},creative=false,selected=0,paused=true,yaw=.95,pitch=-.12,vy=0,ground=false,hit=null,time=0,dirty=false,lastSave=0;
 try{const q=new URLSearchParams(location.search).get('seed');if(q!==null&&Number.isFinite(+q))seed=+q}catch(e){}
 const BENCH=(()=>{try{return new URLSearchParams(location.search).has('bench')}catch(e){return false}})();
 let perfEnabled=BENCH;try{perfEnabled=perfEnabled||new URLSearchParams(location.search).has('perf')}catch(e){}
@@ -994,6 +1031,14 @@ function validateSave(d){
  for(const k of ['creative','flying'])if(d[k]!==undefined&&typeof d[k]!=='boolean')bad();
  for(const k of ['yaw','pitch','dayTime'])if(d[k]!==undefined&&!Number.isFinite(d[k]))bad();
  if(d.player!==undefined&&(!obj(d.player)||!['x','y','z'].every(k=>Number.isFinite(d.player[k]))||d.player.x<0||d.player.x>=2048||d.player.z<0||d.player.z>=2048||d.player.y<0||d.player.y>=(tv>=4?192:96)))bad();
+ if(d.signNotes!==undefined){
+  if(!Array.isArray(d.signNotes)||d.signNotes.length>d.changes.length)bad();
+  const placed=new Map(d.changes);
+  for(const entry of d.signNotes){
+   if(!Array.isArray(entry)||entry.length!==2||!isSign(placed.get(entry[0]))||typeof entry[1]!=='string'||!entry[1]||Array.from(entry[1]).length>16)bad();
+   placed.delete(entry[0])
+  }
+ }
  if(d.buddies!==undefined){
   if(!Array.isArray(d.buddies)||d.buddies.length>2)bad();
   const seen=new Set();
@@ -1657,6 +1702,7 @@ function townUI(message=''){
  }
 }
 function set(x,y,z,t){if(!inside(x,y,z))return;worldStamp++;const i=idx(x,y,z),key=chunkKey(x,z);const before=changes.get(i);
+ if(isSign(before)&&!isSign(t))signNotes.delete(i);
  if(isPiston(t))motors.add(i);else if(isPiston(before))motors.delete(i);
  if(isPiston(before)||motors.size)signalDirty=true;
  if(t>=BED&&t<PILLOW)townBeds.add(i);
@@ -2731,6 +2777,7 @@ if(saved?.version===1&&Array.isArray(saved.changes)){
   const x=i%oldW,z=Math.floor(i/oldW)%oldW,y=Math.floor(i/(oldW*oldW));if(inside(x,y,z))set(x,y,z,t)
  }
 }
+if(saved?.signNotes)for(const [i,text] of saved.signNotes)if(isSign(changes.get(i)))signNotes.set(i,text);
 if(saved?.waterFlow){
  for(const [i,owner] of saved.waterFlow)if(changes.get(i)===10)flowOwner.set(i,owner);
  waterDirty=true
@@ -4311,6 +4358,8 @@ function digTick(dt){if(!dig)return;if(!(mineHeld||mouseMine)||paused){dig.idle+
  if((dig.chipT-=dt)<=0){dig.chipT=.17;burst(dig.x+.5+(Math.random()-.5)*.6,dig.y+.5+(Math.random()-.5)*.6,dig.z+.5+(Math.random()-.5)*.6,defs[dig.t][1],qualityName==='low'?2:3);sfx('dig')}
  if(dig.p>=1)breakBlock(h)}
 function targetLabel(h){if(holdingWand())return (buildMode==='paste'?'貼り付け':firstCorner?'終点':'範囲指定')+'　'+buildOutline(h).size.join(' × ');const t=h.t;let s=defs[t][0];
+ if(isSign(t))return (signNotes.get(idx(h.x,h.y,h.z))||'白紙の看板')+(creative?'（タップ・置くで編集）':'');
+ if(isDrape(t))return 'カーテン（タップ・置くで開閉）';
  const p=plots.get(idx(h.x,h.y,h.z));
  if(p)return produce[p.kind][1]+(p.age>=30?' 🌾 種を持って収穫':(' '+Math.floor(p.age*100/30)+'%'+(p.wet?' 💧':'')));
  if(creative&&(slots[selected]===PISTON||slots[selected]===STICKY))return defs[slots[selected]][0]+'　押す方向：'+['南','東','北','西'][facing4()];
@@ -4326,9 +4375,83 @@ function targetLabel(h){if(holdingWand())return (buildMode==='paste'?'貼り付�
  if(t===39&&gameMode==='survival'){const k=sealedDoor(h.x,h.y,h.z);if(k)s+=k==='gate'?' 🔒踏み石で開く':' 🔒宝箱で開く'}
  if(dig&&dig.x===h.x&&dig.y===h.y&&dig.z===h.z){const k=Math.min(5,Math.floor(dig.p*5));s+=' '+'▰'.repeat(k)+'▱'.repeat(5-k)}
  return s}
+function askSign(old=''){
+ const text=prompt('看板の文字（8文字ずつ2行、最大16文字）',old);
+ if(text===null)return null;
+ const value=text.trim();
+ if(Array.from(value).length>16){toast('16文字以内で入力してね');return null}
+ return value
+}
+function useDecoration(h,repeat=false){
+ if(!h||(!isSign(h.t)&&!isDrape(h.t)))return false;
+ if(repeat)return true;
+ const {x,y,z,t}=h;
+ if(isSign(t)){
+  const key=idx(x,y,z),old=signNotes.get(key)||'';
+  if(!creative){toast(old||'白紙の看板');return true}
+  const value=askSign(old);
+  if(value!==null){
+   if(value)signNotes.set(key,value);else signNotes.delete(key);
+   dirty=true;toast(value||'白紙の看板')
+  }
+ }else{
+  const next=t^4;
+  if(partHit(next,x,y,z,player)){toast('少し離れてね');return true}
+  editMany([[x,y,z,next]]);clickSound()
+ }
+ return true
+}
+// Rasterize once per distinct inscription. Small horizontal spans lie on the sign
+// face and use the world depth buffer, so text stays behind walls.
+function signInk(text){
+ if(letterCache.has(text))return letterCache.get(text);
+ const cv=document.createElement('canvas');cv.width=112;cv.height=48;
+ const ctx=cv.getContext('2d'),spans=[];
+ if(!ctx?.fillText||!ctx.getImageData)return spans;
+ const chars=Array.from(text);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=chars.length<=5?'bold 21px sans-serif':'bold 16px sans-serif';
+ ctx.fillText(chars.slice(0,8).join(''),56,chars.length>8?13:24,108);
+ if(chars.length>8)ctx.fillText(chars.slice(8).join(''),56,35,108);
+ const pixels=ctx.getImageData(0,0,112,48).data;
+ for(let y=0;y<48;y++)for(let x=0;x<112;){
+  if(pixels[(y*112+x)*4+3]<90){x++;continue}
+  const start=x++;
+  while(x<112&&pixels[(y*112+x)*4+3]>=90)x++;
+  spans.push([start,y,x-start])
+ }
+ if(letterCache.size>=32)letterCache.delete(letterCache.keys().next().value);
+ letterCache.set(text,spans);return spans
+}
+const inkColor=[.16,.08,.05];
+function drawSigns(w){
+ if(!signNotes.size)return;
+ const nearby=[];
+ for(const [key,text] of signNotes){
+  const [x,y,z]=cellXYZ(key),d=(player.x-x-.5)**2+(player.y+1-y)**2+(player.z-z-.5)**2;
+  if(d<100)nearby.push({x,y,z,d,text,t:changes.get(key)})
+ }
+ nearby.sort((a,b)=>a.d-b.d);
+ for(const {x,y,z,text,t} of nearby.slice(0,8)){
+  if(!isSign(t)||peek(x,y,z)!==t)continue;
+  const [dx,dz]=DIR4[t&3];
+  for(const [u,v,n] of signInk(text)){
+   const shift=(u-56)/126;
+   ffQuad(w,x+.5+dz*shift-dx*.079,y+.91-v/100,z+.5-dx*shift-dz*.079,
+    dz*n/126,0,-dx*n/126,0,-.0102,0,inkColor,30)
+  }
+ }
+}
+function decorFacing(t,h){
+ if((t===PAINTING||t===DRAPE)&&h?.prev){
+  const d=DIR4.findIndex(([dx,dz])=>h.x-h.prev[0]===dx&&h.z-h.prev[2]===dz);
+  if(d>=0)return d
+ }
+ return facing4()
+}
 function place(rep){if(cart||paused||photoMode||riding)return;swing=1;if(SKYLAND&&rep!==true&&starAction(viewDir()))return;if(starActive)return;if(eggSp>=0){placeEgg();return}if(holdingWand()){if(rep!==true)markBuild(ray());return}if(bucketUse(viewDir(),rep===true)||farmUse(viewDir(),rep===true))return;hit=ray();
  const local=townAim(viewDir(),hit);if(local){if(rep!==true)talkTo(local);return}
  if(!hit)return;
+ if(useDecoration(hit,rep===true))return;
  if(slots[selected]===CART){
   if(rep!==true){if(isRail(hit.t))boardCart(hit.x,hit.y,hit.z);else toast('レールを狙って乗ろう')}
   return
@@ -4338,7 +4461,7 @@ function place(rep){if(cart||paused||photoMode||riding)return;swing=1;if(SKYLAND
  if(isBed(hit.t)){if(rep!==true)rest(hit);return}
  if((hit.t&~1)===SWITCH){if(rep!==true)flipSwitch(hit);return}
  if(isDoor(hit.t)){if(rep!==true)toggleDoor(hit.x,hit.y,hit.z);return}
- const[x,y,z]=hit.prev,t=slots[selected];if(isSlab(t)){placeSlab(t,hit);return}if(isTorch(t)){placeTorch(hit);return}if(!inside(x,y,z)||y===0||get(x,y,z)&&get(x,y,z)!==10)return;if(PART[t]){placePart(t,x,y,z,aimUp(hit));return}
+ const[x,y,z]=hit.prev,t=slots[selected];if(isSlab(t)){placeSlab(t,hit);return}if(isTorch(t)){placeTorch(hit);return}if(!inside(x,y,z)||y===0||get(x,y,z)&&get(x,y,z)!==10)return;if(PART[t]){placePart(t,x,y,z,aimUp(hit),decorFacing(t,hit));return}
  if(!creative&&!(inventory[t]>0)){toast('素材が足りないよ。掘るか、クラフトしよう');return}
  if(isPiston(t)){
   if(!creative)return;
@@ -4356,10 +4479,10 @@ const facing4=()=>((Math.round(yaw/(Math.PI/2))%4)+4)%4;
 // What placing item t at (x,y,z) would do: the cells with their oriented ids, or why it cannot go there.
 // Stairs rise away from the player; aimed at a ceiling (the underside of a block) or the upper half of a wall they go in upside down. A window lines up with the wall or the windows beside it, else it faces the player.
 // A door needs a floor and two free cells (aiming at the top of a doorway also works), and opens away from the player.
-function partCells(t,x,y,z,up=false){const d=facing4(),free=(x,y,z)=>inside(x,y,z)&&y>0&&(get(x,y,z)===0||get(x,y,z)===10);
+function partCells(t,x,y,z,up=false,d=facing4()){const free=(x,y,z)=>inside(x,y,z)&&y>0&&(get(x,y,z)===0||get(x,y,z)===10);
  if(isRail(t))return{cells:[[x,y,z,t]]};
  if(PART[t]===6){
-  const cells=[[x,y,z,t+d]];
+  const cells=[[x,y,z,t===POT||t>=RUG?t:t+d]];
   if(t===BED){
    const mate=bedMate(x,y,z,t+d);cells.push(mate);
    if(!free(...mate))return{cells,why:'ベッドには奥行き2マスが必要だよ'}
@@ -4392,8 +4515,12 @@ function slabPlan(t,h){let [x,y,z]=h.prev,up=aimUp(h);const hs=isSlab(h.t)?slabS
  return plan}
 function placeSlab(t,h){const p=slabPlan(t,h),why=p.why||partWhy(t,p.previewCells);if(why){toast(why);sfx('clank');return false}
  if(!creative)inventory[t]--;editMany(p.cells);clickSound();refresh();return true}
-function placePart(t,x,y,z,up=false){const p=partCells(t,x,y,z,up),why=p.why||partWhy(t,p.cells);if(why){toast(why);sfx('clank');return false}
- if(!creative)inventory[t]--;editMany(p.cells);clickSound();refresh();
+function placePart(t,x,y,z,up=false,d=facing4()){const p=partCells(t,x,y,z,up,d),why=p.why||partWhy(t,p.cells);if(why){toast(why);sfx('clank');return false}
+ const note=t===SIGN?askSign():'';
+ if(note===null)return false;
+ if(!creative)inventory[t]--;editMany(p.cells);
+ if(note)signNotes.set(idx(x,y,z),note);
+ clickSound();refresh();
  if(t===B_DOOR)toast('🚪 ドアを置いた！ タップ（置く）で開け閉め・壊すで回収');return true}
 // v20.5 torches. Aimed at the side of a full block it hangs on that wall; otherwise it stands on the floor of the cell (a full block,
 // the top of a double or upper slab or of an upside-down stair). It never goes into water. The plan only reads, so the preview can ask too.
@@ -4456,7 +4583,7 @@ function stepDown(){probe.x=player.x;probe.z=player.z;probe.y=player.y-.02;if(co
 // Preview: the shape about to be placed, outlined in warm yellow (red when it cannot go there). Recomputed only when the aim changes.
 // It gives placePart()'s verdict: the shape (partCells, cached until the aim or the world changes) plus partWhy() every frame.
 let previewKey=-1,previewStamp=-1,preview=null,previewBad=null;
-function partPreview(){const t=slots[selected];if(!hit||!PART[t]||eggSp>=0||isBed(hit.t)||(hit.t&~1)===SWITCH||isDoor(hit.t)||hit.t===B_CHEST){previewKey=-1;return null}
+function partPreview(){const t=slots[selected];if(!hit||isSign(hit.t)||isDrape(hit.t)||!PART[t]||eggSp>=0||isBed(hit.t)||(hit.t&~1)===SWITCH||isDoor(hit.t)||hit.t===B_CHEST){previewKey=-1;return null}
  if(isSlab(t)){let [x,y,z]=hit.prev,up=aimUp(hit);const s=isSlab(hit.t)?slabState(hit.t):2;if(s<2&&hit.normal?.[1]===(s===0?1:-1)){x=hit.x;y=hit.y;z=hit.z;up=s===0}
   const key=-2-((idx(x,y,z)*256+t)*2+(up?1:0));if(key!==previewKey||worldStamp!==previewStamp){previewKey=key;previewStamp=worldStamp;preview=slabPlan(t,hit)}
   const why=preview.why||partWhy(t,preview.previewCells);if(!why)return preview;if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={...preview,why};return previewBad}
@@ -4464,12 +4591,12 @@ function partPreview(){const t=slots[selected];if(!hit||!PART[t]||eggSp>=0||isBe
   if(key!==previewKey||worldStamp!==previewStamp){previewKey=key;previewStamp=worldStamp;preview=torchPlan(hit)}
   const why=preview.why||(!creative&&!(inventory[TORCH]>0)?'たいまつがないよ':'');if(!why)return preview;if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={...preview,why};return previewBad}
  const [x,y,z]=hit.prev;if(!inside(x,y,z)||y===0||get(x,y,z)&&get(x,y,z)!==10){previewKey=-1;return null}
- const up=PART[t]===1&&aimUp(hit),key=((idx(x,y,z)*4+facing4())*256+t)*2+(up?1:0);if(key!==previewKey||worldStamp!==previewStamp){previewKey=key;previewStamp=worldStamp;preview=partCells(t,x,y,z,up)}
+ const up=PART[t]===1&&aimUp(hit),d=decorFacing(t,hit),key=((idx(x,y,z)*4+d)*256+t)*2+(up?1:0);if(key!==previewKey||worldStamp!==previewStamp){previewKey=key;previewStamp=worldStamp;preview=partCells(t,x,y,z,up,d)}
  const why=preview.why||partWhy(t,preview.cells);if(!why)return preview;
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
@@ -4533,7 +4660,7 @@ canvas.addEventListener('pointerup',e=>{const tap=e.pointerId===tapId&&!paused&&
  if(tap&&SKYLAND&&starAction(screenDir(e.clientX,e.clientY)))return;
  if(tap&&eggSp>=0)placeEgg(screenDir(e.clientX,e.clientY));
  // v19: a quick tap on a door opens or closes it (破壊は「壊す」だけ)
- else if(tap&&!riding&&!dead){const dir=screenDir(e.clientX,e.clientY);if(holdingWand()){markBuild(ray(dir));return}if(bucketUse(dir,false)||farmUse(dir,false))return;const local=residents.size&&townAim(dir,ray(dir));if(local){talkTo(local);return}const h=tapDoor(dir);if(h){swing=1;if(isRail(h.t))boardCart(h.x,h.y,h.z);else if(isBed(h.t))rest(h);else if((h.t&~1)===SWITCH)flipSwitch(h);else toggleDoor(h.x,h.y,h.z)}}
+ else if(tap&&!riding&&!dead){const dir=screenDir(e.clientX,e.clientY);if(holdingWand()){markBuild(ray(dir));return}if(bucketUse(dir,false)||farmUse(dir,false))return;const local=residents.size&&townAim(dir,ray(dir));if(local){talkTo(local);return}if(useDecoration(ray(dir)))return;const h=tapDoor(dir);if(h){swing=1;if(isRail(h.t))boardCart(h.x,h.y,h.z);else if(isBed(h.t))rest(h);else if((h.t&~1)===SWITCH)flipSwitch(h);else toggleDoor(h.x,h.y,h.z)}}
  tapId=null});
 canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>lookId=null);document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{if(e.target?.tagName==='INPUT'||e.target?.tagName==='SELECT')return;if(e.code==='KeyP'&&!e.repeat&&!paused){e.preventDefault();setPhotoMode(!photoMode);return}if(photoMode){if(e.code==='Escape'){e.preventDefault();setPhotoMode(false)}return}if(dead)return;if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){selected=v[n];eggSp=-1;refresh()}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>keys[e.code]=false;// Transient browser focus changes must NEVER open the title/menu.
 // Suspend simulation on actual backgrounding, then resume the same play state.
@@ -4700,7 +4827,7 @@ for(const p of particles){p.life-=dt;p.vy-=dt*8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p
 farmTick(dt);buddyTick(dt);villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
 }
 function drawWorldDetails(weatherCam){const a=dyn;a.n=0;doorGlass.n=0;ffGlow.n=0;
-drawStarRealm(a);drawFarm(a);drawVillage(a);if(cart)drawCart(a);
+drawSigns(a);drawStarRealm(a);drawFarm(a);drawVillage(a);if(cart)drawCart(a);
 for(const p of particles)cuboid(a,p.x,p.y,p.z,.09,.09,.09,p.color);
 if(weatherCam)drawWeather(weatherCam);
 drawFireflies(a);
@@ -5509,7 +5636,7 @@ function copyArea(area){
   if(t===B_CHEST||t===B_CHEST_OPEN||t===11)return '宝箱や岩盤はコピーできません';
   const pair=pairedCell(x,y,z,t);
   if(pair&&(!inArea(area,...pair)||get(...pair)!==pair[3]))return 'ドアやベッドは両方のマスを選んでね';
-  cells.push([x-area.start[0],y-area.start[1],z-area.start[2],t])
+  cells.push([x-area.start[0],y-area.start[1],z-area.start[2],t,signNotes.get(idx(x,y,z))])
  }
  if(!cells.length)return 'コピーするブロックがありません';
  blueprint={size:area.size.slice(),cells};
@@ -5519,8 +5646,9 @@ function copyArea(area){
 function applyBulk(list){
  if(!list.length)return '変更するブロックがありません';
  const after=new Map();
- for(const [x,y,z,t,old] of list){
+ for(const [x,y,z,t,old,note,oldNote] of list){
   const key=idx(x,y,z);
+  if(signNotes.get(key)!==oldNote)return '看板の文字が変更されています';
   if(y<1||!inside(x,y,z)||get(x,y,z)!==old)return '対象が変わったため中止しました';
   if(isHead(old)||isPiston(old)&&old>=PISTON+8||flowOwner.has(key))return '水を回収し、ピストンを縮めてから編集してね';
   if(old===11||old===B_CHEST||old===B_CHEST_OPEN||plots.has(key)||plots.has(idx(x,y-1,z))||residents.has(key)||restSpot&&idx(...restSpot)===key)return '畑・住民のベッド・復活地点・宝箱・岩盤は保護されています';
@@ -5542,7 +5670,9 @@ function applyBulk(list){
  }
  // Keep original-chunk reads local when a selection spans multiple chunk boundaries.
  list.sort((a,b)=>(a[0]>>4)-(b[0]>>4)||(a[2]>>4)-(b[2]>>4));
- editMany(list);clickSound();return ''
+ editMany(list);
+ for(const [x,y,z,t,old,note] of list)if(note&&isSign(t))signNotes.set(idx(x,y,z),note);
+ clickSound();return ''
 }
 function runBulk(op,material=7,anchor=null){
  if(!creative||cart||riding)return 'クリエイティブで乗り物を降りて使ってね';
@@ -5550,9 +5680,9 @@ function runBulk(op,material=7,anchor=null){
  if(undo||redo){
   const from=undo?bulkUndo:bulkRedo,entry=from[from.length-1];
   if(!entry)return '履歴がありません';
-  const why=applyBulk(entry.map(([x,y,z,t,old])=>[x,y,z,old,t]));
+  const why=applyBulk(entry.map(([x,y,z,t,old,note,oldNote])=>[x,y,z,old,t,oldNote,note]));
   if(why)return why;
-  (undo?bulkRedo:bulkUndo).push(from.pop().map(([x,y,z,t,old])=>[x,y,z,old,t]));
+  (undo?bulkRedo:bulkUndo).push(from.pop().map(([x,y,z,t,old,note,oldNote])=>[x,y,z,old,t,oldNote,note]));
   return undo?'元に戻しました':'やり直しました'
  }
  if(paste&&(!blueprint||!anchor))return '先にコピーしてね';
@@ -5563,16 +5693,16 @@ function runBulk(op,material=7,anchor=null){
  if(!['fill','shell','level','clear','paste'].includes(op)||!buildMaterials.includes(material))return '建材を選んでね';
  const list=[];
  if(paste){
-  for(const [i,j,k,t] of blueprint.cells){
+  for(const [i,j,k,t,note] of blueprint.cells){
    const x=anchor[0]+i,y=anchor[1]+j,z=anchor[2]+k,old=get(x,y,z);
    if(old!==0&&old!==10)return '貼り付け先にブロックがあります';
-   if(old!==t)list.push([x,y,z,t,old])
+   if(old!==t)list.push([x,y,z,t,old,note])
   }
  }else{
   for(const [x,y,z,old] of areaCells(area)){
    if(op==='shell'&&![x,y,z].some((v,i)=>v===area.start[i]||v===area.start[i]+area.size[i]-1))continue;
    const t=op==='clear'||op==='level'&&y>area.start[1]?0:material;
-   if(t!==old)list.push([x,y,z,t,old])
+   if(t!==old)list.push([x,y,z,t,old,undefined,signNotes.get(idx(x,y,z))])
   }
  }
  const error=applyBulk(list);if(error)return error;
@@ -5661,10 +5791,10 @@ function craftUI(){
   for(const t of farmTools)option($('farmPick'),t,defs[t][0]);
   for(const t of [RAIL,BOOST,CART])option($('railItems'),t,defs[t][0]);
   $('sampleTrack').onclick=buildCoaster;
-  for(const t of decor)option($('furnishings'),t,defs[t][0]);
-  for(const base of [PAINT,STAINED]){
+  for(const t of [...decor,SIGN,PAINTING,POT,DRAPE])option($('furnishings'),t,defs[t][0]);
+  for(const base of [RUG,PAINT,STAINED]){
    const title=document.createElement('div'),row=document.createElement('section');
-   title.textContent=base===PAINT?'カラーブロック':'色ガラス';
+   title.textContent=base===RUG?'カーペット':base===PAINT?'カラーブロック':'色ガラス';
    $('swatches').appendChild(title);$('swatches').appendChild(row);
    colors.forEach((pair,i)=>option(row,base+i,pair.split(':')[0]))
   }
@@ -6502,7 +6632,7 @@ function frame(now){
  frameCloudMs=0;if(renderReady){render(cam,titleOpen,w,h);if(perfEnabled)perfStats.renderFrames=(perfStats.renderFrames||0)+1}
  const lodStart=performance.now();lodWork(Q.budget*.6*loadScale,64);
  if(!paused){perfFrames++;perfTime+=raw;perfBuildMs+=buildMs+frameCloudMs+performance.now()-lodStart;if(perfTime>2){adaptPerformance(perfFrames/perfTime,perfBuildMs/perfFrames);perfFrames=0;perfTime=0;perfBuildMs=0}}
- if(!titleOpen){const local=residents.size&&!holdingWand()&&!cart&&!riding&&!photoMode&&townAim(viewDir(),hit),label=local?townJobs[local.job].name+'の'+townNames[local.id]+'（タップ・置くで話す）':hit?targetLabel(hit):'';if($('target').textContent!==label)$('target').textContent=label}
+ if(!titleOpen){const local=residents.size&&!holdingWand()&&!cart&&!riding&&!photoMode&&townAim(viewDir(),hit),label=local?townJobs[local.job].name+'の'+townNames[local.id]+'（タップ・置くで話す）':hit?targetLabel(hit):'';if($('target').textContent!==label){$('target').textContent=label;$('target').classList.toggle('reading-sign',!!hit&&isSign(hit.t))}}
  frames++;fpsTime+=raw;
  if(fpsTime>1){fps=Math.round(frames/fpsTime);frames=0;fpsTime=0;if(!paused){$('statsSummary').textContent=`${sunFromTime(dayTime)[1]>-.05?'☀':'☾'} ${clockText()}${SKYLAND?'':' '+seasons[currentSeason()]+'・'+skies[currentWeather()]} · ${riding?'🐉 騎乗':flying?'飛行':MODE_LABEL[gameMode]}${gameMode==='survival'?' · ♥'+Math.ceil(health/2)+(lifeMode==='all'?'':' · 敵なし'):''}`;$('statsDetails').textContent=`${Math.floor(player.x)}, ${Math.floor(player.y)}, ${Math.floor(player.z)} · ${fps} FPS · 画質${Q.label}${renderScale<1?' '+Math.round(renderScale*100)+'%':''} · 生き物${life.length}`}}
  if(findUntil&&now>findUntil){findUntil=0;$('find').classList.add('hidden')}else if(findUntil&&$('find').classList.contains('hidden'))$('find').classList.remove('hidden');
