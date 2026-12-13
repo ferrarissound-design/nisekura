@@ -1517,7 +1517,7 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  const re=boot(d.storage['nisekura-v1']),RR=c=>run(re,c);
  assert.deepEqual([RR(`get(${X}-3,${Y},${Z}+7)`),RR(`get(${X}-3,${Y}+1,${Z}+7)`),RR(`get(${X}-5,${Y},${Z}+7)`),RR(`get(${X}-6,${Y},${Z}+7)`),RR('inventory[45]'),RR('slots[selected]')],[53,54,47,50,3,49],'parts, door state and the selected part reload');
  assert(RR(`(()=>{rebuild(${X-3}>>4,${Z+7}>>4);return true})()`));
- const base=JSON.parse(d.storage['nisekura-v1']);for(const [patch,ok] of [[{changes:[[5000,51]]},true],[{inventory:{51:2,41:3}},true],[{changes:[[5000,82]]},true],[{changes:[[5000,90]]},true],[{changes:[[5000,123]]},false],[{inventory:{83:1}},true],[{inventory:{123:1}},false]]){const t=()=>run(re,`validateSave(${JSON.stringify({...base,...patch})})`);if(ok)t();else assert.throws(t,/不正/)}
+ const base=JSON.parse(d.storage['nisekura-v1']);for(const [patch,ok] of [[{changes:[[5000,51]]},true],[{inventory:{51:2,41:3}},true],[{changes:[[5000,82]]},true],[{changes:[[5000,90]]},true],[{changes:[[5000,256]]},false],[{inventory:{83:1}},true],[{inventory:{256:1}},false]]){const t=()=>run(re,`validateSave(${JSON.stringify({...base,...patch})})`);if(ok)t();else assert.throws(t,/不正/)}
  // An older save without any part opens unchanged and gains the empty part slots.
  const old=boot(JSON.stringify({version:1,worldWidth:2048,worldHeight:192,terrainVersion:10,seed:4242,changes:[[5000,7]],inventory:{7:5},settings:{qualityName:'low',hudMinimal:false,hudDetails:false,lifeVoices:true,selected:2,hotbar:20,eggSp:-1}}));
  assert.deepEqual([run(old,'terrainVersion'),run(old,'inventory[7]'),run(old,'inventory[51]||0'),run(old,'slots[selected]')],[10,5,0,38]);assert(old.api.save());
@@ -1800,7 +1800,7 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  R(`(()=>{const l=[];for(let i=0;i<18;i++)l.push([${X}+i,${Y}+4,${Z}+6,91+i]);editMany(l)})();selected=slots.indexOf(106);inventory[106]=17`);assert(d.api.save());
  const re=boot(d.storage['nisekura-v1']);for(let i=0;i<18;i++)assert.equal(run(re,`get(${X}+${i},${Y}+4,${Z}+6)`),91+i);
  assert.equal(run(re,'inventory[106]'),17);assert.equal(run(re,'slots[selected]'),106);
- assert.throws(()=>run(re,'validateSave({...snapshot(),changes:[[5000,123]]})'),/不正/);
+ assert.throws(()=>run(re,'validateSave({...snapshot(),changes:[[5000,256]]})'),/不正/);
  assert.equal(run(re,'snapshot().version'),1);assert.equal(run(re,'snapshot().terrainVersion'),11,'terrain version unchanged');
  console.log('PASS: v20 slabs: six 3→6 recipes, all 18 states, side/top/bottom aim, same-cell/adjacent merging, independent mining, exact ray/reach/outline, cached previews, collisions/headroom/step movement, cube/stair/slab face coverage across chunk boundaries, touch hold/cancel, checked save/reload');
 }
@@ -1997,7 +1997,7 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  assert.deepEqual(J('[TORCH,TORCH_LAST,slots[31],slots.indexOf(B_SLAB+15)]'),[109,113,109,30]);
  for(let t=109;t<=113;t++){assert.deepEqual(J(`[defs[${t}][0],PART[${t}],OCC[${t}],partItem(${t}),isGlowBlock(${t})]`),['たいまつ',5,0,109,true]);
   const b=J(`PART_BOX[${t}][0]`);assert(b.every(v=>v>=0&&v<=1)&&b[4]<=1,'pick box inside the cell')}
- assert(R('validateSave({version:1,seed:1,changes:[[5,113]],inventory:{109:4}})'));assert.throws(()=>R('validateSave({version:1,seed:1,changes:[[5,123]],inventory:{}})'));
+ assert(R('validateSave({version:1,seed:1,changes:[[5,113]],inventory:{109:4}})'));assert.throws(()=>R('validateSave({version:1,seed:1,changes:[[5,256]],inventory:{}})'));
  // Crafting: 1 coal (a material) + 1 plank → 4 torches; the coal comes out of the materials, not the blocks.
  R('items.coal=0;inventory[7]=1;inventory[109]=0');assert.equal(R("craftPart('torch')"),false);assert.match(R("$('hint').textContent"),/石炭/);
  R('items.coal=1');assert.equal(R("craftPart('torch')"),true);assert.deepEqual(J('[items.coal,inventory[7],inventory[109],slots[selected]]'),[0,0,4,109]);

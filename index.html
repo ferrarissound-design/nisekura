@@ -345,9 +345,16 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
 #raceHUD{position:fixed;top:calc(env(safe-area-inset-top) + 112px);left:50%;transform:translateX(-50%);z-index:7;pointer-events:none;font-size:14px;white-space:nowrap;font-weight:bold;font-variant-numeric:tabular-nums;background:#102032eb;padding:7px 13px;color:#ffe09a;border:1px solid #ffc451;border-radius:9px}
 #raceHUD:empty,body:has(.overlay:not(.hidden)) #raceHUD,body.photo-mode #raceHUD{display:none}
 @media(max-height:480px){#raceHUD{top:56px;font-size:12px}}
+#huntPanel{margin:8px 0;padding:11px;border-radius:12px;border:1px solid #c99959;background:#352c26;color:#ffe5ad;font-size:13px;line-height:1.6}
+#huntPanel summary{font-weight:bold;font-size:14px;cursor:pointer}
+#huntStats,#huntMsg{color:#f0cca1;margin:4px 0}
+#huntPanel button{background:#624632;color:#fff3da;font-size:13px;padding:9px;margin:6px 0;border-radius:8px}
+#huntPanel #huntStart,#huntPanel #huntToggle{background:#fbd58a;color:#402910}
+#huntMap{background:radial-gradient(#fff1c9,#dfb575);border-radius:7px;line-height:0}
+#huntCompass:not(:empty){color:#ffe6ac;background:#462c17e6;border-radius:5px;padding:3px 7px;font-size:12px}
 </style><div id="raceHUD"></div><div id="starStatus"></div><div id="bossHUD" class="hidden" aria-label="古代の石の守護者の体力"><b>古代の石の守護者</b><div id="bossTrack"><div id="bossFill"></div></div><span id="bossTell"></span></div><canvas id="world"></canvas><div class="top"><div><div class="brand">JOCRAFT2<small>HOME BUILDER · v20.5</small></div><div id="stats"><span id="statsSummary"></span><span id="statsDetails"></span></div></div><div class="hud-tools"><button id="eat" aria-label="りんごを食べる" title="りんごを食べる (R)">🍎<b>0</b></button><button id="lifeBtn" aria-label="生き物" title="生き物 (G)">🐾</button><button id="photoBtn" aria-label="スクショモード" title="スクショモード (P)">▧</button><button id="menuBtn" aria-label="メニュー">☰</button></div></div><div id="compass" class="hidden" aria-label="探索コンパス">
  <div id="compassTrack"></div>
- <div id="compassInfo"><span id="compassHeading" aria-label="現在の方角"></span><span id="compassHome"><span id="compassHomeArrow" aria-hidden="true">▲</span><span id="compassHomeText">⌂ 出発地点</span></span><span id="compassCave" class="hidden"><span id="compassCaveArrow" aria-hidden="true">▲</span><span id="compassCaveText"></span></span><span id="compassRuin" class="hidden"><span id="compassRuinArrow">▲</span><span id="compassRuinText"></span></span><span id="compassWarning" class="hidden"></span></div>
+ <div id="compassInfo"><span id="compassHeading" aria-label="現在の方角"></span><span id="compassHome"><span id="compassHomeArrow" aria-hidden="true">▲</span><span id="compassHomeText">⌂ 出発地点</span></span><span id="compassCave" class="hidden"><span id="compassCaveArrow" aria-hidden="true">▲</span><span id="compassCaveText"></span></span><span id="compassRuin" class="hidden"><span id="compassRuinArrow">▲</span><span id="compassRuinText"></span></span><span id="huntCompass"></span><span id="compassWarning" class="hidden"></span></div>
 </div><div id="cross">+</div><div id="target"></div><div id="hint">木を集めて、自分の家を建てよう</div><div id="stick"><div id="knob"></div></div><div class="actions"><button id="attack" aria-label="攻撃">⚔ 攻撃<small>素手</small></button><button id="mine">⛏ 壊す</button><button id="place">▣ 置く</button><button id="craftBtn">クラフト</button><button id="fly">✦ 飛ぶ</button><button id="down" disabled>↓ 下降</button><button id="jump">↑ ジャンプ</button></div><div id="bar"></div><div id="survHud" aria-label="体力"><div id="hearts"></div><span id="armorIco"></span><span id="kills"></span></div><div id="hurtFx"></div><div id="guide" class="hidden" role="status"></div><div id="find" class="hidden" role="status"></div><div id="loot" class="hidden" role="status"></div><button id="openChest" class="hidden" aria-label="宝箱を開ける">🎁 開ける</button><button id="dragonAct" class="hidden" aria-label="ドラゴン"></button><button id="eggChip" class="hidden" aria-label="選んだ生き物を変える"></button><button id="photoExit" aria-label="スクショモードを終了">↩ 戻る</button><div id="menu" class="overlay title-screen" role="dialog" aria-label="JOCRAFT2 タイトル画面">
 <div class="title-stage">
  <div class="title-logo"><h1>JOCRAFT2</h1><span class="edition">BLOCK WORLD</span><span class="splash">あの山の向こうへ！</span></div>
@@ -366,7 +373,15 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
  </div>
 </div>
 <div class="title-footer"><span>JOCRAFT2 · GRAND VISTA</span><span id="saveInfo">オリジナル・ブロック建築ゲーム / v20.5</span></div>
-</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="market"><summary id="marketTitle">🏘 街の発展と商店</summary>
+</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="huntPanel"><summary id="huntTitle">🗺 宝探し</summary>
+<div id="huntStats"></div><div id="huntMsg" role="status"></div>
+<div id="huntNew">地図を手に入れ、宝箱を探そう。3箱目には不思議な結晶も！
+<button id="huntStart"></button>
+友だちと交代で遊ぶには、床の上面を狙ってからこの画面を開こう。
+<button id="huntHide">ここにコイン5枚を隠す</button></div>
+<div id="huntActive"><div id="huntMap"></div><div id="huntHint"></div>
+<button id="huntToggle"></button><button id="huntCancel"></button></div>
+</details><details id="market"><summary id="marketTitle">🏘 街の発展と商店</summary>
 <div id="growthStats"></div>
 <progress id="growthBar" max="1" value="0"></progress>
 <div id="growthGuide"></div>
@@ -1223,6 +1238,13 @@ function validateSave(d){
    if(x<0||x>=w||z<0||z>=w||y<1||y>=h-1||k<0||k>=4||!Number.isFinite(age)||age<0||age>30||used.has(key))bad();
    used.add(key)
   }
+ }
+ if(d.hunt!==undefined){
+  const a=d.hunt;
+  if(!obj(a)||!Number.isSafeInteger(a.found)||a.found<0||typeof a.guide!=='boolean')bad();
+  const p=a.spot;
+  if(p!==null&&(!obj(p)||typeof p.custom!=='boolean'||![p.x,p.y,p.z].every(Number.isInteger)||
+   p.x<0||p.x>=w||p.z<0||p.z>=w||p.y<2||p.y>=h-2||new Map(d.changes).get(p.x+w*(p.z+w*p.y))!==34))bad()
  }
  if(d.civic!==undefined){
   const c=d.civic;
@@ -2344,7 +2366,90 @@ function townTrade(v){
  inventory[j.cost]-=j.n;items[j.reward]+=j.amount;dirty=true;clickSound();refresh();
  return townNames[v.id]+'と交換したよ！ '+j.label
 }
+// One real chest per map. Ordinary cave and ruin chests keep their own loot.
+const hunt=saved?.hunt||{found:0,spot:null,guide:true};
+const expeditions=[['草原の小箱',24,3],['旅人の金庫',48,5],['星の秘宝',80,8]];
+function huntSite(x,y,z){
+ return inside(x,y,z)&&y>1&&y<H-2&&!get(x,y,z)&&!get(x,y+1,z)&&solid(x,y-1,z)&&
+  !PART[get(x,y-1,z)]&&!plots.has(idx(x,y-1,z))&&!ruinChest(x,y,z)&&
+  !chestInfo.has(idx(x,y,z))&&Math.hypot(x+.5-player.x,z+.5-player.z)>1.25
+}
+function beginHunt(custom){
+ if(!creative||hunt.spot||dead||storageBlocked)return;
+ const stage=expeditions[hunt.found%3];
+ let spot=null;
+ if(custom){
+  if(items.coin<5)return huntUI('隠すにはコインが5枚必要です');
+  if(hit?.prev&&hit.prev[1]===hit.y+1&&hit.dist<=6&&huntSite(...hit.prev)){
+   const [x,y,z]=hit.prev;spot={x,y,z,custom:true}
+  }
+  if(!spot)return huntUI('近くの平らな床の上面に照準を合わせてから開いてね');
+  items.coin-=5
+ }else{
+  const start=Math.random()*Math.PI*2;
+  for(let i=0;i<12&&!spot;i++){
+   const a=start+i*2.4,r=stage[1]*(1-.06*(i%4));
+   const x=Math.floor(player.x+Math.sin(a)*r),z=Math.floor(player.z+Math.cos(a)*r);
+   if(!inside(x,1,z))continue;
+   const y=surface(x,z);
+   if(huntSite(x,y,z)&&!changes.has(idx(x,y,z))&&!changes.has(idx(x,y-1,z)))spot={x,y,z,custom:false}
+  }
+  if(!spot)return huntUI('置ける陸地が見つかりません。別の場所で試してね')
+ }
+ edit(spot.x,spot.y,spot.z,B_CHEST);
+ hunt.spot=spot;hunt.guide=!custom;refresh();queueSave();
+ huntUI(custom?'宝箱を隠しました。出発地点に移動してから交代しよう':'青い点が現在地、赤い×が宝箱。上が北です')
+}
+function cancelHunt(){
+ const p=hunt.spot;if(!creative||!p)return;
+ if(get(p.x,p.y,p.z)===B_CHEST)edit(p.x,p.y,p.z,0);
+ else releaseHunt();
+ refresh();queueSave();huntUI('地図をしまいました')
+}
+function releaseHunt(){
+ if(hunt.spot?.custom)items.coin+=5;
+ hunt.spot=null
+}
+function huntOffset(){
+ const p=hunt.spot,dx=p.x+.5-player.x,dz=p.z+.5-player.z;
+ return {dx,dz,d:Math.hypot(dx,dz),dy:Math.round(p.y-player.y)}
+}
+function huntCompass(){
+ const el=$('huntCompass');
+ if(!creative||!hunt.spot||!hunt.guide||race){el.textContent='';return}
+ const {dx,dz,d,dy}=huntOffset(),a=Math.atan2(dx,dz)-yaw;
+ const arrow=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(a*4/Math.PI)%8+8)%8];
+ el.textContent='🎁 '+(d<2?'足元付近':arrow+' '+Math.round(d)+'m')+(Math.abs(dy)>1?' '+(dy>0?'上':'下')+Math.abs(dy)+'m':'')
+}
+function huntUI(msg=''){
+ $('huntPanel').classList.toggle('hidden',!creative);
+ if(!creative)return;
+ const p=hunt.spot,[name,r,reward]=expeditions[hunt.found%3];
+ $('huntTitle').textContent='🗺 宝探し　'+(p?.custom?'手作りの地図':(hunt.found%3+1)+'/3　'+name);
+ $('huntStats').textContent='発見 '+hunt.found+'箱　踏破 '+Math.floor(hunt.found/3)+'周　🪙 '+items.coin+'枚';
+ $('huntMsg').textContent=msg;
+ $('huntNew').classList.toggle('hidden',!!p);
+ $('huntActive').classList.toggle('hidden',!p);
+ $('huntStart').textContent='地図を入手　約'+r+'m・🪙 '+reward+(reward===8?' ＋ 結晶':'');
+ $('huntHide').disabled=items.coin<5;
+ if(!p)return;
+ $('huntToggle').textContent=hunt.guide?'方角ガイドを消す':'方角ガイドを出す';
+ $('huntCancel').textContent=p.custom?'回収する（5枚戻る）':'この地図と宝箱を片付ける';
+ const {dx,dz,d,dy}=huntOffset(),scale=60/Math.max(8,d),x=130+dx*scale,z=82+dz*scale;
+ $('huntMap').innerHTML='<svg viewBox="0 0 260 164" width="100%" role="img" aria-label="宝の地図">'+
+ '<defs><pattern id="huntGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#90632f" opacity=".28"/></pattern></defs>'+
+ '<rect width="260" height="164" fill="url(#huntGrid)"/><g fill="#694325" font-size="12" text-anchor="middle"><text x="25" y="19">北</text><path d="M25 24l-7 19 7-5 7 5Z"/></g>'+
+ '<path d="M130 82L'+x+' '+z+'" stroke="#805528" stroke-width="3" stroke-dasharray="5 4"/>'+
+ '<circle cx="130" cy="82" r="6" fill="#1768a2" stroke="white" stroke-width="2"/>'+
+ '<path transform="translate('+x+' '+z+')" d="M-7 -7L7 7M7 -7L-7 7" stroke="#b42619" stroke-width="4" stroke-linecap="round"/></svg>';
+ $('huntHint').textContent='● 現在地 → × 宝箱　'+(d<1?'同じ地点':DIR8[Math.round(compassBearing(dx,dz)/45)%8]+'へ約'+Math.round(d)+'m')+(dy?'・'+Math.abs(dy)+'m'+(dy>0?'上':'下'):'')
+}
+$('huntStart').onclick=()=>beginHunt(false);
+$('huntHide').onclick=()=>beginHunt(true);
+$('huntToggle').onclick=()=>{hunt.guide=!hunt.guide;dirty=true;huntUI()};
+$('huntCancel').onclick=cancelHunt;
 function townUI(message=''){
+ huntUI();
  $('showRequests').classList.toggle('hidden',!creative);
  marketUI();
  $('village').classList.toggle('hidden',!creative&&!residents.size);
@@ -2365,6 +2470,7 @@ function townUI(message=''){
  }
 }
 function set(x,y,z,t){if(!inside(x,y,z))return;worldStamp++;const i=idx(x,y,z),key=chunkKey(x,z);const before=changes.get(i);
+ if(before===B_CHEST&&t!==B_CHEST&&hunt.spot&&idx(hunt.spot.x,hunt.spot.y,hunt.spot.z)===i)releaseHunt();
  if(t===STOVE||t===COUNTER||t===MARKET)kitchens.add(i);
  else if(before===STOVE||before===COUNTER||before===MARKET)kitchens.delete(i);
  if(before===COUNTER&&t!==COUNTER){
@@ -5293,7 +5399,7 @@ function partPreview(){const t=slots[selected];if(!hit||hit.t===MARKET||hit.t===
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
@@ -6568,6 +6674,22 @@ function giveRare(k,n,lines){items[k]+=n;if(lines)lines.push(`<span class="rare"
  if(!lines)toast(`${RARE[k].icon} ${RARE[k].name}を手に入れた（${items[k]}個）`);return false}
 let nearChest=null;
 function openChest(x,y,z){if(paused||photoMode||dead||get(x,y,z)!==B_CHEST||Math.hypot(x+.5-player.x,y+.5-player.y-1,z+.5-player.z)>5.5)return false;
+ const p=hunt.spot;
+ if(p&&p.x===x&&p.y===y&&p.z===z){
+  const [name,,reward]=expeditions[hunt.found%3];
+  const lines=[];
+  hunt.spot=null;edit(x,y,z,0);nearChest=null;$('openChest').classList.add('hidden');
+  if(p.custom){items.coin+=5;lines.push('🪙 コイン5枚を回収！')}
+  else{
+   hunt.found++;items.chests++;items.found|=FOUND_BIT.chest;
+   giveRare('coin',reward,lines);
+   if(hunt.found%3===0)giveRare('crystal',1,lines);
+   lines.push(hunt.found%3?'次の地図は「宝探し」から':'地図を3枚クリア！　'+hunt.found/3+'周達成')
+  }
+  $('loot').innerHTML='<b>🎁 '+(p.custom?'隠した宝箱':name)+'</b>'+lines.join('<br>');
+  $('loot').classList.remove('hidden');lootUntil=performance.now()+5000;
+  burst(x+.5,y+1,z+.5,'#ffe27a');sfx('chest');refresh();queueSave();return true
+ }
  const rc=ruinChest(x,y,z),rs=rc?ruinState(rc.r):null;
  if(rc?.boss&&(rs.claimed||gameMode==='survival'&&!rs.defeated)){toast(rs.claimed?'この宝物はもう受け取った':'守護者が宝箱を封印している。コアをねらって戦おう');return false}
  const tier=rc?(rc.boss?'guardian':'ruin'):chestInfo.get(idx(x,y,z))||'cave',loot=chestLoot(x,y,z,tier),first=!(items.found&FOUND_BIT.chest);
@@ -7271,7 +7393,7 @@ function nearestMouth(){if(!CAVES)return null;const ci=Math.floor(player.x/CAVE_
  return best}
 function updateCompass(){
  if(paused||suspended||photoMode){$('bossHUD').classList.add('hidden');compassHUD.classList.add('hidden');return}
- compassHUD.classList.remove('hidden');
+ compassHUD.classList.remove('hidden');huntCompass();
  // Engine yaw=0 looks toward +Z (south), yaw=PI/2 toward +X (east).
  const heading=compassNormalize(180-yaw*180/Math.PI);
  const center=(compassTrack.getBoundingClientRect().width||292)/2,pxPerDegree=center/126;
