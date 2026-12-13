@@ -281,6 +281,20 @@ body:has(#craft:not(.hidden)) #hint{visibility:hidden}
 #village button{width:100%;padding:7px 3px;min-height:38px;font-size:13px;margin:3px 0}
 #townCabin{background:#376947}.townJobs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 #townNote{color:#ffe3a8;font-size:14px}#townList button{text-align:left;padding-left:10px}
+#diner{background:#38272a;border:1px solid #b97d58;border-radius:12px;padding:10px;margin:8px 0;font-size:13px}
+#diner summary{font-size:16px;cursor:pointer;font-weight:bold;color:#ffd891}
+#diner p,#dinerStock{color:#f2dfca;font-size:12px;line-height:1.6}
+#diner button{background:#694135;color:white;min-height:38px;border-radius:8px;font-size:13px;padding:7px}
+#diner button:disabled{opacity:.52}
+#dinerTools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#diner #dinerTools button{display:flex;align-items:center;justify-content:center}
+#dinerTools i{display:inline-block;width:12px;height:12px;margin-right:4px}
+#diner #dinerStarter,#diner #takeBack{width:100%;background:#ffd891;color:#392024;margin-top:6px}
+#dinerStats{color:#ffda8c;margin:10px 0 4px;font-weight:bold}
+#dinerNote{margin:8px 0;color:#89efd2}
+#dinerMenu>div{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:5px;border-top:1px solid #825b4f;padding:6px 0}
+#dinerMenu small{display:block;color:#efc8a3}
+#dinerMenu button:last-child{background:#18685b}
 #farm{margin:8px 0;padding:10px;border:1px solid #93c28277;border-radius:10px;background:#233d29}
 #farm summary{font-weight:bold;cursor:pointer;color:#d7f699;padding:4px}
 #farmPick,#kitchen{display:grid;grid-template-columns:repeat(auto-fit,minmax(103px,1fr));gap:5px;margin:8px 0}
@@ -337,7 +351,17 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
  </div>
 </div>
 <div class="title-footer"><span>JOCRAFT2 · GRAND VISTA</span><span id="saveInfo">オリジナル・ブロック建築ゲーム / v20.5</span></div>
-</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="racePanel"><summary>🏁 タイムアタック</summary>
+</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="diner"><summary>🍳 料理とレストラン</summary>
+<p>コンロで調理し、カウンターに料理を並べよう。昼間、旅の村人が買いに来ます。</p>
+<div id="dinerTools" class="craft-grid"></div>
+<button id="dinerStarter">初回の食材を受け取る</button>
+<div id="dinerStats"></div><div id="dinerStock"></div>
+<div id="dinerNote" role="status"></div>
+<button id="takeBack">料理を下げる</button>
+<div id="dinerMenu"></div>
+<p>食材の補充や料理を食べるときは「農業・牧場・釣り」へ。配膳は世界ごとに1皿ずつです。</p>
+</details>
+<details id="racePanel"><summary>🏁 タイムアタック</summary>
 <div id="raceInfo"></div>
 <div class="raceBtns"><button id="raceDemo">ジグザグコースを作る</button><button id="raceGo">スタートへ</button></div>
 <div id="raceBuild">
@@ -953,6 +977,18 @@ function fixedDecor(t,name,color,boxes){
  PART_BOX[t]=boxes.map(b=>b.slice(0,6).map(n=>n/16));
  furniturePaint[t]=boxes.map(b=>[2,rgb(b[6]||color)])
 }
+const STOVE=126,COUNTER=127;
+fixedDecor(STOVE,'調理コンロ','#3a495c',[
+ [1,0,1,15,10,15],[0,9,0,16,11,16,'#889ba7'],[2,11,2,14,12,14,'#222434'],
+ [4,12,4,12,13,12,'#ff762f'],[3,13,3,13,15,13,'#b2c9cb'],[4,15,4,12,15.4,12,'#f6a535'],
+ [0,14,7,3,15,9,'#372e33'],[13,14,7,16,15,9,'#372e33'],
+ ...[.8,15].flatMap(z=>[[3,2,z,13,7,z+.2,'#1f2430'],[4,3,z-.02,12,5,z+.23,'#e9562b']])
+]);
+fixedDecor(COUNTER,'配膳カウンター','#96462d',[
+ [1,0,1,15,10,15],[0,0,0,16,1,16,'#59332b'],[0,10,0,16,12,16,'#ffdb93'],
+ ...[0,2,4,6,8,10,12,14].map(x=>[x,7,.6,x+2,10,15.4,x%4?'#ffede1':'#d84440']),
+ [4,12,4,12,12.6,12,'#fff6e1']
+]);
 fixedDecor(POT,'花の植木鉢','#cc6140',[
  [5,0,5,11,5,11],[4,4,4,12,6,12,'#ef895b'],[5,6,5,11,6.2,11,dark],
  [7.5,6,7.5,8.5,13,8.5,'#438944'],[5,8,7,8,9,9,'#81b745'],[8,9,7,11,10,9,'#50984c'],
@@ -1044,14 +1080,17 @@ for(let i=0;i<4;i++)defs[SEED0+i]=[produce[i][1]+'の種',produce[i][2]];
 defs[FEED]=['牧場の餌','#ceb364'];defs[ROD]=['釣り竿','#51bad2'];defs[PAIR]=['繁殖の餌','#f597a7'];
 const farmTools=[SEED0,SEED0+1,SEED0+2,SEED0+3,FEED,PAIR,ROD];
 const meals=[
- ['bread','パン',{wheat:3},4],['soup','野菜スープ',{tomato:1,carrot:1},6],
- ['pie','かぼちゃパイ',{pumpkin:1,milk:1,egg:1},10],['grill','焼き魚',{catchFish:1},5]
+ ['bread','パン',{wheat:3},4,2],['soup','野菜スープ',{tomato:1,carrot:1},6,2],
+ ['pie','かぼちゃパイ',{pumpkin:1,milk:1,egg:1},10,4],['grill','焼き魚',{catchFish:1},5,2],
+ ['omelet','トマトオムレツ',{egg:2,tomato:1},8,4,true],
+ ['chowder','魚のシチュー',{catchFish:1,carrot:1,milk:1},10,5,true],
+ ['pancake','パンケーキ',{wheat:2,egg:1,milk:1},12,6,true]
 ];
 const STAR_TILE=222,STAR_PRIZE='nisekura-star-prize';
 defs[STAR_TILE]=['星灯石','#ffd479'];
 let starPrize=false;try{starPrize=localStorage.getItem(STAR_PRIZE)==='1'}catch(e){}
 const WAND=198;defs[WAND]=["範囲指定","#64e1da"];
-const slots=[1,2,3,4,6,7,8,9,5,12,13,14,15,16,26,27,28,29,36,37,38,51,41,49,45,...SLAB_MATS.map((_,i)=>B_SLAB+i*3),TORCH,SWITCH,SENSOR,WIRE,LAMP,SPRING,...decor,...Array.from({length:32},(_,i)=>PAINT+i),RAIL,BOOST,CART,...farmTools,WAND,PISTON,STICKY,POUR,SCOOP,POT,SIGN,PAINTING,DRAPE,...colors.map((_,i)=>RUG+i),NOTE,BLOOM,PLAYER_BOX,...(starPrize?[STAR_TILE]:[])];let seed=73219,inventory={1:16,2:16,3:0,4:0,6:0,7:0,8:0,9:0},creative=false,selected=0,paused=true,yaw=.95,pitch=-.12,vy=0,ground=false,hit=null,time=0,dirty=false,lastSave=0;
+const slots=[1,2,3,4,6,7,8,9,5,12,13,14,15,16,26,27,28,29,36,37,38,51,41,49,45,...SLAB_MATS.map((_,i)=>B_SLAB+i*3),TORCH,SWITCH,SENSOR,WIRE,LAMP,SPRING,...decor,...Array.from({length:32},(_,i)=>PAINT+i),RAIL,BOOST,CART,...farmTools,WAND,PISTON,STICKY,POUR,SCOOP,POT,SIGN,PAINTING,DRAPE,...colors.map((_,i)=>RUG+i),NOTE,BLOOM,PLAYER_BOX,STOVE,COUNTER,...(starPrize?[STAR_TILE]:[])];let seed=73219,inventory={1:16,2:16,3:0,4:0,6:0,7:0,8:0,9:0},creative=false,selected=0,paused=true,yaw=.95,pitch=-.12,vy=0,ground=false,hit=null,time=0,dirty=false,lastSave=0;
 try{const q=new URLSearchParams(location.search).get('seed');if(q!==null&&Number.isFinite(+q))seed=+q}catch(e){}
 const BENCH=(()=>{try{return new URLSearchParams(location.search).has('bench')}catch(e){return false}})();
 let perfEnabled=BENCH;try{perfEnabled=perfEnabled||new URLSearchParams(location.search).has('perf')}catch(e){}
@@ -1150,6 +1189,12 @@ function validateSave(d){
    if(x<0||x>=w||z<0||z>=w||y<1||y>=h-1||k<0||k>=4||!Number.isFinite(age)||age<0||age>30||used.has(key))bad();
    used.add(key)
   }
+ }
+ if(d.diner!==undefined){
+  const a=d.diner;
+  if(!obj(a)||typeof a.starter!=='boolean'||![a.sales,a.earned].every(n=>Number.isSafeInteger(n)&&n>=0))bad();
+  const p=a.plate;
+  if(p!==null&&(!obj(p)||new Map(d.changes).get(p.key)!==COUNTER||!meals.some(r=>r[0]===p.dish)))bad()
  }
  if(d.village!==undefined){
   if(!Array.isArray(d.village)||d.village.length>12)bad();
@@ -1835,9 +1880,137 @@ function drawFarm(w){
   }
  }
 }
+// A single pending plate per world. Travel progress is transient; stock and sales persist.
+const diner=saved?.diner||{starter:false,sales:0,earned:0,plate:null};
+const kitchens=new Set();
+let guest=null,guestRetry=0,chosenCounter=null;
+function kitchenDistance(i){
+ const [x,y,z]=cellXYZ(i);
+ return Math.hypot(player.x-x-.5,player.y-y,player.z-z-.5)
+}
+function nearKitchen(t){
+ let nearest=null,dist=6;
+ for(const i of kitchens)if(changes.get(i)===t){
+  const d=kitchenDistance(i);
+  if(d<=dist){nearest=i;dist=d}
+ }
+ return nearest
+}
+function servingCounter(){
+ return changes.get(chosenCounter)===COUNTER&&kitchenDistance(chosenCounter)<=6?chosenCounter:nearKitchen(COUNTER)
+}
+function takePlate(){
+ if(!diner.plate)return;
+ items[diner.plate.dish]++;diner.plate=null;guest=null;guestRetry=0;dirty=true
+}
+function serveDish(r){
+ const key=servingCounter();
+ if(!creative||key===null||diner.plate||!items[r[0]])return false;
+ items[r[0]]--;diner.plate={key,dish:r[0]};dirty=true;guest=null;guestRetry=0;
+ return true
+}
+function dinerUI(msg=''){
+ $('diner').classList.toggle('hidden',!creative);
+ if(!creative)return;
+ const oven=nearKitchen(STOVE)!==null,counter=servingCounter(),plate=diner.plate;
+ $('dinerStarter').classList.toggle('hidden',diner.starter);
+ $('takeBack').classList.toggle('hidden',!plate);
+ $('dinerStats').textContent='販売 '+diner.sales+'皿　売上 '+diner.earned+'枚　所持 🪙 '+items.coin;
+ $('dinerStock').textContent=produce.map(([k,n])=>n+' '+items[k]).join('　');
+ const status=plate?meals.find(r=>r[0]===plate.dish)[1]+'を配膳中　'+(villageNight()?'朝までお休み':kitchenDistance(plate.key)>24?'店の近くに戻ろう':guestRetry>0?'平らな通路を3マス空けてね':'お客さんを待とう'):
+  counter===null?'6マス以内に配膳カウンターを置こう':!oven?'新しい料理には6マス以内にコンロが必要です':'料理を作って「配膳」で開店！';
+ $('dinerNote').textContent=msg||status;
+ const box=$('dinerMenu');box.innerHTML='';
+ for(const r of meals){
+  const [k,name,need,,price,hot]=r,row=document.createElement('div'),desc=document.createElement('div');
+  desc.textContent=name+' ×'+items[k];
+  const cost=document.createElement('small');
+  cost.textContent=(hot?'🔥 ':'')+Object.entries(need).map(([id,n])=>produce.find(a=>a[0]===id)[1]+n).join('＋');
+  desc.appendChild(cost);row.appendChild(desc);
+  const cook=document.createElement('button'),sell=document.createElement('button');
+  cook.textContent='作る';cook.disabled=!!hot&&!oven||!hasFood(need);
+  cook.onclick=()=>dinerUI(cookMeal(r));
+  sell.textContent='配膳 🪙'+price;sell.disabled=!!plate||counter===null||!items[k];
+  sell.onclick=()=>{
+   if(!serveDish(r)){dinerUI();return}
+   play();toast(name+'を配膳！ '+(villageNight()?'朝を待とう':'お客さんを待とう'))
+  };
+  row.appendChild(cook);row.appendChild(sell);box.appendChild(row)
+ }
+}
+$('dinerStarter').onclick=()=>{
+ if(!creative||diner.starter)return;
+ diner.starter=true;dirty=true;
+ for(const [k] of produce)items[k]+=3;
+ refresh();dinerUI('食材を7種類、3個ずつ受け取ったよ！')
+};
+$('takeBack').onclick=()=>{takePlate();refresh();dinerUI('料理を持ち物に戻しました')};
+function guestFloor(x,y,z){
+ if(!inside(x,y+1,z)||y<1)return false;
+ const floor=get(x,y-1,z);
+ return (PFULL[floor]||isGlass(floor))&&!get(x,y,z)&&!get(x,y+1,z)
+}
+// Search outward from the serving side, then walk the path in reverse.
+function dinerPath(key){
+ const [x,y,z]=cellXYZ(key);
+ const seen=new Set([key]),queue=[[]];
+ const dirs=DIR4.slice().sort(([a,b],[c,d])=>(a-c)*(x+.5-player.x)+(b-d)*(z+.5-player.z)).reverse();
+ for(const path of queue){
+  const [i,j]=path[path.length-1]||[x,z];
+  if(path.length===3)return path;
+  for(const [dx,dz] of dirs){
+   const u=i+dx,v=j+dz,k=idx(u,y,v);
+   if(seen.has(k)||!guestFloor(u,y,v))continue;
+   seen.add(k);queue.push([...path,[u,v]])
+  }
+ }
+ return null
+}
+function dinerTick(dt){
+ const p=diner.plate;
+ if(!p&&!guest)return;
+ const key=guest?.key??p.key;
+ if(!creative||villageNight()||kitchenDistance(key)>24||changes.get(key)!==COUNTER){guest=null;return}
+ const [x,y,z]=cellXYZ(key);
+ if(!guest){
+  if((guestRetry-=dt)>0)return;
+  const path=dinerPath(p.key);
+  if(!path){guestRetry=2;return}
+  const exit=path.slice(1).reverse(),[u,v]=path.pop();
+  guest={key,exit,y,px:u+.5,pz:v+.5,angle:0,step:0,stride:0,path,job:diner.sales%3,id:diner.sales%townNames.length,wait:1.2}
+ }
+ const g=guest;
+ if(!guestFloor(Math.floor(g.px),y,Math.floor(g.pz))){guest=null;return}
+ if(g.path.length){
+  const [i,j]=g.path[g.path.length-1];
+  if(!guestFloor(i,y,j)){guest=null;return}
+  const dx=i+.5-g.px,dz=j+.5-g.pz,d=Math.hypot(dx,dz);
+  g.angle=Math.atan2(dx,dz);g.step=Math.sin(g.stride+=dt*9)*.12;
+  if(d<=dt*1.35){g.px=i+.5;g.pz=j+.5;g.path.pop()}
+  else{g.px+=dx*dt*1.35/d;g.pz+=dz*dt*1.35/d}
+  return
+ }
+ if(g.leaving){guest=null;return}
+ g.angle=Math.atan2(x+.5-g.px,z+.5-g.pz);g.step=0;
+ if((g.wait-=dt)>0)return;
+ const [,name,,,price]=meals.find(r=>r[0]===p.dish);
+ diner.sales++;diner.earned+=price;items.coin+=price;dirty=true;
+ diner.plate=null;g.leaving=true;g.path=g.exit;
+ burst(x+.5,y+1,z+.5,'#ffda59',10);noteSound(5);
+ toast('旅の'+townJobs[g.job].name+'が'+name+'を購入！ コイン ＋'+price)
+}
+function drawPlate(w){
+ if(!diner.plate||kitchenDistance(diner.plate.key)>32)return;
+ const [x,y,z]=cellXYZ(diner.plate.key),i=meals.findIndex(r=>r[0]===diner.plate.dish);
+ const color=['#cf7d36','#ed693e','#fcae38','#8babc2','#ffde47','#f3742d','#e9a14f'][i];
+ cuboid(w,x+.31,y+.79,z+.36,.38,.12,.28,color);
+ cuboid(w,x+.41,y+.91,z+.42,.14,.035,.13,i===4?'#ea4541':'#80aa42')
+}
+const hasFood=need=>Object.entries(need).every(([k,n])=>items[k]>=n);
 function cookMeal(recipe){
+ if(recipe[5]&&nearKitchen(STOVE)===null)return '6マス以内に調理コンロが必要です';
  const [key,name,need]=recipe;
- if(!Object.entries(need).every(([k,n])=>items[k]>=n))return '材料が足りないよ';
+ if(!hasFood(need))return '材料が足りないよ';
  for(const [k,n] of Object.entries(need))items[k]-=n;
  items[key]++;dirty=true;clickSound();refresh();return name+'ができたよ！'
 }
@@ -1861,7 +2034,8 @@ function farmUI(){
   const [k,name,need,heal]=r,make=document.createElement('button'),eat=document.createElement('button');
   make.textContent=name+'を作る（'+Object.entries(need).map(([id,n])=>produce.find(a=>a[0]===id)[1]+n).join('＋')+'）';
   eat.textContent='食べる ×'+items[k]+'　♥+'+heal/2;
-  make.disabled=!Object.entries(need).every(([id,n])=>items[id]>=n);eat.disabled=!items[k];
+  if(r[5])make.textContent='🔥 '+make.textContent+'・コンロ使用';
+  make.disabled=!hasFood(need)||!!r[5]&&nearKitchen(STOVE)===null;eat.disabled=!items[k];
   make.onclick=()=>{$('foodNote').textContent=cookMeal(r)};
   eat.onclick=()=>{$('foodNote').textContent=eatMeal(r)};
   box.appendChild(make);box.appendChild(eat)
@@ -1946,9 +2120,15 @@ function villageTick(dt){
  }
 }
 function drawVillage(w){
+ drawPlate(w);
+ if(guest&&!villageNight()&&creative)drawVillager(w,guest,false);
  for(const v of residents.values()){
   if(townDistance(v)>32||!townRoom(v))continue;
-  const job=townJobs[v.job],night=villageNight(),[dx,dz]=DIR4[changes.get(v.bed)&3];
+  drawVillager(w,v,villageNight())
+ }
+}
+function drawVillager(w,v,night){
+  const job=townJobs[v.job],[dx,dz]=night?DIR4[changes.get(v.bed)&3]:DIR4[0];
   const sn=Math.sin(v.angle),cs=Math.cos(v.angle),s=night?0:v.step;
   const pose=([x,y,z])=>night?
    [v.x+.5+dx*(y-.24)+dz*x,v.y+.72+z,v.z+.5+dz*(y-.24)-dx*x]:
@@ -1966,7 +2146,6 @@ function drawVillage(w){
   box(0,1.14,.215,.077,.019,.017,'#983f35');
   box(0,1.45,0,v.job===0?.69:.51,.065,v.job===0?.64:.48,job.hat);
   box(0,1.515,0,.38,.115,.36,job.hat)
- }
 }
 function townCabin(){
  if(!creative||cart||riding)return '降りてから建ててね';
@@ -2037,6 +2216,13 @@ function townUI(message=''){
  }
 }
 function set(x,y,z,t){if(!inside(x,y,z))return;worldStamp++;const i=idx(x,y,z),key=chunkKey(x,z);const before=changes.get(i);
+ if(t===STOVE||t===COUNTER)kitchens.add(i);
+ else if(before===STOVE||before===COUNTER)kitchens.delete(i);
+ if(before===COUNTER&&t!==COUNTER){
+  if(diner.plate?.key===i)takePlate();
+  if(guest?.key===i)guest=null;
+  if(chosenCounter===i)chosenCounter=null
+ }
  if(isMusic(before)&&before!==t){
   tuned.delete(i);liveOutputs.delete(i);if(concert?.key===i)concert=null
  }
@@ -4703,6 +4889,7 @@ function digTick(dt){if(!dig)return;if(!(mineHeld||mouseMine)||paused){dig.idle+
  if((dig.chipT-=dt)<=0){dig.chipT=.17;burst(dig.x+.5+(Math.random()-.5)*.6,dig.y+.5+(Math.random()-.5)*.6,dig.z+.5+(Math.random()-.5)*.6,defs[dig.t][1],qualityName==='low'?2:3);sfx('dig')}
  if(dig.p>=1)breakBlock(h)}
 function targetLabel(h){if(holdingWand())return (buildMode==='paste'?'貼り付け':firstCorner?'終点':'範囲指定')+'　'+buildOutline(h).size.join(' × ');const t=h.t;let s=defs[t][0];
+ if(creative&&(t===STOVE||t===COUNTER))return s+'（タップで料理・配膳）';
  if(t===NOTE)return '♪ '+pitchNames[tuned.get(idx(h.x,h.y,h.z))||0]+'（タップで音程変更）';
  if(t===PLAYER_BOX)return '♫ 演奏箱（タップで再生・停止）';
  if(t===BLOOM)return '✦ 花火台（タップで打ち上げ）';
@@ -4731,6 +4918,13 @@ function askSign(old=''){
  return value
 }
 function useDecoration(h,repeat=false){
+ if(creative&&h&&(h.t===STOVE||h.t===COUNTER)){
+  if(!repeat){
+   chosenCounter=h.t===COUNTER?idx(h.x,h.y,h.z):null;
+   $('craftBtn').onclick();$('diner').open=true;$('diner').scrollIntoView?.({block:'nearest'})
+  }
+  return true
+ }
  if(h&&isMusic(h.t)){if(!repeat)festivalAction(idx(h.x,h.y,h.z),true);return true}
  if(!h||(!isSign(h.t)&&!isDrape(h.t)))return false;
  if(repeat)return true;
@@ -4831,7 +5025,7 @@ const facing4=()=>((Math.round(yaw/(Math.PI/2))%4)+4)%4;
 function partCells(t,x,y,z,up=false,d=facing4()){const free=(x,y,z)=>inside(x,y,z)&&y>0&&(get(x,y,z)===0||get(x,y,z)===10);
  if(isRail(t))return{cells:[[x,y,z,t]]};
  if(PART[t]===6){
-  const cells=[[x,y,z,t===POT||t>=RUG?t:t+d]];
+  const cells=[[x,y,z,t===POT||t===STOVE||t===COUNTER||t>=RUG?t:t+d]];
   if(t===BED){
    const mate=bedMate(x,y,z,t+d);cells.push(mate);
    if(!free(...mate))return{cells,why:'ベッドには奥行き2マスが必要だよ'}
@@ -4932,7 +5126,7 @@ function stepDown(){probe.x=player.x;probe.z=player.z;probe.y=player.y-.02;if(co
 // Preview: the shape about to be placed, outlined in warm yellow (red when it cannot go there). Recomputed only when the aim changes.
 // It gives placePart()'s verdict: the shape (partCells, cached until the aim or the world changes) plus partWhy() every frame.
 let previewKey=-1,previewStamp=-1,preview=null,previewBad=null;
-function partPreview(){const t=slots[selected];if(!hit||isMusic(hit.t)||isSign(hit.t)||isDrape(hit.t)||!PART[t]||eggSp>=0||isBed(hit.t)||(hit.t&~1)===SWITCH||isDoor(hit.t)||hit.t===B_CHEST){previewKey=-1;return null}
+function partPreview(){const t=slots[selected];if(!hit||hit.t===STOVE||hit.t===COUNTER||isMusic(hit.t)||isSign(hit.t)||isDrape(hit.t)||!PART[t]||eggSp>=0||isBed(hit.t)||(hit.t&~1)===SWITCH||isDoor(hit.t)||hit.t===B_CHEST){previewKey=-1;return null}
  if(isSlab(t)){let [x,y,z]=hit.prev,up=aimUp(hit);const s=isSlab(hit.t)?slabState(hit.t):2;if(s<2&&hit.normal?.[1]===(s===0?1:-1)){x=hit.x;y=hit.y;z=hit.z;up=s===0}
   const key=-2-((idx(x,y,z)*256+t)*2+(up?1:0));if(key!==previewKey||worldStamp!==previewStamp){previewKey=key;previewStamp=worldStamp;preview=slabPlan(t,hit)}
   const why=preview.why||partWhy(t,preview.previewCells);if(!why)return preview;if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={...preview,why};return previewBad}
@@ -4945,7 +5139,7 @@ function partPreview(){const t=slots[selected];if(!hit||isMusic(hit.t)||isSign(h
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
@@ -5173,7 +5367,7 @@ function drawTorchHalos(){if(!torchSpots.size){thN=0;return}
   TH_C[0]=f;TH_C[1]=.62*f;TH_C[2]=.24*f;ffQuad(ffGlow,thX[i]-rx*h,thY[i]-h,thZ[i]-rz*h,rx*h*2,0,rz*h*2,0,h*2,0,TH_C,30.25)}}
 function animateWorld(dt){festivalTick(dt);climateTick(dt);starTick(dt);swing=Math.max(0,swing-dt*3.5);const moving=Math.hypot(joy.x,joy.y)> .1||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD;if(moving&&ground)walkPhase+=dt*9;
 for(const p of particles){p.life-=dt;p.vy-=dt*8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
-farmTick(dt);buddyTick(dt);villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
+farmTick(dt);dinerTick(dt);buddyTick(dt);villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
 }
 function drawWorldDetails(weatherCam){const a=dyn;a.n=0;doorGlass.n=0;ffGlow.n=0;
 drawRace(a);drawFestival();drawSigns(a);drawStarRealm(a);drawFarm(a);drawVillage(a);if(cart)drawCart(a);
@@ -6132,7 +6326,7 @@ function craftUI(){
  $('flatSwitch').classList.toggle('hidden',SKYLAND);
  $('starGuide').textContent=SKYLAND?'中央から南・東・西の橋を渡り、星晶に近づこう。3つ集めたら北の守り手に挑戦！':'浮島の異世界へ。持ち物と進行は別々に保存されます。';
  buildUI();
- farmUI();townUI();
+ farmUI();townUI();dinerUI();
  $('railway').classList.toggle('hidden',!creative);
  $('interiors').classList.toggle('hidden',!creative);
  $('circuits').classList.toggle('hidden',!creative);
@@ -6143,6 +6337,7 @@ function craftUI(){
    b.innerHTML='<i style="background:'+defs[t][1]+'"></i>'+label;
    b.title=defs[t][0];b.onclick=()=>{showSlot(t);play()};box.appendChild(b)
   }
+  for(const t of [STOVE,COUNTER])option($('dinerTools'),t,defs[t][0]);
   for(const t of [NOTE,PLAYER_BOX,BLOOM])option($('festivalBlocks'),t,defs[t][0]);
   for(const t of farmTools)option($('farmPick'),t,defs[t][0]);
   for(const t of [RAIL,BOOST,CART])option($('railItems'),t,defs[t][0]);

@@ -1,0 +1,35 @@
+const fs=require('node:fs');
+const setup=fs.readFileSync(__dirname+'/check.cjs','utf8').split('// ---- New GRAND')[0]
+ .replace("pathname:'/jocraft/'","search:prefs.flat?'?flat=1':'',pathname:'/jocraft/'");
+const tests=String.raw`
+const f=boot(null,{},{flat:true,'nisekura-v1':'untouched'}),R=c=>run(f,c);
+R("paused=false;player.y=69;dayTime=.4;$('dinerStarter').onclick();$('dinerStarter').onclick()");
+assert(R("produce.every(([k])=>items[k]===3)&&diner.starter"));
+assert.match(R('cookMeal(meals[4])'),/コンロ/);
+assert(R("items.egg===3&&items.omelet===0&&!serveDish(meals[4])"));
+R('yaw=Math.PI;placePart(STOVE,1023,69,1027);placePart(COUNTER,1024,69,1027)');
+assert(R('kitchens.size===2&&get(1024,69,1027)===COUNTER'));
+assert.match(R('cookMeal(meals[4])'),/できた/);
+assert.match(R('cookMeal(meals[5])'),/できた/);
+assert.match(R('cookMeal(meals[6])'),/できた/);
+assert(R("items.egg===0&&items.pancake===1&&items.chowder===1&&serveDish(meals[4])&&!serveDish(meals[5])"));
+R('dayTime=.92;dinerTick(.1)');assert(R('!guest&&diner.plate.dish==="omelet"'));
+R('dayTime=.45;for(const [a,b] of DIR4)edit(1024+a,69,1027+b,3);dinerTick(.1)');
+assert(R('!guest&&diner.plate&&diner.sales===0'));
+R('edit(1024,69,1028,0);for(let i=0;i<28;i++)dinerTick(.1);dyn.n=0;drawVillage(dyn)');
+assert(R('guest&&dyn.n&&dyn.a.subarray(0,dyn.n).every(Number.isFinite)'));
+assert(f.api.save());
+const re=boot(null,{},{flat:true,'nisekura-flat-v1':f.storage['nisekura-flat-v1']});
+assert(run(re,'diner.plate.dish==="omelet"&&items.omelet===0&&items.coin===0'));
+run(re,'for(let i=0;i<90;i++)dinerTick(.1)');
+assert(run(re,'!guest&&!diner.plate&&items.coin===4&&diner.sales===1&&diner.earned===4'));
+assert(re.api.save());
+R('breakPart({x:1024,y:69,z:1027,t:COUNTER});dinerTick(.1)');
+assert(R('!guest&&!diner.plate&&items.omelet===1&&items.coin===0'));
+R('placePart(COUNTER,1024,69,1027);serveDish(meals[6]);takePlate();takePlate()');
+assert(R('items.pancake===1&&!diner.plate'));
+assert.throws(()=>R('validateSave({...snapshot(),diner:{...diner,plate:{dish:"bread",key:0}}})'));
+assert.throws(()=>R('validateSave({...snapshot(),diner:{...diner,plate:{dish:"coin",key:idx(1024,69,1027)}}})'));
+console.log('PASS: supplies, stove, recipes, night and blocked paths, service, reload, one payment, cancellation and counter removal');
+`;
+new Function('require','__dirname',setup+'\n'+tests)(require,__dirname);
