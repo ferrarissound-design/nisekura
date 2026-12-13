@@ -326,6 +326,7 @@ function createSaveCodec({
         used.add(key);
       }
     }
+    if (d.zooStamps !== undefined && (!Number.isInteger(d.zooStamps) || d.zooStamps < 0 || d.zooStamps > 63)) bad();
     if (d.park !== undefined) {
       if (!Array.isArray(d.park) || d.park.length > 8) bad();
       for (const p of d.park)
@@ -341,7 +342,8 @@ function createSaveCodec({
           p.dir < 0 ||
           p.dir > 3 ||
           p.type < 0 ||
-          p.type > 4 ||
+          p.type > 6 ||
+          (p.theme !== undefined && (p.type < 5 || !Number.isInteger(p.theme) || p.theme < 0 || p.theme > 2)) ||
           (p.off !== undefined && (p.type !== 4 || typeof p.off !== 'boolean'))
         )
           bad();

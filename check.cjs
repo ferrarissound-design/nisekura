@@ -2084,3 +2084,12 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  assert.throws(()=>test('validateSave({...snapshot(),park:[{type:4,x:50,y:30,z:50,dir:2,off:1}]})'));
  console.log('PASS: water park slide and fountain state');
 }
+
+// The stamp book has one bit for each of the six exhibits.
+{
+ const zoo=boot(),Z=c=>run(zoo,c);
+ assert(Z('zooStamps===0&&Exhibits.themes.length===6'));
+ assert(Z('validateSave({...snapshot(),zooStamps:63,park:[{type:6,dir:0,x:50,y:30,z:50,theme:2}]})'));
+ assert.throws(()=>Z('validateSave({...snapshot(),zooStamps:64})'));
+ console.log('PASS: exhibits, stamp mask and old-world defaults');
+}
