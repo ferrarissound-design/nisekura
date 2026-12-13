@@ -17,6 +17,15 @@ function validateSave(d){
  const tv=d.terrainVersion??1,w=d.worldWidth??64,h=d.worldHeight??40;
  if(!Number.isInteger(tv)||tv<1||tv>11||!Number.isInteger(w)||w<1||w>2048||!Number.isInteger(h)||h<1||h>(tv>=4?192:96))bad();
  for(const e of d.changes)if(!Array.isArray(e)||e.length!==2||!Number.isSafeInteger(e[0])||e[0]<0||e[0]>=w*w*h||!Number.isInteger(e[1])||e[1]<0||e[1]>=defs.length||e[1]&&!defs[e[1]])bad();
+ const blocksByIndex=new Map(d.changes);
+ if(blocksByIndex.size!==d.changes.length)bad();
+ if(d.signalDoors!==undefined){
+  if(!Array.isArray(d.signalDoors)||d.signalDoors.some(i=>!Number.isSafeInteger(i)||i<0||i>=w*w*h))bad()
+ }
+ if(d.restSpot!=null){
+  const p=d.restSpot;
+  if(!Array.isArray(p)||p.length!==3||!p.every(Number.isInteger)||p[0]<0||p[0]>=w||p[1]<0||p[1]>=h||p[2]<0||p[2]>=w)bad()
+ }
  for(const [k,v]of Object.entries(d.inventory))if(!/^[1-9]\d*$/.test(k)||+k>=defs.length||!defs[+k]||!Number.isSafeInteger(v)||v<0)bad();
  for(const k of ['creative','flying'])if(d[k]!==undefined&&typeof d[k]!=='boolean')bad();
  for(const k of ['yaw','pitch','dayTime'])if(d[k]!==undefined&&!Number.isFinite(d[k]))bad();
