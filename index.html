@@ -242,6 +242,11 @@ body.photo-mode #bossHUD,body:has(#menu:not(.hidden)) #bossHUD,body:has(#craft:n
 .craft-fold>summary::-webkit-details-marker{display:none}.craft-fold>summary::before{content:"▸";margin-right:8px;color:#cfe3c7}.craft-fold[open]>summary::before{content:"▾"}.craft-fold>div{margin:0 10px 10px}.craft-fold #adventureLog{margin:6px 0 0}
 #bar .block-icon.slab-icon,.part-icon.slab-icon{height:12px;margin-top:12px;background:repeating-linear-gradient(0deg,#ffffff12 0 3px,#0002 3px 5px),var(--block);border:1px solid #0005;box-shadow:inset -3px -3px #0002,inset 2px 2px #fff2}
 .part-icon.slab-icon{height:17px;margin:8px 0;background-color:var(--block)}
+#interiors summary{cursor:pointer;padding:12px 0;color:#ffdc87;font-weight:bold}
+#interiors button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:5px;font-size:13px}
+#interiors i{display:inline-block;width:16px;height:16px;border:1px solid #ffffff80;box-shadow:inset 0 -4px #0002;border-radius:3px}
+#furnishings{grid-template-columns:repeat(3,1fr)}
+#swatches section{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:5px;margin:6px 0 10px}
 </style><div id="bossHUD" class="hidden" aria-label="古代の石の守護者の体力"><b>古代の石の守護者</b><div id="bossTrack"><div id="bossFill"></div></div><span id="bossTell"></span></div><canvas id="world"></canvas><div class="top"><div><div class="brand">JOCRAFT2<small>HOME BUILDER · v20.5</small></div><div id="stats"><span id="statsSummary"></span><span id="statsDetails"></span></div></div><div class="hud-tools"><button id="eat" aria-label="りんごを食べる" title="りんごを食べる (R)">🍎<b>0</b></button><button id="lifeBtn" aria-label="生き物" title="生き物 (G)">🐾</button><button id="photoBtn" aria-label="スクショモード" title="スクショモード (P)">▧</button><button id="menuBtn" aria-label="メニュー">☰</button></div></div><div id="compass" class="hidden" aria-label="探索コンパス">
  <div id="compassTrack"></div>
  <div id="compassInfo"><span id="compassHeading" aria-label="現在の方角"></span><span id="compassHome"><span id="compassHomeArrow" aria-hidden="true">▲</span><span id="compassHomeText">⌂ 出発地点</span></span><span id="compassCave" class="hidden"><span id="compassCaveArrow" aria-hidden="true">▲</span><span id="compassCaveText"></span></span><span id="compassRuin" class="hidden"><span id="compassRuinArrow">▲</span><span id="compassRuinText"></span></span><span id="compassWarning" class="hidden"></span></div>
@@ -263,7 +268,7 @@ body.photo-mode #bossHUD,body:has(#menu:not(.hidden)) #bossHUD,body:has(#craft:n
  </div>
 </div>
 <div class="title-footer"><span>JOCRAFT2 · GRAND VISTA</span><span id="saveInfo">オリジナル・ブロック建築ゲーム / v20.5</span></div>
-</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><div id="circuits" class="hidden"><div class="craft-head">⚡ 仕掛け</div><p class="craft-empty">スイッチか感圧床から、信号線を上下左右・前後につないでドアやランプへ。感圧床は地面に埋めてね。</p><div class="craft-grid" id="deviceGrid"></div></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><div class="eyebrow">SPAWN EGGS</div><h2>生き物を置く</h2><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
+</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><div id="interiors" class="hidden"><div class="craft-head">🏠 家具と建材</div><div id="furnishings" class="craft-grid"></div><details><summary>🎨 16色のブロック・色ガラス</summary><div id="swatches"></div></details></div><div id="circuits" class="hidden"><div class="craft-head">⚡ 仕掛け</div><p class="craft-empty">スイッチか感圧床から、信号線を上下左右・前後につないでドアやランプへ。感圧床は地面に埋めてね。</p><div class="craft-grid" id="deviceGrid"></div></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><div class="eyebrow">SPAWN EGGS</div><h2>生き物を置く</h2><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
 <script>
 'use strict';
 // The version shown on screen and in the performance report. check.cjs keeps it equal to the newest README section.
@@ -381,6 +386,63 @@ function doorFrame(d,a,h=0){const [fx,fz]=DIR4[d],rx=h?-fz:fz,rz=h?fx:-fx,c=Math
  return{px:hx+(fx+rx)*T/2,pz:hz+(fz+rz)*T/2,ux:rx*c+fx*s,uz:rz*c+fz*s,vx:fx*c-rx*s,vz:fz*c-rz*s}}
 // Axis-aligned boxes (block-local, 0..1) for collision, picking and outlines.
 const PART_BOX=[];
+// Interior palette. Each furnishing has four consecutive orientations.
+const PAINT=128,STAINED=144,CHAIR=160,SOFA=164,TABLE=168,SHELF=172,BED=176,PILLOW=180,FENCE=184;
+const isGlass=t=>t===9||t>=STAINED&&t<CHAIR,isBed=t=>t>=BED&&t<FENCE;
+const colors='白:f9f5e9 銀:b8c3cc 灰:596272 黒:282839 茶:754530 赤:d64148 橙:f48c30 黄:ffd54a 黄緑:98d04f 緑:298455 青緑:16b6a3 水色:68cdf5 青:3863ce 藍:393777 紫:9350c5 桃:f18aaa'.split(' ');
+const decor=[TABLE,CHAIR,SOFA,SHELF,BED,FENCE];
+for(const [i,pair] of colors.entries()){
+ const [name,c]=pair.split(':');
+ defs[PAINT+i]=[name+'ブロック','#'+c];defs[STAINED+i]=[name+'ガラス','#'+c];OCC[STAINED+i]=0
+}
+const furniturePaint=[];
+function furnish(id,name,tint,boxes){
+ for(let d=0;d<4;d++){
+  const t=id+d;defs[t]=[name,tint];PART[t]=6;OCC[t]=0;
+  PART_BOX[t]=boxes.map(([x,y,z,X,Y,Z])=>{
+   for(let i=0;i<d;i++)[x,z,X,Z]=[z,16-X,Z,16-x];
+   return [x,y,z,X,Y,Z].map(v=>v/16)
+  });
+  furniturePaint[t]=boxes.map(b=>[b[7]??4,rgb(b[6]||tint)])
+ }
+}
+const oak='#a96939',dark='#693f2c',linen='#fff1d8';
+function legs(h,inset){return [inset,14-inset].flatMap(x=>[inset,14-inset].map(z=>[x,0,z,x+2,h,z+2,dark]))}
+furnish(TABLE,'テーブル','#d09450',[...legs(11,1),[0,11,0,16,13,16]]);
+furnish(CHAIR,'椅子',oak,[...legs(6,2),[2,6,2,14,8,14],[2,8,12,14,16,14],[3,8,2,13,9,12,'#efbc62',19]]);
+furnish(SOFA,'ソファ','#237e82',[[1,0,2,15,3,15,dark],[0,3,1,16,7,12,'#48b9ac',19],[0,3,12,16,15,16,null,19],[0,7,1,2,10,12,null,19],[14,7,1,16,10,12,null,19]]);
+const shelves=[[0,0,7,2,16,16],[14,0,7,16,16,16],[2,0,15,14,16,16,dark]];
+for(const y of [0,7,14])shelves.push([2,y,7,14,y+2,15]);
+for(const y of [2,9])for(let i=0;i<6;i++)shelves.push([2+i*2,y,8,4+i*2,y+4+(i%2),15,defs[PAINT+[5,7,12,10,0,14][(i+y)%6]][1],19]);
+furnish(SHELF,'本棚',oak,shelves);
+for(const id of [BED,PILLOW]){
+ const b=[[0,0,0,16,3,16,dark],[0,3,0,16,5,16,linen,19],[0,5,0,16,7,16,null,19]];
+ if(id===PILLOW)b.push([2,7,8,14,9,15,linen,19]);
+ furnish(id,'ベッド','#ce364c',b)
+}
+furnish(FENCE,'フェンス',oak,[[6,0,6,10,16,10],...[4,11].flatMap(y=>[[0,y,7,6,y+3,9],[10,y,7,16,y+3,9]])]);
+function bedMate(x,y,z,t){
+ const [dx,dz]=DIR4[t&3],s=t<PILLOW?1:-1;
+ return [x+s*dx,y,z+s*dz,t+s*4]
+}
+let restSpot=null;
+function rest(h){
+ const [x,y,z,t]=bedMate(h.x,h.y,h.z,h.t);
+ if(get(x,y,z)!==t)return;
+ restSpot=h.t<PILLOW?[h.x,h.y,h.z]:[x,y,z];
+ dayTime=.30;dirty=true;clickSound();toast('おはよう！ このベッドを復活地点にしたよ')
+}
+function wakeAtBed(){
+ if(!restSpot)return false;
+ const [x,y,z]=restSpot,t=get(x,y,z);
+ if(t<BED||t>=PILLOW)return false;
+ const [a,b,c,id]=bedMate(x,y,z,t);
+ if(get(a,b,c)!==id)return false;
+ const pos={x:x+.5,y:y+7/16+.01,z:z+.5};
+ if(collides(pos))return false;
+ Object.assign(player,pos);vy=0;ground=false;return true
+}
+
 for(let t=41;t<=PART_LAST;t++){const k=PART[t],l=[];
  if(k===1){const d=stairDir(t),hb=d===0?[0,.5,.5,1,1,1]:d===1?[.5,.5,0,1,1,1]:d===2?[0,.5,0,1,1,.5]:[0,.5,0,.5,1,1];l.push(stairUp(t)?[0,.5,0,1,1,1]:[0,0,0,1,.5,1],stairUp(t)?[hb[0],0,hb[2],hb[3],.5,hb[5]]:hb)}
  else if(k===4){const s=slabState(t);l.push([0,s===1?.5:0,0,1,s===0?.5:1,1])}
@@ -411,7 +473,7 @@ function stairMask(t,at){const d=stairDir(t),up=stairUp(t),same=n=>PART[n]===1&&
 function partBoxes(t,x,y,z){return PART[t]===1?(stairUp(t)?STAIR_BOXES_UP:STAIR_BOXES)[stairMask(t,(dx,dz)=>get(x+dx,y,z+dz))]:PART_BOX[t]}
 let riding=false,dragonReady=false; // v18: riding the grown dragon (see the DRAGON section)
 let dayTime=.33,windStr=.5,cloudDrift=0,flying=false,suspended=false,riseHeld=false,descendHeld=false,contextLost=false,resettingWorld=false;
-const slots=[1,2,3,4,6,7,8,9,5,12,13,14,15,16,26,27,28,29,36,37,38,51,41,49,45,...SLAB_MATS.map((_,i)=>B_SLAB+i*3),TORCH,SWITCH,SENSOR,WIRE,LAMP,SPRING];let seed=73219,inventory={1:16,2:16,3:0,4:0,6:0,7:0,8:0,9:0},creative=false,selected=0,paused=true,yaw=.95,pitch=-.12,vy=0,ground=false,hit=null,time=0,dirty=false,lastSave=0;
+const slots=[1,2,3,4,6,7,8,9,5,12,13,14,15,16,26,27,28,29,36,37,38,51,41,49,45,...SLAB_MATS.map((_,i)=>B_SLAB+i*3),TORCH,SWITCH,SENSOR,WIRE,LAMP,SPRING,...decor,...Array.from({length:32},(_,i)=>PAINT+i)];let seed=73219,inventory={1:16,2:16,3:0,4:0,6:0,7:0,8:0,9:0},creative=false,selected=0,paused=true,yaw=.95,pitch=-.12,vy=0,ground=false,hit=null,time=0,dirty=false,lastSave=0;
 try{const q=new URLSearchParams(location.search).get('seed');if(q!==null&&Number.isFinite(+q))seed=+q}catch(e){}
 const BENCH=(()=>{try{return new URLSearchParams(location.search).has('bench')}catch(e){return false}})();
 let perfEnabled=BENCH;try{perfEnabled=perfEnabled||new URLSearchParams(location.search).has('perf')}catch(e){}
@@ -1533,6 +1595,7 @@ if(saved?.version===1&&Array.isArray(saved.changes)){
   const x=i%oldW,z=Math.floor(i/oldW)%oldW,y=Math.floor(i/(oldW*oldW));if(inside(x,y,z))set(x,y,z,t)
  }
 }
+if(Array.isArray(saved?.restSpot)&&saved.restSpot.length===3&&saved.restSpot.every(Number.isInteger)&&inside(...saved.restSpot))restSpot=saved.restSpot;
 if(Array.isArray(saved?.signalDoors))for(const i of saved.signalDoors){
  const t=changes.get(i);if(isDoor(t)&&!((t-B_DOOR)&1))controlled.add(i)
 }
@@ -2662,6 +2725,10 @@ const DP=new Float32Array(12),DU=[0,0,1,1],DV=[0,1,1,0],DT=[0,0,DOOR_T,DOOR_T],G
 function emitPart(t,wx,y,wz,p,col,gb){const k=PART[t];let base=roofs[col]>y?256:0;
  if(CAVES){let dep=rroofs[col]-y;if(dep>1){for(let o=0;o<8;o++){const dn=rroofs[col+NB8[o]]-y+2;if(dn<dep)dep=dn}if(dep>1)base+=1024*Math.min(7,Math.round(7*smooth(1,22,dep)))}}
  if(gb){const gv=gb[(y*GW+(wz&15)+GR)*GW+(wx&15)+GR];if(gv)base+=8192*(gv&7)+65536*(gv>>3)}
+ if(k===6){
+  PART_BOX[t].forEach((b,i)=>{const [mat,c]=furniturePaint[t][i];boxQuads(opaqueW,wx,y,wz,b,mat,c,base,partCull(p,b),p)});
+  return
+ }
  if(k===4){emitSlab(t,wx,y,wz,p,base);return}
  if(k===5){emitTorch(t,wx,y,wz,base);return}
  if(k===1){const up=stairUp(t),mat=stairStone(t)?3:7,c=defsRGB[mat],lx=wx&15,lz=wz&15,m=stairMask(t,(dx,dz)=>pad[p+dx+dz*PW]),SB=up?STAIR_BOXES_UP:STAIR_BOXES,slab=SB[0][0],same=n=>PART[n]===1&&stairUp(n)===up;
@@ -2759,14 +2826,14 @@ function rebuild(cx,cz){if(cx<0||cz<0||cx>=CHUNKS||cz>=CHUNKS||!renderReady)retu
    if(PART[t]){emitPart(t,wx,y,wz,p,(z+1)*PW+x+1,gb);continue}
    const water=t===10;
    for(let fi=0;fi<6;fi++){const F=FACE[fi],nt=pad[p+F.off];
-    if(nt&&!(nt===10&&t!==10)&&!(nt===9&&t!==9)&&(!PART[nt]||PCOVER[nt*6+fi]))continue;
+    if(nt&&!(nt===10&&t!==10)&&!(isGlass(nt)&&t!==nt)&&(!PART[nt]||PCOVER[nt*6+fi]))continue;
     let mat=t,c=defsRGB[t];
     if(t===1){if(F.n[1]>0)c=gcol;else if(F.n[1]===0){mat=12;c=grassSide}else{mat=2;c=defsRGB[2]}}
     else if(t===4||t===13){if(F.n[1]){mat=13;c=t===13?BIRCH_TOP:LOG_TOP}else if(t===13||(!GRAND&&rand(wx*9,wz*7)>.62)){mat=14;c=WHITE}}
     else if(t===5)c=lcol;else if(t===14||t===15||t===16){mat=5;c=t===14?lc14:t===15?lc15:lc16}else if(t===12)mat=19;
     // v10 ores draw as stone and chests as planks; the variant rides in whole steps of 2 on the face u (the shader reads it back).
     let uvo=0;if(t>=30&&t<=35){if(t<=33){mat=3;c=defsRGB[3];uvo=2*(t-29)}else{mat=7;c=CHEST_RGB;uvo=t===34?2:4}}
-    if(isDevice(t)){mat=30;uvo=2+2*(t-SWITCH)}else if(t>=36){mat=t===38||t===40?26:3;c=defsRGB[t]}
+    if(t>=PAINT)mat=isGlass(t)?9:19;else if(isDevice(t)){mat=30;uvo=2+2*(t-SWITCH)}else if(t>=36){mat=t===38||t===40?26:3;c=defsRGB[t]}
     // Faces whose open neighbour lies under a roof (canopy, overhang) lose direct sunlight in the shader.
     const shaded=roofs[(z+1)*PW+x+1+F.dcol]>y+F.dy,pa=p+F.off;let cb=0;
     // Cave light: how much rock lies above the open cell in front of this face (spread one column sideways), plus baked crystal glow.
@@ -2776,7 +2843,7 @@ function rebuild(cx,cz){if(cx<0||cz<0||cx>=CHUNKS||cz>=CHUNKS||!renderReady)retu
     if(gb){const ay=y+F.dy;if(ay>=0&&ay<H){const gv=gb[(ay*GW+z+F.n[2]+GR)*GW+x+F.n[0]+GR];if(gv)cb+=8192*(gv&7)+65536*(gv>>3)}}
     const code=mat+32*fi+(shaded?256:0)+(!water&&nt===10?512:0)+cb;
     for(let q=0;q<4;q++){const ao=F.ao[q],a1=occ(pad[pa+ao[0]]),a2=occ(pad[pa+ao[1]]),a3=occ(pad[pa+ao[2]]);sh[q]=1-(a1&&a2?3:a1+a2+a3)*.13}
-    const flip=sh[0]+sh[2]<sh[1]+sh[3],w=water||t===9?waterW:opaqueW,drop=water&&!pad[p+PA]?.12:0;grow(w,36);
+    const flip=sh[0]+sh[2]<sh[1]+sh[3],w=water||isGlass(t)?waterW:opaqueW,drop=water&&!pad[p+PA]?.12:0;grow(w,36);
     if(water&&fi===2&&y===SEA){if(!wfReady){waterFields(cx,cz,nb);wfReady=true}
      for(let k=0;k<4;k++){const v=F.v[k],c=(z+v[2])*WC+x+v[0];vert(w,wx+v[0],y+1-drop,wz+v[2],wf.dep[c]/30,wf.shore[c],wf.sand[c],wf.fx[c],wf.fz[c],code+wf.ex[c]*.45)}}
     else if(water){let d=1,q=p-PA;while(pad[q]===10&&d<30){d++;q-=PA}
@@ -3043,7 +3110,7 @@ function breakBlock(h){const t=h.t;if(doorBlocked(h))return;dig=null;
   if(!(items.found&FOUND_BIT[k])){items.found|=FOUND_BIT[k];announce(FIRST_FIND[k][0],FIRST_FIND[k][1],k==='diamond'||k==='gold'?'rare':'first')}else{toast(`${MAT_ICON[k]} ${MAT_NAME[k]} +${n}（${items[k]}個）`);sfx('ore')}
   refresh();return}
  if(t===B_CHEST_OPEN){inventory[7]=(inventory[7]||0)+2;toast('空の宝箱をこわした（木材 +2）')}
- else if(!isDevice(t)){inventory[t]=(inventory[t]||0)+1;if(gameMode==='survival'&&LEAF_IDS.includes(t)&&Math.random()<.12){items.apple++;toast('りんごを見つけた 🍎')}}
+ else if(!isDevice(t)&&t<PAINT){inventory[t]=(inventory[t]||0)+1;if(gameMode==='survival'&&LEAF_IDS.includes(t)&&Math.random()<.12){items.apple++;toast('りんごを見つけた 🍎')}}
  burst(h.x+.5,h.y+.5,h.z+.5,defs[t][1]);edit(h.x,h.y,h.z,0);clickSound();refresh()}
 // Digging in progress: it advances only while 壊す (or the mouse button) is held on the same block; letting go keeps the cracks for a moment.
 let dig=null,mouseMine=false;
@@ -3053,6 +3120,7 @@ function digTick(dt){if(!dig)return;if(!(mineHeld||mouseMine)||paused){dig.idle+
  if((dig.chipT-=dt)<=0){dig.chipT=.17;burst(dig.x+.5+(Math.random()-.5)*.6,dig.y+.5+(Math.random()-.5)*.6,dig.z+.5+(Math.random()-.5)*.6,defs[dig.t][1],qualityName==='low'?2:3);sfx('dig')}
  if(dig.p>=1)breakBlock(h)}
 function targetLabel(h){const t=h.t;let s=defs[t][0];
+ if(isBed(t))s+='（タップ・置くで朝まで眠る）';
  if((t&~1)===SWITCH)s+='（タップ・置くで切替）';
  if((t&~1)===SENSOR)s+='（上に立つと通電）';
  if(t===SPRING)s+='（飛行を切って乗ろう）';
@@ -3064,6 +3132,7 @@ function targetLabel(h){const t=h.t;let s=defs[t][0];
  return s}
 function place(rep){if(paused||photoMode||riding)return;swing=1;if(eggSp>=0){placeEgg();return}hit=ray();if(!hit)return;if(hit.t===B_CHEST){if(typeof openChest==='function')openChest(hit.x,hit.y,hit.z);return}
  // v19: 置く (right click, a tap) on a door opens or closes it; holding the button does not flap it.
+ if(isBed(hit.t)){if(rep!==true)rest(hit);return}
  if((hit.t&~1)===SWITCH){if(rep!==true)flipSwitch(hit);return}
  if(isDoor(hit.t)){if(rep!==true)toggleDoor(hit.x,hit.y,hit.z);return}
  const[x,y,z]=hit.prev,t=slots[selected];if(isSlab(t)){placeSlab(t,hit);return}if(isTorch(t)){placeTorch(hit);return}if(!inside(x,y,z)||y===0||get(x,y,z)&&get(x,y,z)!==10)return;if(PART[t]){placePart(t,x,y,z,aimUp(hit));return}
@@ -3078,6 +3147,14 @@ const facing4=()=>((Math.round(yaw/(Math.PI/2))%4)+4)%4;
 // Stairs rise away from the player; aimed at a ceiling (the underside of a block) or the upper half of a wall they go in upside down. A window lines up with the wall or the windows beside it, else it faces the player.
 // A door needs a floor and two free cells (aiming at the top of a doorway also works), and opens away from the player.
 function partCells(t,x,y,z,up=false){const d=facing4(),free=(x,y,z)=>inside(x,y,z)&&y>0&&(get(x,y,z)===0||get(x,y,z)===10);
+ if(PART[t]===6){
+  const cells=[[x,y,z,t+d]];
+  if(t===BED){
+   const mate=bedMate(x,y,z,t+d);cells.push(mate);
+   if(!free(...mate))return{cells,why:'ベッドには奥行き2マスが必要だよ'}
+  }
+  return{cells}
+ }
  if(t===B_STAIR_W||t===B_STAIR_S)return{cells:[[x,y,z,t+d+(up?STAIR_UP:0)]]};
  if(t===B_WINDOW){const score=ax=>{const ox=ax?0:1,oz=ax?1:0;let s=0;for(const k of [-1,1]){const n=get(x+ox*k,y,z+oz*k);s+=n===B_WINDOW+ax?2:PFULL[n]?1:0}
    for(const k of [-1,1])if(get(x,y+k,z)===B_WINDOW+ax)s+=2;return s},a=score(0),b=score(1);return{cells:[[x,y,z,B_WINDOW+(a>b?0:b>a?1:d&1)]]}}
@@ -3144,11 +3221,19 @@ function doorTick(dt){for(let i=doorAnims.length-1;i>=0;i--){const a=doorAnims[i
 function drawDoors(w,gw){for(const a of doorAnims){const k=Math.min(1,a.t),e=k*k*(3-2*k),ang=a.from+(a.to-a.from)*e;
  emitDoor(w,null,a.x,a.y,a.z,a.d,ang,0,a.base,a.up?4:0,a.h);if(a.up)emitDoor(w,gw,a.x,a.y+1,a.z,a.d,ang,1,a.base,8,a.h)}}
 // A tap picks the door it touches; an open door is seen edge-on, so a tap anywhere in its doorway (within reach) closes it.
-function tapDoor(d){const h=ray(d);if(h&&(isDoor(h.t)||(h.t&~1)===SWITCH))return h;const lim=h?h.dist+.05:6;
+function tapDoor(d){const h=ray(d);if(h&&(isBed(h.t)||isDoor(h.t)||(h.t&~1)===SWITCH))return h;const lim=h?h.dist+.05:6;
  for(let s=.1;s<lim;s+=.1){const x=Math.floor(player.x+d[0]*s),y=Math.floor(player.y+1.62+d[1]*s),z=Math.floor(player.z+d[2]*s),t=get(x,y,z);if(isDoor(t)&&(t-B_DOOR)&2)return{x,y,z,t}}return null}
 function breakPart(h){const t=h.t,cells=[[h.x,h.y,h.z,0]];
  if(isSlab(t)&&slabState(t)===2)cells[0][3]=slabItem(t)+((h.half??slabHalf(h))?0:1);
  if(isDoor(t)){const up=(t-B_DOOR)&1,oy=up?-1:1;if(get(h.x,h.y+oy,h.z)===t+oy)cells.push([h.x,h.y+oy,h.z,0])}
+ if(PART[t]===6){
+  if(isBed(t)){
+   const [x,y,z,id]=bedMate(h.x,h.y,h.z,t);
+   if(get(x,y,z)===id)cells.push([x,y,z,0]);
+   if(restSpot&&cells.some(c=>c.slice(0,3).every((v,i)=>v===restSpot[i])))restSpot=null
+  }
+  editMany(cells);clickSound();return
+ }
  const item=partItem(t);inventory[item]=(inventory[item]||0)+1;burst(h.x+.5,h.y+.5,h.z+.5,defs[t][1]);editMany(cells);clickSound();refresh()}
 // Stairs: walking into a rise of half a block or less steps up onto it, and walking off one steps down; the eye follows smoothly.
 function stepUp(axis,d){const y0=player.y,top=Math.ceil((y0+.002)*2)/2,old=player[axis];if(top-y0>.55)return false;
@@ -3160,7 +3245,7 @@ function stepDown(){probe.x=player.x;probe.z=player.z;probe.y=player.y-.02;if(co
 // Preview: the shape about to be placed, outlined in warm yellow (red when it cannot go there). Recomputed only when the aim changes.
 // It gives placePart()'s verdict: the shape (partCells, cached until the aim or the world changes) plus partWhy() every frame.
 let previewKey=-1,previewStamp=-1,preview=null,previewBad=null;
-function partPreview(){const t=slots[selected];if(!hit||!PART[t]||eggSp>=0||isDoor(hit.t)||hit.t===B_CHEST){previewKey=-1;return null}
+function partPreview(){const t=slots[selected];if(!hit||!PART[t]||eggSp>=0||isBed(hit.t)||(hit.t&~1)===SWITCH||isDoor(hit.t)||hit.t===B_CHEST){previewKey=-1;return null}
  if(isSlab(t)){let [x,y,z]=hit.prev,up=aimUp(hit);const s=isSlab(hit.t)?slabState(hit.t):2;if(s<2&&hit.normal?.[1]===(s===0?1:-1)){x=hit.x;y=hit.y;z=hit.z;up=s===0}
   const key=-2-((idx(x,y,z)*256+t)*2+(up?1:0));if(key!==previewKey||worldStamp!==previewStamp){previewKey=key;previewStamp=worldStamp;preview=slabPlan(t,hit)}
   const why=preview.why||partWhy(t,preview.previewCells);if(!why)return preview;if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={...preview,why};return previewBad}
@@ -3168,12 +3253,12 @@ function partPreview(){const t=slots[selected];if(!hit||!PART[t]||eggSp>=0||isDo
   if(key!==previewKey||worldStamp!==previewStamp){previewKey=key;previewStamp=worldStamp;preview=torchPlan(hit)}
   const why=preview.why||(!creative&&!(inventory[TORCH]>0)?'たいまつがないよ':'');if(!why)return preview;if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={...preview,why};return previewBad}
  const [x,y,z]=hit.prev;if(!inside(x,y,z)||y===0||get(x,y,z)&&get(x,y,z)!==10){previewKey=-1;return null}
- const up=PART[t]===1&&aimUp(hit),key=(((idx(x,y,z)*4+facing4())*4+PART[t])*2+(t===B_STAIR_S?1:0))*2+(up?1:0);if(key!==previewKey||worldStamp!==previewStamp){previewKey=key;previewStamp=worldStamp;preview=partCells(t,x,y,z,up)}
+ const up=PART[t]===1&&aimUp(hit),key=((idx(x,y,z)*4+facing4())*256+t)*2+(up?1:0);if(key!==previewKey||worldStamp!==previewStamp){previewKey=key;previewStamp=worldStamp;preview=partCells(t,x,y,z,up)}
  const why=preview.why||partWhy(t,preview.cells);if(!why)return preview;
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying,changes:[...changes],signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying,changes:[...changes],restSpot,signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
@@ -3235,7 +3320,7 @@ canvas.onpointerdown=e=>{if(paused)return;if(!photoMode&&e.pointerType==='mouse'
 canvas.addEventListener('pointerup',e=>{const tap=e.pointerId===tapId&&!paused&&!photoMode&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<12&&performance.now()-tapT<400;
  if(tap&&eggSp>=0)placeEgg(screenDir(e.clientX,e.clientY));
  // v19: a quick tap on a door opens or closes it (破壊は「壊す」だけ)
- else if(tap&&!riding&&!dead){const h=tapDoor(screenDir(e.clientX,e.clientY));if(h){swing=1;if((h.t&~1)===SWITCH)flipSwitch(h);else toggleDoor(h.x,h.y,h.z)}}
+ else if(tap&&!riding&&!dead){const h=tapDoor(screenDir(e.clientX,e.clientY));if(h){swing=1;if(isBed(h.t))rest(h);else if((h.t&~1)===SWITCH)flipSwitch(h);else toggleDoor(h.x,h.y,h.z)}}
  tapId=null});
 canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>lookId=null);document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{if(e.code==='KeyP'&&!e.repeat&&!paused){e.preventDefault();setPhotoMode(!photoMode);return}if(photoMode){if(e.code==='Escape'){e.preventDefault();setPhotoMode(false)}return}if(dead)return;if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space')jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){selected=v[n];eggSp=-1;refresh()}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>keys[e.code]=false;// Transient browser focus changes must NEVER open the title/menu.
 // Suspend simulation on actual backgrounding, then resume the same play state.
@@ -4045,7 +4130,7 @@ function hurtPlayer(n,src){if(gameMode!=='survival'||dead||paused||photoMode||be
  sfx('hurt');survivalUI();if(health<=0)die();return true}
 function die(){endRide();dead=true;paused=true;clearInput();rememberPlaying(false);document.exitPointerLock?.();kbx=kbz=0;arrows.length=0;
  $('craft').classList.add('hidden');$('eggs').classList.add('hidden');$('death').classList.remove('hidden');sfx('down');save()}
-function respawn(){dead=false;health=MAX_HP;invulT=0;protectT=5;sinceHurt=99;hurtGlow=0;arrows.length=0;flying=false;spawn();
+function respawn(){dead=false;health=MAX_HP;invulT=0;protectT=5;sinceHurt=99;hurtGlow=0;arrows.length=0;flying=false;if(!wakeAtBed())spawn();
  for(let i=life.length-1;i>=0;i--){const c=life[i];if(!c.sp.hostile)continue;if(!c.manual&&Math.hypot(c.x-player.x,c.z-player.z)<20)lifeRemove(c,true);else{c.aggro=0;if(HOSTILE_MODES.has(c.mode))c.mode='idle'}}
  $('death').classList.add('hidden');streamChunks(true);dirty=true;save();play();sfx('revive');toast('復活した！ しばらく守られているよ ✨')}
 function eat(){if(paused||photoMode||dead||gameMode!=='survival')return false;if(items.apple<=0){toast('りんごがないよ。葉っぱ4つでクラフトできる');return false}
@@ -4072,9 +4157,22 @@ function buildCraftGear(){const box=$('craftGear');if(!box||craftBuilt)return;cr
 let craftKey='';
 let devicesBuilt=false;
 function craftUI(){
+ $('interiors').classList.toggle('hidden',!creative);
  $('circuits').classList.toggle('hidden',!creative);
  const grid=$('deviceGrid');
  if(creative&&!devicesBuilt){devicesBuilt=true;
+  function option(box,t,label){
+   const b=document.createElement('button');
+   b.innerHTML='<i style="background:'+defs[t][1]+'"></i>'+label;
+   b.title=defs[t][0];b.onclick=()=>{showSlot(t);play()};box.appendChild(b)
+  }
+  for(const t of decor)option($('furnishings'),t,defs[t][0]);
+  for(const base of [PAINT,STAINED]){
+   const title=document.createElement('div'),row=document.createElement('section');
+   title.textContent=base===PAINT?'カラーブロック':'色ガラス';
+   $('swatches').appendChild(title);$('swatches').appendChild(row);
+   colors.forEach((pair,i)=>option(row,base+i,pair.split(':')[0]))
+  }
   for(const t of [SWITCH,SENSOR,WIRE,LAMP,SPRING]){
    const b=document.createElement('button');
    b.textContent=defs[t][0].replace(' OFF','');b.style.borderColor=defs[t][1];
@@ -4492,7 +4590,7 @@ if(dragon.riding&&pet&&dragon.stage==='adult'&&Math.hypot(pet.x-player.x,pet.z-p
 dragonReady=true;
 
 // ---- Modes: switching is always safe (from the title menu). Entering survival lands the player and grants a short shield.
-function setGameMode(m){if(!GAME_MODES.includes(m))return;const was=gameMode;gameMode=m;creative=m==='creative';dirty=true;if(!creative&&isDevice(slots[selected]))selected=0;
+function setGameMode(m){if(!GAME_MODES.includes(m))return;const was=gameMode;gameMode=m;creative=m==='creative';dirty=true;if(!creative&&slots[selected]>=SWITCH)selected=0;
  if(m==='survival'){if(flying){flying=false;vy=0}if(was!=='survival'){if(health<=0)health=MAX_HP;protectT=Math.max(protectT,3);if(monsterNotice())toast(monsterNotice())}}
  if(m!=='survival'){arrows.length=0;invulT=0;kbx=kbz=0;for(const c of life)if(HOSTILE_MODES.has(c.mode)){c.mode='idle';c.timer=1;c.flash=0}}
  refresh()}
@@ -4654,12 +4752,12 @@ cuboid(a,-.055,.01,.0,.11,.62,.1,w.blade,3,transform);cuboid(a,-.025,.01,.1,.05,
 else{cuboid(a,-.045,-.30,.02,.09,.66,.09,'#93612e',4,transform);
 cuboid(a,-.20,.28,-.02,.40,.09,.14,'#48545a',0,transform);cuboid(a,-.16,.37,-.02,.32,.19,.14,'#9aa8aa',3,transform);cuboid(a,-.10,.56,-.02,.20,.07,.14,'#79888d',0,transform)}
 gl.clear(gl.DEPTH_BUFFER_BIT);drawData(toolBuffer,a)}
-const outlineData=new Float32Array(432*3);let outlineKey=-1,outlinePv=null,outlineN=48;
+const outlineData=new Float32Array(432*20);let outlineKey=-1,outlinePv=null,outlineN=48;
 function outlineBox(n,b,ox,oy,oz,r,g,bl){for(const f of faces)for(let i=0;i<4;i++)for(const k of [i,(i+1)%4]){const v=f.v[k];
  outlineData[n++]=ox+(v[0]?b[3]+.0035:b[0]-.0035);outlineData[n++]=oy+(v[1]?b[4]+.0035:b[1]-.0035);outlineData[n++]=oz+(v[2]?b[5]+.0035:b[2]-.0035);outlineData[n++]=r;outlineData[n++]=g;outlineData[n++]=bl;outlineData[n++]=0;outlineData[n++]=0;outlineData[n++]=224}return n}
-const UNIT_BOX=[0,0,0,1,1,1],PART_BOUND=[];for(let t=41;t<=TORCH_LAST;t++){const l=PART_BOX[t];PART_BOUND[t]=[0,1,2].map(i=>Math.min(...l.map(b=>b[i]))).concat([3,4,5].map(i=>Math.max(...l.map(b=>b[i]))))}
+const UNIT_BOX=[0,0,0,1,1,1],PART_BOUND=[];for(let t=41;t<PART_BOX.length;t++){const l=PART_BOX[t];if(!l)continue;PART_BOUND[t]=[0,1,2].map(i=>Math.min(...l.map(b=>b[i]))).concat([3,4,5].map(i=>Math.max(...l.map(b=>b[i]))))}
 // The aimed block's outline (a part shows its own shape), plus the v19 placement preview when a building part is in hand.
-function drawOutline(){if(!hit)return;const pv=partPreview(),key=(idx(hit.x,hit.y,hit.z)*128+(PART[hit.t]?hit.t-40:0))*2+(hit.half||0);bind(outline);
+function drawOutline(){if(!hit)return;const pv=partPreview(),key=(idx(hit.x,hit.y,hit.z)*256+(PART[hit.t]?hit.t-40:0))*2+(hit.half||0);bind(outline);
  // a new preview object means a new shape or verdict (they are only rebuilt when something changed)
  if(key!==outlineKey||pv!==outlinePv){const b=isSlab(hit.t)&&slabState(hit.t)===2?PART_BOUND[slabItem(hit.t)+(hit.half??slabHalf(hit))]:PART[hit.t]?PART_BOUND[hit.t]:UNIT_BOX;let n=outlineBox(0,b,hit.x,hit.y,hit.z,.10,.14,.10);
   if(pv){const ok=!pv.why;for(const [x,y,z,id] of pv.previewCells||pv.cells)for(const b of partBoxes(id,x,y,z))if(n<outlineData.length)n=outlineBox(n,b,x,y,z,ok?.98:.95,ok?.9:.3,ok?.45:.25)}
