@@ -4819,9 +4819,18 @@ function place(rep){if(cart||paused||photoMode||riding)return;swing=1;if(SKYLAND
  }
  const old=get(x,y,z);set(x,y,z,t);if(collides(player)){set(x,y,z,old);compactEdit(x,y,z,old);toast('自分のいる場所には置けない');return}if(!creative)inventory[t]--;edit(x,y,z,t);if(t===NOTE)chime(x,y,z,0);else clickSound();refresh()}
 // ---- v19 building parts: placing, opening doors, breaking, walking up stairs and the placement preview.
-// Several cells change together (a door is two cells), then each touched chunk is rebuilt once.
-function editMany(list){const near=new Set();for(const [x,y,z,t] of list){set(x,y,z,t);compactEdit(x,y,z,t);for(const dx of[-1,0,1])for(const dz of[-1,0,1])near.add(chunkKey(x+dx,z+dz))}
- dirty=true;for(const c of near)if(chunks.has(c))rebuild(...c.split(',').map(Number));if(torchSpots.size)looseTorches(list)}
+// Several cells change together (a door is two cells), then each affected loaded chunk is rebuilt once.
+function editCells(list,near){for(const [x,y,z,t] of list){if(!inside(x,y,z))continue;
+ // A face samples the cell beside it. The nonzero torch LUT ends at TORCH_R-1, so TORCH_R covers its mesh footprint.
+ // Check the registry before set removes the old torch; ordinary edits keep their one-cell neighbourhood.
+ const radius=(isTorch(t)||torchSpots.size&&torchSpots.has(idx(x,y,z)))?TORCH_R:1;
+ set(x,y,z,t);compactEdit(x,y,z,t);
+ for(let cx=Math.floor((x-radius)/CHUNK);cx<=Math.floor((x+radius)/CHUNK);cx++)for(let cz=Math.floor((z-radius)/CHUNK);cz<=Math.floor((z+radius)/CHUNK);cz++)near.add(cx+','+cz)}}
+function editMany(list){const near=new Set();editCells(list,near);
+ // Check supports after the entire batch. Torches cannot support other torches, so no recursive edit/rebuild is needed.
+ const fallen=torchSpots.size?looseTorches(list):null;
+ if(fallen&&fallen.length){editCells(fallen,near);inventory[TORCH]=(inventory[TORCH]||0)+fallen.length;for(const [x,y,z] of fallen)burst(x+.5,y+.5,z+.5,defs[TORCH][1])}
+ dirty=true;for(const c of near)if(chunks.has(c))rebuild(...c.split(',').map(Number));if(fallen&&fallen.length)refresh()}
 const facing4=()=>((Math.round(yaw/(Math.PI/2))%4)+4)%4;
 // What placing item t at (x,y,z) would do: the cells with their oriented ids, or why it cannot go there.
 // Stairs rise away from the player; aimed at a ceiling (the underside of a block) or the upper half of a wall they go in upside down. A window lines up with the wall or the windows beside it, else it faces the player.
@@ -4882,11 +4891,12 @@ function placeTorch(h){const p=torchPlan(h),why=p.why||(!creative&&!(inventory[T
  if(!creative)inventory[TORCH]--;editMany(p.cells);clickSound();refresh();
  if(!torchTold){torchTold=true;toast('🔥 たいまつを置いた！ まわりが明るくなって、近くにモンスターが生まれなくなるよ')}return true}
 // Torches whose floor or wall was just taken away (by any edit) fall off and go back to the inventory.
-function looseTorches(list){const out=[];
- for(const [x,y,z] of list){if(torchSpots.size===0)break;const b=get(x,y,z);
-  if(!torchFloor(b)&&get(x,y+1,z)===TORCH)out.push([x,y+1,z,0]);
-  if(!torchWall(b))for(let d=0;d<4;d++)if(get(x+DIR4[d][0],y,z+DIR4[d][1])===TORCH+1+d)out.push([x+DIR4[d][0],y,z+DIR4[d][1],0])}
- if(!out.length)return;inventory[TORCH]=(inventory[TORCH]||0)+out.length;for(const [x,y,z] of out)burst(x+.5,y+.5,z+.5,defs[TORCH][1]);editMany(out);refresh()}
+function looseTorches(list){const out=[],seen=new Set();
+ const add=(x,y,z)=>{const i=idx(x,y,z);if(!seen.has(i)){seen.add(i);out.push([x,y,z,0])}};
+ for(const [x,y,z] of list){if(!inside(x,y,z))continue;const b=get(x,y,z);
+  if(!torchFloor(b)&&get(x,y+1,z)===TORCH)add(x,y+1,z);
+  if(!torchWall(b))for(let d=0;d<4;d++)if(get(x+DIR4[d][0],y,z+DIR4[d][1])===TORCH+1+d)add(x+DIR4[d][0],y,z+DIR4[d][1])}
+ return out}
 // Monsters are not born within 10 blocks (sideways, 8 up or down) of a placed torch.
 function torchNear(x,y,z){for(const i of torchSpots){const tx=i%W,tz=Math.floor(i/W)%W,ty=Math.floor(i/(W*W));if((tx-x)**2+(tz-z)**2<100&&Math.abs(ty-y)<8)return true}return false}
 // Doors: the state lives in the block id; the swing is drawn for a quarter second while the chunk mesh leaves that door out.
@@ -6292,11 +6302,12 @@ function ruinProgress(data,cx,cz){const list=ruinChunks.get(cx+','+cz);if(!list)
   for(const [open,u0,u1,v,h] of[[s.gate,-2,2,35,5],[s.secret,19,21,30,4]])if(open)for(let u=u0;u<=u1;u++){const p=ruinWorld(r,u,v);if((p.x>>4)===cx&&(p.z>>4)===cz)for(let y=r.f+1;y<=r.f+h;y++)data[localIdx(p.x,y,p.z)]=0}
   if(s.claimed){const p=ruinWorld(r,0,53);if((p.x>>4)===cx&&(p.z>>4)===cz)data[localIdx(p.x,r.f+1,p.z)]=B_CHEST_OPEN}}
 }
-function unlockRuin(r,secret=false){const s=ruinState(r),key=secret?'secret':'gate';if(s[key])return false;s[key]=true;
- const changed=new Set();for(let u=secret?19:-2;u<=(secret?21:2);u++){const p=ruinWorld(r,u,secret?30:35);for(let y=r.f+1;y<=r.f+(secret?4:5);y++){
+function unlockRuin(r,secret=false){const s=ruinState(r),key=secret?'secret':'gate';if(s[key])return false;
+ // Collect closed-door cells before latching the flag: ruinProgress would otherwise erase doors in unstreamed chunks on read.
+ const changed=[];for(let u=secret?19:-2;u<=(secret?21:2);u++){const p=ruinWorld(r,u,secret?30:35);for(let y=r.f+1;y<=r.f+(secret?4:5);y++){
   // Only remove generated door blocks; player construction always wins.
-  if(get(p.x,y,p.z)===39){set(p.x,y,p.z,0);changed.add(chunkKey(p.x,p.z))}}}
- for(const k of changed)if(chunks.has(k))rebuild(...k.split(',').map(Number));pkX=1e9;
+  if(get(p.x,y,p.z)===39)changed.push([p.x,y,p.z,0])}}
+ s[key]=true;if(changed.length)editMany(changed);pkX=1e9;
  dirty=true;queueSave();sfx('chest');toast(secret?'宝箱の封印がとけた！ 横の通路が入口につながった':'踏み石が光った！ 奥の石扉が開いた');return true}
 function dungeonTick(dt){if(!RUINS||paused||photoMode||dead)return;
  if((ruinTickT-=dt)>0)return;ruinTickT=.15;activeRuin=ruinAt(player.x,player.y,player.z);

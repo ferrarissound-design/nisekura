@@ -1238,3 +1238,5 @@ seed 73219 の診断で問題だったスポット：#8 川沿いの平原 leaf8
 [撮影画面](docs/screenshots/album-camera.png) · [アルバム](docs/screenshots/album-panel.png) · [壁に飾った写真](docs/screenshots/album-wall.png)
 
 テストは `node album-check.cjs` と Playwright を使う `node album-browser-check.cjs` です。Chromiumの模擬画面を使用し、iPhone 16・A16 iPad実機とSafariは未検証です。
+
+**PR #44 レビューへの追補（v20.5）**：たいまつの設置・直接撤去・支持ブロック消失時に、光の届くロード済みチャンク（斜めも含む）を更新。複数セル編集と脱落を一つの再構築集合にまとめ、同じチャンクの重複再構築と同じたいまつの二重回収を防ぐ。遺跡の正面・隠し通路の石扉も共通の編集処理で外し、プレイヤーの建築は残す。未ロードの扉も開放フラグを立てる前に対象セルを収集する。セーブ形式・地形・ID・描画バッファは変更なし。回帰テストは地形6/11の実際のメッシュ更新、石扉の開放・再開、所持数・建築の保存を確認する。実機FPSと全体のNode/Chromiumテストは別途確認が必要。
