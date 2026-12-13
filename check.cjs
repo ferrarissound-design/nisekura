@@ -1984,3 +1984,12 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  R('timeOverride=.5;dayTime=.5;fireflyTick();__ffDraws=[];render({x:player.x,y:player.y+1.62,z:player.z,yaw,pitch},false,320,180)');assert.equal(J('__ffDraws').length,0,'no halo draw by day');R('drawData=__dd');
  assert(d.api.save());assert(!/firefl/.test(d.storage['nisekura-v1']),'fireflies are not saved');
  console.log(`PASS: v20.4 fireflies: dusk to dawn over loaded grass (${fl.length} placed, no chunk generation), pool 16/40/60, blink and drift, cores+halos with no day draw, off on title/caves, not saved`);}
+
+// ---- Version label: the title, the HUD brand, the constant used by the performance report and the newest README section agree.
+{const src=fs.readFileSync(__dirname+'/index.html','utf8'),readme=fs.readFileSync(__dirname+'/README.md','utf8');
+ const v=src.match(/const GAME_VERSION='(v[\d.]+)'/)[1],num=s=>s.slice(1).split('.').map(Number),cmp=(a,b)=>{const x=num(a),y=num(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
+ const newest=[...readme.matchAll(/^## (v\d+(?:\.\d+)*)\b/gm)].map(m=>m[1]).sort(cmp).pop();
+ assert.equal(v,newest,'GAME_VERSION matches the newest README section');
+ assert(src.includes(`<small>HOME BUILDER · ${v}</small>`)&&src.includes(`オリジナル・ブロック建築ゲーム / ${v}</span>`),'both on-screen labels show it');
+ const d=boot();assert.equal(run(d,'GAME_VERSION'),v);
+ console.log(`PASS: version label ${v} on the title, the HUD and the performance report, equal to the newest README section`)}
