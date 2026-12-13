@@ -361,3 +361,7 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
 #parkMsg{color:#ffe49b}
 #parkList>div{display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:6px}
 .park-ride #down{visibility:hidden}
+#parkPanel #slideBuild,#parkPanel #jetBuild{background:#126692}
+#parkPanel #tubeLaunch{background:#9b3f35}
+#parkList>.poolRow{grid-template-columns:1fr 1.7fr 1fr}
+#parkList>.poolRow button{padding:7px 2px}
