@@ -52,3 +52,20 @@ for (const patch of [
 console.log(
   'PASS: a099ab1 real save, stride conversion, unknown items, corrupt data lock and explicit recovery',
 );
+
+// Created with the unmodified 1a882e2 game in the Node harness.
+const previous = fs.readFileSync(__dirname + '/tests/fixtures/1a882e2.json', 'utf8').trimEnd();
+const world = boot(previous);
+assert.equal(world.storage[key], previous);
+assert(run(world, 'residents.size===1 && buddies.length===1 && plots.size===1 && changes.size===119'));
+assert(world.api.save());
+assert.equal(world.storage[backup], previous);
+const before = JSON.parse(previous),
+  after = JSON.parse(world.storage[key]);
+assert(Math.abs(before.dayTime - after.dayTime) < 1e-12);
+for (const d of [before, after]) {
+  delete d.integrity;
+  delete d.dayTime;
+}
+assert.deepEqual(after, before);
+console.log('PASS: 1a882e2 combined cabin, crops, pet, villager, diner, coins, settings and terrain');
