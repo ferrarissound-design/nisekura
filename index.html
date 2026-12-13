@@ -6384,13 +6384,19 @@ function buddyTick(dt){
   if((c.skyT-=dt)<=0){c.skyT=1;c.sky=skyOpen(c.x,c.y+c.sp.top,c.z)}
  }
 }
+const buddyIcons=new Map();
 function buddyPanel(){
  const info=$('buddyInfo');
  info.textContent='「置いた生き物を全部帰す」を押してもペットは残ります。';
  const box=$('buddies');box.innerHTML='';
  for(const sp of buddyModels){
   const c=buddies.find(o=>o.sp===sp),row=document.createElement('div');
-  row.className='buddy';box.appendChild(row);row.appendChild(lifeIcon(sp,46));
+  row.className='buddy';box.appendChild(row);if(!buddyIcons.has(sp)){
+   const icon=document.createElement('canvas');
+   buddyIcons.set(sp,icon);
+   eggIconQueue.push({sp,icon})
+  }
+  row.appendChild(buddyIcons.get(sp));
   const label=document.createElement('b');
   label.textContent=c?c.nickname+' · '+(c.wait?'待機中':'同行中'):sp.name;
   row.appendChild(label);
@@ -6433,7 +6439,7 @@ if(lifeMode!=='off'){const cx0=vista?vista.x-10:ORIGIN-7,cz0=vista?vista.z-10:OR
  for(let i=0;i<300&&n<7;i++){const x=cx0+rand(i,321)*22,z=cz0+rand(i,632)*21,y=surface(x,z);
   if(Math.hypot(x-player.x,z-player.z)>3&&life.every(c=>Math.hypot(c.x-x,c.z-z)>2)&&y>SEA+1&&y<H-5&&get(Math.floor(x),y-1,Math.floor(z))===1&&cowFits(x,y,z)){const c=lifeNew(COW,x,y,z,false);c.yaw=c.want=rand(i,13)*6.28;n++}}}
 // Icons for the egg picker: the model drawn in a 3/4 view on a 2D canvas, rest pose.
-function lifeIcon(sp,size){const cv=document.createElement('canvas');cv.width=cv.height=size;const ctx=cv.getContext('2d');if(!ctx||!ctx.fillRect)return cv;
+function lifeIcon(sp,size,cv=document.createElement('canvas')){cv.width=cv.height=size;const ctx=cv.getContext('2d');if(!ctx||!ctx.fillRect)return cv;
  const a=.75,el=.42,ca=Math.cos(a),sa=Math.sin(a),ce=Math.cos(el),se=Math.sin(el),polys=[],a8=lifeModel.a;
  const P=(x,y,z)=>{const X=x*ca-z*sa,Z=x*sa+z*ca;return[X,-(y*ce-Z*se),y*se+Z*ce]};
  for(let q=sp.q0;q<sp.q0+sp.nq;q++){const o=q*36,code=a8[o+8],pt=Math.floor((code%128)/8),fi=code%8;if(pt===7)continue;const fn=faces[fi].n;if(fn[1]*se+(fn[0]*sa+fn[2]*ca)*ce<=.01)continue;
@@ -6445,7 +6451,7 @@ function lifeIcon(sp,size){const cv=document.createElement('canvas');cv.width=cv
  return cv}
 let eggBuilt=false,eggIconQueue=[],eggIconScheduled=false;
 function scheduleEggIcons(){if(eggIconScheduled||!eggIconQueue.length)return;eggIconScheduled=true;requestAnimationFrame(pumpEggIcons)}
-function pumpEggIcons(){eggIconScheduled=false;if($('eggs').classList.contains('hidden')||suspended||contextLost)return;const start=performance.now();let count=0;while(eggIconQueue.length&&count<2&&(count===0||performance.now()-start<3)){const {sp,slot}=eggIconQueue.shift();slot.appendChild(lifeIcon(sp,48));count++}if(perfEnabled)perfSample('eggIcons',performance.now()-start);scheduleEggIcons()}
+function pumpEggIcons(){eggIconScheduled=false;if($('eggs').classList.contains('hidden')||suspended||contextLost)return;const start=performance.now();let count=0;while(eggIconQueue.length&&count<2&&(count===0||performance.now()-start<3)){const {sp,slot,icon}=eggIconQueue.shift();if(icon)lifeIcon(sp,46,icon);else slot.appendChild(lifeIcon(sp,48));count++}if(perfEnabled)perfSample('eggIcons',performance.now()-start);scheduleEggIcons()}
 function buildEggPanel(){if(eggBuilt)return;const stamp=perfEnabled?performance.now():0;eggBuilt=true;const grid=$('eggGrid');
  for(const g of LIFE_GROUPS){const hd=document.createElement('div');hd.className='egg-head';hd.textContent=g;grid.appendChild(hd);
   for(const sp of LIFE_SPECIES.filter(s=>s.group===g)){const b=document.createElement('button');b.className='egg';b.setAttribute('data-sp',sp.i);const slot=document.createElement('span');slot.className='egg-icon-slot';b.appendChild(slot);eggIconQueue.push({sp,slot});const s=document.createElement('span');s.textContent=sp.name;b.appendChild(s);
