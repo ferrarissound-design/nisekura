@@ -462,5 +462,5 @@ void main(){vec3 d=normalize(cFwd+cRight*vNdc.x*cScale.x+cUp*vNdc.y*cScale.y);ve
   vec4 dk=skyDeck(d,skyP.z);c=mix(c,dk.rgb,dk.a);}
  c=mix(c,mistCol(d),mistAt(d*fogP.z,deckEye.y+d.y*fogP.z));
  gl_FragColor=vec4(c,1.);}`;
- return {PRECISION,SKY_GLSL,AQV,vertexSource,fallbackVertexSource,fragmentSource,waterFragmentSource,liteWaterSource,lodVertexSource,lodFragmentSource,skyVertexSource,depthFillVertexSource,skyFragmentSource};
+ return {PRECISION,SKY_GLSL,AQV,vertexSource,fallbackVertexSource,fragmentSource,waterFragmentSource,liteWaterSource,lodVertexSource,lodFragmentSource,skyVertexSource,depthFillVertexSource,depthFillFragmentSource,skyFragmentSource};
 }

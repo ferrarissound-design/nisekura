@@ -3291,7 +3291,7 @@ let mistDay=0,mistNow=0;
 function mistStrength(t,day){const r=hashMist(day),k=day===0?.75:r<.2?0:.45+.55*hashMist(day+977);
  const morning=smooth(.19,.25,t)*(1-smooth(.31,.40,t)),evening=.4*smooth(.70,.76,t)*(1-smooth(.80,.86,t));return k*Math.max(morning,evening)}
 function hashMist(n){let h=(Math.imul(n|0,0x9e3779b1)^Math.imul(seed|0,0x85ebca6b))>>>0;h=Math.imul(h^(h>>>15),0x2c1b3c6d)>>>0;h=Math.imul(h^(h>>>12),0x297a2d39)>>>0;return((h^(h>>>15))>>>0)/4294967296}
-const {PRECISION,SKY_GLSL,AQV,vertexSource,fallbackVertexSource,fragmentSource,waterFragmentSource,liteWaterSource,lodVertexSource,lodFragmentSource,skyVertexSource,depthFillVertexSource,skyFragmentSource}=createShaderSources({SEA,MIST_Y,MIST_H,MIST_K,MIST_CLEAR});
+const {PRECISION,SKY_GLSL,AQV,vertexSource,fallbackVertexSource,fragmentSource,waterFragmentSource,liteWaterSource,lodVertexSource,lodFragmentSource,skyVertexSource,depthFillVertexSource,depthFillFragmentSource,skyFragmentSource}=createShaderSources({SEA,MIST_Y,MIST_H,MIST_K,MIST_CLEAR});
 
 // ---- LIFE (v10): animals, birds, sea life and monsters. Every species is a small voxel model in 1/16-block pixels.
 // Bones [name, parent, pivot x, y, z, rest pitch] carry the animation (names ending in l / starting l<n> get a mirrored r twin).
