@@ -822,7 +822,7 @@ const player={x:32.5,y:25,z:32.5},keys={},joy={x:0,y:0};let saved=null;
 // Keep the v1 payload readable by older releases. Never replace unreadable input automatically.
 const BACKUP_KEY=KEY+'-backup',ARCHIVE_KEY=KEY+'-protected',MAX_SAVE_CHARS=12*1024*1024;
 let storageBlocked=false,expectedRaw=null,saving=false,lastPayload='',saveQueued=false;
-const {validateSave,decodeSave,encodeSave}=createSaveCodec({SKYLAND,FLAT,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
+const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
 
 try{expectedRaw=localStorage.getItem(KEY);if(expectedRaw!==null){saved=decodeSave(expectedRaw);if(Number.isFinite(saved.dayTime))dayTime=((saved.dayTime%1)+1)%1;seed=saved.seed;creative=!!saved.creative;flying=!!saved.flying;Object.assign(inventory,saved.inventory)}}catch(e){saved=null;storageBlocked=true;$('saveInfo').textContent='セーブを読み込めません。元データを保護中。「保存データを復旧」を選んでください。'}
 // Climate lives in the world save. Automatic weather changes every two play minutes.
@@ -4641,9 +4641,11 @@ function snapshot(){return{version:1,park:park.map(p=>({...p})),hunt:{...hunt,sp
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
- try{checkCurrent();const payload=JSON.stringify(snapshot());if(payload===lastPayload){dirty=false;return true}const raw=encodeSave(JSON.parse(payload));
+ try{checkCurrent();const payload=JSON.stringify(snapshot());if(payload===lastPayload){dirty=false;return true}const raw=encodePayload(payload);
  // setItem is atomic on failure. Backup MUST succeed before touching the current save.
- if(expectedRaw!==null){decodeSave(expectedRaw);localStorage.setItem(BACKUP_KEY,expectedRaw)}
+ // expectedRaw is an immutable, previously decoded string. Recheck after serialization.
+ checkCurrent();
+ if(expectedRaw!==null)localStorage.setItem(BACKUP_KEY,expectedRaw);
  localStorage.setItem(KEY,raw);expectedRaw=raw;lastPayload=payload;dirty=false;$('saveInfo').textContent='保存済み '+new Date().toLocaleTimeString('ja-JP');return true;
  }catch(e){saveFailure(e);return false}finally{saving=false}}
 function queueSave(){if(saveQueued)return;saveQueued=true;const job=()=>{saveQueued=false;save()};if(typeof requestIdleCallback==='function')requestIdleCallback(job,{timeout:2000});else if(typeof setTimeout==='function')setTimeout(job,0);else job()}
