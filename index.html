@@ -99,6 +99,7 @@
 <button id="secretDoor">🧱 配線済みの隠し扉を作る（幅5×高さ3）</button></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><button id="buddyBack" class="primary">戻る</button><div class="eyebrow">PETS &amp; SPAWN EGGS</div><h2>ペットと生き物</h2><div id="buddies"></div><div id="buddyInfo"></div><b>生き物を置く</b><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
 <script src="src/shaders.js"></script>
 <script src="src/terrain-noise.js"></script>
+<script src="src/collision.js"></script>
 <script>
 'use strict';
 // The version shown on screen and in the performance report. check.cjs keeps it equal to the newest README section.
@@ -1352,6 +1353,7 @@ const localIdx=(x,y,z)=>(y*CHUNK+(z&15))*CHUNK+(x&15);
 let lastCX=-1,lastCZ=-1,lastData=null;
 function get(x,y,z){if(!inside(x,y,z))return 0;const cx=x>>4,cz=z>>4;if(cx!==lastCX||cz!==lastCZ||!lastData){lastData=voxelChunk(cx,cz);lastCX=cx;lastCZ=cz}return lastData[localIdx(x,y,z)]}
 // Star crossing: only progress is persisted. Transient attack timers restart on arrival.
+const {collides,partHit,rayPartHit}=createCollision({W,H,get,PART,isRail,partBoxes});
 const star={mask:0,hp:6,lives:3};
 if(SKYLAND&&saved?.star)Object.assign(star,{mask:saved.star.mask,hp:saved.star.hp,lives:saved.star.lives});
 const stars=[[0,32,'南','#ffb854'],[32,0,'東','#69fff1'],[-32,0,'西','#e894ff']];
@@ -4442,14 +4444,9 @@ function compactEdit(x,y,z,t){
  if(plots.size){if(t!==1&&t!==2)plots.delete(idx(x,y,z));if(t)plots.delete(idx(x,y-1,z))}
  if(!inside(x,y,z))return;const key=chunkKey(x,z);let data=originalChunks.get(key);if(!data){data=generateChunk(x>>4,z>>4);if(originalChunks.size>=4)originalChunks.delete(originalChunks.keys().next().value);originalChunks.set(key,data)}
  if(data[localIdx(x,y,z)]===t){const i=idx(x,y,z);changes.delete(i);const list=changeIndex.get(key);if(list){const at=list.indexOf(i);if(at>=0)list.splice(at,1);if(!list.length)changeIndex.delete(key)}}}
-function edit(x,y,z,t){set(x,y,z,t);compactEdit(x,y,z,t);dirty=true;const near=new Set();for(const dx of[-1,0,1])for(const dz of[-1,0,1])near.add(chunkKey(x+dx,z+dz));for(const c of near)if(chunks.has(c))rebuild(...c.split(',').map(Number));if(torchSpots.size)looseTorches([[x,y,z]])}
-function collides(p){if(p.x<.3||p.z<.3||p.x>W-.3||p.z>W-.3||p.y<1||p.y+1.8>=H)return true;for(let x=Math.floor(p.x-.29);x<=Math.floor(p.x+.29);x++)for(let y=Math.floor(p.y+.001);y<=Math.floor(p.y+1.79);y++)for(let z=Math.floor(p.z-.29);z<=Math.floor(p.z+.29);z++){const t=get(x,y,z);if(t&&t!==10&&(!PART[t]||PART[t]!==5&&!isRail(t)&&partHit(t,x,y,z,p)))return true}return false}
-// v19: stairs, doors and windows collide with their real boxes (the player is 0.58 wide and 1.8 tall).
-function partHit(t,x,y,z,p){for(const b of partBoxes(t,x,y,z))if(x+b[0]<p.x+.29&&x+b[3]>p.x-.29&&y+b[1]<p.y+1.79&&y+b[4]>p.y+.001&&z+b[2]<p.z+.29&&z+b[5]>p.z-.29)return true;return false}
-// A ray only picks a part where it meets one of the boxes, so the floor beyond an open door or above a stair step stays reachable.
-function rayPartHit(t,c,o,d){let best=null;for(const b of partBoxes(t,c[0],c[1],c[2])){let t0=0,t1=1e9,axis=-1;for(let i=0;i<3&&t0<=t1;i++){const lo=c[i]+b[i],hi=c[i]+b[i+3];
-  if(Math.abs(d[i])<1e-9){if(o[i]<lo||o[i]>hi)t0=2e9}else{let a=(lo-o[i])/d[i],e=(hi-o[i])/d[i];if(a>e){const s=a;a=e;e=s}if(a>t0){t0=a;axis=i}if(e<t1)t1=e}}
-  if(t0<=t1&&(!best||t0<best.dist)){const normal=[0,0,0];if(axis>=0)normal[axis]=d[axis]>0?-1:1;best={dist:t0,normal,point:o.map((v,i)=>v+d[i]*t0)}}}return best}
+function edit(x,y,z,t){editMany([[x,y,z,t]])}
+
+
 // Voxel traversal for combat, testing actual part geometry rather than treating whole cells as solid.
 function segmentBlocked(x0,y0,z0,x1,y1,z1){
  const dx=x1-x0,dy=y1-y0,dz=z1-z0,length=Math.hypot(dx,dy,dz);if(length<1e-6)return false;
@@ -4651,7 +4648,7 @@ function place(rep){if(cart||paused||photoMode||riding)return;swing=1;if(SKYLAND
 // ---- v19 building parts: placing, opening doors, breaking, walking up stairs and the placement preview.
 // Several cells change together (a door is two cells), then each touched chunk is rebuilt once.
 function editMany(list){const near=new Set();for(const [x,y,z,t] of list){set(x,y,z,t);compactEdit(x,y,z,t);for(const dx of[-1,0,1])for(const dz of[-1,0,1])near.add(chunkKey(x+dx,z+dz))}
- dirty=true;for(const c of near)if(chunks.has(c))rebuild(...c.split(',').map(Number));looseTorches(list)}
+ dirty=true;for(const c of near)if(chunks.has(c))rebuild(...c.split(',').map(Number));if(torchSpots.size)looseTorches(list)}
 const facing4=()=>((Math.round(yaw/(Math.PI/2))%4)+4)%4;
 // What placing item t at (x,y,z) would do: the cells with their oriented ids, or why it cannot go there.
 // Stairs rise away from the player; aimed at a ceiling (the underside of a block) or the upper half of a wall they go in upside down. A window lines up with the wall or the windows beside it, else it faces the player.
