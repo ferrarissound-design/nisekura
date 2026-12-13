@@ -10,6 +10,7 @@
 | src/game.css | HUD、パネル、端末と向き別のレイアウト |
 | src/save-codec.js | ワールド種別・ID定義・上限を受け、検証、整合性確認、符号化を提供。ストレージには触れない |
 | src/terrain-noise.js | seed から乱数・ノイズ関数を生成。順列表を内部に持つ。同じ関数を lodWorkerSource に展開 |
+| src/exhibits.js | 展示テーマ、生き物の移動と給餌時の動作、柵や水槽の形状。既存の生き物モデルを表示するための姿勢を更新 |
 | src/waterpark.js | スライダーの軌道・加速とプール・噴水の形状。描画用の関数と時刻を受け取り、DOM やセーブには触れない |
 | src/chunks.js | チャンク数と読込済み集合から未生成キューと描画可能な半径を求める |
 | src/collision.js | get、partBoxes、寸法、分類表を使い身体と部品の衝突・レイ交差を判定 |
