@@ -987,7 +987,7 @@ function drawWeather(cam){
   if(!rainTops.has(key))rainTops.set(key,rainSurface(X,Z));
   if(y<rainTops.get(key))continue;
   const size=rain?.017:w?.065:.10;
-  ffQuad(ffGlow,x,y,z,rx*size,0,rz*size,0,rain?.44:size,0,dropColors[style],30)
+  ffQuad(dyn,x,y,z,rx*size,0,rz*size,0,rain?.44:size,0,dropColors[style],30)
  }
 }
 // Saved worlds keep the generator and height they were created with. New worlds use GRAND VISTA terrain (v4).
@@ -4515,9 +4515,10 @@ function animateWorld(dt){climateTick(dt);starTick(dt);swing=Math.max(0,swing-dt
 for(const p of particles){p.life-=dt;p.vy-=dt*8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
 farmTick(dt);villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
 }
-function drawWorldDetails(){const a=dyn;a.n=0;doorGlass.n=0;ffGlow.n=0;
+function drawWorldDetails(weatherCam){const a=dyn;a.n=0;doorGlass.n=0;ffGlow.n=0;
 drawStarRealm(a);drawFarm(a);drawVillage(a);if(cart)drawCart(a);
 for(const p of particles)cuboid(a,p.x,p.y,p.z,.09,.09,.09,p.color);
+if(weatherCam)drawWeather(weatherCam);
 drawFireflies(a);
 drawTorchHalos();
 if(dig&&dig.p>.08)drawCrack(a);
@@ -6111,7 +6112,7 @@ function render(cam,titleOpen,w,h){
  // Near pass: real voxels inside the completed square, animals, translucent water, then the held tool.
  useProgram(mainProg,4);setEnv(mainU,env,fog);setView(mainU,cam,aspect,.1,(Q.near+3)*CHUNK*1.5+H);gl.uniform3f(mainU.eye,cam.x,cam.y,cam.z);gl.uniform3f(mainU.eyeF,cam.x,cam.y,cam.z);
  if(!nearFirst)for(const ch of chunks.values()){if(Math.max(Math.abs(ch.cx-centerCX),Math.abs(ch.cz-centerCZ))>readyR)continue;const yr=(ch.ymax-ch.ymin)/2;if(!sphereVisible(F,ch.cx*CHUNK+8,ch.ymin+yr,ch.cz*CHUNK+8,Math.sqrt(128+yr*yr)))continue;visible.push(ch);if(ch.quads)drawQuads(ch.buffer,ch.quads,bind,36)}
- drawWorldDetails();drawLife(cam,F,env,fog,aspect,.1,(Q.near+3)*CHUNK*1.5+H);useProgram(mainProg,4);
+ drawWorldDetails(titleOpen||underwater||SKYLAND?null:cam);drawLife(cam,F,env,fog,aspect,.1,(Q.near+3)*CHUNK*1.5+H);useProgram(mainProg,4);
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
  visible.sort((a,b)=>((b.cx*CHUNK+8-cam.x)**2+(b.cz*CHUNK+8-cam.z)**2)-((a.cx*CHUNK+8-cam.x)**2+(a.cz*CHUNK+8-cam.z)**2));
  if(waterProg){useProgram(waterProg,4);setEnv(waterU,env,fog);setView(waterU,cam,aspect,.1,(Q.near+3)*CHUNK*1.5+H);gl.uniform3f(waterU.eye,cam.x,cam.y,cam.z);gl.uniform3f(waterU.eyeF,cam.x,cam.y,cam.z)}
@@ -6120,7 +6121,6 @@ function render(cam,titleOpen,w,h){
  if(doorGlass.n)drawData(doorGlassBuffer,doorGlass);
  if(waterProg){useProgram(mainProg,4)}
  // v20.4 firefly halos: one batched translucent draw, only while fireflies glow
- if(!titleOpen&&!underwater&&!SKYLAND)drawWeather(cam);
  if(ffGlow.n)drawData(ffGlowBuffer,ffGlow);
  gl.depthMask(true);gl.disable(gl.BLEND);
  if(!titleOpen&&!photoMode&&!riding&&!cart&&!starActive){hit=ray();drawOutline();drawTool()}else hit=null;
