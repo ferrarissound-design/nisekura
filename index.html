@@ -103,6 +103,7 @@
 <script src="src/save-codec.js"></script>
 <script src="src/input.js"></script>
 <script src="src/effects.js"></script>
+<script src="src/chunks.js"></script>
 <script>
 'use strict';
 // The version shown on screen and in the performance report. check.cjs keeps it equal to the newest README section.
@@ -4145,9 +4146,9 @@ function rebuild(cx,cz){if(cx<0||cz<0||cx>=CHUNKS||cz>=CHUNKS||!renderReady)retu
 
 // ---- Near-field streaming. Chunks load in square rings; only complete rings are drawn, LOD covers the rest.
 let relevelQueue=[],chunkQueue=[],centerCX=null,centerCZ=null,readyR=-1,streamDirty=true;
-const chunkInWorld=(x,z)=>x>=0&&z>=0&&x<CHUNKS&&z<CHUNKS;
+const chunkGrid=createChunkGrid(CHUNKS);
 const CAVE_NEAR=4,nearN=()=>caveUnder?Math.min(Q.near,CAVE_NEAR):Q.near;
-function computeReady(){const R=nearN()+1;readyR=-1;for(let r=0;r<=R;r++){for(let i=-r;i<=r;i++)for(const [x,z]of[[centerCX+i,centerCZ-r],[centerCX+i,centerCZ+r],[centerCX-r,centerCZ+i],[centerCX+r,centerCZ+i]])if(chunkInWorld(x,z)&&!chunks.has(x+','+z))return;readyR=r}}
+function computeReady(){readyR=chunkGrid.readyRadius(chunks,centerCX,centerCZ,nearN()+1)}
 function isTitleOpen(){return paused&&!$('menu').classList.contains('hidden')}
 function currentFocus(){return isTitleOpen()?titleCamera():player}
 function streamChunks(initial=false){
@@ -4158,9 +4159,7 @@ function streamChunks(initial=false){
   // Keep old edits in the sparse changes map, not in ever-growing voxel buffers.
   for(const key of blocks.keys()){const [bx,bz]=key.split(',').map(Number);if(cheb(bx,bz)>R+3)blocks.delete(key)}
   for(const key of columns.keys()){const [bx,bz]=key.split(',').map(Number);if(cheb(bx,bz)>R+5)columns.delete(key)}
-  lastData=null;chunkQueue=[];
-  for(let x=cx-R;x<=cx+R;x++)for(let z=cz-R;z<=cz+R;z++)if(chunkInWorld(x,z)&&!chunks.has(x+','+z))chunkQueue.push([x,z]);
-  chunkQueue.sort((a,b)=>cheb(a[0],a[1])-cheb(b[0],b[1])||(a[0]-cx)**2+(a[1]-cz)**2-(b[0]-cx)**2-(b[1]-cz)**2);
+  lastData=null;chunkQueue=chunkGrid.missing(chunks,cx,cz,R);
   computeReady();
   // Quality changes must also re-mesh already-loaded reef shafts (low <-> standard/high).
   // Reuse the one-chunk-per-frame vegetation queue instead of rebuilding the world at once.
