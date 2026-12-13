@@ -2093,3 +2093,12 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  assert.throws(()=>Z('validateSave({...snapshot(),zooStamps:64})'));
  console.log('PASS: exhibits, stamp mask and old-world defaults');
 }
+
+// Photo album defaults, RGB444 and validation.
+{
+ const albumWorld=boot(),A=c=>run(albumWorld,c);
+ assert(A("!snapshot().album&&photos.size===0"));
+ assert.equal(A("PhotoAlbum.encode([255,255,255,255,0,0,0,255])"),"__AA");
+ assert.throws(()=>A("validateSave({...snapshot(),album:{serial:1,photos:[[1,'url']],frames:[]}})"));
+ console.log('PASS: album defaults, RGB444 encoding and invalid photo rejection');
+}

@@ -8,6 +8,8 @@ function createSaveCodec({
   slots,
   NOTE,
   isSign,
+  isPainting,
+  PhotoAlbum,
   MAX_SPRINGS,
   FLOW_LIMIT,
   MAX_PLOTS,
@@ -190,6 +192,7 @@ function createSaveCodec({
         used.add(e[0]);
       }
     }
+    if (d.album !== undefined && !PhotoAlbum.valid(d.album, blocksByIndex, isPainting)) bad();
     if (d.signNotes !== undefined) {
       if (!Array.isArray(d.signNotes) || d.signNotes.length > d.changes.length) bad();
       const used = new Set();

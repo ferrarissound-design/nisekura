@@ -1,7 +1,8 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#172b26"><title>JOCRAFT2 — 遠くまで続く、ブロックの大地</title><link rel="stylesheet" href="src/game.css"><div id="raceHUD"></div><div id="starStatus"></div><div id="bossHUD" class="hidden" aria-label="古代の石の守護者の体力"><b>古代の石の守護者</b><div id="bossTrack"><div id="bossFill"></div></div><span id="bossTell"></span></div><canvas id="world"></canvas><div class="top"><div><div class="brand">JOCRAFT2<small>HOME BUILDER · v20.5</small></div><div id="stats"><span id="statsSummary"></span><span id="statsDetails"></span></div></div><div class="hud-tools"><button id="eat" aria-label="りんごを食べる" title="りんごを食べる (R)">🍎<b>0</b></button><button id="lifeBtn" aria-label="生き物" title="生き物 (G)">🐾</button><button id="photoBtn" aria-label="スクショモード" title="スクショモード (P)">▧</button><button id="menuBtn" aria-label="メニュー">☰</button></div></div><div id="compass" class="hidden" aria-label="探索コンパス">
  <div id="compassTrack"></div>
  <div id="compassInfo"><span id="compassHeading" aria-label="現在の方角"></span><span id="compassHome"><span id="compassHomeArrow" aria-hidden="true">▲</span><span id="compassHomeText">⌂ 出発地点</span></span><span id="compassCave" class="hidden"><span id="compassCaveArrow" aria-hidden="true">▲</span><span id="compassCaveText"></span></span><span id="compassRuin" class="hidden"><span id="compassRuinArrow">▲</span><span id="compassRuinText"></span></span><span id="huntCompass"></span><span id="compassWarning" class="hidden"></span></div>
-</div><div id="cross">+</div><div id="target"></div><div id="hint">木を集めて、自分の家を建てよう</div><div id="stick"><div id="knob"></div></div><div class="actions"><button id="attack" aria-label="攻撃">⚔ 攻撃<small>素手</small></button><button id="mine">⛏ 壊す</button><button id="place">▣ 置く</button><button id="craftBtn">クラフト</button><button id="fly">✦ 飛ぶ</button><button id="down" disabled>↓ 下降</button><button id="jump">↑ ジャンプ</button></div><div id="bar"></div><div id="survHud" aria-label="体力"><div id="hearts"></div><span id="armorIco"></span><span id="kills"></span></div><div id="hurtFx"></div><div id="guide" class="hidden" role="status"></div><div id="find" class="hidden" role="status"></div><div id="loot" class="hidden" role="status"></div><button id="openChest" class="hidden" aria-label="宝箱を開ける">🎁 開ける</button><button id="dragonAct" class="hidden" aria-label="ドラゴン"></button><button id="eggChip" class="hidden" aria-label="選んだ生き物を変える"></button><button id="photoExit" aria-label="スクショモードを終了">↩ 戻る</button><div id="menu" class="overlay title-screen" role="dialog" aria-label="JOCRAFT2 タイトル画面">
+</div><div id="cross">+</div><div id="target"></div><div id="hint">木を集めて、自分の家を建てよう</div><div id="stick"><div id="knob"></div></div><div class="actions"><button id="attack" aria-label="攻撃">⚔ 攻撃<small>素手</small></button><button id="mine">⛏ 壊す</button><button id="place">▣ 置く</button><button id="craftBtn">クラフト</button><button id="fly">✦ 飛ぶ</button><button id="down" disabled>↓ 下降</button><button id="jump">↑ ジャンプ</button></div><div id="bar"></div><div id="survHud" aria-label="体力"><div id="hearts"></div><span id="armorIco"></span><span id="kills"></span></div><div id="hurtFx"></div><div id="guide" class="hidden" role="status"></div><div id="find" class="hidden" role="status"></div><div id="loot" class="hidden" role="status"></div><button id="openChest" class="hidden" aria-label="宝箱を開ける">🎁 開ける</button><button id="dragonAct" class="hidden" aria-label="ドラゴン"></button><button id="eggChip" class="hidden" aria-label="選んだ生き物を変える"></button><div id="cameraTools" class="hidden"><div id="shotBounds"></div><div id="shotControls">
+<button id="shutter">● 撮影</button><button id="openAlbum">アルバム</button></div><div id="shotStatus" role="status"></div></div><button id="photoExit" aria-label="スクショモードを終了">↩ 戻る</button><div id="menu" class="overlay title-screen" role="dialog" aria-label="JOCRAFT2 タイトル画面">
 <div class="title-stage">
  <div class="title-logo"><h1>JOCRAFT2</h1><span class="edition">BLOCK WORLD</span><span class="splash">あの山の向こうへ！</span></div>
  <div class="title-menu">
@@ -19,7 +20,16 @@
  </div>
 </div>
 <div class="title-footer"><span>JOCRAFT2 · GRAND VISTA</span><span id="saveInfo">オリジナル・ブロック建築ゲーム / v20.5</span></div>
-</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="exhibitPanel"><summary id="exhibitTitle">🐾 動物園と水族館</summary>
+</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="albumPanel"><summary id="albumTitle">📷 写真アルバム</summary>
+<button id="albumShoot">カメラを開く</button>
+<div id="albumEmpty">中央の正方形が写真になります。8枚まで保存できます。</div>
+<div id="albumActions" class="hidden"><div id="albumGrid"></div>
+<canvas id="albumPreview" width="96" height="96" aria-label="選んだ写真"></canvas>
+<div id="albumCaption"></div>
+壁や絵に照準を合わせてからアルバムを開いてね。
+<button id="albumHang">選んだ写真を飾る</button>
+<div class="photoManage"><button id="albumDetach">壁から外す</button><button id="albumDelete">写真を削除</button></div></div>
+<div id="albumMsg" role="status"></div></details><details id="exhibitPanel"><summary id="exhibitTitle">🐾 動物園と水族館</summary>
 <div id="exhibitBook"></div><div id="exhibitAward"></div>
 平らな地面で正面に設置（11 × 7）。遊園地と合わせて8台まで。14マス以内でお世話できます。
 <div class="exhibitBuild"><button id="zooBuild">動物園を設置</button><button id="tankBuild">水族館を設置</button></div>
@@ -109,6 +119,7 @@
 <script src="src/shaders.js"></script>
 <script src="src/terrain-noise.js"></script>
 <script src="src/collision.js"></script>
+<script src="src/album.js"></script>
 <script src="src/save-codec.js"></script>
 <script src="src/input.js"></script>
 <script src="src/effects.js"></script>
@@ -695,6 +706,7 @@ for(const id of [BED,PILLOW]){
 furnish(FENCE,'フェンス',oak,[[6,0,6,10,16,10],...[4,11].flatMap(y=>[[0,y,7,6,y+3,9],[10,y,7,16,y+3,9]])]);
 // One byte per block. Only wall pieces and signs need four headings.
 const POT=223,SIGN=224,PAINTING=228,DRAPE=232,DRAWN=236,RUG=240;
+const isPainting=t=>t>=PAINTING&&t<DRAPE;
 const isSign=t=>t>=SIGN&&t<PAINTING,isDrape=t=>t>=DRAPE&&t<RUG;
 const signNotes=new Map(),letterCache=new Map();
 function fixedDecor(t,name,color,boxes){
@@ -837,7 +849,7 @@ const player={x:32.5,y:25,z:32.5},keys={},joy={x:0,y:0};let saved=null;
 // Keep the v1 payload readable by older releases. Never replace unreadable input automatically.
 const BACKUP_KEY=KEY+'-backup',ARCHIVE_KEY=KEY+'-protected',MAX_SAVE_CHARS=12*1024*1024;
 let storageBlocked=false,expectedRaw=null,saving=false,lastPayload='',saveQueued=false;
-const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
+const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,isPainting,PhotoAlbum,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
 
 try{expectedRaw=localStorage.getItem(KEY);if(expectedRaw!==null){saved=decodeSave(expectedRaw);if(Number.isFinite(saved.dayTime))dayTime=((saved.dayTime%1)+1)%1;seed=saved.seed;creative=!!saved.creative;flying=!!saved.flying;Object.assign(inventory,saved.inventory)}}catch(e){saved=null;storageBlocked=true;$('saveInfo').textContent='セーブを読み込めません。元データを保護中。「保存データを復旧」を選んでください。'}
 // Climate lives in the world save. Automatic weather changes every two play minutes.
@@ -2002,6 +2014,125 @@ $('huntStart').onclick=()=>beginHunt(false);
 $('huntHide').onclick=()=>beginHunt(true);
 $('huntToggle').onclick=()=>{hunt.guide=!hunt.guide;dirty=true;huntUI()};
 $('huntCancel').onclick=cancelHunt;
+const photos=new Map(saved?.album?.photos),photoFrames=new Map(saved?.album?.frames),photoRows=new Map();
+let photoSerial=saved?.album?.serial||0,photoSelected=photoSerial,pendingShot=false;
+function albumSnapshot(){
+ return photos.size?{album:{serial:photoSerial,photos:[...photos],frames:[...photoFrames]}}:{}
+}
+function albumUI(msg=''){
+ $('albumPanel').classList.toggle('hidden',!creative);
+ $('albumTitle').textContent='📷 写真アルバム　'+photos.size+' / '+PhotoAlbum.limit;
+ if(!creative||!$('albumPanel').open)return;
+ $('albumMsg').textContent=msg;
+ const grid=$('albumGrid');
+ if(!photos.has(photoSelected))photoSelected=[...photos.keys()].pop();
+ $('albumActions').classList.toggle('hidden',!photos.size);
+ $('albumEmpty').classList.toggle('hidden',!!photos.size);
+ if(photos.size)$('albumCaption').textContent='写真 '+photoSelected+'　飾っている枚数 '+[...photoFrames.values()].filter(n=>n===photoSelected).length;
+ const signature=photoSelected+'|'+[...photos.keys()].join(',');
+ if(grid.dataset.signature===signature)return;
+ grid.dataset.signature=signature;grid.innerHTML='';
+ for(const [id,data] of photos){
+  const b=document.createElement('button'),thumb=document.createElement('canvas');
+  b.setAttribute('aria-label','写真 '+id);b.setAttribute('aria-pressed',String(id===photoSelected));
+  PhotoAlbum.preview(data,thumb);b.appendChild(thumb);grid.appendChild(b);
+  b.onclick=()=>{photoSelected=id;albumUI()}
+ }
+ if(photos.size)PhotoAlbum.preview(photos.get(photoSelected),$('albumPreview'))
+}
+function storeShot(data){
+ if(!creative||storageBlocked||photos.size>=PhotoAlbum.limit||!Number.isSafeInteger(photoSerial+1))return false;
+ const id=++photoSerial;photos.set(id,data);dirty=true;
+ if(!save()){photos.delete(id);photoSerial--;return false}
+ photoSelected=id;return true
+}
+function finishShot(){
+ pendingShot=false;
+ if(!creative||!photoMode)return;
+ let msg='保存できません。空き容量を確認してね';
+ try{
+  if(storeShot(PhotoAlbum.capture(canvas,()=>document.createElement('canvas')))){
+   msg='写真 '+photoSelected+' を保存しました（'+photos.size+'/8）';noteSound(6)
+  }
+ }catch(e){msg='撮影できませんでした'}
+ $('shotStatus').textContent=msg;albumUI()
+}
+function hangPhoto(h,id){
+ if(!creative||!photos.has(id)||storageBlocked||!h||h.dist>6)return '壁に照準を合わせてから開いてね';
+ const existing=isPainting(h.t);
+ if(!existing&&(!h.prev||h.y!==h.prev[1]||PART[h.t]))return '平らな壁の側面を狙ってね';
+ const [x,y,z]=existing?[h.x,h.y,h.z]:h.prev,key=idx(x,y,z);
+ if(!photoFrames.has(key)&&photoFrames.size>=PhotoAlbum.maxFrames)return '飾れるのは64か所までです';
+ if(!existing){
+  const t=PAINTING+decorFacing(PAINTING,h),cells=[[x,y,z,t]];
+  if(!inside(x,y,z)||y<1||get(x,y,z)||plots.has(idx(x,y-1,z))||partWhy(PAINTING,cells))return '壁の手前を1マス空けてね';
+  editMany(cells)
+ }
+ const old=photoFrames.get(key);
+ photoFrames.set(key,id);dirty=true;
+ if(!save()){
+  if(old)photoFrames.set(key,old);else photoFrames.delete(key);
+  if(!existing)editMany([[x,y,z,0]]);
+  return '保存できなかったので元に戻しました'
+ }
+ clickSound();play();toast('写真を飾りました');return ''
+}
+function removePhoto(id){
+ if(!creative||storageBlocked||!photos.has(id))return;
+ const used=[...photoFrames].filter(([,n])=>n===id);
+ if(!confirm('写真 '+id+' をアルバムから削除しますか？'+(used.length?' 飾った場所は元の絵に戻ります。':'')))return;
+ const before=[...photos];photos.delete(id);for(const [k] of used)photoFrames.delete(k);
+ dirty=true;
+ if(!save()){
+  photos.clear();for(const [n,data] of before)photos.set(n,data);for(const [k] of used)photoFrames.set(k,id);
+  return albumUI('保存できなかったので削除を取り消しました')
+ }
+ photoRows.delete(id);albumUI('写真を削除しました')
+}
+function unframePhoto(h){
+ if(!creative||storageBlocked||!h||!isPainting(h.t))return '写真に照準を合わせて開いてね';
+ const key=idx(h.x,h.y,h.z),id=photoFrames.get(key);
+ if(!id)return 'ここには写真がありません';
+ photoFrames.delete(key);dirty=true;
+ if(!save()){photoFrames.set(key,id);return '保存できませんでした'}
+ return '写真を外しました。アルバムには残ります'
+}
+$('albumPanel').ontoggle=()=>albumUI();
+$('albumShoot').onclick=()=>setPhotoMode(true);
+$('albumHang').onclick=()=>albumUI(hangPhoto(ray(),photoSelected));
+$('albumDelete').onclick=()=>removePhoto(photoSelected);
+$('albumDetach').onclick=()=>albumUI(unframePhoto(ray()));
+$('shutter').onclick=()=>{
+ if(!creative||!photoMode||pendingShot)return;
+ if(photos.size>=PhotoAlbum.limit){$('shotStatus').textContent='満杯です。アルバムで写真を整理してね';return}
+ pendingShot=true
+};
+$('openAlbum').onclick=()=>{
+ if(cart||riding){$('shotStatus').textContent='降りてから開いてね';return}
+ paused=true;setPhotoMode(false);$('craftBtn').onclick();$('albumPanel').open=true;albumUI();
+ $('albumPanel').scrollIntoView?.({block:'nearest'})
+};
+function drawPhotos(w){
+ if(!photoFrames.size)return;
+ const visible=[];
+ for(const [key,id] of photoFrames){
+  const [x,y,z]=cellXYZ(key),t=changes.get(key);
+  if(!isPainting(t))continue;
+  const [dx,dz]=DIR4[t&3],d=Math.hypot(player.x-x-.5,player.y+1-y,player.z-z-.5);
+  if(d<20&&(player.x-x-.5)*dx+(player.z-z-.5)*dz<.33)visible.push({x,y,z,dx,dz,d,id})
+ }
+ visible.sort((a,b)=>a.d-b.d);
+ for(let i=0;i<visible.length;i++){
+  const {x,y,z,dx,dz,d,id}=visible[i],n=i<2&&d<5&&qualityName!=='low'?48:i<8&&d<9?24:i<16?12:6;
+  let cache=photoRows.get(id);
+  if(!cache)photoRows.set(id,cache={});
+  const rows=cache[n]||(cache[n]=PhotoAlbum.strips(photos.get(id),n)),step=.88/n;
+  for(const r of rows){
+   const u=r.x*step-.44;
+   ffQuad(w,x+.5+dx*.33+dz*u,y+.94-r.y*step,z+.5+dz*.33-dx*u,dz*r.width*step,0,-dx*r.width*step,0,-step,0,r.color,30)
+  }
+ }
+}
 // Rides use local coordinates: u across the entrance, v away from it.
 const park=saved?.park||[];
 const parkNames=['観覧車','メリーゴーランド','トランポリン','プール','噴水','動物園','水族館'];
@@ -2365,6 +2496,7 @@ function set(x,y,z,t){if(!inside(x,y,z))return;worldStamp++;const i=idx(x,y,z),k
  if(isMusic(before)&&before!==t){
   tuned.delete(i);liveOutputs.delete(i);if(concert?.key===i)concert=null
  }
+ if(isPainting(before)&&before!==t)photoFrames.delete(i);
  if(isSign(before)&&!isSign(t))signNotes.delete(i);
  if(isPiston(t))motors.add(i);else if(isPiston(before))motors.delete(i);
  if(isPiston(before)||motors.size)signalDirty=true;
@@ -4560,6 +4692,7 @@ function targetLabel(h){if(holdingWand())return (buildMode==='paste'?'貼り付�
  if(t===NOTE)return '♪ '+pitchNames[tuned.get(idx(h.x,h.y,h.z))||0]+'（タップで音程変更）';
  if(t===PLAYER_BOX)return '♫ 演奏箱（タップで再生・停止）';
  if(t===BLOOM)return '✦ 花火台（タップで打ち上げ）';
+ if(isPainting(t)&&photoFrames.has(idx(h.x,h.y,h.z)))return '';
  if(isSign(t))return (signNotes.get(idx(h.x,h.y,h.z))||'白紙の看板')+(creative?'（タップ・置くで編集）':'');
  if(isDrape(t))return 'カーテン（タップ・置くで開閉）';
  const p=plots.get(idx(h.x,h.y,h.z));
@@ -4810,7 +4943,7 @@ function partPreview(){const t=slots[selected];if(!hit||hit.t===MARKET||hit.t===
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
@@ -4847,6 +4980,8 @@ function toggleDetails(){hudDetails=!hudDetails;applyHUD();saveHUD()}
 function saveHUD(){try{localStorage.setItem(HUD_KEY,JSON.stringify({minimal:hudMinimal,details:hudDetails}))}catch(e){}}
 function setPhotoMode(on){
  if(on===photoMode)return;
+ pendingShot=false;$('cameraTools').classList.toggle('hidden',!on||!creative);
+ $('shotStatus').textContent='';
  clearInput();photoMode=on;document.body.classList.toggle('photo-mode',on);
  if(on){paused=false;suspended=false;rememberPlaying(true);$('menu').classList.add('hidden');$('craft').classList.add('hidden');document.exitPointerLock?.();$('photoExit').focus({preventScroll:true})}
  else if(!paused&&matchMedia('(pointer:fine)').matches){try{const lock=canvas.requestPointerLock?.();lock?.catch?.(()=>{})}catch(e){}}
@@ -5049,7 +5184,7 @@ for(const p of particles){p.life-=dt;p.vy-=dt*8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p
 farmTick(dt);dinerTick(dt);buddyTick(dt);villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
 }
 function drawWorldDetails(weatherCam){const a=dyn;a.n=0;doorGlass.n=0;ffGlow.n=0;
-drawRace(a);drawFestival();drawSigns(a);drawStarRealm(a);drawFarm(a);drawVillage(a);drawPark(a);if(cart?.kind==='tube')drawTube(a);else if(cart&&!cart.park)drawCart(a);
+drawRace(a);drawFestival();drawSigns(a);drawPhotos(a);drawStarRealm(a);drawFarm(a);drawVillage(a);drawPark(a);if(cart?.kind==='tube')drawTube(a);else if(cart&&!cart.park)drawCart(a);
 for(const p of particles)cuboid(a,p.x,p.y,p.z,.09,.09,.09,p.color);
 if(weatherCam)drawWeather(weatherCam);
 drawFireflies(a);
@@ -5855,7 +5990,7 @@ function pairedCell(x,y,z,t){
  if(isBed(t))return bedMate(x,y,z,t);
  if(isDoor(t)){const dy=(t-B_DOOR)&1?-1:1;return [x,y+dy,z,t+dy]}
 }
-function blockDetail(key){return tuned.get(key)??signNotes.get(key)}
+function blockDetail(key){return tuned.get(key)??signNotes.get(key)??photoFrames.get(key)}
 function copyArea(area){
  const why=areaWhy(area);if(why)return why;
  const cells=[];
@@ -5875,15 +6010,22 @@ function copyArea(area){
 function applyBulk(list){
  if(!list.length)return '変更するブロックがありません';
  const after=new Map();
+ let frames=photoFrames.size;
  for(const [x,y,z,t,old,note,oldNote] of list){
+  if(isPainting(old)&&oldNote)frames--;
+  if(isPainting(t)&&note){
+   if(!photos.has(note))return '写真が削除されています';
+   frames++
+  }
   const key=idx(x,y,z);
-  if(blockDetail(key)!==oldNote)return '看板の文字または音程が変更されています';
+  if(blockDetail(key)!==oldNote)return '看板・音程・写真が変更されています';
   if(y<1||!inside(x,y,z)||get(x,y,z)!==old)return '対象が変わったため中止しました';
   if(isHead(old)||isPiston(old)&&old>=PISTON+8||flowOwner.has(key))return '水を回収し、ピストンを縮めてから編集してね';
   if(old===11||old===B_CHEST||old===B_CHEST_OPEN||plots.has(key)||plots.has(idx(x,y-1,z))||residents.has(key)||restSpot&&idx(...restSpot)===key)return '畑・住民のベッド・復活地点・宝箱・岩盤は保護されています';
   if(t&&t!==10&&!isTorch(t)&&!isRail(t)&&Math.abs(x+.5-player.x)<.79&&Math.abs(z+.5-player.z)<.79&&y+1>player.y+.001&&y<player.y+1.79)return '自分の位置と重なります。少し離れてね';
   after.set(key,t)
  }
+ if(frames>PhotoAlbum.maxFrames)return '飾れるのは64か所までです';
  const at=(x,y,z)=>inside(x,y,z)?after.get(idx(x,y,z))??get(x,y,z):0;
  for(const [x,y,z,t,old] of list){
   const pair=pairedCell(x,y,z,old);
@@ -5901,6 +6043,7 @@ function applyBulk(list){
  list.sort((a,b)=>(a[0]>>4)-(b[0]>>4)||(a[2]>>4)-(b[2]>>4));
  editMany(list);
  for(const [x,y,z,t,old,note] of list)if(note){
+  if(isPainting(t))photoFrames.set(idx(x,y,z),note);
   if(isSign(t))signNotes.set(idx(x,y,z),note);
   if(t===NOTE)tuned.set(idx(x,y,z),note)
  }
@@ -6000,6 +6143,7 @@ if(SKYLAND)document.body.classList.add('star-world');
 $('rideHorse').onclick=()=>boardTravel('horse');
 $('launchBoat').onclick=()=>boardTravel('boat');
 function craftUI(){
+ albumUI();
  raceUI();
  festivalUI();
  $('travel').classList.toggle('hidden',!creative||!!cart||riding||starActive);
@@ -6868,7 +7012,7 @@ function frame(now){
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  gl.viewport(0,0,w,h);
  const cam=titleOpen?titleCamera():cart?cartCamera():riding&&pet?rideCamera():{x:player.x,y:player.y+1.62+stepEye,z:player.z,yaw,pitch:pitch+camKick};
- frameCloudMs=0;if(renderReady){render(cam,titleOpen,w,h);if(perfEnabled)perfStats.renderFrames=(perfStats.renderFrames||0)+1}
+ frameCloudMs=0;if(renderReady){render(cam,titleOpen,w,h);if(pendingShot)finishShot();if(perfEnabled)perfStats.renderFrames=(perfStats.renderFrames||0)+1}
  const lodStart=performance.now();lodWork(Q.budget*.6*loadScale,64);
  if(!paused){perfFrames++;perfTime+=raw;perfBuildMs+=buildMs+frameCloudMs+performance.now()-lodStart;if(perfTime>2){adaptPerformance(perfFrames/perfTime,perfBuildMs/perfFrames);perfFrames=0;perfTime=0;perfBuildMs=0}}
  if(!titleOpen){const local=residents.size&&!holdingWand()&&!cart&&!riding&&!photoMode&&townAim(viewDir(),hit),label=local?townJobs[local.job].name+'の'+townNames[local.id]+'（タップ・置くで話す）':hit?targetLabel(hit):'';if($('target').textContent!==label){$('target').textContent=label;$('target').classList.toggle('reading-sign',!!hit&&isSign(hit.t))}}
