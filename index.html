@@ -271,6 +271,9 @@ body.photo-mode #bossHUD,body:has(#menu:not(.hidden)) #bossHUD,body:has(#craft:n
 #bulkMaterial{width:100%}#bulkclear{background:#883934;width:100%}
 #buildSize,#buildNote{font-size:14px;color:#ffe8ae;margin:7px 0}
 #starPanel{border-radius:12px;padding:10px;margin:8px 0;background:linear-gradient(108deg,#342754,#153c51);border:1px solid #9584bd}
+#climatePanel{background:#21394c;border:1px solid #8dbec855;border-radius:10px;padding:9px;margin:8px 0;color:#e3f6ff}
+#climatePanel select{font:inherit;background:#122837;color:#fff;padding:6px;border-radius:6px;margin:3px}
+#forecast{font-size:12px;color:#ade5e2;margin-top:4px}
 #starPanel button{margin:2px;padding:9px 13px;font-size:14px}#starSwitch{background:#ebd398;color:#342348}
 #starGuide{font-size:13px;color:#eee1ff;margin:6px 2px 0}
 #starStatus{display:none;position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 122px);left:50%;transform:translateX(-50%);font-size:13px;max-width:94vw;width:max-content;pointer-events:none;color:#ffebbc;font-weight:bold;background:#241f44df;border:1px solid #e7ce8a80;border-radius:14px;padding:6px 12px}
@@ -298,7 +301,7 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
  </div>
 </div>
 <div class="title-footer"><span>JOCRAFT2 · GRAND VISTA</span><span id="saveInfo">オリジナル・ブロック建築ゲーム / v20.5</span></div>
-</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><div id="starPanel"><button id="starSwitch">✦ 星渡りの空へ</button><button id="starReward">星灯石を選ぶ</button><button id="starReplay">もう一度挑戦</button><div id="starGuide"></div></div><div id="worldPick"><button id="flatSwitch"></button><small>別々に自動保存</small></div>
+</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><div id="climatePanel"><label>季節 <select id="seasonPick"><option value="-1">自動</option><option value="0">春</option><option value="1">夏</option><option value="2">秋</option><option value="3">冬</option></select></label> <label>天候 <select id="weatherPick"><option value="-1">自動</option><option value="0">晴れ</option><option value="1">雨</option><option value="2">雷雨</option><option value="3">雪</option></select></label><div id="forecast"></div></div><div id="starPanel"><button id="starSwitch">✦ 星渡りの空へ</button><button id="starReward">星灯石を選ぶ</button><button id="starReplay">もう一度挑戦</button><div id="starGuide"></div></div><div id="worldPick"><button id="flatSwitch"></button><small>別々に自動保存</small></div>
 <details id="builder"><summary>📐 範囲建築・コピー</summary>
 <p class="craft-empty">対角の2点をタップ・右クリックで指定。建物のコピーは「ブロック」、床の上に作るなら「隣の空間」。</p>
 <div class="builderGrid"><button id="bulkBlock">ブロックを選択</button><button id="bulkSpace">隣の空間を選択</button></div>
@@ -743,6 +746,7 @@ function rest(h){
  const [x,y,z,t]=bedMate(h.x,h.y,h.z,h.t);
  if(get(x,y,z)!==t)return;
  restSpot=h.t<PILLOW?[h.x,h.y,h.z]:[x,y,z];
+ if(dayTime>.30)nextSeason();
  dayTime=.30;dirty=true;clickSound();toast('おはよう！ このベッドを復活地点にしたよ')
 }
 function wakeAtBed(){
@@ -822,6 +826,10 @@ let storageBlocked=false,expectedRaw=null,saving=false,lastPayload='',saveQueued
 function validateSave(d){
  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v),bad=()=>{throw Error('セーブ形式・内容が不正、または未対応のバージョンです')};
  if(!obj(d)||d.version!==1||!Number.isFinite(d.seed)||!Array.isArray(d.changes)||!obj(d.inventory))bad();
+ if(d.climate!==undefined){
+  const c=d.climate,valid=(v,min)=>Number.isInteger(v)&&v>=min&&v<=3;
+  if(!obj(c)||!valid(c.day,0)||!valid(c.season,-1)||!valid(c.weather,-1)||!Number.isFinite(c.elapsed)||c.elapsed<0||c.elapsed>=120000)bad()
+ }
  if((d.star!==undefined)!==SKYLAND)throw Error('星渡りの空と他の世界は別の保存枠です');
  if(SKYLAND){
   const a=d.star;
@@ -891,6 +899,97 @@ function checksum(text){let h=2166136261;for(let i=0;i<text.length;i++){h^=text.
 function decodeSave(raw){if(typeof raw!=='string'||raw.length>MAX_SAVE_CHARS)throw Error('ファイルが大きすぎます');const d=JSON.parse(raw);if(d?.integrity!==undefined){const {integrity,...payload}=d;if(integrity!==checksum(JSON.stringify(payload)))throw Error('セーブの整合性を確認できません')}return validateSave(d)}
 function encodeSave(d){validateSave(d);const {integrity,...payload}=d,body=JSON.stringify(payload),raw=JSON.stringify({...payload,integrity:checksum(body)});decodeSave(raw);return raw}
 try{expectedRaw=localStorage.getItem(KEY);if(expectedRaw!==null){saved=decodeSave(expectedRaw);if(Number.isFinite(saved.dayTime))dayTime=((saved.dayTime%1)+1)%1;seed=saved.seed;creative=!!saved.creative;flying=!!saved.flying;Object.assign(inventory,saved.inventory)}}catch(e){saved=null;storageBlocked=true;$('saveInfo').textContent='セーブを読み込めません。元データを保護中。「保存データを復旧」を選んでください。'}
+// Climate lives in the world save. Automatic weather changes every two play minutes.
+const climate={day:0,elapsed:0,season:-1,weather:-1,...saved?.climate};
+const seasons=['春','夏','秋','冬'],skies=['晴れ','雨','雷雨','雪'];
+const currentSeason=()=>SKYLAND?1:creative&&climate.season>=0?climate.season:climate.day;
+function currentWeather(){
+ if(SKYLAND)return 0;
+ if(creative&&climate.weather>=0)return climate.weather;
+ const slot=Math.floor(climate.elapsed/120);
+ if(!slot)return 0;
+ const s=currentSeason(),r=rand(slot,451+s);
+ if(s===3)return r<.55?3:0;
+ return r<[.07,.16,.05][s]?2:r<[.44,.36,.31][s]?1:0
+}
+function nextSeason(){
+ if(SKYLAND)return;
+ climate.day=(climate.day+1)%4;dirty=true
+}
+let stormDelay=5,lightning=0;
+function climateTick(dt){
+ if(SKYLAND)return;
+ const slot=Math.floor(climate.elapsed/120);
+ climate.elapsed=(climate.elapsed+dt)%120000;
+ if(slot!==Math.floor(climate.elapsed/120))dirty=true;
+ if(currentWeather()!==2){stormDelay=5;lightning=0;return}
+ lightning=Math.max(0,lightning-dt*2);
+ stormDelay-=dt;
+ if(stormDelay<=0){
+  stormDelay=9+Math.random()*12;
+  if(caveF<.8){
+   if(!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)lightning=1;
+   sfx('thunder')
+  }
+ }
+}
+function climateUI(){
+ $('climatePanel').classList.toggle('hidden',SKYLAND||!creative);
+ $('seasonPick').value=String(climate.season);
+ $('weatherPick').value=String(climate.weather);
+ $('forecast').textContent='現在は'+seasons[currentSeason()]+'・'+skies[currentWeather()]+'　雨と雷雨で屋外の作物が早く育ちます'
+}
+for(const key of ['weather','season']){
+ const el=$(key+'Pick');
+ el.onchange=()=>{
+  if(!creative||SKYLAND)return;
+  climate[key]=Number(el.value);dirty=true;climateTick(0);climateUI()
+ }
+}
+function climateSky(env){
+ const w=currentWeather();
+ if(!w)return env;
+ const day=.22+.78*smooth(-.16,.24,env.sun[1]),flash=w===2?lightning*.28:0;
+ const gray=(w===2?.32:w===3?.77:.53)*day;
+ env.zenith=[gray*.72,gray*.87,gray+flash];
+ env.horizon=[gray+.08*day,gray+.14*day,gray+.19*day].map(v=>v+flash);
+ env.sunCol=env.sunCol.map(v=>v*.08);
+ env.amb=env.amb.map(v=>v*(w===2?.72:1)+flash*.52);
+ env.dirCol=env.dirCol.map(v=>v*(w===3?.52:.26));
+ env.overcast=.96;return env
+}
+// Inspect loaded columns only. Roof heights are shared by drops in a column.
+function rainSurface(x,z){
+ const data=blocks.get((x>>4)+','+(z>>4));
+ if(!data)return Infinity;
+ let i=localIdx(x,H-1,z);
+ for(let y=H-1;y>=0;y--,i-=256)if(data[i])return y+1;
+ return 0
+}
+const rainTops=new Map(),dropColors=[[1,.74,.83],[.52,.75,.98],[.45,.64,.88],[.96,.98,1],[1,.55,.15]];
+function drawWeather(cam){
+ const w=currentWeather(),s=currentSeason();
+ const style=w||(s===2?4:0);
+ if(!w&&(s===1||s===3))return;
+ const rain=w===1||w===2,rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
+ const count=(qualityName==='low'?1:2)*(w===2?360:w?245:45);
+ const speed=rain?16:w?2.1:1.15;
+ rainTops.clear();
+ for(let i=0;i<count;i++){
+  const drift=rain?0:Math.sin(time+i)*.72;
+  const x=Math.floor(cam.x/16-rand(i,13)+.5)*16+rand(i,13)*16+drift;
+  const z=Math.floor(cam.z/16-rand(i,19)+.5)*16+rand(i,19)*16;
+  const phase=rand(i,37)*12-time*speed;
+  const y=Math.floor((cam.y+7-phase)/12)*12+phase;
+  const dx=x-cam.x,dz=z-cam.z;
+  if(dx*dx+dz*dz<.55||dx*Math.sin(cam.yaw)+dz*Math.cos(cam.yaw)<-2)continue;
+  const X=Math.floor(x),Z=Math.floor(z),key=X+Z*W;
+  if(!rainTops.has(key))rainTops.set(key,rainSurface(X,Z));
+  if(y<rainTops.get(key))continue;
+  const size=rain?.017:w?.065:.10;
+  ffQuad(ffGlow,x,y,z,rx*size,0,rz*size,0,rain?.44:size,0,dropColors[style],30)
+ }
+}
 // Saved worlds keep the generator and height they were created with. New worlds use GRAND VISTA terrain (v4).
 // v5 adds the natural vegetation system; v4 worlds keep their original trees, grass and flowers.
 // v6 adds scenic landforms (sea cliffs, landmark peaks, gorges, river plains); v4/v5 worlds keep their exact terrain.
@@ -1170,7 +1269,7 @@ function farmTick(dt){
    if(![1,2].includes(get(x,y,z))||get(x,y+1,z)!==0){plots.delete(key);dirty=true;continue}
    p.wet=DIR4.some(([a,b])=>get(x+a,y,z+b)===10);p.stamp=worldStamp
   }
-  if(p.age<30){p.age=Math.min(30,p.age+span*(p.wet?2:1));dirty=true}
+  if(p.age<30){const w=currentWeather(),watered=p.wet||((w===1||w===2)&&rainSurface(x,z)===y+1);p.age=Math.min(30,p.age+span*(watered?2:1));dirty=true}
  }
 }
 function drawFarm(w){
@@ -2625,7 +2724,15 @@ precision mediump float;
 // Water surfaces keep their shore exposure in the fraction of the material (10.00-10.45).
 // Underwater decoration variants step by AQV in the material id (31 + v*AQV stays below 31.5 for v <= 7).
 const AQV=.06;
-const mainVS=wind=>`
+const foliageGLSL=`
+uniform float seasonIndex;
+vec3 foliage(vec3 c){
+ if(seasonIndex<.5)return mix(c,vec3(.71,.89,.37),.36);
+ if(seasonIndex<1.5)return c;
+ if(seasonIndex<2.5)return vec3(.55+c.g*.7,.06+c.r*1.12,.045+c.b*.22);
+ return mix(c,vec3(.82,.92,1.),.63);
+}`;
+const mainVS=wind=>`${foliageGLSL}
 attribute vec3 aPos; attribute vec3 aColor; attribute vec2 aUV; attribute float aMat;
 uniform vec3 eye; uniform float yaw; uniform float pitch; uniform float aspect; uniform vec2 proj; uniform float clock; uniform float wind; uniform float fade;
 varying vec3 col; varying vec2 uv; varying float mat; varying vec3 rel; varying float vClk; varying float vFace; varying float vShade; varying float vWet; varying vec3 vCave;
@@ -2668,7 +2775,7 @@ else if(m>4.5&&m<5.5){
 }`:''}
 vec3 p=pos-eye;float xx=cos(yaw)*p.x-sin(yaw)*p.z;float zz=sin(yaw)*p.x+cos(yaw)*p.z;
 float yy=cos(pitch)*p.y-sin(pitch)*zz;float dd=sin(pitch)*p.y+cos(pitch)*zz;
-gl_Position=vec4(xx*1.35/aspect,yy*1.35,dd*proj.x-proj.y,dd);col=aColor;uv=aUV;mat=m;rel=p;vClk=clock;vFace=face;vShade=shade;}`;
+gl_Position=vec4(xx*1.35/aspect,yy*1.35,dd*proj.x-proj.y,dd);col=abs(m-5.)<.5?foliage(aColor):aColor;uv=aUV;mat=m;rel=p;vClk=clock;vFace=face;vShade=shade;}`;
 // Pixel materials are evaluated in face-local UVs: no external texture/CDN requests.
 const fragmentSource=PRECISION+`
 varying vec3 col; varying vec2 uv; varying float mat; varying vec3 rel; varying float vClk; varying float vFace; varying float vShade; varying float vWet; varying vec3 vCave;
@@ -2905,14 +3012,14 @@ gl_FragColor=vec4(fogMix(c,rel,w.y),alpha);}`;
 const vertexSource=mainVS(true),fallbackVertexSource=mainVS(false),liteWaterSource=waterFragmentSource.replace(PRECISION,PRECISION+'#define WATER_LITE\n');
 // Far LOD terrain: 16-bit positions relative to the tile origin, origin relative to the camera (precise far away).
 // lPos.w packs material + 8*face.
-const lodVertexSource=`
+const lodVertexSource=`${foliageGLSL}
 attribute vec4 lPos; attribute vec4 lCol;
 uniform vec3 org; uniform float yaw; uniform float pitch; uniform float aspect; uniform vec2 proj; uniform float clock;
 varying vec3 vCol; varying vec3 vRel; varying float vMat; varying float vClk; varying float vFace;
 void main(){vec3 p=lPos.xyz*.125+org;float xx=cos(yaw)*p.x-sin(yaw)*p.z;float zz=sin(yaw)*p.x+cos(yaw)*p.z;
 float yy=cos(pitch)*p.y-sin(pitch)*zz;float dd=sin(pitch)*p.y+cos(pitch)*zz;
 float face=floor((lPos.w+.5)/8.);
-gl_Position=vec4(xx*1.35/aspect,yy*1.35,dd*proj.x-proj.y,dd);vCol=lCol.rgb;vRel=p;vMat=lPos.w-face*8.;vFace=face;vClk=clock;}`;
+gl_Position=vec4(xx*1.35/aspect,yy*1.35,dd*proj.x-proj.y,dd);vCol=lCol.rgb;vRel=p;vMat=lPos.w-face*8.;if(abs(vMat-2.)<.5)vCol=foliage(vCol);vFace=face;vClk=clock;}`;
 const lodFragmentSource=PRECISION+`
 varying vec3 vCol; varying vec3 vRel; varying float vMat; varying float vClk; varying float vFace;
 uniform vec4 hole; uniform vec3 eyeF;`+SKY_GLSL+WATER_GLSL+`
@@ -3339,7 +3446,7 @@ function buildProgram(vsrc,fsrc,attribs){
  try{vs=shader(gl.VERTEX_SHADER,vsrc);fs=shader(gl.FRAGMENT_SHADER,fsrc);gl.attachShader(p,vs);gl.attachShader(p,fs);attribs.forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));linked=true;return p}
  catch(e){gl.deleteProgram(p);throw e}finally{if(vs){if(linked)gl.detachShader(p,vs);gl.deleteShader(vs)}if(fs){if(linked)gl.detachShader(p,fs);gl.deleteShader(fs)}}
 }
-const SKY_UNIFORMS=['sunDir','zenithCol','horizonCol','sunCol','fogP','dirLight','dirCol','ambCol','misc','skyP','deckEye'];
+const SKY_UNIFORMS=['seasonIndex','sunDir','zenithCol','horizonCol','sunCol','fogP','dirLight','dirCol','ambCol','misc','skyP','deckEye'];
 function uniformsOf(p,names){const u={};for(const n of names)u[n]=gl.getUniformLocation(p,n);return u}
 const MAXQ=16384;
 function initRenderer(){
@@ -4178,7 +4285,7 @@ function partPreview(){const t=slots[selected];if(!hit||!PART[t]||eggSp>=0||isBe
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:!!cart||flying,changes:[...changes],restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...player},yaw,pitch,dayTime,life:lifeSave(),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
@@ -4404,7 +4511,7 @@ function drawTorchHalos(){if(!torchSpots.size){thN=0;return}
  const k=Math.max(smooth(.1,-.04,sunFromTime(dayTime)[1]),caveF),rx=Math.cos(yaw),rz=-Math.sin(yaw);if(k<.05)return;
  for(let i=0;i<thN;i++){const f=.86+.08*Math.sin(time*11+i*2.1)+.06*Math.sin(time*23.7+i*.7),h=.75*f*k;
   TH_C[0]=f;TH_C[1]=.62*f;TH_C[2]=.24*f;ffQuad(ffGlow,thX[i]-rx*h,thY[i]-h,thZ[i]-rz*h,rx*h*2,0,rz*h*2,0,h*2,0,TH_C,30.25)}}
-function animateWorld(dt){starTick(dt);swing=Math.max(0,swing-dt*3.5);const moving=Math.hypot(joy.x,joy.y)> .1||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD;if(moving&&ground)walkPhase+=dt*9;
+function animateWorld(dt){climateTick(dt);starTick(dt);swing=Math.max(0,swing-dt*3.5);const moving=Math.hypot(joy.x,joy.y)> .1||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD;if(moving&&ground)walkPhase+=dt*9;
 for(const p of particles){p.life-=dt;p.vy-=dt*8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
 farmTick(dt);villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
 }
@@ -5238,6 +5345,7 @@ $('starReward').onclick=()=>{if(creative&&starPrize){showSlot(STAR_TILE);play()}
 $('starReplay').onclick=()=>{if(SKYLAND&&!star.hp){star.mask=0;star.hp=6;star.lives=3;resetStarArena();spawn();dirty=true;refresh();play()}};
 if(SKYLAND)document.body.classList.add('star-world');
 function craftUI(){
+ climateUI();
  $('starSwitch').textContent=SKYLAND?(skyHomeFlat?'平坦ワールドに帰る':'通常ワールドに帰る'):'✦ 星渡りの空へ';
  $('starReward').classList.toggle('hidden',!starPrize||!creative);
  $('starReplay').classList.toggle('hidden',!SKYLAND||!!star.hp);
@@ -5773,7 +5881,8 @@ function sfx(kind,src){if(!sound||sound.state!=='running')return;try{let vol=1;i
  const tone=(type,f0,f1,dur,g,dl=0)=>{const t=t0+dl,o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(g,t+Math.min(.03,dur*.2));a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(out);o.start(t);o.stop(t+dur+.02)};
  const noise=(dur,g,type,fq,dl=0)=>{if(!lifeNoise){lifeNoise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=lifeNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   const t=t0+dl,s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=lifeNoise;f.type=type;f.frequency.value=fq;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(out);s.start(t,Math.random()*.5);s.stop(t+dur+.02)};
- switch(kind){case'swing':noise(.13,.3,'bandpass',1500);break;case'hit':tone('square',240,80,.12,.3);noise(.09,.45,'lowpass',1100);break;
+ switch(kind){case'thunder':noise(.48,.68,'lowpass',280,.25);tone('triangle',92,31,1.7,.24,.32);noise(.49,.48,'lowpass',180,.62);break;
+ case'swing':noise(.13,.3,'bandpass',1500);break;case'hit':tone('square',240,80,.12,.3);noise(.09,.45,'lowpass',1100);break;
   case'hurt':tone('sawtooth',320,110,.25,.35);noise(.1,.3,'lowpass',700);break;case'defeat':[523,659,784,1047].forEach((f,i)=>tone('triangle',f,f*1.01,.18,.22,i*.07));noise(.3,.2,'lowpass',500);break;
   case'eat':for(let i=0;i<3;i++)noise(.07,.35,'bandpass',800,i*.13);tone('sine',660,990,.25,.15,.42);break;case'craft':tone('triangle',600,900,.1,.2);tone('triangle',900,1300,.12,.18,.09);break;
   case'draw':tone('triangle',180,420,.5,.08);break;case'shoot':tone('triangle',700,180,.16,.25);noise(.1,.2,'highpass',2500);break;case'thunk':noise(.05,.3,'lowpass',700);break;
@@ -5943,10 +6052,10 @@ function skyEnv(sun){const e=sun[1];let i=0;while(i<SKY_KEYS.length-2&&e>SKY_KEY
 function sunFromTime(t){const a=(t-.25)*Math.PI*2;return norm([Math.cos(a),Math.sin(a)*.72,.42])}
 function environment(titleOpen,cam){
  if(SKYLAND)return {...skyEnv(norm([.65,.34,.4])),zenith:[.052,.025,.21],horizon:[.84,.48,.87],amb:[.62,.62,.84],dirCol:[.58,.48,.42],night:.74};
- if(!titleOpen)return skyEnv(sunFromTime(dayTime));
+ if(!titleOpen)return climateSky(skyEnv(sunFromTime(dayTime)));
  // The title keeps a low golden sun beside the scenic view.
  const a=cam.yaw+.95,e=.16;return skyEnv([Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)])}
-function setEnv(u,env,fog){gl.uniform3fv(u.sunDir,env.sun);gl.uniform3fv(u.zenithCol,env.zenith);gl.uniform3fv(u.horizonCol,env.horizon);gl.uniform3fv(u.sunCol,env.sunCol);gl.uniform4fv(u.fogP,fog);gl.uniform3fv(u.dirLight,env.dir);gl.uniform3fv(u.dirCol,env.dirCol);gl.uniform3fv(u.ambCol,env.amb);gl.uniform4f(u.misc,env.night,time%1000,windStr,caveF);if(u.skyP)gl.uniform4f(u.skyP,cloudDrift,.5+.22*Math.sin(time*.0031+1.3)+.12*Math.sin(time*.0113),Q.sky,mistNow);if(u.deckEye)gl.uniform3fv(u.deckEye,env.deckEye||[0,0,0])}
+function setEnv(u,env,fog){if(u.seasonIndex)gl.uniform1f(u.seasonIndex,currentSeason());gl.uniform3fv(u.sunDir,env.sun);gl.uniform3fv(u.zenithCol,env.zenith);gl.uniform3fv(u.horizonCol,env.horizon);gl.uniform3fv(u.sunCol,env.sunCol);gl.uniform4fv(u.fogP,fog);gl.uniform3fv(u.dirLight,env.dir);gl.uniform3fv(u.dirCol,env.dirCol);gl.uniform3fv(u.ambCol,env.amb);gl.uniform4f(u.misc,env.night,time%1000,windStr,caveF);if(u.skyP)gl.uniform4f(u.skyP,cloudDrift,env.overcast??(.5+.22*Math.sin(time*.0031+1.3)+.12*Math.sin(time*.0113)),Q.sky,mistNow);if(u.deckEye)gl.uniform3fv(u.deckEye,env.deckEye||[0,0,0])}
 function setView(u,cam,aspect,near,far){gl.uniform1f(u.yaw,cam.yaw);gl.uniform1f(u.pitch,cam.pitch);gl.uniform1f(u.aspect,aspect);gl.uniform2f(u.proj,(far+near)/(far-near),2*far*near/(far-near));gl.uniform1f(u.clock,time%3600);if(u.fade)gl.uniform1f(u.fade,Q.fade);if(u.wq)gl.uniform1f(u.wq,u===lodU?(Q.water>1?1:0):Q.water);if(u.wind)gl.uniform1f(u.wind,windStr)}
 // Same as underCol() in the shaders: the colour water fades to at the camera's depth.
 function underColor(env,cd){const k=smooth(0,26,cd),c=mix3([.09,.45,.66],[.03,.15,.33],k);return c.map((v,i)=>v*Math.min(1,env.amb[i]*1.5+env.dirCol[i]*.35))}
@@ -6011,6 +6120,7 @@ function render(cam,titleOpen,w,h){
  if(doorGlass.n)drawData(doorGlassBuffer,doorGlass);
  if(waterProg){useProgram(mainProg,4)}
  // v20.4 firefly halos: one batched translucent draw, only while fireflies glow
+ if(!titleOpen&&!underwater&&!SKYLAND)drawWeather(cam);
  if(ffGlow.n)drawData(ffGlowBuffer,ffGlow);
  gl.depthMask(true);gl.disable(gl.BLEND);
  if(!titleOpen&&!photoMode&&!riding&&!cart&&!starActive){hit=ray();drawOutline();drawTool()}else hit=null;
@@ -6060,7 +6170,7 @@ function updateCompass(){
 
 // A full day lasts 20 minutes; nights pass 2.5x faster so building time stays mostly in daylight.
 const DAY_SECONDS=1200;
-function advanceDay(dt){if(timeOverride!==null){dayTime=timeOverride;return}const e=sunFromTime(dayTime)[1],nt=dayTime+dt/DAY_SECONDS*(e<-.12?2.5:1);if(nt>=1)mistDay++;dayTime=nt%1}
+function advanceDay(dt){if(timeOverride!==null){dayTime=timeOverride;return}const e=sunFromTime(dayTime)[1],nt=dayTime+dt/DAY_SECONDS*(e<-.12?2.5:1);if(nt>=1){mistDay++;nextSeason()}dayTime=nt%1}
 function clockText(){const m=Math.floor(dayTime*1440);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 let loadScale=1,slowWindows=0,slowWarned=false,last=performance.now(),frames=0,fps=60,fpsTime=0,renderScale=1,perfTime=0,perfFrames=0,lastCompassUpdate=-Infinity;
 let titleNext=0,wasTitle=false,perfBuildMs=0,lowStreak=0,highStreak=0,frameCloudMs=0;
@@ -6100,7 +6210,7 @@ function frame(now){
  if(!paused){perfFrames++;perfTime+=raw;perfBuildMs+=buildMs+frameCloudMs+performance.now()-lodStart;if(perfTime>2){adaptPerformance(perfFrames/perfTime,perfBuildMs/perfFrames);perfFrames=0;perfTime=0;perfBuildMs=0}}
  if(!titleOpen){const local=residents.size&&!holdingWand()&&!cart&&!riding&&!photoMode&&townAim(viewDir(),hit),label=local?townJobs[local.job].name+'の'+townNames[local.id]+'（タップ・置くで話す）':hit?targetLabel(hit):'';if($('target').textContent!==label)$('target').textContent=label}
  frames++;fpsTime+=raw;
- if(fpsTime>1){fps=Math.round(frames/fpsTime);frames=0;fpsTime=0;if(!paused){$('statsSummary').textContent=`${sunFromTime(dayTime)[1]>-.05?'☀':'☾'} ${clockText()} · ${riding?'🐉 騎乗':flying?'飛行':MODE_LABEL[gameMode]}${gameMode==='survival'?' · ♥'+Math.ceil(health/2)+(lifeMode==='all'?'':' · 敵なし'):''}`;$('statsDetails').textContent=`${Math.floor(player.x)}, ${Math.floor(player.y)}, ${Math.floor(player.z)} · ${fps} FPS · 画質${Q.label}${renderScale<1?' '+Math.round(renderScale*100)+'%':''} · 生き物${life.length}`}}
+ if(fpsTime>1){fps=Math.round(frames/fpsTime);frames=0;fpsTime=0;if(!paused){$('statsSummary').textContent=`${sunFromTime(dayTime)[1]>-.05?'☀':'☾'} ${clockText()}${SKYLAND?'':' '+seasons[currentSeason()]+'・'+skies[currentWeather()]} · ${riding?'🐉 騎乗':flying?'飛行':MODE_LABEL[gameMode]}${gameMode==='survival'?' · ♥'+Math.ceil(health/2)+(lifeMode==='all'?'':' · 敵なし'):''}`;$('statsDetails').textContent=`${Math.floor(player.x)}, ${Math.floor(player.y)}, ${Math.floor(player.z)} · ${fps} FPS · 画質${Q.label}${renderScale<1?' '+Math.round(renderScale*100)+'%':''} · 生き物${life.length}`}}
  if(findUntil&&now>findUntil){findUntil=0;$('find').classList.add('hidden')}else if(findUntil&&$('find').classList.contains('hidden'))$('find').classList.remove('hidden');
  if(lootUntil&&now>lootUntil){lootUntil=0;$('loot').classList.add('hidden')}
  const opacity=now>toastUntil?'0':'1';if($('hint').style.opacity!==opacity)$('hint').style.opacity=opacity;

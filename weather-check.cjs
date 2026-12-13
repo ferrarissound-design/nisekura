@@ -1,0 +1,28 @@
+const fs=require('node:fs');
+const setup=fs.readFileSync(__dirname+'/check.cjs','utf8').split('// ---- New GRAND')[0];
+const tests=String.raw`
+const d=boot(),R=c=>run(d,c);
+R("setGameMode('creative');paused=false;dayTime=.99999;advanceDay(1)");
+assert.equal(R('currentSeason()'),1);
+R('nextSeason();nextSeason();nextSeason()');
+assert.equal(R('currentSeason()'),0);
+assert.equal(R('currentWeather()'),0);
+R('climateTick(120)');
+assert.equal(R('climate.elapsed'),120);
+R("player.x=1180;player.z=740;player.y=161;editMany([[1180,159,742,1],[1182,159,744,2],[1182,164,744,7]])");
+R("plantPlot({x:1180,y:159,z:742,t:1},0);plantPlot({x:1182,y:159,z:744,t:2},1);climate.weather=1;farmTick(10)");
+assert(R('rainSurface(1182,744)===165&&plots.get(idx(1180,159,742)).age===20&&plots.get(idx(1182,159,744)).age===10'));
+R('edit(1182,164,744,0);farmTick(5)');
+assert.equal(R('plots.get(idx(1182,159,744)).age'),20);
+R("climate.weather=2;climateTick(6)");
+assert(R('lightning>0&&environment(false,{}).overcast>.9'));
+R("climate.season=3;climate.weather=3;climateTick(1);ffGlow.n=0;drawWeather({...player,yaw:0})");
+assert(R('!lightning&&ffGlow.n>0&&ffGlow.a.subarray(0,ffGlow.n).every(Number.isFinite)'));
+const re=boot(R('JSON.stringify(snapshot())'));
+assert(run(re,'currentWeather()===3&&currentSeason()===3&&climate.elapsed===127'));
+const old=boot(R('JSON.stringify({...snapshot(),climate:undefined})'));
+assert(run(old,'climate.weather===-1&&climate.season===-1'));
+assert.throws(()=>R('validateSave({...snapshot(),climate:{...climate,weather:6}})'));
+console.log('PASS: seasons, climate clock, roofs, rain irrigation, thunder, snow, saves and legacy worlds');
+`;
+new Function('require','__dirname',setup+'\n'+tests)(require,__dirname);
