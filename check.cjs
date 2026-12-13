@@ -2069,6 +2069,65 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  assert.equal(og[0]>>3,4,'old world: the torch lights');assert.equal(og[1]>>3,4,'the crystal two blocks away adds nothing of its own');
  console.log('PASS: v20.5 torches: coal+plank→4 recipe, floor/4 wall ids by aim with refusals (water, ceiling, glass, lower slab, none in hand), no collision, pick/mine, fall with their support, unlit mesh, warm baked light (also pre-cave worlds), night halos (24 nearest), no monster births nearby, saved');}
 
+// ---- PR #44 follow-up: a torch changes already-rendered neighbouring meshes, not just the bake buffer.
+for(const terrainVersion of [6,11]){
+ const d=boot(JSON.stringify({version:1,worldWidth:2048,worldHeight:192,terrainVersion,seed:73219,changes:[],inventory:{}})),R=c=>run(d,c),J=c=>JSON.parse(R('JSON.stringify('+c+')'));
+ const x=1188,y=160,z=744,west='73,46',own='74,46',diagonal='73,45';
+ const put=(cells)=>R('editMany('+JSON.stringify(cells)+')'),one=(x,y,z,t)=>R('edit('+[x,y,z,t].join(',')+')'),at=(x,y,z)=>d.api.get(x,y,z);
+ R("paused=false;gameMode='survival';creative=false;lifeMode='off';life.length=0;inventory[TORCH]=0");
+ put([[x,y,z,0],[x,y-1,z,3],[x-5,y,z,3],[x-4,y,z,0],[x+1,y,z,3]]);
+ R("var torchRebuild=rebuild,torchCalls=[],warmFaces=new Map();rebuild=(cx,cz)=>{torchRebuild(cx,cz);let n=0;for(let i=8;i<opaqueW.n;i+=9){const code=opaqueW.a[i];if(Math.floor(code/65536)===4&&(Math.floor(code/8192)&7))n++}const k=cx+','+cz;torchCalls.push(k);warmFaces.set(k,n)}");
+ R("rebuild(72,46);rebuild(73,46);rebuild(74,46)");
+ const clear=()=>R('torchCalls.length=0'),calls=()=>J('torchCalls.slice().sort()'),warm=k=>R('warmFaces.get('+JSON.stringify(k)+')');
+ assert.equal(warm(west),0);clear();
+ one(x+2,y,z,3);assert.deepEqual(calls(),[own],'ordinary edit keeps its existing one-cell footprint');clear();
+ const count=R('chunks.size');
+ one(x,y,z,109);assert.deepEqual(calls(),[west,own],'edit must rebuild across a boundary several cells away');assert(warm(west)>0,'already-loaded west mesh receives warm light');
+ assert.equal(R('chunks.size'),count,'no unloaded meshes are built');clear();
+ one(x,y,z,0);assert.deepEqual(calls(),[west,own]);assert.equal(warm(west),0,'direct removal clears stale light');clear();
+ put([[x+1,y,z,3],[x,y,z,113],[x,y,z,113]]);assert.deepEqual(calls(),[west,own],'batch deduplicates affected meshes');assert(warm(west)>0);clear();
+ put([[x+1,y,z,0],[x+1,y,z,0]]);assert.equal(at(x,y,z),0);assert.equal(R('inventory[TORCH]'),1,'duplicate support edits refund only one torch');
+ assert.deepEqual(calls(),[west,own],'support and detached torch are rebuilt in one pass');assert.equal(warm(west),0,'automatic detach clears neighbouring light');assert.equal(R('torchSpots.size'),0);
+ // Corner: a torch three cells inside each edge lights the diagonal chunk too.
+ const a=x-1,b=z-5;
+ put([[a,y,b,0],[a,y-1,b,3],[a-4,y,b-4,3],[a-3,y,b-4,0],[a-4,y,b-3,0]]);
+ R('rebuild(73,45);rebuild(74,45)');clear();
+ put([[a,y,b,109]]);assert.deepEqual(calls(),[diagonal,west,'74,45',own]);assert(warm(diagonal)>0,'diagonal loaded mesh receives light');clear();
+ put([[a,y-1,b,0],[a,y-1,b,3]]);assert.equal(at(a,y,b),109,'only final batch support state matters');assert.equal(R('inventory[TORCH]'),1);clear();
+ one(a,y-1,b,0);assert.equal(at(a,y,b),0);assert.equal(R('inventory[TORCH]'),2);assert.equal(warm(diagonal),0);assert.deepEqual(calls(),[diagonal,west,'74,45',own]);
+ console.log('PASS: PR #44 torch mesh invalidation, deduplication and final supports, terrain '+terrainVersion);
+}
+
+// ---- PR #44 follow-up: actual generated ruin gate and secret passage detach their torches, even when streamed out.
+{
+ const d=boot(JSON.stringify({version:1,worldWidth:2048,worldHeight:192,terrainVersion:11,seed:73219,changes:[],inventory:{}})),R=c=>run(d,c),J=c=>JSON.parse(R('JSON.stringify('+c+')'));
+ R("paused=false;gameMode='survival';creative=false;lifeMode='off';life.length=0;inventory[TORCH]=4;var rr=ruins[0]");
+ const removed=[],kept=[];
+ for(const secret of [false,true]){
+  const u=secret?20:0,v=secret?30:35,y=R('rr.f+2'),p=J('ruinWorld(rr,'+u+','+v+')'),q=J('ruinWorld(rr,'+u+','+(v-1)+')'),p2=J('ruinWorld(rr,'+(u+1)+','+v+')'),q2=J('ruinWorld(rr,'+(u+1)+','+(v-1)+')');
+  const hit=(a,b,t)=>({x:a.x,y,z:a.z,t,prev:[b.x,y,b.z],normal:[b.x-a.x,0,b.z-a.z]});
+  assert.equal(d.api.get(p.x,y,p.z),39);assert.equal(d.api.get(q.x,y,q.z),0);assert.equal(d.api.get(q2.x,y,q2.z),0);
+  d.api.edit(p2.x,y,p2.z,3);const inv=R('inventory[TORCH]');
+  assert(R('placeTorch('+JSON.stringify(hit(p,q,39))+')'));assert(R('placeTorch('+JSON.stringify(hit(p2,q2,3))+')'));
+  const id=d.api.get(q.x,y,q.z),keepId=d.api.get(q2.x,y,q2.z);
+  assert(id>=110&&id<=113);assert(keepId>=110&&keepId<=113);assert.equal(R('inventory[TORCH]'),inv-2);
+  if(secret)R("for(let u=19;u<=21;u++){const p=ruinWorld(rr,u,30),q=ruinWorld(rr,u,29);for(const k of [chunkKey(p.x,p.z),chunkKey(q.x,q.z)]){blocks.delete(k);chunks.delete(k)}}lastData=null;pkX=1e9");
+  assert(R('unlockRuin(rr,'+secret+')'));assert.equal(d.api.get(p.x,y,p.z),0);
+  assert.equal(d.api.get(q.x,y,q.z),0,'door torch must detach');assert.equal(R('inventory[TORCH]'),inv-1);
+  assert(!R('torchSpots.has(idx('+[q.x,y,q.z].join(',')+'))'),'removed from runtime torch registry');
+  assert.equal(d.api.get(p2.x,y,p2.z),3,'player construction in doorway survives');assert.equal(d.api.get(q2.x,y,q2.z),keepId,'supported torch stays');
+  assert.equal(R('unlockRuin(rr,'+secret+')'),false);assert.equal(R('inventory[TORCH]'),inv-1,'opening again cannot duplicate inventory');
+  removed.push([q.x,y,q.z]);kept.push([[p2.x,y,p2.z],3],[[q2.x,y,q2.z],keepId]);
+ }
+ assert(d.api.save());const e=boot(d.storage['nisekura-v1']);
+ for(const p of removed)assert.equal(e.api.get(...p),0,'removed torch does not resurrect on reload');
+ for(const [p,id] of kept)assert.equal(e.api.get(...p),id,'player construction and supported torch survive reload');
+ assert.equal(run(e,'inventory[TORCH]'),2);assert.equal(run(e,'torchSpots.size'),2);
+ assert.equal(run(e,'terrainVersion'),11);assert.equal(run(e,'snapshot().version'),1);
+ assert(run(e,'adventure.ruins[ruins[0].id].gate&&adventure.ruins[ruins[0].id].secret'));
+ console.log('PASS: PR #44 generated ruin gate/secret torch detach, streamed-out cells, inventory, construction and save/reload');
+}
+
 // ---- Version label: the title, the HUD brand, the constant used by the performance report and the newest README section agree.
 {const src=markup,readme=fs.readFileSync(__dirname+'/README.md','utf8');
  const v=src.match(/const GAME_VERSION='(v[\d.]+)'/)[1],num=s=>s.slice(1).split('.').map(Number),cmp=(a,b)=>{const x=num(a),y=num(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
