@@ -427,3 +427,7 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
 #atlasPanel #region3{background:#963b27}
 #atlasPanel #region4{background:#146548}
 #atlasPanel #region5{background:#12657b}
+#menu #regionChoices .title-button{font-size:clamp(11px,3vw,14px);padding:0 1px}
+#atlasPanel #region6{background:#225441}
+#atlasPanel #region7{background:#226962}
+#atlasPanel #region8{background:#90511b}
