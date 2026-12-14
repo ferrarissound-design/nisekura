@@ -1,7 +1,7 @@
 'use strict';
 
 // Shared verbatim with the terrain worker. All distances are in world blocks.
-function createRegions(pn,smooth,six=false,nine=false,twelve=false){
+function createRegions(pn,smooth,six=false,nine=false,twelve=false,quest=false){
  const sites=[
   {name:'桜の里',x:1320,z:2060,r:333,color:'#f9a3c1',view:31},
   {name:'大砂漠',x:820,z:3180,r:490,color:'#f7c679',view:64},
@@ -76,6 +76,7 @@ function createRegions(pn,smooth,six=false,nine=false,twelve=false){
    const rim=Math.hypot(u*.82,v+37)+5*pn(u/11,v/11);
    target=71+smooth(38,90,d)*10*pn(u/72,v/72)+
     7*(1-smooth(18,26,rim))+14*(1-smooth(13,17,rim))
+   if(quest)target+=(71-target)*(1-smooth(23,38,Math.max(Math.abs(u-62),Math.abs(v-14)-23)))
   }else if(i===9){
    target=73+smooth(50,105,d)*(13*pn(u/42,v/42)+4*pn(u/13,v/13))
   }else if(i===10){
@@ -105,7 +106,9 @@ function createRegions(pn,smooth,six=false,nine=false,twelve=false){
  }
  function plants(q,e,h){
   if(!q||q.f<.5)return;
-  if(q.i===0){
+  if(quest&&q.i===8&&Math.abs(q.u-62)<26&&Math.abs(q.v-14)<50){
+   e.dens=e.shrub=e.gd=e.tl=e.fc=e.bare=0;e.dry=1;e.lush=0
+  }else if(q.i===0){
    e.dens=smooth(31,46,q.d)*(.51+.23*pn(q.u/28,q.v/28));
    e.shrub*=smooth(27,42,q.d);e.bare=0;e.fc*=.5;
   }else if(q.i===1&&h>63&&h<68&&q.d<42){
@@ -324,6 +327,58 @@ function createRegions(pn,smooth,six=false,nine=false,twelve=false){
   }
   box(sky.x-2,132,sky.z-1,7,1,3,7)
  }
+ const castle=quest?{x:sites[8].x+64,z:sites[8].z-6}:null,treasures=[];
+ if(quest){
+  const {x:X,z:Z}=castle,stone=36,moss=37,roof=140,gold=135;
+  function put(u,y,v,w,h,l,t){box(X+u,y,Z+v,w,h,l,t)}
+  function treasure(u,v){put(u,72,v,1,1,1,34);treasures.push([X+u,72,Z+v])}
+  // Gate opens south. Four hollow, inward-facing towers flank the courtyard.
+  put(-16,71,-14,33,1,30,stone);
+  put(-2,71,15,5,1,24,6);
+  for(const a of [-1,1]){
+   put(15*a,72,-12,1,8,25,stone);
+   put(a<0?-15:3,72,12,13,8,1,stone);
+   put(a*3,72,13,1,10,1,moss);
+   for(let i=5;i<=11;i+=2)put(a*i,80,12,1,1,1,stone);
+   for(const b of [-1,1]){
+    const u=a*15,v=b*12;
+    for(const c of [-1,1]){
+     put(u-3,72,v+3*c,7,14,1,stone);
+     put(u+3*c,72,v-2,1,14,5,stone)
+    }
+    put(u-2,72,v-2,5,12,5,0);
+    put(u-3*a,72,v-1,1,4,3,0);
+    put(u,80,v+3*b,1,3,1,9);
+    for(let i=0;i<5;i++)put(u-4+i,86+2*i,v-4+i,9-2*i,2,9-2*i,roof);
+    put(u,96,v,1,4,1,4);put(u+1,98,v,3,2,1,133)
+   }
+  }
+  put(-3,78,12,7,4,1,stone);put(-1,79,13,3,2,1,133);put(0,80,14,1,1,1,gold);
+  put(-15,72,-12,31,8,1,stone);
+  // Great hall, throne and a concealed passage behind its back.
+  put(-8,72,-11,17,16,1,stone);
+  for(const a of [-1,1]){
+   put(a*8,72,-10,1,16,12,stone);
+   put(a<0?-8:3,72,1,6,16,1,stone);
+   put(a*5,79,1,2,5,1,9)
+  }
+  put(-2,78,1,5,10,1,stone);
+  for(let k=0;k<7;k++)put(-9+k,88+k,-12+k,19-2*k,1,15-2*k,roof);
+  put(0,95,-5,1,6,1,4);put(1,98,-5,5,3,1,133);
+  put(-1,72,-6,3,4,1,gold);put(-1,72,-5,3,1,2,133);
+  put(-1,71,-3,3,1,19,133);
+  // Fallen colonnade and broken arch on the approach.
+  for(const a of [-1,1]){
+   for(let j=0;j<4;j++){
+    const u=a*9-1,v=30+5*j,h=[8,3,6,2][j]+a;
+    put(u-1,71,v-1,4,1,4,stone);put(u,72,v,2,h,2,moss);
+    if(h>4)put(u-1,72+h,v-1,4,1,4,stone)
+   }
+  }
+  put(-9,79,30,7,1,2,stone);put(4,81,30,6,1,2,moss);
+  put(-14,72,43,5,2,2,moss);put(5,72,38,3,1,2,stone);
+  treasure(-16,13);treasure(0,-9);treasure(-11,42)
+ }
  function build(x0,z0,write){
   if(!sites.some(p=>Math.abs(x0-p.x)<128&&Math.abs(z0-p.z)<128))return;
   for(const [x,y,z,X,Y,Z,t] of boxes){
@@ -333,5 +388,5 @@ function createRegions(pn,smooth,six=false,nine=false,twelve=false){
      for(let j=y;j<=Y;j++)write(u,j,v,t)
   }
  }
- return {sites,zone,height,surface,plants,blossom,tint,boxes,build}
+ return {sites,zone,height,surface,plants,blossom,tint,boxes,build,castle,treasures}
 }
