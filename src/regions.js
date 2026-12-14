@@ -1,7 +1,7 @@
 'use strict';
 
 // Shared verbatim with the terrain worker. All distances are in world blocks.
-function createRegions(pn,smooth,six=false,nine=false,twelve=false,quest=false){
+function createRegions(pn,smooth,six=false,nine=false,twelve=false,quest=false,trail=false){
  const sites=[
   {name:'桜の里',x:1320,z:2060,r:333,color:'#f9a3c1',view:31},
   {name:'大砂漠',x:820,z:3180,r:490,color:'#f7c679',view:64},
@@ -22,6 +22,14 @@ function createRegions(pn,smooth,six=false,nine=false,twelve=false,quest=false){
   {name:'水晶の洞窟',x:2020,z:1480,r:248,color:'#9c8afa',view:24,eye:77,pitch:-.07},
   {name:'天空の浮遊島',x:3480,z:730,r:250,color:'#89d9f5',view:64,eye:147,pitch:-.22}
  );
+ // Settlement floors sit west of the landmarks. The sky village has a floating foundation.
+ const villages=trail?[
+  ['花見村',74,143,7,'桜ウサギ'],['砂丘村',76,134,6,'砂ラクダ'],['白銀村',100,139,12,'雪ペンギン'],
+  ['火口村',111,133,3,'火山ヤギ'],['密林村',76,137,4,'森オウム'],['真珠村',65,138,128,'浜ガメ'],
+  ['木霊村',76,132,7,'大角ジカ'],['水郷村',65,138,7,'沼カモ'],['夕陽村',71,135,132,'夕焼けキリン'],
+  ['胞子村',73,133,128,'キノコリス'],['瑠璃村',89,142,36,'水晶ギツネ'],['雲上村',134,140,128,'空ヒツジ']
+ ].map(([name,y,roof,wall,animal],i)=>({name,y,roof,wall,animal,i,x:sites[i].x-63,z:sites[i].z+28})):[];
+ function square(q){return Math.max(Math.abs(q.u+63),Math.abs(q.v-28))}
  // Relative centres and radii of the islands surrounding the lagoon.
  const islands=[[0,0,19],[-49,12,21],[42,-24,26],[-34,-59,30],[9,-101,29],[76,36,18],[-92,-21,25]];
  function zone(x,z){
@@ -85,6 +93,7 @@ function createRegions(pn,smooth,six=false,nine=false,twelve=false,quest=false){
   }else{
    target=48+smooth(76,134,d)*(21+14*pn(u/47,v/47))
   }
+  if(trail&&i!==11)target+=(villages[i].y-target)*(1-smooth(16,29,square(q)));
   return h+(target-h)*f
  }
  function lava(q){
@@ -94,6 +103,7 @@ function createRegions(pn,smooth,six=false,nine=false,twelve=false,quest=false){
  }
  function surface(q,h){
   if(!q||q.f<.5)return 0;
+  if(trail&&square(q)<=16)return q.i===2?12:q.i===1||q.i===5?6:q.i===3||q.i===10?3:1;
   if(q.i===1)return h>63&&h<68&&q.d<42?1:6;
   if(q.i===2)return 12;
   if(q.i===3)return lava(q)?8:3;
@@ -106,6 +116,7 @@ function createRegions(pn,smooth,six=false,nine=false,twelve=false,quest=false){
  }
  function plants(q,e,h){
   if(!q||q.f<.5)return;
+  if(trail&&square(q)<=17){e.dens=e.shrub=e.gd=e.tl=e.fc=e.bare=0;return}
   if(quest&&q.i===8&&Math.abs(q.u-62)<26&&Math.abs(q.v-14)<50){
    e.dens=e.shrub=e.gd=e.tl=e.fc=e.bare=0;e.dry=1;e.lush=0
   }else if(q.i===0){
@@ -379,6 +390,36 @@ function createRegions(pn,smooth,six=false,nine=false,twelve=false,quest=false){
   put(-14,72,43,5,2,2,moss);put(5,72,38,3,1,2,stone);
   treasure(-16,13);treasure(0,-9);treasure(-11,42)
  }
+ for(const {x,y,z,roof,wall,i} of villages){
+  const put=(u,h,v,w,l,d,t)=>box(x+u,y+h,z+v,w,l,d,t);
+  if(i===11)for(let k=0;k<6;k++)put(-16+k*2,-2-3*k,-16+k*2,33-4*k,3,33-4*k,k?3:1);
+  put(-2,0,-10,5,1,25,7);put(-11,0,-1,23,1,3,7);
+  for(const [u,v] of [[-10,-6],[10,-6],[0,-11]]){
+   put(u-3,0,v-3,7,1,7,7);
+   for(const a of [-1,1]){
+    put(u+3*a,1,v-3,1,5,7,wall);
+    put(u-3,1,v+3*a,7,5,1,wall);
+    for(const b of [-1,1])put(u+3*a,1,v+3*b,1,5,1,4);
+    put(u+2*a,2,v+3,1,2,1,9)
+   }
+   put(u,1,v+3,1,3,1,0);
+   if(i===1||i===3||i===10){
+    put(u-4,6,v-4,9,1,9,roof);
+    for(const a of [-1,1])for(const b of [-1,1])put(u+a*3,7,v+b*3,1,2,1,135)
+   }else if(i===9||i===2){
+    put(u-4,6,v-4,9,2,9,roof);put(u-3,8,v-3,7,1,7,roof);put(u-1,9,v-1,3,1,3,128);
+    for(const a of [-1,1])put(u+a*2,6,v+4,1,1,1,128)
+   }else for(let k=0;k<5;k++)put(u-4+k,6+k,v-4,9-2*k,1,9,roof)
+  }
+  // The stall faces the arrival path. Its counter anchors the merchant.
+  for(const a of [-1,1])for(const b of [-1,1])put(3*a,1,b*2,1,4,1,4);
+  put(-2,1,1,5,1,1,7);
+  for(let k=-3;k<=3;k++)put(k,5,-2,1,1,6,k%2?128:roof);
+  for(const a of [-1,1]){
+   put(a*7,1,9,1,4,1,4);
+   put(a*7-1,5,8,3,1,3,roof);put(a*7,4,10,1,1,1,135)
+  }
+ }
  function build(x0,z0,write){
   if(!sites.some(p=>Math.abs(x0-p.x)<128&&Math.abs(z0-p.z)<128))return;
   for(const [x,y,z,X,Y,Z,t] of boxes){
@@ -388,5 +429,5 @@ function createRegions(pn,smooth,six=false,nine=false,twelve=false,quest=false){
      for(let j=y;j<=Y;j++)write(u,j,v,t)
   }
  }
- return {sites,zone,height,surface,plants,blossom,tint,boxes,build,castle,treasures}
+ return {sites,zone,height,surface,plants,blossom,tint,boxes,build,castle,treasures,villages}
 }

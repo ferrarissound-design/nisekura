@@ -2236,3 +2236,10 @@ for(const terrainVersion of [6,11]){
  assert.equal(D('location.href'),'/jocraft/?regions=5');
  console.log('PASS: quest continent route and isolated passport');
 }
+{
+ const a=boot(),D=c=>run(a,c);
+ assert.throws(()=>D('validateSave({...snapshot(),souvenirs:[{i:0}]})'));
+ D('$("trailSwitch").onclick()');
+ assert.equal(D('location.href'),'/jocraft/?regions=6');
+ console.log('PASS: village trail route and world-specific souvenirs');
+}
