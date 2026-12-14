@@ -3,6 +3,7 @@
 function createSaveCodec({
   SKYLAND,
   FLAT,
+  WIDE = false,
   MAX_SAVE_CHARS,
   defs,
   slots,
@@ -66,16 +67,17 @@ function createSaveCodec({
     }
     if ((d.flat === true) !== FLAT)
       throw Error('通常と平坦では保存枠が違います。対応するワールドで開いてください');
+    const width = WIDE ? 4096 : 2048;
     const tv = d.terrainVersion ?? 1,
       w = d.worldWidth ?? 64,
       h = d.worldHeight ?? 40;
     if (
       !Number.isInteger(tv) ||
       tv < 1 ||
-      tv > 11 ||
+      (WIDE ? tv !== 12 || w !== width || h !== 192 : tv > 11) ||
       !Number.isInteger(w) ||
       w < 1 ||
-      w > 2048 ||
+      w > width ||
       !Number.isInteger(h) ||
       h < 1 ||
       h > (tv >= 4 ? 192 : 96)
@@ -128,9 +130,9 @@ function createSaveCodec({
       (!obj(d.player) ||
         !['x', 'y', 'z'].every((k) => Number.isFinite(d.player[k])) ||
         d.player.x < 0 ||
-        d.player.x >= 2048 ||
+        d.player.x >= width ||
         d.player.z < 0 ||
-        d.player.z >= 2048 ||
+        d.player.z >= width ||
         d.player.y < 0 ||
         d.player.y >= (tv >= 4 ? 192 : 96))
     )
@@ -226,9 +228,9 @@ function createSaveCodec({
           typeof p.wait !== 'boolean' ||
           ![p.x, p.y, p.z].every(Number.isFinite) ||
           p.x < 0 ||
-          p.x >= 2048 ||
+          p.x >= width ||
           p.z < 0 ||
-          p.z >= 2048 ||
+          p.z >= width ||
           p.y < 0 ||
           p.y >= (tv >= 4 ? 192 : 96)
         )
@@ -255,9 +257,9 @@ function createSaveCodec({
           !ids.includes(e[0]) ||
           !e.slice(1).every(Number.isFinite) ||
           e[1] < 0 ||
-          e[1] >= 2048 ||
+          e[1] >= width ||
           e[3] < 0 ||
-          e[3] >= 2048 ||
+          e[3] >= width ||
           e[2] < 0 ||
           e[2] >= (tv >= 4 ? 192 : 96) ||
           e[5] < 0.5 ||
@@ -469,8 +471,8 @@ function createSaveCodec({
         !num(g.warmth, 0, 1e6) ||
         !num(g.growth, 0, 1e8) ||
         !num(g.joy, 0, 100) ||
-        !num(g.x, 0, 2047.999) ||
-        !num(g.z, 0, 2047.999) ||
+        !num(g.x, 0, width - 0.001) ||
+        !num(g.z, 0, width - 0.001) ||
         !num(g.y, 0, tv >= 4 ? 192 : 96) ||
         !Number.isFinite(g.yaw) ||
         !num(g.flyDist, 0, 1e10)

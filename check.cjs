@@ -2181,3 +2181,12 @@ for(const terrainVersion of [6,11]){
  assert.throws(()=>D('validateSave({...snapshot(),streets:{color:0,tiles:[],served:-1}})'));
  console.log('PASS: bus junction, disconnected stops and fare counter');
 }
+// The continent has a separate stride and must never open in the standard slot.
+{
+ const old=boot(),D=c=>run(old,c);
+ assert(D('W===2048&&terrainVersion===11&&!WIDE'));
+ assert.throws(()=>D('validateSave({...snapshot(),worldWidth:4096,terrainVersion:12})'));
+ D('$("wideSwitch").onclick()');
+ assert.equal(D('location.href'),'/jocraft/?wide=1');
+ console.log('PASS: original world stride, continent isolation and switch');
+}
