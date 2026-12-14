@@ -7,6 +7,7 @@
  <div class="title-logo"><h1>JOCRAFT2</h1><span class="edition">BLOCK WORLD</span><span class="splash">あの山の向こうへ！</span></div>
  <div class="title-menu">
   <button id="play" class="title-button">シングルプレイ</button>
+  <button id="regionSwitch" class="title-button hidden">三地方の大陸へ　｜　別セーブ</button>
   <button id="wideSwitch" class="title-button hidden"></button>
   <div class="title-pair"><button id="mode" class="title-button">モード：素材集め</button><button id="quality" class="title-button">画質：標準</button></div>
   <div class="title-pair"><button id="spots" class="title-button">絶景スポットへ</button><button id="caves" class="title-button">洞窟探検へ</button></div>
@@ -26,7 +27,7 @@
 <canvas id="atlasMap" width="512" height="512" aria-label="北が上の地図。区画をタップして選択"></canvas>
 <div class="atlasKey">↑ 北　🔺 現在地　⌂ 出発地点　★ 登録地</div></div>
 <div><strong id="atlasHere"></strong><span id="atlasLoad"></span>
-<div id="atlasPlace"></div><button id="atlasGo"></button><div id="atlasMsg" role="status"></div>
+<div id="regionRoutes" class="hidden"><button id="region0">🌸 桜の里</button><button id="region1">🏜 大砂漠</button><button id="region2">❄ 極寒地帯</button></div><div id="atlasPlace"></div><button id="atlasGo"></button><div id="atlasMsg" role="status"></div>
 <label for="atlasName">お気に入り　最大8か所</label>
 <div class="atlasPair"><input id="atlasName" maxlength="16" placeholder="場所の名前"><button id="atlasAdd">登録</button></div>
 <div id="atlasList" class="atlasPair"></div></div></div></details>
@@ -143,6 +144,7 @@
 <p class="craft-empty">ピストンは向いている方向に最大6個押します。粘着式は戻る時に1個引きます。水バケツで水を流し、空バケツで水源を回収できます。</p>
 <button id="secretDoor">🧱 配線済みの隠し扉を作る（幅5×高さ3）</button></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><button id="buddyBack" class="primary">戻る</button><div class="eyebrow">PETS &amp; SPAWN EGGS</div><h2>ペットと生き物</h2><div id="buddies"></div><div id="buddyInfo"></div><b>生き物を置く</b><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
 <script src="src/shaders.js"></script>
+<script src="src/regions.js"></script>
 <script src="src/terrain-noise.js"></script>
 <script src="src/collision.js"></script>
 <script src="src/roads.js"></script>
@@ -175,14 +177,16 @@ if(!gl){$('saveInfo').textContent='WebGLが使えるブラウザで開いてく�
 const SKYLAND=/(?:^|[?&])realm=star(?:&|$)/.test(location.search||'');
 const skyHomeFlat=/(?:^|[?&])home=flat(?:&|$)/.test(location.search||'');
 const skyHomeWide=!skyHomeFlat&&/(?:^|[?&])home=wide(?:&|$)/.test(location.search||'');
-const skyQuery='?realm=star'+(skyHomeFlat?'&home=flat':skyHomeWide?'&home=wide':'');
+const skyHomeRegions=!skyHomeFlat&&!skyHomeWide&&/(?:^|[?&])home=regions(?:&|$)/.test(location.search||'');
+const skyQuery='?realm=star'+(skyHomeFlat?'&home=flat':skyHomeWide?'&home=wide':skyHomeRegions?'&home=regions':'');
 const FLAT=!SKYLAND&&/(?:^|[?&])flat=1(?:&|$)/.test(location.search||'');
-const WIDE=!SKYLAND&&!FLAT&&/(?:^|[?&])wide=1(?:&|$)/.test(location.search||'');
-const worldQuery=SKYLAND?skyQuery:FLAT?'?flat=1':WIDE?'?wide=1':'';
+const REGIONS=!SKYLAND&&!FLAT&&/(?:^|[?&])regions=1(?:&|$)/.test(location.search||'');
+const WIDE=REGIONS||!SKYLAND&&!FLAT&&/(?:^|[?&])wide=1(?:&|$)/.test(location.search||'');
+const worldQuery=SKYLAND?skyQuery:FLAT?'?flat=1':REGIONS?'?regions=1':WIDE?'?wide=1':'';
 const worldPath=()=>location.pathname+worldQuery;
 const worldOption=name=>worldPath()+(worldQuery?'&':'?')+name;
-const playFlag=SKYLAND?'nisekura-star-playing':FLAT?'nisekura-flat-playing':WIDE?'nisekura-wide-playing':'nisekura-playing';
-const W=WIDE?4096:2048,CHUNK=16,CHUNKS=W/CHUNK,ORIGIN=W/2,KEY=SKYLAND?'nisekura-star-v1':FLAT?'nisekura-flat-v1':WIDE?'nisekura-wide-v1':'nisekura-v1',QUALITY_KEY='jocraft2-quality';
+const playFlag=SKYLAND?'nisekura-star-playing':FLAT?'nisekura-flat-playing':REGIONS?'nisekura-regions-playing':WIDE?'nisekura-wide-playing':'nisekura-playing';
+const W=WIDE?4096:2048,CHUNK=16,CHUNKS=W/CHUNK,ORIGIN=W/2,KEY=SKYLAND?'nisekura-star-v1':FLAT?'nisekura-flat-v1':REGIONS?'nisekura-regions-v1':WIDE?'nisekura-wide-v1':'nisekura-v1',QUALITY_KEY='jocraft2-quality';
 const blocks=new Map(),changes=new Map(),changeIndex=new Map(),chunks=new Map(),columns=new Map();
 const defs=[null,['草','#72a542'],['土','#916444'],['石','#89918e'],['原木','#86613c'],['葉','#438449'],['砂','#d9c78d'],['木材','#b78d55'],['レンガ','#b66d54'],['ガラス','#afdce0'],['水','#417dc0'],['岩盤','#424c50'],['雪','#eef3f6'],['白樺','#e3ddcc'],['白樺の葉','#9cc95a'],['針葉','#2d5a40'],['低木の葉','#6aa341'],null,null,null,null,null,null,null,null,null,['青い結晶','#4d8cff'],['紫の結晶','#b45cff'],['翠の結晶','#38f09a'],['光ゴケ','#3fbf9a'],['石炭鉱石','#2f3133'],['鉄鉱石','#d39a6e'],['金鉱石','#f2c93a'],['ダイヤモンド鉱石','#5ee8e4'],['宝箱','#a8742f'],['開いた宝箱','#7e5626'],['古代の石材','#8b9984'],['苔むした石材','#5c8261'],['古代の灯石','#70d9e0'],['封印の石扉','#537c88'],['光る踏み石','#84dbcc']];
 // ---- v19 BUILDING PARTS: doors, stairs and windows. Every orientation and state is its own block id, so the voxel bytes, the saved
@@ -886,7 +890,7 @@ const player={x:32.5,y:25,z:32.5},keys={},joy={x:0,y:0};let saved=null;
 // Keep the v1 payload readable by older releases. Never replace unreadable input automatically.
 const BACKUP_KEY=KEY+'-backup',ARCHIVE_KEY=KEY+'-protected',MAX_SAVE_CHARS=12*1024*1024;
 let storageBlocked=false,expectedRaw=null,saving=false,lastPayload='',saveQueued=false;
-const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,WIDE,Atlas,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,isPainting,PhotoAlbum,Roads,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
+const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,WIDE,REGIONS,Atlas,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,isPainting,PhotoAlbum,Roads,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
 
 try{expectedRaw=localStorage.getItem(KEY);if(expectedRaw!==null){saved=decodeSave(expectedRaw);if(Number.isFinite(saved.dayTime))dayTime=((saved.dayTime%1)+1)%1;seed=saved.seed;creative=!!saved.creative;flying=!!saved.flying;Object.assign(inventory,saved.inventory)}}catch(e){saved=null;storageBlocked=true;$('saveInfo').textContent='セーブを読み込めません。元データを保護中。「保存データを復旧」を選んでください。'}
 // Climate lives in the world save. Automatic weather changes every two play minutes.
@@ -1154,6 +1158,8 @@ const currentSeason=()=>SKYLAND?1:creative&&climate.season>=0?climate.season:cli
 function currentWeather(){
  if(SKYLAND)return 0;
  if(creative&&climate.weather>=0)return climate.weather;
+ const q=regions&&regions.zone(player.x,player.z);
+ if(q&&q.f>=.5&&q.i!==0)return q.i===2?3:0;
  const slot=Math.floor(climate.elapsed/120);
  if(!slot)return 0;
  const s=currentSeason(),r=rand(slot,451+s);
@@ -1216,7 +1222,10 @@ function rainSurface(x,z){
 }
 const rainTops=new Map(),dropColors=[[1,.74,.83],[.52,.75,.98],[.45,.64,.88],[.96,.98,1],[1,.55,.15]];
 function drawWeather(cam){
- const w=currentWeather(),s=currentSeason();
+ const q=regions&&regions.zone(cam.x,cam.z);
+ const local=q&&q.f>=.5;
+ const w=currentWeather(),s=local&&q.i===0?0:currentSeason();
+ if(!w&&local&&q.i!==0)return;
  const style=w||(s===2?4:0);
  if(!w&&(s===1||s===3))return;
  const rain=w===1||w===2,rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
@@ -1262,9 +1271,10 @@ if(saved?.items)for(const k in items)if(Number.isSafeInteger(saved.items[k]))ite
 let health=Number.isFinite(saved?.health)?Math.max(0,Math.min(MAX_HP,saved.health)):MAX_HP,defeated=Number.isSafeInteger(saved?.defeated)?saved.defeated:0;
 let dead=false,atkCD=0,invulT=0,protectT=0,camKick=0,hurtGlow=0,kbx=0,kbz=0,sinceHurt=99,regenT=0,darkT=0,hostileT=2,duskWarned=false,nightWarned=false,attackHeld=false;
 const {rand,noise,smooth,pn,fbm}=createTerrainNoise({seed});
-const terrainVersion=SKYLAND||FLAT?4:saved?.version===1?(saved.terrainVersion||1):WIDE?12:11,GRAND=terrainVersion>=4,VEG=terrainVersion>=5,SCENIC=terrainVersion>=6,CAVES=terrainVersion>=7;
+const terrainVersion=SKYLAND||FLAT?4:saved?.version===1?(saved.terrainVersion||1):REGIONS?13:WIDE?12:11,GRAND=terrainVersion>=4,VEG=terrainVersion>=5,SCENIC=terrainVersion>=6,CAVES=terrainVersion>=7;
 // v10 adds ores (coal, iron, gold, diamond) in the rock and treasure chests in caves; v9 worlds keep their exact terrain.
 // v11 adds ruins only to new worlds; all older generators stay unchanged.
+const regions=terrainVersion===13?createRegions(pn,smooth):null;
 const ORES=terrainVersion>=10;
 // Underwater life (v7 worlds): water plants and coral are mesh-only, fish are runtime-only, so nothing is added to saves.
 const AQUA=CAVES;
@@ -1299,7 +1309,7 @@ if(SKYLAND&&!star.hp)unlockStar();
 function changeRealm(){
  if(!save()){toast('保存できなかったので移動を中止しました');return false}
  rememberPlaying(false);
- location.href=location.pathname+(SKYLAND?(skyHomeFlat?'?flat=1':skyHomeWide?'?wide=1':''):'?realm=star'+(FLAT?'&home=flat':WIDE?'&home=wide':''));
+ location.href=location.pathname+(SKYLAND?(skyHomeFlat?'?flat=1':skyHomeWide?'?wide=1':skyHomeRegions?'?regions=1':''):'?realm=star'+(FLAT?'&home=flat':REGIONS?'&home=regions':WIDE?'&home=wide':''));
  return true
 }
 function starCount(){return stars.filter((_,i)=>star.mask&(1<<i)).length}
@@ -2205,7 +2215,7 @@ function atlasDraw(){
  }
  const ctx=atlasBase.getContext('2d'),start=performance.now();
  while(atlasRow<128){
-  Atlas.row(ctx,atlasRow++,128,W,SEA,terrainH);
+  Atlas.row(ctx,atlasRow++,128,W,SEA,terrainH,regions);
   if(performance.now()-start>=5)break
  }
  $('atlasLoad').textContent=atlasRow<128?'測量中　'+Math.floor(atlasRow*100/128)+'%':'';
@@ -2222,6 +2232,8 @@ function atlasBlocked(p){
  return false
 }
 function atlasTerrain(p){
+ const q=regions&&regions.zone(p.x,p.z);
+ if(q&&q.f>=.5)return regions.sites[q.i].name;
  const h=terrainH(Math.floor(p.x),Math.floor(p.z))-SEA;
  return FLAT?'平坦':h<0?'海域':h<4?'水辺':h<20?'低地':h<50?'丘陵':'山岳'
 }
@@ -2243,6 +2255,8 @@ function atlasUI(message=''){
  if(SKYLAND)return;
  $('atlasTitle').textContent='🗺 世界地図　'+atlasAreas.size+' / 64';
  if(!panel.open)return;
+ $('regionRoutes').classList.toggle('hidden',!regions);
+ if(regions)regions.sites.forEach((p,i)=>$('region'+i).disabled=!atlasCanWarp());
  const p=atlasAreas.get(atlasChoice),here=Atlas.area(player.x,player.z,W);
  $('atlasHere').textContent='現在地 '+Atlas.label(here)+'　X '+Math.floor(player.x)+'　Z '+Math.floor(player.z);
  $('atlasPlace').textContent=p?Atlas.label(atlasChoice)+' ・ '+atlasTerrain(p)+'　約'+Math.round(Math.hypot(p.x-player.x,p.z-player.z))+'m':'この区画を訪れると地図が明るくなります';
@@ -2263,6 +2277,15 @@ function atlasUI(message=''){
  }
  atlasDraw()
 }
+function visitRegion(i){
+ if(!regions||!atlasCanWarp())return;
+ const p=regions.sites[i],x=p.x,z=p.z+p.view;
+ const y=surface(x,z)+.02+(i===0?14:9);
+ if(y+1.8>=H||atlasBlocked({x:x+.5,y,z:z+.5}))return atlasUI('移動先がふさがっています');
+ yaw=Math.PI;pitch=i===0?-.36:-.31;
+ atlasWarp({x:x+.5,y,z:z+.5,name:p.name});atlasVisit()
+}
+if(regions)regions.sites.forEach((p,i)=>$('region'+i).onclick=()=>visitRegion(i));
 function atlasOpen(){
  if(SKYLAND)return;
  atlasVisit();atlasChoice=Atlas.area(player.x,player.z,W);atlasUI()
@@ -3004,12 +3027,16 @@ function height4(x,z){
   // v8: where the river mask is weak the channel used to stop just above the sea and leave a dry sand bed; low beds are dug to water.
   if(terrainVersion>=8&&h>SEA-3){const cw=(1-smooth(w*.35,w,rv))*smooth(0,.08,rm)*(1-smooth(SEA+2,SEA+9,h));if(cw>0)h+=(SEA-3-h)*cw}}
  if(L>.7&&m<.35&&h>SEA-4){const t=smooth(.26,.4,fbm(x/240+300.5,z/240+300.5,2))*(1-m/.35)*smooth(.7,1.2,L);if(t>0)h+=(SEA-4-h)*t}
+ const q=regions&&regions.zone(x,z);
+ if(q)h=regions.height(q,h);
  if(SCENIC){if(h>140)h=140+42*Math.tanh((h-140)/58)}else if(h>H-34)h=H-34+(h-(H-34))*.45;
- const lh=Math.max(4,Math.min(H-10,Math.floor(h)));return WON?wonderH(x,z,lh,L):lh
+ const lh=Math.max(4,Math.min(H-10,Math.floor(h)));return WON&&!(q&&q.d<90)?wonderH(x,z,lh,L):lh
 }
 function humidity(x,z){return fbm(x/430+500.3,z/430+500.9,3)*.5+.5}
 function birchiness(x,z){return pn(x/170+77.7,z/170+33.3)}
-function surface4(x,z,h,slope){if(FLAT)return 1;const alt=h-SEA,j=rand(x*7+3,z*5+1);
+function surface4(x,z,h,slope){if(FLAT)return 1;
+ if(regions){const t=regions.surface(regions.zone(x,z),h);if(t)return t}
+ const alt=h-SEA,j=rand(x*7+3,z*5+1);
  if(alt<=1+(j>.6?1:0))return h<SEA-12||(SCENIC&&slope>=3)?3:6; // steep shores are rock, gentle ones sand
  if(alt>92+j*8)return slope>=5?3:12;
  if(slope>=(SCENIC?3:4)||alt>78+j*6)return 3;
@@ -3077,7 +3104,9 @@ function vegEnv(x,z,h,slope,sunny,L,hum,open=0){
  const edge=4*dens*(1-dens),scrub=smooth(.05,.3,L)*(1-smooth(.3,.7,L))*(alt<14?.22:0);
  E.shrub=alt<2?0:Math.min(.55,(edge*.30+dens*.085+(1-dens)*(.012+.08*dry)+scrub)*(slope>4?.4:1)*(alt>76?smooth(96,76,alt):1));
  const meadow=clamp01(1.25-dens*2.1),beach=smooth(1,3.5,alt),alpine=smooth(40,50,alt)*smooth(100,88,alt)*.38,suit=Math.max(meadow*beach,alpine)*(1-smooth(4,7,slope));
- if(suit>.02){flowerPatches(x,z);E.fc=Math.max(FP.cov*suit,suit*.014);E.fp=FP.cov>0?palettePick(FP.h,wet,alt):6}else{E.fc=0;E.fp=6}}
+ if(suit>.02){flowerPatches(x,z);E.fc=Math.max(FP.cov*suit,suit*.014);E.fp=FP.cov>0?palettePick(FP.h,wet,alt):6}else{E.fc=0;E.fp=6}
+ if(regions)regions.plants(regions.zone(x,z),E,h)
+}
 // Species: 1 oak, 3 birch, 4 spruce. Conifers take over with altitude; birch groves follow a separate noise.
 function pickSpecies(alt,birch,u,u2){if(u2<smooth(24,52,alt))return 4;return u<smooth(0,.32,birch)*.85?3:1}
 function treeRng(x,z,salt){let a=(Math.imul(x,73856093)^Math.imul(z,19349663)^Math.imul(seed|0,83492791)^Math.imul(salt|0,2654435761))>>>0;
@@ -3395,7 +3424,7 @@ function buildWonders(){if(!WONDER)return;
  const bh=(x,z)=>{const v=bs(x,z);return v?v[0]:SEA-30};
  const grad=(x,z,e)=>[(bh(x+e,z)-bh(x-e,z))/(2*e),(bh(x,z+e)-bh(x,z-e))/(2*e)];
  // Spacing: features keep apart from each other; canyon courses are reserved too, except for the falls and the bridge that belong to them.
- const taken=[],cres=[],free=(x,z,r,own=false)=>taken.every(o=>Math.hypot(o[0]-x,o[1]-z)>o[2]+r)&&(own||cres.every(o=>Math.hypot(o[0]-x,o[1]-z)>o[2]+r)),take=(x,z,r)=>{taken.push([x,z,r])};
+ const taken=regions?regions.sites.map(p=>[p.x,p.z,130]):[],cres=[],free=(x,z,r,own=false)=>taken.every(o=>Math.hypot(o[0]-x,o[1]-z)>o[2]+r)&&(own||cres.every(o=>Math.hypot(o[0]-x,o[1]-z)>o[2]+r)),take=(x,z,r)=>{taken.push([x,z,r])};
  const fix=v=>Math.round(v*100)/100,canyons=[],sea=[],falls=[],rocks=[],alc=[],list=[];
  // 1. Canyons: from high ground, trace a winding course down toward the east coast; the deepest courses win.
  const cand=[];
@@ -3406,7 +3435,7 @@ function buildWonders(){if(!WONDER)return;
    x+=Math.cos(a)*22;z+=Math.sin(a)*22;if(x<190||z<190||x>W-190||z>W-190)break;const hh=bh(x,z);P.push([x,z,hh]);if(hh<SEA+2)break}
   if(P.length<12)continue;let sc=0;for(const p of P)sc+=Math.max(0,Math.min(100,p[2]-SEA-6));if(sc/P.length<24)continue;cand.push({P,sc})}
  cand.sort((a,b)=>b.sc-a.sc);
- for(const c of cand){if(canyons.length>=3*density)break;if(canyons.length&&(c.sc<canyons[0].sc*.4||!canyons.every(o=>o.P.every(p=>c.P.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>230)))))continue;canyons.push(c)}
+ for(const c of cand){if(canyons.length>=3*density)break;if(regions&&c.P.some(p=>!free(p[0],p[1],100)))continue;if(canyons.length&&(c.sc<canyons[0].sc*.4||!canyons.every(o=>o.P.every(p=>c.P.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>230)))))continue;canyons.push(c)}
  canyons.forEach((c,ci)=>{const n=c.P.length,k=fix(R()*90),raw=c.P.map((p,i)=>{const s=i/(n-1),Dc=Math.max(0,p[2]-SEA-2),wr=2.2+2.4*s+R()*.8,wf=wr+2.5+4.5*R()*(.4+s),kw=.32+.42*(pn(i*.27+k,5.3)*.5+.5);return[p[0],p[1],wr,wf,wf+Math.max(7,Math.min(70,Dc*kw)),Dc]});
   const P=raw.map((p,i)=>{const q=raw[Math.max(0,i-1)],r=raw[Math.min(n-1,i+1)];return[fix(p[0]),fix(p[1]),fix((q[2]+2*p[2]+r[2])/4),fix((q[3]+2*p[3]+r[3])/4),fix((q[4]+2*p[4]+r[4])/4),p[5]]});
   let M=0,len=0,maxD=0;for(let i=0;i<n;i++){M=Math.max(M,P[i][4]*1.3+8);maxD=Math.max(maxD,P[i][5]);if(i)len+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])}
@@ -3542,6 +3571,7 @@ function buildCaveCell(ci,cj){
  for(let a=0;a<7;a++)for(let b=0;b<7;b++){
   const x=Math.round(X0+22+(a+R()*.85)*(212/7)),z=Math.round(Z0+22+(b+R()*.85)*(212/7)),h=ht(x,z);
   if(h<SEA+14||h>SEA+100)continue;
+  if(regions&&regions.sites.some(p=>Math.hypot(x-p.x,z-p.z)<90))continue;
   const gx=(ht(x+4,z)-ht(x-4,z))/8,gz=(ht(x,z+4)-ht(x,z-4))/8,g=Math.hypot(gx,gz);if(g<.45)continue;
   const dx=gx/g,dz=gz/g,h1=ht(x+dx*12,z+dz*12),h2=ht(x+dx*24,z+dz*24);
   if(h1<h+6||h2<h1-1||ht(x-dx*10,z-dz*10)<SEA+4)continue;
@@ -3638,6 +3668,7 @@ function buildCaveCell(ci,cj){
   if((ch.kind==='lake'||(ch.kind==='hall'&&R()<.5))&&!ch.chimney){let bp=null;
    for(let t=0;t<14;t++){const a=R()*6.283,d=R()*ch.rx*.55,px=Math.round(ch.x+Math.cos(a)*d),pz=Math.round(ch.z+Math.sin(a)*d*ch.rz/ch.rx),h=ht(px,pz),
      g=Math.hypot(ht(px+3,pz)-ht(px-3,pz),ht(px,pz+3)-ht(px,pz-3))/6,top=ch.y+ch.ry*.78;
+    if(regions&&regions.sites.some(p=>Math.hypot(px-p.x,pz-p.z)<90))continue;
     if(g>=.8&&h-top<=52&&h-top>=8&&h>SEA+8&&(!bp||g>bp.g))bp={px,pz,h,g,top}}
    if(bp){ch.chimney=bp;let x=bp.px,z=bp.pz;for(let y=bp.top;y<=bp.h+2;y+=2){x+=(R()-.5)*.8;z+=(R()-.5)*.8;sph.push([x,y,z,2.2-.5*(y-bp.top)/(bp.h-bp.top+1)*.6,y>=bp.h-9?1:0])}
     open.push({x:bp.px,z:bp.pz,r:8})}}}
@@ -3825,6 +3856,7 @@ function buildRuins(){if(!RUINS)return[];const out=[],R=treeRng(417,923,1700);
  const scale=WIDE?3:1;
  for(let k=0;k<2400*scale&&out.length<12*scale;k++){
   const x=160+Math.floor(R()*(W-320)),z=160+Math.floor(R()*(W-320)),h=height4(x,z),land=gLand,mount=gMount,wl=gWL;
+  if(regions&&regions.sites.some(p=>Math.hypot(x-p.x,z-p.z)<165))continue;
   if(h<SEA+2||h>SEA+42||mount>.28||wl>h||Math.hypot(x-vista.x,z-vista.z)<180||out.some(r=>Math.hypot(x-r.x,z-r.z)<235))continue;
   const coast=h<=SEA+7&&land<.65,kind=coast?'coast':out.filter(r=>r.kind==='city').length<3*scale&&k%3===0?'city':'forest';
   if(out.filter(r=>r.kind===kind).length>=5*scale)continue;
@@ -3884,9 +3916,19 @@ function ruinVoxels(data,cx,cz){const list=ruinChunks.get(cx+','+cz);if(!list)re
 function lodRuins(x0,z0,s){let ymax=0;for(const r of ruins)for(const op of ruinPlan(r)){const[u0,u1,y0,y1,v0,v1,t]=op;if(t<36||t>37||y0<=r.base)continue;
  const a=ruinWorld(r,u0,v0),b=ruinWorld(r,u1,v1),xa=Math.min(a.x,b.x),xb=Math.max(a.x,b.x)+1,za=Math.min(a.z,b.z),zb=Math.max(a.z,b.z)+1;
  if(xa<x0||xa>=x0+32*s||za<z0||za>=z0+32*s)continue;
- const c=t===37?[.36,.51,.38]:[.55,.6,.52];lgrow(24);
+ const c=t===37?[.36,.51,.38]:[.55,.6,.52];
+ lodBox(x0,z0,xa,xb,za,zb,y0,y1,c);ymax=Math.max(ymax,y1+1)}
+ if(regions)for(const [x,y,z,X,Y,Z,t] of regions.boxes){
+  if(!t||x<x0||x>=x0+32*s||z<z0||z>=z0+32*s)continue;
+  lodBox(x0,z0,x,X+1,z,Z+1,y,Y,t===5?regions.blossom(x,z):regions.tint(x,z,t,defsRGB[t]));ymax=Math.max(ymax,Y+1)
+ }
+ return ymax
+}
+function lodBox(x0,z0,xa,xb,za,zb,y0,y1,c){
+ lgrow(24);
  const box=[[xa,y0,za],[xb,y0,za],[xb,y1+1,za],[xa,y1+1,za],[xa,y0,zb],[xb,y0,zb],[xb,y1+1,zb],[xa,y1+1,zb]];
- for(const ids of[[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[3,7,6,2],[0,1,5,4]])for(const i of ids){const p=box[i];lvert(p[0]-x0,p[1],p[2]-z0,c,1,0)}ymax=Math.max(ymax,y1+1)}return ymax}
+ for(const ids of[[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[3,7,6,2],[0,1,5,4]])for(const i of ids){const p=box[i];lvert(p[0]-x0,p[1],p[2]-z0,c,1,0)}
+}
 
 function growTree(write,leaf,x,h,z,kind){const r=rand(x*5+1,z*9+2);
  if(kind===5){write(x,h+1,z,4);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)if(Math.abs(dx)+Math.abs(dz)<2||r>.5)leaf(x+dx,h+1,z+dz);leaf(x,h+2,z);return}
@@ -3909,7 +3951,7 @@ function generateChunk(cx,cz){
    data[k]=11;const soil=SCENIC&&info.slope[k]>=2?2:4;for(let y=1;y<=h;y++)data[y*256+k]=y===h?top:y>h-soil?sub:3;const wl=info.wl?info.wl[k]:SEA;for(let y=h+1;y<=wl;y++)data[y*256+k]=10}
   if(FLAT)return data;
   if(VEG){growVegetation(write,(x,y,z,t)=>{if(x>=x0&&x<x0+CHUNK&&z>=z0&&z<z0+CHUNK&&y>=0&&y<H){const i=localIdx(x,y,z);if(!data[i])data[i]=t}},x0,z0);const caved=CAVES&&carveCaves(data,cx,cz,info);if(WON)wonderVoxels(data,cx,cz);
-   if(ORES){placeOres(data,cx,cz,info,caved);placeChests(data,cx,cz)}if(RUINS)ruinVoxels(data,cx,cz);return data}
+   if(ORES){placeOres(data,cx,cz,info,caved);placeChests(data,cx,cz)}if(RUINS)ruinVoxels(data,cx,cz);if(regions)regions.build(x0,z0,write);return data}
   // One tree candidate per 5x5 cell; canopies reach three blocks into neighbouring chunks.
   for(let i=Math.floor((x0-3)/5);i<=Math.floor((x0+CHUNK+2)/5);i++)for(let j=Math.floor((z0-3)/5);j<=Math.floor((z0+CHUNK+2)/5);j++){
    const tx=i*5+Math.floor(rand(i*7+1,j*13+5)*5),tz=j*5+Math.floor(rand(i*11+3,j*3+17)*5);
@@ -4758,7 +4800,9 @@ function rebuild(cx,cz){if(cx<0||cz<0||cx>=CHUNKS||cz>=CHUNKS||!renderReady)retu
   if(info&&VEG){const alt=info.h[k]-SEA,dry=info.dry[k],lush=info.lush[k],lv=.88+.24*(pn(wx/9+.3,wz/9+.7)*.5+.5);
    // Dense flower patches tint the turf toward their colour, so meadows read as colour from a distance.
    gcol=mix3(grassColor5(alt,dry,lush),VEGK.PALMEAN[info.fp[k]],Math.min(.3,info.fc[k]*.28));
-   lcol=leafColor5(1,alt,dry,lush,lv);lc14=leafColor5(3,alt,dry,lush,lv);lc15=leafColor5(4,alt,dry,lush,lv);lc16=leafColor5(5,alt,dry,lush,lv);for(let i=0;i<3;i++)grassSide[i]=gcol[i]/defsRGB[1][i]}
+   lcol=leafColor5(1,alt,dry,lush,lv);lc14=leafColor5(3,alt,dry,lush,lv);lc15=leafColor5(4,alt,dry,lush,lv);lc16=leafColor5(5,alt,dry,lush,lv);
+   if(regions){const pink=regions.blossom(wx,wz);if(pink)lcol=lc14=lc15=pink}
+   for(let i=0;i<3;i++)grassSide[i]=gcol[i]/defsRGB[1][i]}
   else if(info){const alt=info.h[k]-SEA;gcol=grassColor(alt,info.hum[k]);lcol=leafColor(alt,info.hum[k],info.birch[k]);for(let i=0;i<3;i++)grassSide[i]=gcol[i]/defsRGB[1][i]}else grassSide[0]=grassSide[1]=grassSide[2]=1;
   for(let y=ystart;y<=ymax;y++){
    const p=(y+1)*PA+(z+1)*PW+x+1,t=pad[p];if(!t)continue;
@@ -4770,6 +4814,7 @@ function rebuild(cx,cz){if(cx<0||cz<0||cx>=CHUNKS||cz>=CHUNKS||!renderReady)retu
     if(t===1){if(F.n[1]>0)c=gcol;else if(F.n[1]===0){mat=12;c=grassSide}else{mat=2;c=defsRGB[2]}}
     else if(t===4||t===13){if(F.n[1]){mat=13;c=t===13?BIRCH_TOP:LOG_TOP}else if(t===13||(!GRAND&&rand(wx*9,wz*7)>.62)){mat=14;c=WHITE}}
     else if(t===5)c=lcol;else if(t===14||t===15||t===16){mat=5;c=t===14?lc14:t===15?lc15:lc16}else if(t===12)mat=19;
+    if(regions&&(t===6||t===12))c=regions.tint(wx,wz,t,c);
     // v10 ores draw as stone and chests as planks; the variant rides in whole steps of 2 on the face u (the shader reads it back).
     let uvo=0;if(t>=30&&t<=35){if(t<=33){mat=3;c=defsRGB[3];uvo=2*(t-29)}else{mat=7;c=CHEST_RGB;uvo=t===34?2:4}}
     if(t===STAR_TILE){mat=26}else if(isPiston(t)||isHead(t)){
@@ -4887,6 +4932,8 @@ function* tileMesh(s,x0,z0){
     if(rand(x*13+5,z*7+3)<1-Math.exp(-tp*1.55)){const R=treeRng(x,z,5),sp=pickSpecies(alt,bir[k],R(),R()),A=treeAge(R);
      c=Math.max(2,Math.min(10,Math.round(sp===4?(8+R()*7.5)*A*(.55+.45*smooth(84,62,alt))*.55+1:sp===3?(5.6+R()*5)*A*.8+1:(4.4+R()*3.6)*A+2)));lc[k]=leafColor5(sp,alt,E.dry,E.lush,.84+R()*.22)}
     else if(rand(x*29+1,z*31+7)<1-Math.exp(-E.shrub*2.2)){c=2;lc[k]=leafColor5(5,alt,E.dry,E.lush,.9)}}
+   if(regions&&(su===6||su===12))tc[k]=regions.tint(x,z,su,tc[k]);
+   if(regions&&c)lc[k]=regions.blossom(x,z)||lc[k];
    can[k]=c;gnd[k]=h+1;top[k]=h+1+c;continue}
   surf[k]=su;
   tc[k]=su===1?(GRAND?grassColor(h-SEA,hum[k]):defsRGB[1]):su===6?SAND:su===12?SNOW:STONE;
@@ -4948,6 +4995,7 @@ function lodWorkerSource(){
  const k=v=>JSON.stringify(v);
  return `'use strict';const SKYLAND=${SKYLAND},FLAT=${FLAT},W=${W},H=${H},SEA=${SEA},ORIGIN=${ORIGIN},GRAND=${GRAND},VEG=${VEG},SCENIC=${SCENIC},terrainVersion=${terrainVersion},seed=${k(seed)},LOD_N=${LOD_N},VOID=${VOID};
 const {rand,noise,smooth,pn,fbm}=(${createTerrainNoise})({seed});
+const regions=terrainVersion===13?(${createRegions})(pn,smooth):null;
 const defsRGB=${k(defsRGB)},CANOPY=${k(CANOPY)},STONE=${k(STONE)},DIRT=${k(DIRT)},SAND=${k(SAND)},SNOW=${k(SNOW)},WATER_DEEP=${k(WATER_DEEP)};
 const mix3=${mix3},clamp01=${clamp01},f01=${f01},VEGK=${k(VEGK)},E=${k(E)},FP=${k(FP)};let gLand=0,gMount=0,gOpen=0;const PKC=new Float64Array(8*8*5).fill(NaN);
 const RUINS=${RUINS},ruins=${k(ruins)},ruinPlans=new Map();
@@ -4955,7 +5003,7 @@ let WON=${WON},gWL=SEA,gSheet=0,gSurf=0,gWF=0,snI=-1,snT=0,snD=0,NT=null;const C
 const lw={buf:new ArrayBuffer(1<<20),n:0};lw.i16=new Int16Array(lw.buf);lw.u8=new Uint8Array(lw.buf);
 ${[skyDepth,height,rvf,peakBoost,height4,humidity,birchiness,surface4,treeKind,grassColor,leafColor,lgrow,lvert,tileMesh,
  fieldClump,fieldGlade,fieldTone,fieldTall,fieldBare,forestDensity,grassColor5,leafColor5,flowerPatches,palettePick,vegEnv,pickSpecies,treeRng,treeAge,
- wonderH,canyonH,seaFloorH,fallsH,segNear,chainQ,rockIn,vn3,lodFalls,lodRock,ruinWorld,ruinPlan,lodRuins].join('\n')}
+ wonderH,canyonH,seaFloorH,fallsH,segNear,chainQ,rockIn,vn3,lodFalls,lodRock,ruinWorld,ruinPlan,lodBox,lodRuins].join('\n')}
 onmessage=e=>{const{id,step,x0,z0,measure}=e.data,start=measure?performance.now():0,it=tileMesh(step,x0,z0);let r;while(!(r=it.next()).done);const bytes=lw.u8.slice(0,lw.n*12);postMessage({id,bytes,r:r.value,ms:measure?performance.now()-start:0},[bytes.buffer])};`}
 let lodWorker=null,lodPending=new Map(),lodNextId=1;
 function startLodWorker(){
@@ -5350,7 +5398,7 @@ function switchWorld(raw){if(resettingWorld||benchLock)return false;decodeSave(r
 function importWorld(raw){try{const d=decodeSave(raw);if(!confirm('バックアップの世界（シード '+d.seed+' / 地形 v'+(d.terrainVersion??1)+' / 変更 '+d.changes.length+'件）に切り替えますか？現在の世界を退避してから復元します。'))return false;return switchWorld(raw)}catch(e){saveFailure(e);return false}}
 function recoverWorld(){try{const raw=localStorage.getItem(BACKUP_KEY);if(raw===null)throw Error('直前の正常セーブがありません。ファイルから復元できます');return importWorld(raw)}catch(e){saveFailure(e);return false}}
 function downloadSave(raw,name){const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.textContent='バックアップを保存';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
-function exportWorld(){try{const raw=storageBlocked?expectedRaw:encodeSave(snapshot());if(raw===null)throw Error('書き出せるデータがありません');downloadSave(raw,(WIDE?'JOCRAFT2-wide-':'JOCRAFT2-')+seed+'-'+Date.now()+'.json');toast('ファイルの保存先を確認してください')}catch(e){saveFailure(e)}}
+function exportWorld(){try{const raw=storageBlocked?expectedRaw:encodeSave(snapshot());if(raw===null)throw Error('書き出せるデータがありません');downloadSave(raw,(REGIONS?'JOCRAFT2-regions-':WIDE?'JOCRAFT2-wide-':'JOCRAFT2-')+seed+'-'+Date.now()+'.json');toast('ファイルの保存先を確認してください')}catch(e){saveFailure(e)}}
 $('exportWorld').onclick=exportWorld;$('importWorld').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{const file=e.target.files?.[0];try{if(!file)return;if(file.size>MAX_SAVE_CHARS)throw Error('ファイルが大きすぎます');importWorld(await file.text())}catch(err){saveFailure(err)}finally{e.target.value=''}};
 $('recoverWorld').onclick=recoverWorld;
@@ -5503,7 +5551,7 @@ function visitWonder(s){stopRace();leaveCart();endRide();const v=wonderView(s);f
  pitch=Math.max(-.7,Math.min(.6,Math.atan2(v.ty-(v.y+1.62),Math.hypot(v.tx-v.x,v.tz-v.z)+.01)));streamChunks(true);dirty=true;play()}
 // Finding one on foot: the first time the player comes near a wonder (under water for the sea-floor ones) a short note names it.
 // Found wonders are remembered per world seed on this device (outside the save, so saves stay unchanged).
-let wonderFound=null,wonderNext=0;const WONDER_FOUND_KEY=WIDE?'jocraft2-wide-wonders-':'jocraft2-wonders-';
+let wonderFound=null,wonderNext=0;const WONDER_FOUND_KEY=REGIONS?'jocraft2-regions-wonders-':WIDE?'jocraft2-wide-wonders-':'jocraft2-wonders-';
 function wonderTick(now){if(!WON||!WLIST.length||now<wonderNext)return;wonderNext=now+700;
  if(!wonderFound){wonderFound=new Set();try{const a=JSON.parse(localStorage.getItem(WONDER_FOUND_KEY+seed)||'[]');if(Array.isArray(a))for(const i of a)if(Number.isInteger(i))wonderFound.add(i)}catch(e){}}
  for(const s of WLIST){if(wonderFound.has(s.id)||(s.uw&&player.y>SEA+1))continue;if(wonderDist(s,player.x,player.z)>wonderReach(s))continue;
@@ -6528,7 +6576,13 @@ $('benchLink').href=worldOption('bench');
 $('worldSize').textContent=W+'×'+W;
 $('wideSwitch').classList.toggle('hidden',SKYLAND||FLAT);
 $('wideSwitch').textContent=WIDE?'通常ワールドに戻る　｜　別セーブ':'大陸ワールドへ　｜　広さ4倍・別セーブ';
-if(WIDE)$('play').textContent='大陸ワールドで遊ぶ';
+if(WIDE)$('play').textContent=REGIONS?'三地方の大陸で遊ぶ':'大陸ワールドで遊ぶ';
+$('regionSwitch').classList.toggle('hidden',SKYLAND||FLAT||REGIONS);
+$('regionSwitch').onclick=()=>{
+ if(SKYLAND||FLAT||REGIONS)return;
+ if(!save()){toast('保存できなかったので切り替えを中止しました');return}
+ rememberPlaying(false);location.href=location.pathname+'?regions=1'
+};
 $('wideSwitch').onclick=()=>{
  if(SKYLAND||FLAT)return;
  if(!save()){toast('保存できなかったので切り替えを中止しました');return}
@@ -6557,7 +6611,7 @@ function craftUI(){
  $('travel').classList.toggle('hidden',!creative||!!cart||riding||starActive);
  $('travelNote').textContent='陸で馬を呼ぶか、近くのウマを狙って乗ろう。ボートは水面を狙ってね。';
  climateUI();
- $('starSwitch').textContent=SKYLAND?(skyHomeFlat?'平坦ワールドに帰る':skyHomeWide?'大陸ワールドに帰る':'通常ワールドに帰る'):'✦ 星渡りの空へ';
+ $('starSwitch').textContent=SKYLAND?(skyHomeFlat?'平坦ワールドに帰る':skyHomeWide?'大陸ワールドに帰る':skyHomeRegions?'三地方の大陸に帰る':'通常ワールドに帰る'):'✦ 星渡りの空へ';
  $('starReward').classList.toggle('hidden',!starPrize||!creative);
  $('starReplay').classList.toggle('hidden',!SKYLAND||!!star.hp);
  $('flatSwitch').classList.toggle('hidden',SKYLAND);

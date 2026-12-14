@@ -2197,3 +2197,12 @@ for(const terrainVersion of [6,11]){
  assert.throws(()=>R('validateSave({...snapshot(),atlas:{areas:[{x:W,y:40,z:0}],pins:[]}})'));
  console.log('PASS: optional world map, edge labels and invalid discovery');
 }
+// The three-region continent cannot replace a standard world.
+{
+ const a=boot(),D=c=>run(a,c);
+ assert(D('!regions&&!REGIONS'));
+ assert.throws(()=>D('validateSave({...snapshot(),terrainVersion:13,worldWidth:4096})'));
+ D('$("regionSwitch").onclick()');
+ assert.equal(D('location.href'),'/jocraft/?regions=1');
+ console.log('PASS: region switch and separate terrain format');
+}

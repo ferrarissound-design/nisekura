@@ -419,3 +419,8 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
 .atlasPair{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:6px;margin-top:6px}
 @media(max-width:570px){.atlasGrid{grid-template-columns:1fr}}
 #atlasPanel{scroll-margin-top:74px}#atlasPlace{color:#ffdf94}
+#regionRoutes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0}
+#atlasPanel #regionRoutes button{font-size:12px;padding:5px 1px;line-height:1.4}
+#atlasPanel #region0{background:#80445a}
+#atlasPanel #region1{background:#845527}
+#atlasPanel #region2{background:#246886}
