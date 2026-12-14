@@ -1,7 +1,7 @@
 'use strict';
 
 // Shared verbatim with the terrain worker. All distances are in world blocks.
-function createRegions(pn,smooth,six=false){
+function createRegions(pn,smooth,six=false,nine=false){
  const sites=[
   {name:'桜の里',x:1320,z:2060,r:333,color:'#f9a3c1',view:31},
   {name:'大砂漠',x:820,z:3180,r:490,color:'#f7c679',view:64},
@@ -11,6 +11,11 @@ function createRegions(pn,smooth,six=false){
   {name:'火山',x:1820,z:860,r:305,color:'#e06339',view:82,eye:177,pitch:-.57},
   {name:'熱帯雨林',x:1810,z:3190,r:350,color:'#168560',view:42,eye:96,pitch:-.32},
   {name:'南国諸島',x:3220,z:3110,r:428,color:'#f8e2a1',view:51,eye:86,pitch:-.39}
+ );
+ if(nine)sites.push(
+  {name:'巨木の森',x:2750,z:850,r:390,color:'#327352',view:48,eye:108,pitch:-.23},
+  {name:'湿地帯',x:3350,z:1630,r:365,color:'#52aca1',view:38,eye:77,pitch:-.29},
+  {name:'サバンナ',x:2770,z:2260,r:364,color:'#e8b452',view:55,eye:91,pitch:-.24}
  );
  // Relative centres and radii of the islands surrounding the lagoon.
  const islands=[[0,0,19],[-49,12,21],[42,-24,26],[-34,-59,30],[9,-101,29],[76,36,18],[-92,-21,25]];
@@ -50,13 +55,22 @@ function createRegions(pn,smooth,six=false){
    const hills=17*pn(u/71,v/71)+6*pn(u/22,v/22);
    target=57+smooth(4,14,bank)*(16+hills*smooth(38,106,d));
    if(d<24)target=73+(target-73)*smooth(18,24,d)
-  }else{
+  }else if(i===5){
    let shore=-100;
    for(const [x,z,r] of islands)shore=Math.max(shore,r-Math.hypot(u-x,v-z));
    shore+=3*pn(u/11,v/11);
    const lagoon=62.8+Math.max(-8,Math.min(6,shore*.36));
    const reef=54+24*pn(u/67,v/67)+4*pn(u/22,v/22);
    target=lagoon+(reef-lagoon)*smooth(108,161,d)
+  }else if(i===6){
+   target=76+smooth(48,123,d)*(18*pn(u/65,v/65)+5*pn(u/17,v/17))
+  }else if(i===7){
+   const channel=Math.abs(u+12*Math.sin(v/13));
+   target=59+smooth(5,18,channel)*(4+6*pn(u/27,v/27)+2*pn(u/9,v/9))
+  }else{
+   const rim=Math.hypot(u*.82,v+37)+5*pn(u/11,v/11);
+   target=71+smooth(38,90,d)*10*pn(u/72,v/72)+
+    7*(1-smooth(18,26,rim))+14*(1-smooth(13,17,rim))
   }
   return h+(target-h)*f
  }
@@ -72,6 +86,8 @@ function createRegions(pn,smooth,six=false){
   if(q.i===3)return lava(q)?8:3;
   if(q.i===4)return h<64?6:1;
   if(q.i===5)return h<67?6:1;
+  if(q.i===8&&h>75&&q.d<68)return h>=91?1:3;
+  if(q.i>=6)return h<62?2:1;
   return 0
  }
  function plants(q,e,h){
@@ -87,6 +103,11 @@ function createRegions(pn,smooth,six=false){
    e.shrub=opening||q.d<17?0:.32;e.tl=.9;e.gd=.9
   }else if(q.i===5&&h>=67){
    e.dens=.1;e.shrub=.18;e.lush=1;e.bare=e.dry=0
+  }else if(q.i>=6){
+   const edge=smooth(46,78,q.d);
+   e.dens=edge*(q.i===6?.77:q.i===7?.22:.028);
+   e.shrub=edge*.18;e.bare=e.fc=0;e.gd=.55;
+   e.dry=q.i===8?1:0;e.lush=q.i===8?0:1
   }else e.dens=e.gd=e.shrub=e.tl=e.fc=0
  }
  function blossom(x,z){
@@ -99,6 +120,10 @@ function createRegions(pn,smooth,six=false){
  function tint(x,z,t,base){
   const q=zone(x,z);
   if(!q||q.f<.5)return base;
+  if(q.i===8){
+   if(t===1)return [.89,.66+.13*pn(x/17,z/17),.26];
+   if(t===3)return [.72,.36,.19]
+  }
   if(q.i===3){
    if(t===8)return [1,.32+.27*pn(x/4,z/4),.025];
    if(t===3)return [.24,.21,.23]
@@ -180,6 +205,59 @@ function createRegions(pn,smooth,six=false){
     for(let k=1;k<=(a*b?3:5);k++)box(x+1+a*k,y+h+1-Math.floor(k*k/10),z+b*k,1,1,1,5)
    }
    box(x+1,y+h+1,z,1,2,1,5)
+  }
+ }
+ if(nine){
+  const grove=sites[6],marsh=sites[7],plain=sites[8];
+  // Tall, tapered crowns frame a walkable bridge with decks around both trunks.
+  for(const [u,v,h] of [[-15,0,48],[15,0,46],[0,-29,59],[-32,-22,54],[32,-23,52],[-31,24,42],[32,23,49]]){
+   const x=grove.x+u,z=grove.z+v;
+   box(x-2,77,z-2,5,h,5,4);
+   for(let k=0;k<4;k++){
+    box(x-6+k,77+k,z-1,13-2*k,1,3,4);
+    box(x-1,77+k,z-6+k,3,1,13-2*k,4)
+   }
+   for(let k=0;k<6;k++){
+    const r=10-k,y=77+h-15+4*k;
+    box(x-r,y,z-r+3,2*r+1,4,2*r-5,5);
+    box(x-r+3,y,z-r,2*r-5,4,2*r+1,5)
+   }
+   box(x-2,86+h,z-2,5,3,5,5)
+  }
+  const X=grove.x,Z=grove.z;
+  for(const x of [X-15,X+15]){
+   for(const a of [-1,1]){
+    box(x-6,97,Z+a*5-2,13,1,5,7);
+    box(x+a*5-2,97,Z-2,5,1,5,7)
+   }
+  }
+  box(X-8,97,Z-2,17,1,5,7);
+  for(const a of [-1,1])box(X-8,98,Z+2*a,17,1,1,4);
+  // A stilt pavilion, causeway and steps down into the shallows.
+  const m=marsh.x,n=marsh.z;
+  box(m-6,64,n-6,13,1,13,7);
+  box(m-1,64,n+7,3,1,26,7);
+  for(let i=1;i<=5;i++)box(m-1,64-i,n+32+i,3,1,1,7);
+  for(const a of [-1,1]){
+   for(let v=8;v<=32;v+=4)box(m+2*a,54,n+v,1,12,1,4);
+   for(const b of [-1,1])box(m+5*a,54,n+5*b,1,16,1,4)
+  }
+  for(let i=0;i<5;i++)box(m-7+i,70+i,n-7+i,15-2*i,1,15-2*i,8);
+  for(const [u,v] of [[-17,5],[18,-5],[-24,-15],[11,20],[-15,26],[0,-28],[30,20],[-34,14]]){
+   const x=m+u,z=n+v;
+   box(x,54,z,1,16,1,4);
+   box(x-4,69,z-4,9,3,9,5);box(x-2,72,z-2,5,2,5,5);
+   for(const a of [-1,1])for(const b of [-1,1])box(x+a*4,65,z+b*3,1,5,1,5)
+  }
+  // Forked branches supporting the broad, flat crowns of the grassland.
+  for(const [u,v] of [[-12,11],[16,4],[-29,-9],[29,-18],[-26,23],[21,26],[2,-9],[-3,31]]){
+   const x=plain.x+u,z=plain.z+v,h=5+Math.abs(u)%4;
+   box(x,72,z,1,h,1,4);
+   for(const a of [-1,1]){
+    const y=72+h+a;
+    for(let k=0;k<4;k++)box(x+k*a,y-2+k,z,1,2,1,4);
+    box(x+3*a-4,y+3,z-3,9,1,7,5);box(x+3*a-3,y+4,z-2,7,1,5,5)
+   }
   }
  }
  function build(x0,z0,write){
