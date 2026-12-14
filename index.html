@@ -20,7 +20,16 @@
  </div>
 </div>
 <div class="title-footer"><span>JOCRAFT2 · GRAND VISTA</span><span id="saveInfo">オリジナル・ブロック建築ゲーム / v20.5</span></div>
-</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="albumPanel"><summary id="albumTitle">📷 写真アルバム</summary>
+</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="roadPanel"><summary id="roadTitle">🚗 自動車と道路</summary>
+<div id="roadInfo"></div>
+<div class="roadButtons"><button id="carDrive">運転する</button><button id="carPaint">車の色</button></div>
+<button id="roadStart">練習コースを作る　7 × 35</button>
+平地に7 × 7マスずつ敷けます。道の上では向いた方向に延びます。
+<div class="roadButtons"><button id="roadStraight">直線道路</button><button id="roadSignal">信号付き交差点</button>
+<button id="roadLot">駐車場</button><button id="roadRemove">足元を撤去</button></div>
+<div id="roadMsg" role="status"></div>
+スティックで前後左右、ブレーキで停止。赤信号は自動停止。青い駐車枠にまっすぐ1秒停めよう！
+</details><details id="albumPanel"><summary id="albumTitle">📷 写真アルバム</summary>
 <button id="albumShoot">カメラを開く</button>
 <div id="albumEmpty">中央の正方形が写真になります。8枚まで保存できます。</div>
 <div id="albumActions" class="hidden"><div id="albumGrid"></div>
@@ -119,6 +128,7 @@
 <script src="src/shaders.js"></script>
 <script src="src/terrain-noise.js"></script>
 <script src="src/collision.js"></script>
+<script src="src/roads.js"></script>
 <script src="src/album.js"></script>
 <script src="src/save-codec.js"></script>
 <script src="src/input.js"></script>
@@ -604,6 +614,7 @@ function leaveCart(message){
  document.body.classList.remove('on-track');flying=cart.park?cart.flying:creative;cart=null;vy=0;refresh();if(message)toast(message)
 }
 function cartTick(dt){
+ if(cart.kind==='car')return carTick(dt);
  if(cart.kind==='tube')return tubeTick(dt);
  if(cart.park)return parkTick(dt);
  if(cart.kind)return travelTick(dt);
@@ -638,6 +649,7 @@ function cartCamera(){
  return {x:player.x-a*.22,y:player.y+1.15,z:player.z-b*.22,yaw,pitch}
 }
 function drawCart(w){
+ if(cart.kind==='car')return Roads.car(roadBoxes(w,player.x,player.y,player.z,cart.heading),Roads.colors[streets.color],cart.brake,cart.spin,cart.steer);
  if(cart.kind)return drawTravel(w);
  const a=Math.sin(cart.heading),b=Math.cos(cart.heading);
  const frame=([x,y,z])=>[player.x+b*x+a*z,player.y+y,player.z-a*x+b*z];
@@ -849,7 +861,7 @@ const player={x:32.5,y:25,z:32.5},keys={},joy={x:0,y:0};let saved=null;
 // Keep the v1 payload readable by older releases. Never replace unreadable input automatically.
 const BACKUP_KEY=KEY+'-backup',ARCHIVE_KEY=KEY+'-protected',MAX_SAVE_CHARS=12*1024*1024;
 let storageBlocked=false,expectedRaw=null,saving=false,lastPayload='',saveQueued=false;
-const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,isPainting,PhotoAlbum,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
+const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,isPainting,PhotoAlbum,Roads,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
 
 try{expectedRaw=localStorage.getItem(KEY);if(expectedRaw!==null){saved=decodeSave(expectedRaw);if(Number.isFinite(saved.dayTime))dayTime=((saved.dayTime%1)+1)%1;seed=saved.seed;creative=!!saved.creative;flying=!!saved.flying;Object.assign(inventory,saved.inventory)}}catch(e){saved=null;storageBlocked=true;$('saveInfo').textContent='セーブを読み込めません。元データを保護中。「保存データを復旧」を選んでください。'}
 // Climate lives in the world save. Automatic weather changes every two play minutes.
@@ -2141,7 +2153,129 @@ const parkDistance=p=>Math.hypot(p.x+.5-player.x,p.y-player.y,p.z+.5-player.z);
 function parkExtent(p){
  const [a,b]=parkSizes[p.type];return p.dir%2?[b,a]:[a,b]
 }
+// Roads are removable markings on a flat floor, independent of the terrain.
+const streets=saved?.streets||{color:0,tiles:[]},roadTiles=streets.tiles;
+const carNames=['赤','青','黄','緑'];
+function streetSnapshot(){
+ return roadTiles.length||streets.color?{streets:{color:streets.color,tiles:roadTiles.map(p=>({...p}))}}:{}
+}
+function roadFloor(x,y,z){
+ const t=get(x,y,z);
+ return t>0&&t!==10&&!PART[t]&&!plots.has(idx(x,y,z))
+}
+function overlapsPark(p,q){
+ const [u,v]=parkExtent(q);
+ return p.y<q.y+parkSizes[q.type][2]&&q.y<p.y+4&&Math.abs(q.x-p.x)<=3+u&&Math.abs(q.z-p.z)<=3+v
+}
+function canBuildRoad(p){
+ if(p.y<2||!inside(p.x-3,p.y-1,p.z-3)||!inside(p.x+3,p.y+3,p.z+3)||park.some(q=>overlapsPark(p,q)))return false;
+ for(let x=p.x-3;x<=p.x+3;x++)for(let z=p.z-3;z<=p.z+3;z++){
+  if(!roadFloor(x,p.y-1,z))return false;
+  for(let y=p.y;y<p.y+4;y++)if(get(x,y,z))return false
+ }
+ return true
+}
+function roadUnderfoot(){
+ return Roads.at(roadTiles,player.x,Math.floor(player.y+.01),player.z)
+}
+function roadUI(msg=''){
+ $('roadPanel').classList.toggle('hidden',!creative||!!cart||riding||starActive);
+ if(!creative)return;
+ const here=roadUnderfoot(),lots=roadTiles.filter(p=>p.kind===2);
+ $('roadTitle').textContent='🚗 自動車と道路　'+roadTiles.length+' / 64';
+ $('roadInfo').textContent='駐車成功 '+lots.filter(p=>p.done).length+' / '+lots.length+'　'+(here?'向いた方向へ延長':'足元を中心に設置');
+ $('roadMsg').textContent=msg;
+ $('roadRemove').disabled=!here;
+ $('carPaint').textContent='車の色　'+carNames[streets.color]+'　↻';
+ $('carPaint').style.borderColor=Roads.colors[streets.color]
+}
+function roadBuild(kind){
+ if(!creative||cart||riding||starActive||storageBlocked)return;
+ const here=roadUnderfoot();
+ if(kind===-1){
+  if(here){roadTiles.splice(roadTiles.indexOf(here),1);dirty=true;queueSave();roadUI('足元の道路を片付けました')}
+  return
+ }
+ const dir=facing4(),[dx,dz]=DIR4[dir],plan=kind===3?[0,0,1,0,2]:[kind];
+ if(roadTiles.length+plan.length>Roads.limit)return roadUI('道路は全部で64区画までです');
+ const start=here||{x:Math.floor(player.x),y:Math.floor(player.y+.01),z:Math.floor(player.z)};
+ let offset=here?7:0;
+ // Repeated presses extend the same road while the player stands still.
+ while(here&&roadTiles.some(p=>p.y===start.y&&p.x===start.x+dx*offset&&p.z===start.z+dz*offset))offset+=7;
+ const tiles=plan.map((kind,i)=>({kind,dir,x:start.x+dx*(offset+i*7),y:start.y,z:start.z+dz*(offset+i*7)}));
+ for(const tile of tiles){
+  if(roadTiles.some(q=>Roads.overlap(q,tile)))return roadUI('道路が重なります。既存の道路に立ってつなげよう');
+  if(!canBuildRoad(tile))return roadUI('高さ4マスの平らな空き地が必要です。練習コースは幅7×奥行35マスです')
+ }
+ roadTiles.push(...tiles);yaw=dir*Math.PI/2;pitch=-.19;dirty=true;queueSave();clickSound();
+ roadUI(kind===3?'準備できました。「運転する」で出発！':'道路を追加しました')
+}
+function driveCar(){
+ if(!creative||cart||riding||starActive||storageBlocked||dead||photoMode)return;
+ const y=Math.floor(player.y+.01);
+ if(!Roads.clear(player.x,y,player.z,yaw,get,roadFloor,roadTiles))return roadUI('平らな地面に立ち、車の周囲を空けてね');
+ stopRace();player.y=y;
+ cart={kind:'car',heading:yaw,cam:5,speed:0,spin:0,steer:0,brake:false,hold:0};
+ document.body.classList.add('on-track');pitch=-.37;stepEye=vy=0;ground=flying=false;dig=null;eggSp=-1;
+ clearInput();refresh();play();clickSound();toast('前後で運転・左右でハンドル・ジャンプで降車')
+}
+function carTick(dt){
+ const c=cart;
+ if(!Roads.clear(player.x,player.y,player.z,c.heading,get,roadFloor,roadTiles))return leaveCart('足元を確認してね');
+ const input=Math.max(-1,Math.min(1,-joy.y+(keys.KeyW?1:0)-(keys.KeyS?1:0)));
+ c.steer=Math.max(-1,Math.min(1,joy.x+(keys.KeyD?1:0)-(keys.KeyA?1:0)));
+ c.brake=descendHeld||!!keys.KeyQ;
+ const here=roadUnderfoot(),max=here?(here.kind===2?4:10):5;
+ const goal=c.brake?0:input*(input<0?3.5:max);
+ const rate=(c.brake?29:goal*c.speed<0?16:input?7:5)*dt;
+ c.speed+=Math.max(-rate,Math.min(rate,goal-c.speed));
+ const steps=Math.max(1,Math.ceil(Math.abs(c.speed)*dt/.12)),step=c.speed*dt/steps;
+ let status='';
+ for(let i=0;i<steps&&step;i++){
+  const turn=c.steer*step*.39,heading=c.heading+turn;
+  const x=player.x+Math.sin(heading)*step,z=player.z+Math.cos(heading)*step;
+  if(Roads.blocked(roadTiles,time,player.x,player.y,player.z,x,z)){
+   status='赤信号';c.speed=0;break
+  }
+  if(!Roads.clear(x,player.y,z,heading,get,roadFloor,roadTiles)){status='停止';c.speed=0;break}
+  player.x=x;player.z=z;c.heading=heading;yaw+=turn;c.spin+=step/.28;dirty=true
+ }
+ const lot=roadUnderfoot();
+ if(lot?.kind===2&&Math.abs(c.speed)<.05&&Roads.parked(lot,player.x,player.z,c.heading)){
+  c.hold+=dt;
+  if(c.hold>=1&&!lot.done){
+   lot.done=true;dirty=true;queueSave();noteSound(7);toast('駐車成功！')
+  }
+  status=lot.done?'駐車成功':'駐車中'
+ }else c.hold=0;
+ $('fly').textContent=status||((c.speed<0?'R ':'')+Math.round(Math.abs(c.speed)*3.6)+' km/h')
+}
+function roadBoxes(w,x,y,z,heading){
+ const s=Math.sin(heading),c=Math.cos(heading);
+ return (u,v,k,l,h,d,color,rotation=0,mat=0)=>{
+  const a=Math.sin(rotation),b=Math.cos(rotation);
+  cuboid(w,-l/2,-h/2,-d/2,l,h,d,color,mat,([i,j,m])=>{
+   const X=u+b*i+a*m,Z=k-a*i+b*m;
+   return [x+c*X+s*Z,y+v+j,z+c*Z-s*X]
+  })
+ }
+}
+function drawRoads(w){
+ if(!creative)return;
+ for(const p of roadTiles){
+  const d=Math.hypot(p.x+.5-player.x,p.y-player.y,p.z+.5-player.z);
+  if(d<52)Roads.surface(roadBoxes(w,p.x+.5,p.y,p.z+.5,p.dir*Math.PI/2),p,time,d<30)
+ }
+}
+$('carDrive').onclick=driveCar;
+$('carPaint').onclick=()=>{
+ if(!creative||cart||storageBlocked)return;
+ streets.color=(streets.color+1)%Roads.colors.length;dirty=true;queueSave();roadUI()
+};
+['roadStraight','roadSignal','roadLot','roadStart'].forEach((id,i)=>$(id).onclick=()=>roadBuild(i));
+$('roadRemove').onclick=()=>roadBuild(-1);
 function parkClear(p){
+ if(roadTiles.some(r=>overlapsPark(r,p)))return false;
  const [a,b]=parkExtent(p),h=parkSizes[p.type][2];
  if(!inside(p.x-a,p.y-1,p.z-b)||!inside(p.x+a,p.y+h,p.z+b)||p.y<2)return false;
  for(let x=p.x-a;x<=p.x+a;x++)for(let z=p.z-b;z<=p.z+b;z++){
@@ -2485,6 +2619,10 @@ function townUI(message=''){
  }
 }
 function set(x,y,z,t){if(!inside(x,y,z))return;worldStamp++;const i=idx(x,y,z),key=chunkKey(x,z);const before=changes.get(i);
+ if(roadTiles.length&&(!t||t===10||PART[t])){
+  const street=Roads.at(roadTiles,x+.5,y+1,z+.5);
+  if(street)roadTiles.splice(roadTiles.indexOf(street),1)
+ }
  if(before===B_CHEST&&t!==B_CHEST&&hunt.spot&&idx(hunt.spot.x,hunt.spot.y,hunt.spot.z)===i)releaseHunt();
  if(t===STOVE||t===COUNTER||t===MARKET)kitchens.add(i);
  else if(before===STOVE||before===COUNTER||before===MARKET)kitchens.delete(i);
@@ -4953,7 +5091,7 @@ function partPreview(){const t=slots[selected];if(!hit||hit.t===MARKET||hit.t===
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
@@ -5194,7 +5332,7 @@ for(const p of particles){p.life-=dt;p.vy-=dt*8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p
 farmTick(dt);dinerTick(dt);buddyTick(dt);villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
 }
 function drawWorldDetails(weatherCam){const a=dyn;a.n=0;doorGlass.n=0;ffGlow.n=0;
-drawRace(a);drawFestival();drawSigns(a);drawPhotos(a);drawStarRealm(a);drawFarm(a);drawVillage(a);drawPark(a);if(cart?.kind==='tube')drawTube(a);else if(cart&&!cart.park)drawCart(a);
+drawRoads(a);drawRace(a);drawFestival();drawSigns(a);drawPhotos(a);drawStarRealm(a);drawFarm(a);drawVillage(a);drawPark(a);if(cart?.kind==='tube')drawTube(a);else if(cart&&!cart.park)drawCart(a);
 for(const p of particles)cuboid(a,p.x,p.y,p.z,.09,.09,.09,p.color);
 if(weatherCam)drawWeather(weatherCam);
 drawFireflies(a);
@@ -6153,6 +6291,7 @@ if(SKYLAND)document.body.classList.add('star-world');
 $('rideHorse').onclick=()=>boardTravel('horse');
 $('launchBoat').onclick=()=>boardTravel('boat');
 function craftUI(){
+ roadUI();
  albumUI();
  raceUI();
  festivalUI();
