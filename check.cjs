@@ -2255,3 +2255,9 @@ for(const terrainVersion of [6,11]){
  assert(D('!Object.hasOwn(snapshot(),"rallyBest")'));
  console.log('PASS: animal rally records stay in the village world');
 }
+{
+ const a=boot(),D=c=>run(a,c);
+ assert.throws(()=>D('validateSave({...snapshot(),ranches:[]})'));
+ assert(D('!Object.hasOwn(snapshot(),"ranches")'));
+ console.log('PASS: ranch data stays in the village world');
+}

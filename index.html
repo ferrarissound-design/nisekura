@@ -32,6 +32,10 @@
 <button id="trailBuy" class="hidden"></button><div id="trailMsg" role="status"></div>
 <div id="friendPanel">
 <button id="feedLocal" class="hidden"></button><div id="friendStatus" role="status"></div>
+<details id="ranchPanel"><summary id="ranchTitle">🌾 牧場と特産品</summary>
+<p>♥3個で大人2匹の牧場を作れます。村の露店の近くか、正面6マス先を中心に7×7マスの空き地を用意してね。</p>
+<p>えさは無料。遊んでいる間、15秒ごとに自動で給餌。子どもは3回の給餌で育ち、その後は特産品が2倍！</p>
+<div id="ranchMsg" role="status"></div><div id="ranchList"></div></details>
 <details id="rideBook"><summary>🏁 騎乗・3村障害レース</summary>
 <p>♥3個で騎乗できます。砂丘村 → 火口村 → 夕陽村の直線コースを前進して、黄色いバーをジャンプ！ 接触は1本につき＋2秒。</p>
 <div id="rideList"></div><div id="rideMsg" role="status"></div></details>
@@ -1551,6 +1555,7 @@ function farmUse(dir,repeat){
  return true
 }
 function farmTick(dt){
+ ranchTick(dt);
  if(floatHook){
   const f=floatHook;
   if(!creative||cart||riding||eggSp>=0||slots[selected]!==ROD||Math.hypot(player.x-f.x,player.y-f.y,player.z-f.z)>17||get(Math.floor(f.x),f.y-1,Math.floor(f.z))!==10)floatHook=null;
@@ -2463,7 +2468,7 @@ function feedFriend(i){
  if(!v||v.i!==i||bonds[i]>=3)return;
  bonds[i]++;dirty=true;queueSave();noteSound(2+bonds[i]);
  const {x,y,z}=villageAnimal(v);burst(x,y+1,z,'#ff7593',8);
- rideUI();journalUI(v.animal+(bonds[i]===1?'を図鑑に登録！':bonds[i]===2?'がもっとなついた！':'と仲良し！ 連れていけるよ。'))
+ ranchUI();rideUI();journalUI(v.animal+(bonds[i]===1?'を図鑑に登録！':bonds[i]===2?'がもっとなついた！':'と仲良し！ 連れていけるよ。'))
 }
 function chooseFriend(i){
  if(!TRAIL||dead||cart||riding||photoMode||benchLock||storageBlocked||!Number.isInteger(i)||i!==-1&&bonds[i]!==3)return;
@@ -2493,10 +2498,159 @@ function trailFriendTick(dt){
  lifeWalk(c,dt);lifeGravity(c,dt);
  c.blocked=d>3&&d-Math.hypot(player.x-c.x,player.z-c.z)<dt*.2?c.blocked+dt:0
 }
+// One portable paddock per species. The village companion remains available for travel.
+const ranches=new Map((saved?.ranches||[]).map(p=>[p.i,p]));
+const specialties=['桜色の毛糸','砂ラクダのミルク','雪色の羽根','山ヤギのチーズ','虹色の羽根','真珠のかけら','森の角飾り','水鳥の卵','夕焼け模様の布','木の実のバスケット','水晶のチャーム','雲のわた'];
+const feedPeriod=15;
+function ranchSave(){
+ return ranches.size?{ranches:[...ranches.values()].map(p=>({...p}))}:{}
+}
+function ranchOverlap(p,rx=3,rz=3,height=4){
+ return TRAIL&&[...ranches.values()].some(q=>q.x!==undefined&&Math.abs(q.x-p.x)<=rx+3&&Math.abs(q.z-p.z)<=rz+3&&q.y<p.y+height&&p.y<q.y+4)
+}
+function ranchClear(p){
+ if(p.y<2||!inside(p.x-3,p.y-1,p.z-3)||!inside(p.x+3,p.y+3,p.z+3))return false;
+ if(park.some(q=>overlapsPark(p,q))||roadTiles.some(q=>Math.abs(q.x-p.x)<=6&&Math.abs(q.z-p.z)<=6&&Math.abs(q.y-p.y)<4))return false;
+ if([...souvenirs.values()].some(q=>Math.abs(q.x-p.x)<=3&&Math.abs(q.z-p.z)<=3&&q.y>=p.y&&q.y<p.y+4))return false;
+ for(let x=p.x-3;x<=p.x+3;x++)for(let z=p.z-3;z<=p.z+3;z++){
+  if(!roadFloor(x,p.y-1,z))return false;
+  for(let y=p.y;y<p.y+4;y++)if(get(x,y,z))return false
+ }
+ return true
+}
+function ranchAction(i,action){
+ if(!TRAIL||!creative||dead||cart||riding||photoMode||benchLock||storageBlocked||!Number.isInteger(i)||bonds[i]!==3)return;
+ const v=regions.villages[i],p=ranches.get(i)||{i,feed:0,elapsed:0,young:-1,stock:0,collected:0};
+ let msg='';
+ if(action==='village'||action==='build'){
+  if(p.x!==undefined)return;
+  let site;
+  if(action==='village'){
+   if(parkDistance({...v,y:v.y+1})>16)return ranchUI(v.name+'の露店に近づいてね');
+   site={x:v.x+11,y:v.y+1,z:v.z+4}
+  }else{
+   const [dx,dz]=DIR4[facing4()];
+   site={x:Math.floor(player.x)+dx*6,y:Math.floor(player.y+.01),z:Math.floor(player.z)+dz*6}
+  }
+  if(ranchOverlap(site)||!ranchClear(site))return ranchUI('7×7マス、高さ4マスの平らな空き地が必要です');
+  Object.assign(p,site);ranches.set(i,p);
+  if(action==='village'&&atlasCanWarp()){
+   const view={x:p.x+.5,y:p.y+2.02,z:p.z+8.5};
+   if(!atlasBlocked(view)){
+    Object.assign(player,view);stepEye=vy=0;ground=false;flying=true;dig=hit=null;clearInput()
+   }
+  }
+  yaw=Math.atan2(p.x+.5-player.x,p.z+.5-player.z);
+  pitch=-Math.atan2(player.y+.6-p.y,Math.max(1,Math.hypot(player.x-p.x-.5,player.z-p.z-.5)));
+  msg=v.animal+'の牧場ができたよ！ 飼い葉桶にえさを入れよう'
+ }else{
+  if(p.x===undefined||parkDistance(p)>17)return ranchUI('牧場の近くでお世話しよう');
+  if(action==='pack'){
+   delete p.x;delete p.y;delete p.z;
+   msg='動物と荷物を一緒にしまったよ。別の場所に建て直せます'
+  }else if(action==='fill'&&p.feed<6){
+   p.feed=6;msg=friendFood[i]+'を補充しました'
+  }else if(action==='breed'&&p.young===-1&&p.feed>=2){
+   p.feed-=2;p.young=0;msg=v.animal+'の赤ちゃんが生まれたよ！';
+   burst(p.x+.5,p.y+1,p.z+.5,'#ff97bd',9)
+  }else if(action==='collect'&&p.stock>0&&Number.isSafeInteger(p.collected+p.stock)){
+   msg=specialties[i]+' ＋'+p.stock;p.collected+=p.stock;p.stock=0
+  }else return
+ }
+ dirty=true;queueSave();noteSound(action==='breed'?7:4);ranchUI(msg);
+ if(action==='build'||action==='village'||action==='breed'){play();toast(msg)}
+}
+function ranchTick(dt){
+ if(!creative||!TRAIL||storageBlocked||benchLock)return;
+ for(const p of ranches.values()){
+  if(p.x===undefined||!p.feed||p.stock>=12)continue;
+  p.elapsed+=dt;dirty=true;
+  while(p.elapsed>=feedPeriod&&p.feed&&p.stock<12){
+   p.elapsed-=feedPeriod;p.feed--;
+   p.stock=Math.min(12,p.stock+(p.young===3?2:1));
+   if(p.young>=0&&p.young<3)p.young++;
+   if(parkDistance(p)<18){
+    burst(p.x+.5,p.y+.9,p.z+2.6,'#ffda76',5);
+    if(!p.feed||p.stock===12)toast(regions.villages[p.i].animal+'の牧場：'+(p.stock===12?'特産品を回収しよう':'えさを補充しよう'))
+   }
+  }
+  if(!p.feed||p.stock===12)p.elapsed=0
+ }
+}
+function ranchUI(msg=''){
+ $('ranchPanel').classList.toggle('hidden',!creative);
+ if(!creative)return;
+ const count=[...ranches.values()].filter(p=>p.collected).length;
+ $('ranchTitle').textContent='🌾 牧場と特産品　'+count+' / 12'+(count===12?' 🏆':'');
+ $('ranchMsg').textContent=msg;
+ const list=$('ranchList');list.textContent='';
+ if(!bonds.includes(3)){list.textContent='村の動物にえさを3回あげて、仲良くなろう！';return}
+ const distance=v=>{const p=ranches.get(v.i);return p?.x!==undefined?parkDistance(p):parkDistance(v)};
+ for(const v of regions.villages.filter(v=>bonds[v.i]===3).sort((a,b)=>distance(a)-distance(b))){
+  const i=v.i,p=ranches.get(i),row=document.createElement('div');
+  const line=(text,tag='div')=>{const el=document.createElement(tag);el.textContent=text;row.appendChild(el)};
+  const button=(text,key,disabled=false)=>{
+   const el=document.createElement('button');el.textContent=text;el.disabled=disabled;
+   el.onclick=()=>ranchAction(i,key);row.appendChild(el)
+  };
+  line(friendIcons[i]+' '+v.animal+'　'+v.name,'strong');
+  line((p?.collected?'★ ':'☆ ')+specialties[i]+'　累計 '+(p?.collected||0));
+  if(p?.x===undefined){
+   button('村に建てる','village',parkDistance({...v,y:v.y+1})>16);
+   button('正面に建てる','build')
+  }else{
+   line('X '+p.x+' Y '+p.y+' Z '+p.z+'　約'+Math.round(parkDistance(p))+' m','small');
+   line('親2匹'+(p.young<0?'':p.young===3?' ＋ 成長した子1匹':' ＋ 子ども　成長 '+p.young+' / 3'));
+   line('えさ '+p.feed+' / 6　'+(p.stock===12?'特産品が満杯':p.feed?'次の給餌まで '+Math.ceil(feedPeriod-p.elapsed)+'秒':'桶が空です'));
+   if(parkDistance(p)<=17){
+    button('えさを満タンに','fill',p.feed===6);
+    if(p.young<0)button('繁殖（えさ2）','breed',p.feed<2);
+    button('回収 '+p.stock+' / 12','collect',!p.stock);
+    button('片付ける','pack')
+   }else line('牧場に近づくとお世話できます')
+  }
+  list.appendChild(row)
+ }
+}
+function drawRanches(w){
+ for(const p of ranches.values()){
+  if(p.x===undefined||parkDistance(p)>40)continue;
+  const X=p.x+.5,Z=p.z+.5;
+  const box=(x,y,z,a,b,c,color)=>cuboid(w,X+x-a/2,p.y+y,Z+z-c/2,a,b,c,color);
+  const wood='#855133',rail='#ce9659',roof=regions.sites[p.i].color;
+  for(const side of [-1,1]){
+   for(let j=-3;j<=3;j+=2){
+    box(side*3.2,0,j,.19,1.12,.19,wood);
+    box(j,0,side*3.2,.19,1.12,.19,wood)
+   }
+   for(const h of [.33,.8]){
+    box(side*3.2,h,0,.12,.14,6.4,rail);
+    box(0,h,side*3.2,6.4,.14,.12,rail)
+   }
+   for(const z of [-3,-1.3])box(side*2.8,0,z,.22,3.25,.22,wood);
+   box(0,3.22,-2.15+side*.59,6.35,.25,1.2,roof);
+   box(side*1.18,0,2.25,.14,.55,.8,wood);
+   box(0,.08,2.25+side*.36,2.28,.45,.1,rail)
+  }
+  box(0,3.47,-2.15,6.4,.24,.8,roof);
+  box(0,.09,2.25,2.3,.13,.78,wood);
+  for(let k=0;k<p.feed;k++)box(-.94+k*.375,.21,2.25,.35,.31,.61,'#f4c44a');
+  if(p.stock){box(2.35,0,2.28,.82,.7,.75,wood);box(2.35,.7,2.28,.86,.14,.78,'#ffd567')}
+  const eating=p.feed&&p.stock<12?smooth(11,15,p.elapsed):0;
+  for(const a of [-1,1]){
+   const phase=time*.64+a*1.7;
+   const z=-.46+(1-eating)*Math.sin(phase)*1.25+eating*1.52;
+   const x=a*(1.62-.85*eating);
+   const angle=Math.atan2(-a*.19,Math.cos(phase)*(1-eating)+eating);
+   trailAnimal(w,p.i,X+x,p.y,Z+z,angle,false,time*4)
+  }
+  if(p.young>=0)trailAnimal(w,p.i,X,p.y,Z-.65+.74*Math.sin(time*.9),Math.cos(time*.9)>0?0:Math.PI,false,time*6,[.44,.6,.8,1][p.young])
+ }
+}
 function trailUI(message=''){
  $('trailPanel').classList.toggle('hidden',!TRAIL);
  if(!TRAIL)return;
- journalUI();rideUI();
+ journalUI();rideUI();ranchUI();
  const v=localTrader(),price=souvenirs.size?1:0;
  $('trailMode').textContent=villageRoutes?'🗺 名所の行き先に戻す':'🏡 地図の行き先を村に切り替える';
  $('trailText').textContent=v?v.name+'の商人「'+v.animal+'の置物はいかが？」　🪙 '+items.coin:'各村のしま模様の露店から12マス以内で買い物できます。最初の1個は無料！';
@@ -2532,17 +2686,17 @@ function placeSouvenir(i,take){
   const x=Math.floor(player.x+Math.sin(yaw)*2),z=Math.floor(player.z+Math.cos(yaw)*2);
   let y=Math.min(H-2,Math.floor(player.y)+1);
   while(y>1&&y>player.y-5&&!solid(x,y-1,z))y--;
-  if(!inside(x,y,z)||!solid(x,y-1,z)||PART[get(x,y-1,z)]||get(x,y,z)||get(x,y+1,z)||
+  if(!inside(x,y,z)||ranchOverlap({x,y,z},0,0,1)||!solid(x,y-1,z)||PART[get(x,y-1,z)]||get(x,y,z)||get(x,y+1,z)||
     [...souvenirs.values()].some(q=>q.i!==i&&q.x===x&&q.y===y&&q.z===z))return trailUI('前方2マスを平らにしてね');
   p={i,x,y,z}
  }
  souvenirs.set(i,p);dirty=true;queueSave();trailUI(take?'しまいました':'飾りました');if(!take)play()
 }
 // Local animals and their collectible miniatures share the same box model.
-function trailAnimal(w,i,x,y,z,angle,mini,step=time*5+i){
+function trailAnimal(w,i,x,y,z,angle,mini,step=time*5+i,scale=1){
  const c=['#ffe5e7','#cd8d45','#23334e','#74605c','#19a979','#479362','#ad6336','#27805d','#f4bd56','#b95c32','#aa78e8','#e5f6ff'][i];
  const accent=['#ff829a','#815533','#ffac28','#ffbd59','#e33a36','#165041','#604225','#ffbf32','#88552e','#e03e53','#88ebff','#8ed4ff'][i];
- const s=mini?.35:[.76,1.35,.94,1,.75,.86,1.1,.77,1.24,.78,.92,1][i];
+ const s=mini?.35:scale*[.76,1.35,.94,1,.75,.86,1.1,.77,1.24,.78,.92,1][i];
  const sn=Math.sin(angle),cs=Math.cos(angle),bird=[2,4,7].includes(i);
  const pose=([u,h,v])=>[x+s*(cs*u+sn*v),y+s*h,z+s*(cs*v-sn*u)];
  const box=(u,h,v,a,b,d,t)=>cuboid(w,u-a/2,h,v-d/2,a,b,d,t,0,pose);
@@ -2573,6 +2727,7 @@ function trailAnimal(w,i,x,y,z,angle,mini,step=time*5+i){
  if(i===11)box(0,leg+.18,0,.76,.52,.87,'#fffdf4')
 }
 function drawTrails(w){
+ drawRanches(w);
  for(const v of regions.villages){
   const x=v.x+.5,y=v.y+1,z=v.z+.5;
   if(Math.hypot(x-player.x,y-player.y,z-player.z)>42)continue;
@@ -2768,6 +2923,7 @@ function overlapsPark(p,q){
  return p.y<q.y+parkSizes[q.type][2]&&q.y<p.y+4&&Math.abs(q.x-p.x)<=3+u&&Math.abs(q.z-p.z)<=3+v
 }
 function canBuildRoad(p){
+ if(ranchOverlap(p))return false;
  if(p.y<2||!inside(p.x-3,p.y-1,p.z-3)||!inside(p.x+3,p.y+3,p.z+3)||park.some(q=>overlapsPark(p,q)))return false;
  for(let x=p.x-3;x<=p.x+3;x++)for(let z=p.z-3;z<=p.z+3;z++){
   if(!roadFloor(x,p.y-1,z))return false;
@@ -2970,6 +3126,7 @@ $('carPaint').onclick=()=>{
 ['roadStraight','roadSignal','roadLot','roadStart'].forEach((id,i)=>$(id).onclick=()=>roadBuild(i));
 $('roadRemove').onclick=()=>roadBuild(-1);
 function parkClear(p){
+ if(ranchOverlap(p,...parkExtent(p),parkSizes[p.type][2]))return false;
  if(roadTiles.some(r=>overlapsPark(r,p)))return false;
  const [a,b]=parkExtent(p),h=parkSizes[p.type][2];
  if(!inside(p.x-a,p.y-1,p.z-b)||!inside(p.x+a,p.y+h,p.z+b)||p.y<2)return false;
@@ -5837,7 +5994,7 @@ function partPreview(){const t=slots[selected];if(!hit||hit.t===MARKET||hit.t===
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart?.kind==='saddle'&&!paused)return saddleJump();if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(cart?.kind==='saddle'&&!paused)return leaveCart(cart.rally?'レースを中止しました':'降りたよ');if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,...(rallyBest.some(Boolean)?{rallyBest:rallyBest.slice()}:{}),...journalSave(),...(souvenirs.size?{souvenirs:[...souvenirs.values()].map(p=>({...p}))}:{}),...(royalFinds?{royalFinds}:{}),...(regionStamps?{regionStamps}:{}),...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,...ranchSave(),...(rallyBest.some(Boolean)?{rallyBest:rallyBest.slice()}:{}),...journalSave(),...(souvenirs.size?{souvenirs:[...souvenirs.values()].map(p=>({...p}))}:{}),...(royalFinds?{royalFinds}:{}),...(regionStamps?{regionStamps}:{}),...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
