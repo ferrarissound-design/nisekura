@@ -1881,14 +1881,14 @@ function townRoom(v){
  if(get(a,b,c)!==id)return null;
  // Flood the enclosed floor, treating even an open door as a room boundary.
  const seen=new Set(),queue=[[x,z]],floor=new Map();
- let door=false;
+ v.doors=new Set();
  for(const [i,k] of queue){
   if(!inside(i,y,k))return null;
   const key=i+W*k;
   if(seen.has(key))continue;
   seen.add(key);
   const lo=get(i,y,k),hi=get(i,y+1,k);
-  if(isDoor(lo)&&hi===lo+1){door=true;continue}
+  if(isDoor(lo)&&hi===lo+1){v.doors.add(idx(i,y,k));continue}
   const wall=t=>PFULL[t]||isGlass(t)||PART[t]===2;
   if(wall(lo)&&wall(hi))continue;
   if(seen.size>225||!solid(i,y-1,k))return null;
@@ -1898,11 +1898,9 @@ function townRoom(v){
   if(!lo&&!hi)floor.set(key,[i+.5,k+.5]);
   for(const [dx,dz] of DIR4)queue.push([i+dx,k+dz])
  }
- if(!door||!floor.size)return null;
+ if(!v.doors.size||!floor.size)return null;
  v.room=floor;
- if(!floor.has(Math.floor(v.px)+W*Math.floor(v.pz))||v.target!=null&&!floor.has(v.target)){
-  [v.px,v.pz]=floor.values().next().value;v.target=null
- }
+ if(v.py==null||(!v.target&&!residentFloor(Math.floor(v.px),v.py,Math.floor(v.pz))))residentHome(v);
  return floor
 }
 function inviteResident(job){
@@ -1919,21 +1917,111 @@ function inviteResident(job){
  return townJobs[job].name+'の'+townNames[id]+'が引っ越してきたよ！'
 }
 function villageNight(){return dayTime<.23||dayTime>.77}
+// A walk is temporary. Keep the bed coordinates for trades, saving and sleep.
+function residentHome(v){
+ [v.px,v.pz]=v.room.values().next().value;
+ v.py=v.y;v.route=[];v.target=null;v.step=0;v.wait=0;v.activity='在宅';v.working=false;v.period=null
+}
+function residentFloor(x,y,z){
+ if(!inside(x,y+1,z)||y<1||plots.has(idx(x,y-1,z)))return false;
+ const floor=get(x,y-1,z),t=get(x,y,z),head=get(x,y+1,z);
+ return (PFULL[floor]||isGlass(floor))&&((!t&&!head)||(isDoor(t)&&!((t-B_DOOR)&1)&&head===t+1))
+}
+function residentPlan(v,period){
+ const start={x:Math.floor(v.px),y:v.py,z:Math.floor(v.pz),depth:0};
+ const queue=[start],seen=new Set([idx(start.x,start.y,start.z)]);
+ const indoors=p=>p.y===v.y&&v.room.has(p.x+W*p.z);
+ const returning=period==='帰宅'||period==='雨宿り';
+ let goal=null,stroll=null,best=-Infinity;
+ v.working=false;v.activity=period;
+ // Bound the search even on an open plain. Only cross doors of this home.
+ for(let i=0;i<queue.length&&i<180;i++){
+  const p=queue[i],{x,y,z,depth}=p;
+  if(returning&&indoors(p)){goal=p;break}
+  if(!returning&&!isDoor(get(x,y,z))){
+   if(period==='仕事'&&!indoors(p)){
+    for(const [dx,dz] of DIR4){
+     const t=get(x+dx,y,z+dz);
+     if(v.job===0?plots.has(idx(x+dx,y-1,z+dz)):v.job===1?t===3||t===STOVE:t===MARKET){
+      goal=p;v.face=Math.atan2(dx,dz);break
+     }
+    }
+    if(goal)break
+   }
+   const score=(indoors(p)?0:20)+Math.min(depth,7)+Math.random()*4;
+   if(depth&&score>best){best=score;stroll=p}
+  }
+  if(depth>=12)continue;
+  for(const [dx,dz] of DIR4){
+   const a=x+dx,b=z+dz;
+   if(Math.abs(a-v.x)+Math.abs(b-v.z)>10)continue;
+   for(const h of [y,y-1,y+1]){
+    const k=idx(a,h,b);
+    if(seen.has(k)||!residentFloor(a,h,b))continue;
+    if(h!==y&&get(h>y?x:a,Math.max(h,y)+1,h>y?z:b))continue;
+    if(isDoor(get(a,h,b))&&!v.doors.has(k))continue;
+    seen.add(k);queue.push({x:a,y:h,z:b,depth:depth+1,prev:p});break
+   }
+  }
+ }
+ if(!returning&&!goal){goal=stroll;v.activity='散歩中'}
+ if(!goal){residentHome(v);v.period=period;v.wait=6;return}
+ v.route=[];
+ for(let p=goal;p.prev;p=p.prev)v.route.push(p);
+ if(!v.route.length)residentArrive(v,period)
+}
+function residentArrive(v,period){
+ v.step=0;v.wait=5+v.id%4;
+ if(v.activity==='仕事'){
+  v.activity=['畑を見回り中','鍛冶仕事中','店番中'][v.job];v.angle=v.face;v.working=true;v.wait=16
+ }else if(period==='帰宅'||period==='雨宿り'){
+  v.activity=period==='帰宅'?'在宅':'雨宿り';v.wait=Infinity
+ }
+}
 function villageTick(dt){
+ if(!residents.size)return;
+ let planned=false;
+ const weather=currentWeather();
+ const period=villageNight()?'就寝中':weather===1||weather===2?'雨宿り':
+  dayTime>=.72?'帰宅':dayTime<.31||dayTime>=.64?'散歩中':'仕事';
  for(const v of residents.values()){
   if(cart?.kind==='bus'&&cart.passengers.includes(v))continue;
-  if(townDistance(v)>32)continue;
-  const room=townRoom(v);if(!room||villageNight())continue;
-  const key=Math.floor(v.px)+W*Math.floor(v.pz);
-  if(v.target==null){
-   if((v.wait-=dt)>0)continue;
-   const choices=[key+1,key-1,key+W,key-W].filter(k=>room.has(k));
-   if(!choices.length)continue;
-   v.target=choices[Math.floor(Math.random()*choices.length)]
+  if(townDistance(v)>32||!townRoom(v))continue;
+  if(v.closeDoor&&v.target!==v.closeDoor&&(v.retryClose-=dt)<=0){
+   v.retryClose=.5;
+   const {x,y,z}=v.closeDoor,t=get(x,y,z);
+   if(!isDoor(t)||!((t-B_DOOR)&2)||controlled.has(idx(x,y,z)))v.closeDoor=null;
+   else if(![...residents.values()].some(r=>Math.hypot(r.px-x-.5,r.pz-z-.5)<.9)&&toggleDoor(x,y,z,true))v.closeDoor=null
   }
-  const [tx,tz]=room.get(v.target),dx=tx-v.px,dz=tz-v.pz,n=Math.hypot(dx,dz);
-  if(n<=dt){v.px=tx;v.pz=tz;v.wait=.6+Math.random()*2;v.step=0;v.target=null;continue}
-  v.angle=Math.atan2(dx,dz);v.px+=dt*dx/n;v.pz+=dt*dz/n;v.stride+=dt*8;v.step=Math.sin(v.stride)*.105
+  if(period==='就寝中'){
+   if(v.period!==period){residentHome(v);v.period=period}
+   continue
+  }
+  if(v.period!==period&&!v.target){v.period=period;v.route=[];v.wait=0}
+  if(!v.target){
+   if((v.wait-=dt)>0)continue;
+   if(!v.route.length){
+    // Spread simultaneous departures over multiple frames.
+    if(planned)continue;
+    residentPlan(v,period);planned=true
+   }
+   v.target=v.route.pop();
+   if(!v.target)continue
+  }
+  const {x,y,z}=v.target,t=get(x,y,z);
+  if(!residentFloor(x,y,z)){residentHome(v);continue}
+  if(isDoor(t)&&!((t-B_DOOR)&2)){
+   if(!toggleDoor(x,y,z,true)){v.target=null;v.route=[];v.wait=1;continue}
+   v.closeDoor=v.target;v.retryClose=0
+  }
+  const dx=x+.5-v.px,dz=z+.5-v.pz,n=Math.hypot(dx,dz),speed=dt*1.35;
+  if(n<=speed){
+   v.px=x+.5;v.pz=z+.5;v.py=y;v.target=null;
+   if(!v.route.length&&v.period===period)residentArrive(v,period);
+   continue
+  }
+  v.angle=Math.atan2(dx,dz);v.px+=speed*dx/n;v.pz+=speed*dz/n;
+  v.py+=(y-v.py)*speed/n;v.stride+=dt*8;v.step=Math.sin(v.stride)*.105
  }
 }
 function drawVillage(w){
@@ -1950,14 +2038,17 @@ function drawVillager(w,v,night){
   const party=civic.wear&&v!==guest&&!night;
   const coat=party?['#e34d50','#2567bc','#9652cc'][v.job]:job.coat,hat=party?'#ffcb52':job.hat;
   const sn=Math.sin(v.angle),cs=Math.cos(v.angle),s=night?0:v.step;
+  const work=v.working&&!night ? .5+.5*Math.sin(time*[3,6,2][v.job]+v.id) : 0;
   const pose=([x,y,z])=>night?
    [v.x+.5+dx*(y-.24)+dz*x,v.y+.72+z,v.z+.5+dz*(y-.24)-dx*x]:
-   [v.px+cs*x+sn*z,v.y+y,v.pz-sn*x+cs*z];
+   [v.px+cs*x+sn*z,(v.py??v.y)+y,v.pz-sn*x+cs*z];
   const box=(x,y,z,a,b,c,color)=>cuboid(w,x-a/2,y,z-c/2,a,b,c,color,0,pose);
   const skin=['#cf8557','#f0b483','#a46140'][v.id%3];
   for(const side of [-1,1]){
    box(side*.106,.08,side*s,.176,.46,.2,'#374050');box(side*.106,0,.035+side*s,.19,.12,.26,'#432d27');
-   box(side*.265,.64,-side*s,.12,.39,.18,coat);box(side*.265,.54,-side*s,.115,.12,.16,skin)
+   const lift=side===1?work:0;
+   box(side*.265,.64+lift*.16,-side*s+lift*.09,.12,.39,.18,coat);
+   box(side*.265,.54+lift*.2,-side*s+lift*.17,.115,.12,.16,skin)
   }
   box(0,.51,0,.42,.57,.3,coat);box(0,.64,0,.43,.075,.31,'#72432b');
   box(0,.76,.16,.24,.24,.025,'#f6dfb8');box(0,1.07,0,.46,.43,.42,skin);
@@ -1995,8 +2086,8 @@ function townAim(dir,block){
  let best=null,limit=Math.min(4,block?.dist??4);
  const eye=[player.x,player.y+1.62,player.z];
  for(const v of residents.values()){
-  if(townDistance(v)>10||!townRoom(v))continue;
-  const center=[v.px,v.y+.82,v.pz],r=[.31,.82,.31];
+  if(townDistance(v)>15||!townRoom(v)||cart?.kind==='bus'&&cart.passengers.includes(v))continue;
+  const center=[v.px,v.py+.82,v.pz],r=[.31,.82,.31];
   let enter=0,exit=limit;
   for(let i=0;i<3;i++){
    const delta=center[i]-eye[i];
@@ -2011,7 +2102,8 @@ function townAim(dir,block){
 function talkTo(v){
  v.angle=Math.atan2(player.x-v.px,player.z-v.pz);
  $('craftBtn').onclick();$('village').open=true;
- const greeting=['畑のりんごを持ってきたよ！','石を持ってきたら、鉄と交換するよ。','原木を探しているんだ。'][v.job];
+ const greeting=v.working?['畑の様子を見ているよ。','今日はここで鉄を鍛えるよ。','いらっしゃい！ いい原木はあるかい？'][v.job]:
+  ['畑のりんごを持ってきたよ！','石を持ってきたら、鉄と交換するよ。','原木を探しているんだ。'][v.job];
  townUI(townNames[v.id]+'「'+greeting+'」');
  $('village').scrollIntoView?.({block:'nearest'})
 }
@@ -3304,7 +3396,7 @@ function townUI(message=''){
  const list=$('townList');list.innerHTML='';
  for(const v of residents.values()){
   const dist=townDistance(v),j=townJobs[v.job],near=dist<=12;
-  const status=!near?Math.ceil(dist)+'マス先':!townRoom(v)?'家の修理が必要':villageNight()?'就寝中':'交換　'+j.label+'（所持 '+(inventory[j.cost]||0)+'）';
+  const status=!near?Math.ceil(dist)+'マス先':!townRoom(v)?'家の修理が必要':villageNight()?'就寝中':v.activity+'　交換　'+j.label+'（所持 '+(inventory[j.cost]||0)+'）';
   const row=document.createElement('button');
   row.textContent=townNames[v.id]+'（'+j.name+'）　'+status;
   row.disabled=!near||!v.room||villageNight();row.onclick=()=>townUI(townTrade(v));list.appendChild(row);

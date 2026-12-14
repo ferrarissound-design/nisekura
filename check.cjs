@@ -2255,3 +2255,26 @@ for(const terrainVersion of [6,11]){
  assert(D('!Object.hasOwn(snapshot(),"rallyBest")'));
  console.log('PASS: animal rally records stay in the village world');
 }
+
+{
+ const game=boot(),R=code=>run(game,code);
+ R(`setGameMode('creative');dayTime=.4;climate.weather=0;
+ player.x=1180;player.z=740;player.y=161;yaw=0;
+ for(let x=1176;x<=1184;x++)for(let z=736;z<=747;z++)set(x,160,z,1);
+ townCabin();inviteResident(0);
+ window.localResident=[...residents.values()][0];
+ window.walk=n=>{for(let i=0;i<n;i++){doorTick(.05);villageTick(.05)}};
+ makePlot(1180,160,739,0);player.x=1177;walk(200)`);
+ assert.equal(R('localResident.activity'),'畑を見回り中');
+ assert(R('localResident.py===161&&plots.size===1&&!(get(1180,162,742)-B_DOOR&2)'));
+ assert.equal(R('snapshot().village[0].length'),3);
+ R('climate.weather=2;walk(200)');
+ assert(R('localResident.activity==="雨宿り"&&localResident.room.has(Math.floor(localResident.px)+W*Math.floor(localResident.pz))'));
+ R('climate.weather=0;localResident.job=1;set(1181,161,740,3);walk(200)');
+ assert.equal(R('localResident.activity'),'鍛冶仕事中');
+ R('dayTime=.73;walk(200);localResident.job=2;set(1179,161,740,MARKET);dayTime=.5;walk(200)');
+ assert.equal(R('localResident.activity'),'店番中');
+ R('dayTime=.9;walk(1);dayTime=.26;walk(1)');
+ assert.equal(R('localResident.activity'),'散歩中');
+ console.log('PASS: resident commute, door, jobs, storm shelter, sleep and morning stroll');
+}
