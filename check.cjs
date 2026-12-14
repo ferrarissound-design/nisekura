@@ -2164,3 +2164,12 @@ for(const terrainVersion of [6,11]){
  assert.throws(()=>A("validateSave({...snapshot(),album:{serial:1,photos:[[1,'url']],frames:[]}})"));
  console.log('PASS: album defaults, RGB444 encoding and invalid photo rejection');
 }
+
+// Creative roads remain optional. A traffic light never grants both directions green.
+{
+ const world=boot(),D=code=>run(world,code);
+ assert(D('!snapshot().streets&&roadTiles.length===0'));
+ assert(D('Roads.light(1,0)===0&&Roads.light(1,1)===2&&Roads.light(7,1)===0'));
+ assert.throws(()=>D('validateSave({...snapshot(),streets:{color:4,tiles:[]}})'));
+ console.log('PASS: street defaults, traffic lights and invalid car color');
+}

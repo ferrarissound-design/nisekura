@@ -10,6 +10,7 @@ function createSaveCodec({
   isSign,
   isPainting,
   PhotoAlbum,
+  Roads,
   MAX_SPRINGS,
   FLOW_LIMIT,
   MAX_PLOTS,
@@ -192,6 +193,7 @@ function createSaveCodec({
         used.add(e[0]);
       }
     }
+    if (d.streets !== undefined && !Roads.valid(d.streets,w,h)) bad();
     if (d.album !== undefined && !PhotoAlbum.valid(d.album, blocksByIndex, isPainting)) bad();
     if (d.signNotes !== undefined) {
       if (!Array.isArray(d.signNotes) || d.signNotes.length > d.changes.length) bad();
