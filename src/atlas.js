@@ -22,12 +22,14 @@ const Atlas=(()=>{
   return true
  }
  // Sample the original height field only. No voxel chunks are loaded by the map.
- function row(ctx,z,n,w,sea,height){
+ function row(ctx,z,n,w,sea,height,regions){
   const step=w/n;
   for(let x=0;x<n;x++){
-   const h=height(Math.floor((x+.5)*step),Math.floor((z+.5)*step))-sea;
+   const X=Math.floor((x+.5)*step),Z=Math.floor((z+.5)*step),h=height(X,Z)-sea;
+   const q=regions&&regions.zone(X,Z);
    ctx.fillStyle=h<-17?'#19577b':h<-6?'#277ca0':h<0?'#42acb8':h<3?'#e2d69b':
     h<10?'#92bf70':h<22?'#60a267':h<36?'#398466':h<55?'#376957':h<74?'#98876a':h<89?'#c8bba1':'#f5f6e5';
+   if(q&&q.f>=.5&&h>=0)ctx.fillStyle=regions.sites[q.i].color;
    ctx.fillRect(x,z,1,1)
   }
  }
