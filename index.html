@@ -7,6 +7,7 @@
  <div class="title-logo"><h1>JOCRAFT2</h1><span class="edition">BLOCK WORLD</span><span class="splash">あの山の向こうへ！</span></div>
  <div class="title-menu">
   <button id="play" class="title-button">シングルプレイ</button>
+  <button id="wideSwitch" class="title-button hidden"></button>
   <div class="title-pair"><button id="mode" class="title-button">モード：素材集め</button><button id="quality" class="title-button">画質：標準</button></div>
   <div class="title-pair"><button id="spots" class="title-button">絶景スポットへ</button><button id="caves" class="title-button">洞窟探検へ</button></div>
   <div class="title-pair"><button id="home" class="title-button">出発地点へ戻る</button><button id="save" class="title-button">世界を保存</button></div>
@@ -16,7 +17,7 @@
   <div class="title-pair"><button id="exportWorld" class="title-button">ワールドをバックアップ</button><button id="importWorld" class="title-button">バックアップから復元</button></div>
 <input id="importFile" type="file" accept=".json,application/json" hidden>
 <details class="title-help"><summary>保存データの復旧</summary><button id="recoverWorld" class="title-button">保存データを復旧（直前の正常セーブ）</button><button id="restoreProtected" class="title-button">切り替え前の世界に戻す</button><button id="exportProtected" class="title-button">退避データを書き出す</button></details>
-  <details class="title-help"><summary>操作方法を見る ▾</summary><p>スマホ：左スティックで移動・画面スワイプで見回す<br>「飛ぶ」で空中へ。↑上昇・↓下降・もう一度で着地<br>PC：WASD移動 / F飛行 / Space上昇 / Q下降<br>左クリックで採掘・右クリックで設置 / 1〜8で選択<br>下のブロック欄は左右スワイプで切り替え<br>P：スクショ切替 / H：HUD切替 / F3：詳細情報<br>スクショ中は移動停止・スワイプで見回す。「戻る」で復帰<br>上のコンパスで方角・出発地点・境界までの距離を確認<br>サバイバル：⚔攻撃ボタン（PCは左クリック）で敵をたたく / 🍎・Rキーで回復<br>敵が白く光ったら攻撃の合図。出発地点のまわりは安全<br>石や鉱石は「壊す」を長押し（PCは左クリック長押し）。ツルハシで速く・鉄や金も掘れる<br>宝箱：近づいて「🎁 開ける」（PCは右クリック／T）。持ち物はクラフト画面で確認<br>家づくり：クラフトの「🏠 建築パーツ」でドア・窓・階段・ハーフブロックをつくる。ハーフは壁の下半分で下付き、上半分で上付き。上面は下付き、下面は上付き。同じ素材を2枚重ねても上下を別々に壊せる。ドアはタップ（置く・右クリック）で開け閉め、「壊す」で回収。ドアの右どなりにもう1つ置くと両開き。階段はジャンプなしで上れ、角に置くと自動で角の形になる。天井（ブロックの下）や壁の上半分をねらって置くと、さかさまの階段になる<br>ドラゴン：卵を巣に置いて温める→なでる・りんごで育てる→大人になったら「🐉 乗る」。スティックで進む・↑↓で高さ（PC：V 乗る/降りる・WASD・Space/Q）<br><a href="?bench" style="color:#ffe49e">性能を計測する（約35秒・セーブは変更しません）</a><br>2048×2048・高さ192の世界。画質ボタンで描画距離を調整。自動保存・横画面推奨。</p></details>
+  <details class="title-help"><summary>操作方法を見る ▾</summary><p>スマホ：左スティックで移動・画面スワイプで見回す<br>「飛ぶ」で空中へ。↑上昇・↓下降・もう一度で着地<br>PC：WASD移動 / F飛行 / Space上昇 / Q下降<br>左クリックで採掘・右クリックで設置 / 1〜8で選択<br>下のブロック欄は左右スワイプで切り替え<br>P：スクショ切替 / H：HUD切替 / F3：詳細情報<br>スクショ中は移動停止・スワイプで見回す。「戻る」で復帰<br>上のコンパスで方角・出発地点・境界までの距離を確認<br>サバイバル：⚔攻撃ボタン（PCは左クリック）で敵をたたく / 🍎・Rキーで回復<br>敵が白く光ったら攻撃の合図。出発地点のまわりは安全<br>石や鉱石は「壊す」を長押し（PCは左クリック長押し）。ツルハシで速く・鉄や金も掘れる<br>宝箱：近づいて「🎁 開ける」（PCは右クリック／T）。持ち物はクラフト画面で確認<br>家づくり：クラフトの「🏠 建築パーツ」でドア・窓・階段・ハーフブロックをつくる。ハーフは壁の下半分で下付き、上半分で上付き。上面は下付き、下面は上付き。同じ素材を2枚重ねても上下を別々に壊せる。ドアはタップ（置く・右クリック）で開け閉め、「壊す」で回収。ドアの右どなりにもう1つ置くと両開き。階段はジャンプなしで上れ、角に置くと自動で角の形になる。天井（ブロックの下）や壁の上半分をねらって置くと、さかさまの階段になる<br>ドラゴン：卵を巣に置いて温める→なでる・りんごで育てる→大人になったら「🐉 乗る」。スティックで進む・↑↓で高さ（PC：V 乗る/降りる・WASD・Space/Q）<br><a id="benchLink" href="?bench" style="color:#ffe49e">性能を計測する（約35秒・セーブは変更しません）</a><br><span id="worldSize">2048×2048</span>・高さ192の世界。画質ボタンで描画距離を調整。自動保存・横画面推奨。</p></details>
  </div>
 </div>
 <div class="title-footer"><span>JOCRAFT2 · GRAND VISTA</span><span id="saveInfo">オリジナル・ブロック建築ゲーム / v20.5</span></div>
@@ -163,11 +164,15 @@ if(!gl){$('saveInfo').textContent='WebGLが使えるブラウザで開いてく�
 // A third save slot. The entry world stays in the route, so the return gate also works after reload.
 const SKYLAND=/(?:^|[?&])realm=star(?:&|$)/.test(location.search||'');
 const skyHomeFlat=/(?:^|[?&])home=flat(?:&|$)/.test(location.search||'');
-const skyQuery='?realm=star'+(skyHomeFlat?'&home=flat':'');
+const skyHomeWide=!skyHomeFlat&&/(?:^|[?&])home=wide(?:&|$)/.test(location.search||'');
+const skyQuery='?realm=star'+(skyHomeFlat?'&home=flat':skyHomeWide?'&home=wide':'');
 const FLAT=!SKYLAND&&/(?:^|[?&])flat=1(?:&|$)/.test(location.search||'');
-const worldPath=()=>location.pathname+(SKYLAND?skyQuery:FLAT?'?flat=1':'');
-const playFlag=SKYLAND?'nisekura-star-playing':FLAT?'nisekura-flat-playing':'nisekura-playing';
-const W=2048,CHUNK=16,CHUNKS=W/CHUNK,ORIGIN=W/2,KEY=SKYLAND?'nisekura-star-v1':FLAT?'nisekura-flat-v1':'nisekura-v1',QUALITY_KEY='jocraft2-quality';
+const WIDE=!SKYLAND&&!FLAT&&/(?:^|[?&])wide=1(?:&|$)/.test(location.search||'');
+const worldQuery=SKYLAND?skyQuery:FLAT?'?flat=1':WIDE?'?wide=1':'';
+const worldPath=()=>location.pathname+worldQuery;
+const worldOption=name=>worldPath()+(worldQuery?'&':'?')+name;
+const playFlag=SKYLAND?'nisekura-star-playing':FLAT?'nisekura-flat-playing':WIDE?'nisekura-wide-playing':'nisekura-playing';
+const W=WIDE?4096:2048,CHUNK=16,CHUNKS=W/CHUNK,ORIGIN=W/2,KEY=SKYLAND?'nisekura-star-v1':FLAT?'nisekura-flat-v1':WIDE?'nisekura-wide-v1':'nisekura-v1',QUALITY_KEY='jocraft2-quality';
 const blocks=new Map(),changes=new Map(),changeIndex=new Map(),chunks=new Map(),columns=new Map();
 const defs=[null,['草','#72a542'],['土','#916444'],['石','#89918e'],['原木','#86613c'],['葉','#438449'],['砂','#d9c78d'],['木材','#b78d55'],['レンガ','#b66d54'],['ガラス','#afdce0'],['水','#417dc0'],['岩盤','#424c50'],['雪','#eef3f6'],['白樺','#e3ddcc'],['白樺の葉','#9cc95a'],['針葉','#2d5a40'],['低木の葉','#6aa341'],null,null,null,null,null,null,null,null,null,['青い結晶','#4d8cff'],['紫の結晶','#b45cff'],['翠の結晶','#38f09a'],['光ゴケ','#3fbf9a'],['石炭鉱石','#2f3133'],['鉄鉱石','#d39a6e'],['金鉱石','#f2c93a'],['ダイヤモンド鉱石','#5ee8e4'],['宝箱','#a8742f'],['開いた宝箱','#7e5626'],['古代の石材','#8b9984'],['苔むした石材','#5c8261'],['古代の灯石','#70d9e0'],['封印の石扉','#537c88'],['光る踏み石','#84dbcc']];
 // ---- v19 BUILDING PARTS: doors, stairs and windows. Every orientation and state is its own block id, so the voxel bytes, the saved
@@ -871,7 +876,7 @@ const player={x:32.5,y:25,z:32.5},keys={},joy={x:0,y:0};let saved=null;
 // Keep the v1 payload readable by older releases. Never replace unreadable input automatically.
 const BACKUP_KEY=KEY+'-backup',ARCHIVE_KEY=KEY+'-protected',MAX_SAVE_CHARS=12*1024*1024;
 let storageBlocked=false,expectedRaw=null,saving=false,lastPayload='',saveQueued=false;
-const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,isPainting,PhotoAlbum,Roads,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
+const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,WIDE,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,isPainting,PhotoAlbum,Roads,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
 
 try{expectedRaw=localStorage.getItem(KEY);if(expectedRaw!==null){saved=decodeSave(expectedRaw);if(Number.isFinite(saved.dayTime))dayTime=((saved.dayTime%1)+1)%1;seed=saved.seed;creative=!!saved.creative;flying=!!saved.flying;Object.assign(inventory,saved.inventory)}}catch(e){saved=null;storageBlocked=true;$('saveInfo').textContent='セーブを読み込めません。元データを保護中。「保存データを復旧」を選んでください。'}
 // Climate lives in the world save. Automatic weather changes every two play minutes.
@@ -1234,7 +1239,7 @@ function drawWeather(cam){
 // (the original 素材集め, so saves without a mode keep playing exactly as before); 'survival' = hearts, swords and monsters at night.
 // `creative` stays in the save, in sync, so older releases still open survival and peaceful worlds as 素材集め.
 const GAME_MODES=['survival','peaceful','creative'],MODE_LABEL={survival:'サバイバル',peaceful:'ピースフル',creative:'クリエイティブ'},MAX_HP=20;
-let modeFromURL=SKYLAND||FLAT?'creative':null;try{const m=new URLSearchParams(location.search).get('mode');if(GAME_MODES.includes(m))modeFromURL=m}catch(e){}
+let modeFromURL=SKYLAND||FLAT||WIDE?'creative':null;try{const m=new URLSearchParams(location.search).get('mode');if(GAME_MODES.includes(m))modeFromURL=m}catch(e){}
 let gameMode=saved?(GAME_MODES.includes(saved.gameMode)?saved.gameMode:saved.creative?'creative':'peaceful'):modeFromURL||'peaceful',modeChosen=!!(saved||modeFromURL);
 creative=gameMode==='creative';if(gameMode==='survival')flying=false;
 // A fresh survival world starts just after noon, so the first night (and its monsters) arrives about five minutes in.
@@ -1247,7 +1252,7 @@ if(saved?.items)for(const k in items)if(Number.isSafeInteger(saved.items[k]))ite
 let health=Number.isFinite(saved?.health)?Math.max(0,Math.min(MAX_HP,saved.health)):MAX_HP,defeated=Number.isSafeInteger(saved?.defeated)?saved.defeated:0;
 let dead=false,atkCD=0,invulT=0,protectT=0,camKick=0,hurtGlow=0,kbx=0,kbz=0,sinceHurt=99,regenT=0,darkT=0,hostileT=2,duskWarned=false,nightWarned=false,attackHeld=false;
 const {rand,noise,smooth,pn,fbm}=createTerrainNoise({seed});
-const terrainVersion=SKYLAND||FLAT?4:saved?.version===1?(saved.terrainVersion||1):11,GRAND=terrainVersion>=4,VEG=terrainVersion>=5,SCENIC=terrainVersion>=6,CAVES=terrainVersion>=7;
+const terrainVersion=SKYLAND||FLAT?4:saved?.version===1?(saved.terrainVersion||1):WIDE?12:11,GRAND=terrainVersion>=4,VEG=terrainVersion>=5,SCENIC=terrainVersion>=6,CAVES=terrainVersion>=7;
 // v10 adds ores (coal, iron, gold, diamond) in the rock and treasure chests in caves; v9 worlds keep their exact terrain.
 // v11 adds ruins only to new worlds; all older generators stay unchanged.
 const ORES=terrainVersion>=10;
@@ -1284,7 +1289,7 @@ if(SKYLAND&&!star.hp)unlockStar();
 function changeRealm(){
  if(!save()){toast('保存できなかったので移動を中止しました');return false}
  rememberPlaying(false);
- location.href=location.pathname+(SKYLAND?(skyHomeFlat?'?flat=1':''):'?realm=star'+(FLAT?'&home=flat':''));
+ location.href=location.pathname+(SKYLAND?(skyHomeFlat?'?flat=1':skyHomeWide?'?wide=1':''):'?realm=star'+(FLAT?'&home=flat':WIDE?'&home=wide':''));
  return true
 }
 function starCount(){return stars.filter((_,i)=>star.mask&(1<<i)).length}
@@ -2841,6 +2846,13 @@ function height4(x,z){
  if(wx>coastX+45){const isl=(fbm(x/150+91.1,z/150+17.4,4)-.36)*5.5-.12;
   // v6 fades islands in over 50 blocks; before, they began along a straight line, which a sea cliff would turn into a wall.
   if(SCENIC){const t=smooth(coastX+45,coastX+95,wx);L=Math.max(L,isl*t-(1-t)*.6)}else L=Math.max(L,isl)}
+ // v12: an eastern highland beyond the island channel. Fade both ends into the sea.
+ if(terrainVersion>=12&&wx>2500){
+  const ridge=3370+135*fbm(wz/560+44,1.8,3);
+  const width=345+165*fbm(wz/490+9,8.2,3);
+  const shelf=Math.min(width-Math.abs(wx-ridge),wz-430,W-430-wz);
+  L=Math.max(L,shelf/95+.75*fbm(x/195+27,z/195+11,4))
+ }
  // v6: capes and coves, plus a mask for cliff coasts (cl) that fades out at the ends of each stretch and around pocket beaches.
  let cl=0;
  if(SCENIC){const near=1-smooth(.7,1.7,Math.abs(L));
@@ -3079,11 +3091,17 @@ function findVista(){
 // refined on the exact terrain. Pure function of the seed, so every device finds the same places; the game runs it frame-sliced.
 const SPOT_KINDS={cliff:'海辺の崖',summit:'山頂',valley:'谷',river:'川沿いの平原'};
 function* scanSpots(out){
- const S=24,X0=96,Z0=96,NX=Math.floor((1560-X0)/S)+1,NZ=Math.floor((W-96-Z0)/S)+1,g=new Int16Array(NX*NZ);
+ const S=24,X0=96,Z0=96,NX=Math.floor(((WIDE?W-96:1560)-X0)/S)+1,NZ=Math.floor((W-96-Z0)/S)+1,g=new Int16Array(NX*NZ);
  for(let j=0;j<NZ;j++){for(let i=0;i<NX;i++)g[j*NX+i]=height4(X0+i*S,Z0+j*S);yield}
  const at=(i,j)=>i<0||j<0||i>=NX||j>=NZ?SEA-30:g[j*NX+i],D8=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]],cand={cliff:[],summit:[],valley:[],river:[]};
+ let easternPeak=null;
  for(let j=4;j<NZ-4;j++){for(let i=4;i<NX-4;i++){
   const h=g[j*NX+i],alt=h-SEA,x=X0+i*S,z=Z0+j*S;if(alt<2)continue;
+  // Prefer a clear drop into the island channel, below the cloud deck.
+  if(WIDE&&x>=3000&&x<=3500&&alt>=40&&alt<=81){
+   const score=alt-2*at(i-1,j)-at(i-3,j)-at(i-6,j)-Math.max(at(i-2,j-1),at(i-2,j+1));
+   if(!easternPeak||score>easternPeak.score)easternPeak={kind:'summit',x,z,h,score,yaw:-Math.PI/2,pitch:-.3,label:'東の高地'}
+  }
   let lo=1e9,hi=-1e9;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const q=at(i+a,j+b);if(q<lo)lo=q;if(q>hi)hi=q}
   // Summit: the highest point within ~3 cells with a deep drop all round.
   if(alt>=68&&h>=hi){let prom=1e9,open=0;for(const [a,b] of D8){prom=Math.min(prom,h-at(i+a*8,j+b*8));if(h-at(i+a*12,j+b*12)>22)open++}
@@ -3121,7 +3139,7 @@ function* scanSpots(out){
   for(const c of keep){
    if(kind==='summit'){let bestA=-1e9,bestY=0;for(let d=0;d<16;d++){const a=d*Math.PI/8;let sc=0;for(let r=60;r<=500;r+=40){const q=height4(Math.round(c.x+Math.sin(a)*r),Math.round(c.z+Math.cos(a)*r));sc+=q<SEA?1.5:Math.max(-.5,(c.h-q)/60)}if(sc>bestA){bestA=sc;bestY=a}}c.yaw=bestY}
    res.push(c)}}
- out.spots=res;out.done=true}
+ out.easternPeak=easternPeak;out.spots=res;out.done=true}
 // ---- v9 WONDERS (terrainVersion >= 9): canyons, waterfalls, natural arches and rock windows, and sea-floor landforms.
 // They are placed once per world from the base terrain (a pure function of the seed, so every device builds the same list) and then
 // applied inside height4, so chunks, LOD tiles and the LOD worker share one definition. Canyons, falls and the sea floor change the
@@ -3261,6 +3279,8 @@ function archNodes(ax,az,ha,bx,bz,hb,apex,rA,rB,rT,vT,bow,skew,pw,n){const N=[],
   N.push([ax+ex*t+sx*bow*s,y,az+ez*t+sz*bow*s,r0*(1-s)+rT*s,r0*.95*(1-s)+vT*s])}
  return N}
 function buildWonders(){if(!WONDER)return;
+ // Keep legacy random sequences and feature sizes. Spread candidates across the larger map.
+ const extra=W-2048,coastShift=extra/2,density=WIDE?3:1;
  const R=treeRng(911,377,9001),cache=new Map();
  const bs=(x,z)=>{x=Math.round(x);z=Math.round(z);if(x<8||z<8||x>=W-8||z>=W-8)return null;const k=x*4099+z;let v=cache.get(k);if(!v){v=[height4(x,z),gLand,gMount];cache.set(k,v)}return v};
  const bh=(x,z)=>{const v=bs(x,z);return v?v[0]:SEA-30};
@@ -3270,14 +3290,14 @@ function buildWonders(){if(!WONDER)return;
  const fix=v=>Math.round(v*100)/100,canyons=[],sea=[],falls=[],rocks=[],alc=[],list=[];
  // 1. Canyons: from high ground, trace a winding course down toward the east coast; the deepest courses win.
  const cand=[];
- for(let k=0;k<44;k++){const x0=300+R()*780,z0=280+R()*1490,h0=bh(x0,z0);if(h0<SEA+50)continue;
+ for(let k=0;k<44*density;k++){const x0=300+R()*(780+coastShift),z0=280+R()*(1490+extra),h0=bh(x0,z0);if(h0<SEA+50)continue;
   const P=[[x0,z0,h0]],ph=R()*6.283;let a=(R()-.5)*1.4,x=x0,z=z0;
   for(let i=0;i<34;i++){const g=grad(x,z,12),gl=Math.hypot(g[0],g[1]);let vx=Math.cos(a)+.3,vz=Math.sin(a);if(gl>.05){vx-=g[0]/gl*.5;vz-=g[1]/gl*.5}
    let da=Math.atan2(vz,vx)+.3*Math.sin(i*.6+ph)-a;da=Math.atan2(Math.sin(da),Math.cos(da));a+=Math.max(-.42,Math.min(.42,da));
    x+=Math.cos(a)*22;z+=Math.sin(a)*22;if(x<190||z<190||x>W-190||z>W-190)break;const hh=bh(x,z);P.push([x,z,hh]);if(hh<SEA+2)break}
   if(P.length<12)continue;let sc=0;for(const p of P)sc+=Math.max(0,Math.min(100,p[2]-SEA-6));if(sc/P.length<24)continue;cand.push({P,sc})}
  cand.sort((a,b)=>b.sc-a.sc);
- for(const c of cand){if(canyons.length>=3)break;if(canyons.length&&(c.sc<canyons[0].sc*.4||!canyons.every(o=>o.P.every(p=>c.P.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>230)))))continue;canyons.push(c)}
+ for(const c of cand){if(canyons.length>=3*density)break;if(canyons.length&&(c.sc<canyons[0].sc*.4||!canyons.every(o=>o.P.every(p=>c.P.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>230)))))continue;canyons.push(c)}
  canyons.forEach((c,ci)=>{const n=c.P.length,k=fix(R()*90),raw=c.P.map((p,i)=>{const s=i/(n-1),Dc=Math.max(0,p[2]-SEA-2),wr=2.2+2.4*s+R()*.8,wf=wr+2.5+4.5*R()*(.4+s),kw=.32+.42*(pn(i*.27+k,5.3)*.5+.5);return[p[0],p[1],wr,wf,wf+Math.max(7,Math.min(70,Dc*kw)),Dc]});
   const P=raw.map((p,i)=>{const q=raw[Math.max(0,i-1)],r=raw[Math.min(n-1,i+1)];return[fix(p[0]),fix(p[1]),fix((q[2]+2*p[2]+r[2])/4),fix((q[3]+2*p[3]+r[3])/4),fix((q[4]+2*p[4]+r[4])/4),p[5]]});
   let M=0,len=0,maxD=0;for(let i=0;i<n;i++){M=Math.max(M,P[i][4]*1.3+8);maxD=Math.max(maxD,P[i][5]);if(i)len+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])}
@@ -3304,8 +3324,8 @@ function buildWonders(){if(!WONDER)return;
   for(let i=3;i<n-3&&cnt<want;i++){const p=P[i];if(p[5]<26||i-last<4||R()<.45)continue;
    const ex=P[i+1][0]-P[i-1][0],ez=P[i+1][1]-P[i-1][1],l=Math.hypot(ex,ez),side=R()<.5?1:-1,nx=-ez/l*side,nz=ex/l*side,off=p[4]+1.5,lx=p[0]+nx*off,lz=p[1]+nz*off;
    if(bh(lx+nx*20,lz+nz*20)<bh(lx,lz)-4)continue;if(mkFalls('trib',lx,lz,-nx,-nz,58,1.8+R()*2.2,off+1,nx,nz,false)){last=i;cnt++}}});
- for(let k=0,cnt=0;k<16&&cnt<2;k++){const z=260+R()*1520;let seaX=-1;
-  for(let x=1600;x>860;x-=5){const h=bh(x,z);if(h<SEA-1){seaX=x;continue}if(seaX<0)continue;if(seaX-x>12)break;if(h<SEA+24)continue;
+ for(let k=0,cnt=0;k<16*density&&cnt<2*density;k++){const z=260+R()*(1520+extra);let seaX=-1;
+  for(let x=1600+coastShift;x>860+coastShift;x-=5){const h=bh(x,z);if(h<SEA-1){seaX=x;continue}if(seaX<0)continue;if(seaX-x>12)break;if(h<SEA+24)continue;
    const g=grad(x,z,4),gl=Math.hypot(g[0],g[1]);if(gl<.6)break;const dx=-g[0]/gl,dz=-g[1]/gl;let lx=x,lz=z;
    for(let s=0;s<12;s++){if(bh(lx+dx*2,lz+dz*2)<h-6)break;lx+=dx*2;lz+=dz*2}
    let sl=4;while(sl<24&&bh(lx+dx*sl,lz+dz*sl)>=SEA-1)sl+=2;
@@ -3323,7 +3343,7 @@ function buildWonders(){if(!WONDER)return;
  // arches on the sea floor.
  const mkRock=(kind,N,holes,na,grass)=>{const b=[1e9,-1e9,1e9,-1e9,1e9,-1e9];for(const p of N){const r=Math.max(p[3],p[4])*1.45+1,rv=p[4]*1.45+1;b[0]=Math.min(b[0],p[0]-r);b[1]=Math.max(b[1],p[0]+r);b[2]=Math.min(b[2],p[1]-rv);b[3]=Math.max(b[3],p[1]+rv);b[4]=Math.min(b[4],p[2]-r);b[5]=Math.max(b[5],p[2]+r)}
   const f={t:4,id:'r'+rocks.length,kind,N:N.map(p=>p.map(fix)),na,grass,k:fix(R()*50),bb:b.map(fix)};if(holes)f.holes=holes.map(h=>h.map(p=>p.map(fix)));rocks.push(f);return f};
- for(let k=0,cnt=0;k<140&&cnt<2;k++){const x=260+R()*1000,z=260+R()*1530,v=bs(x,z);if(!v||v[0]<SEA+5||v[0]>SEA+85||v[2]>.65)continue;
+ for(let k=0,cnt=0;k<140*density&&cnt<2*density;k++){const x=260+R()*(1000+coastShift),z=260+R()*(1530+extra),v=bs(x,z);if(!v||v[0]<SEA+5||v[0]>SEA+85||v[2]>.65)continue;
   const big=cnt===0&&R()<.7,S=big?46+R()*22:24+R()*18,a=R()*Math.PI,ux=Math.cos(a),uz=Math.sin(a),ax=x-ux*S/2,az=z-uz*S/2,bx=x+ux*S/2,bz=z+uz*S/2,ha=bh(ax,az),hb=bh(bx,bz);
   if(Math.abs(ha-hb)>16||Math.min(ha,hb)<SEA+3)continue;let mid=-1e9;for(const t of[.2,.35,.5,.65,.8])mid=Math.max(mid,bh(ax+ux*S*t,az+uz*S*t));if(mid>Math.max(ha,hb)+3||!free(x,z,S*.6+25))continue;
   const top=Math.max(ha,hb),apex=Math.min(H-16,top+(big?28+R()*14:15+R()*11)),f=mkRock('arch',archNodes(ax,az,ha,bx,bz,hb,apex,4.6+R()*2.4,4+R()*2.8,big?3.6+R()*1.4:2.8+R()*1.2,big?3+R()*1.2:2.2+R()*1,(R()-.5)*S*.32,.8+R()*.4,.55+R()*.3,16),null,.55,true);
@@ -3333,28 +3353,28 @@ function buildWonders(){if(!WONDER)return;
   if(bi>0){const p=P[bi],ex=P[bi+1][0]-P[bi-1][0],ez=P[bi+1][1]-P[bi-1][1],l=Math.hypot(ex,ez),nx=-ez/l,nz=ex/l,off=p[4]+6,A=[p[0]+nx*off,p[1]+nz*off],B=[p[0]-nx*off,p[1]-nz*off],hr=Math.min(bh(A[0],A[1]),bh(B[0],B[1]));
    if(hr>SEA+30){const N=[],wd=4.5+R()*2,bow=(R()-.5)*8;for(let i=0;i<=12;i++){const t=i/12,s=Math.sin(Math.PI*t),rv=8.5-4.3*s;N.push([A[0]+(B[0]-A[0])*t+ex/l*bow*s,hr+1.5-rv,A[1]+(B[1]-A[1])*t+ez/l*bow*s,wd*(1+.35*(1-s)),rv])}
     const f=mkRock('bridge',N,null,.4,true);f.x=fix(p[0]);f.z=fix(p[1]);f.span=fix(off*2);f.ax=nx;f.az=nz;f.h=Math.round(hr-SEA);f.cx=ex/l;f.cz=ez/l;f.wt=p[4]}}}
- for(let k=0,cnt=0;k<30&&cnt<2;k++){const z=260+R()*1520;let fx=-1;for(let x=1600;x>860;x-=6)if(bh(x,z)>=SEA+1){fx=x;break}if(fx<0)continue;
+ for(let k=0,cnt=0;k<30*density&&cnt<2*density;k++){const z=260+R()*(1520+extra);let fx=-1;for(let x=1600+coastShift;x>860+coastShift;x-=6)if(bh(x,z)>=SEA+1){fx=x;break}if(fx<0)continue;
   const g=grad(fx,z,5),gl=Math.hypot(g[0],g[1]);if(gl<.1)continue;const sx=-g[0]/gl,sz=-g[1]/gl,o=12+R()*10,cx=fx+sx*o,cz=z+sz*o,tx=-sz,tz=sx,S=22+R()*16,ax=cx-tx*S/2,az=cz-tz*S/2,bx=cx+tx*S/2,bz=cz+tz*S/2,ha=bh(ax,az),hb=bh(bx,bz);
   if(bh(cx,cz)>SEA-3||Math.min(ha,hb)<SEA-16||Math.max(ha,hb)>SEA+14||!free(cx,cz,S*.6+30))continue;
   const apex=SEA+11+R()*14,f=mkRock('seaArch',archNodes(ax,az,ha,bx,bz,hb,apex,4.2+R()*2.2,4+R()*2.4,3+R()*1.3,2.4+R()*1.1,(R()-.5)*S*.25,.85+R()*.3,.6+R()*.25,14),null,.5,true);
   f.x=fix(cx);f.z=fix(cz);f.span=fix(S);f.ax=tx;f.az=tz;f.sx=sx;f.sz=sz;f.h=Math.round(apex-SEA);take(cx,cz,S*.6+30);cnt++}
- for(let k=0,cnt=0;k<110&&cnt<4;k++){const x=260+R()*1080,z=260+R()*1530,v=bs(x,z);if(!v||v[0]<SEA+4||v[0]>SEA+50)continue;const g=grad(x,z,5);if(Math.hypot(g[0],g[1])>.9||!free(x,z,45))continue;
+ for(let k=0,cnt=0;k<110*density&&cnt<4*density;k++){const x=260+R()*(1080+coastShift),z=260+R()*(1530+extra),v=bs(x,z);if(!v||v[0]<SEA+4||v[0]>SEA+50)continue;const g=grad(x,z,5);if(Math.hypot(g[0],g[1])>.9||!free(x,z,45))continue;
   const g0=v[0],Hh=14+R()*14,R0=3.4+R()*2.2,lx=(R()-.5)*.25,lz=(R()-.5)*.25,N=[],rad=f=>R0*(1.05-.3*smooth(.15,.55,f)+.32*smooth(.62,.86,f)*(1-.7*smooth(.94,1,f)));
   for(let i=0;i<=8;i++){const fr=i/8,y=g0-5+(Hh+5)*fr,r=rad(fr);N.push([x+lx*(y-g0),y,z+lz*(y-g0),r,r*1.05])}
   const holes=[],nh=R()<.3?2:1;let ha=0;
   for(let j=0;j<nh;j++){const fy=g0+Hh*(j?.3+R()*.12:.55+R()*.15),a=R()*Math.PI,hx=Math.cos(a),hz=Math.sin(a),cx=x+lx*(fy-g0),cz=z+lz*(fy-g0),hr=Math.min(rad((fy-g0+5)/(Hh+5))-1.8,1.7+R()*1.1),L=R0+4;
    if(hr<1.3)continue;if(!j)ha=a;holes.push([[cx-hx*L,fy,cz-hz*L,hr,hr*1.3],[cx+hx*L,fy+(R()-.5)*1.5,cz+hz*L,hr*.9,hr*1.2]])}
   if(!holes.length)continue;const f=mkRock('hoodoo',N,holes,.45,true);f.x=fix(x);f.z=fix(z);f.h=Math.round(Hh);f.ax=Math.cos(ha);f.az=Math.sin(ha);f.g=g0;f.hy=fix(holes[0][0][1]);take(x,z,45);cnt++}
- for(let k=0,cnt=0;k<400&&cnt<3;k++){const x=150+R()*1750,z=150+R()*1750,v=bs(x,z);if(!v||v[1]>0||v[0]<SEA-22||v[0]>SEA-12)continue;
+ for(let k=0,cnt=0;k<400*density&&cnt<3*density;k++){const x=150+R()*(1750+extra),z=150+R()*(1750+extra),v=bs(x,z);if(!v||v[1]>0||v[0]<SEA-22||v[0]>SEA-12)continue;
   const S=15+R()*12,a=R()*Math.PI,ux=Math.cos(a),uz=Math.sin(a),ax=x-ux*S/2,az=z-uz*S/2,bx=x+ux*S/2,bz=z+uz*S/2,ha=bh(ax,az),hb=bh(bx,bz);let top=Math.max(ha,hb);
   for(const t of[.3,.5,.7])top=Math.max(top,bh(ax+ux*S*t,az+uz*S*t)); // the sea bed under the whole span, so the opening stays open
   if(top>SEA-11||Math.min(ha,hb)<SEA-24||!free(x,z,S*.6+30))continue;const vT=2+R()*.7,apex=Math.min(SEA-5,top+11+R()*4);if(apex-vT*1.35-top<6)continue;
   const f=mkRock('uwArch',archNodes(ax,az,ha,bx,bz,hb,apex,3.6+R()*1.6,3.4+R()*1.8,2.5+R()*.8,vT,(R()-.5)*S*.3,.85+R()*.3,.6+R()*.25,12),null,.5,false);
   f.x=fix(x);f.z=fix(z);f.span=fix(S);f.ax=ux;f.az=uz;f.h=Math.round(SEA-Math.min(ha,hb));WREEF.push([fix(x),fix(z),fix(S*.75),.6]);take(x,z,S*.6+30);cnt++}
  // 4. Sea floor: reef hills in the shallow sea, trenches running out to the deep, and drop-offs where a shelf ends in a wall.
- for(let k=0,cnt=0;k<160&&cnt<5;k++){const x=150+R()*1750,z=150+R()*1750,v=bs(x,z);if(!v||v[1]>0||v[1]<-1.3||v[0]<SEA-21||v[0]>SEA-9||!free(x,z,40))continue;
+ for(let k=0,cnt=0;k<160*density&&cnt<5*density;k++){const x=150+R()*(1750+extra),z=150+R()*(1750+extra),v=bs(x,z);if(!v||v[1]>0||v[1]<-1.3||v[0]<SEA-21||v[0]>SEA-9||!free(x,z,40))continue;
   const r=13+R()*12,f={t:2,s:0,x:fix(x),z:fix(z),r:fix(r),top:SEA-4-Math.floor(R()*2),k:fix(R()*50)};f.bb=[x-r*1.4-2,x+r*1.4+2,z-r*1.4-2,z+r*1.4+2].map(fix);f.h=SEA-Math.floor(v[0]);sea.push(f);WREEF.push([f.x,f.z,fix(r*1.15),.78]);take(x,z,r+20);cnt++}
- for(let k=0,cnt=0;k<500&&cnt<2;k++){const x0=150+R()*1750,z0=150+R()*1750,v=bs(x0,z0);if(!v||v[1]>0||v[0]<SEA-18||v[0]>SEA-5)continue;
+ for(let k=0,cnt=0;k<500*density&&cnt<2*density;k++){const x0=150+R()*(1750+extra),z0=150+R()*(1750+extra),v=bs(x0,z0);if(!v||v[1]>0||v[0]<SEA-18||v[0]>SEA-5)continue;
   // it winds along the shelf, steering down-slope where the bed is shallow and up-slope where it gets deep, so it stays in the light
   const g0=grad(x0,z0,8);let a=Math.atan2(-g0[1],-g0[0])+(R()<.5?1.2:-1.2),x=x0,z=z0;const P=[],ph=R()*6.283;
   for(let i=0;i<16;i++){const bz=bh(x,z);if(bz>SEA-4||bz<SEA-24||!free(x,z,20))break;P.push([x,z]);const g=grad(x,z,8),gl=Math.hypot(g[0],g[1]),e=Math.max(-1,Math.min(1,(bz-(SEA-12))/6));let vx=Math.cos(a),vz=Math.sin(a);if(gl>.02){vx-=g[0]/gl*.45*e;vz-=g[1]/gl*.45*e}
@@ -3364,7 +3384,7 @@ function buildWonders(){if(!WONDER)return;
   const Pp=P.map((p,i)=>{const s=i/(n-1),wt=wf+7+6*R(),f0=Math.max(SEA-28,Math.min(SEA-16,bh(p[0],p[1])-cut));M=Math.max(M,wt+4);fl=Math.min(fl,f0);return[fix(p[0]),fix(p[1]),fix(wf),fix(wt),fix(smooth(0,.2,s)*smooth(1,.8,s)),f0]});
   const bb=[1e9,-1e9,1e9,-1e9];for(const p of Pp){bb[0]=Math.min(bb[0],p[0]-M);bb[1]=Math.max(bb[1],p[0]+M);bb[2]=Math.min(bb[2],p[1]-M);bb[3]=Math.max(bb[3],p[1]+M)}
   const f={t:2,s:1,P:Pp,M:fix(M),k:fix(R()*50),bb};f.h=SEA-fl;sea.push(f);for(const p of P)take(p[0],p[1],M+12);cnt++}
- for(let k=0,cnt=0;k<500&&cnt<2;k++){const x=150+R()*1750,z=150+R()*1750,v=bs(x,z);if(!v||v[1]>0||v[0]<SEA-17||v[0]>SEA-7)continue;
+ for(let k=0,cnt=0;k<500*density&&cnt<2*density;k++){const x=150+R()*(1750+extra),z=150+R()*(1750+extra),v=bs(x,z);if(!v||v[1]>0||v[0]<SEA-17||v[0]>SEA-7)continue;
   const g=grad(x,z,10),gl=Math.hypot(g[0],g[1]);if(gl<.05)continue;const nx=-g[0]/gl,nz=-g[1]/gl,tx=-nz,tz=nx,len=140+R()*140,ax=x-tx*len/2,az=z-tz*len/2,bx=x+tx*len/2,bz=z+tz*len/2;
   if(bh(ax,az)>SEA-5||bh(bx,bz)>SEA-5||!free(x,z,len/2+20))continue;
   const f={t:2,s:2,x:fix(x),z:fix(z),ax:fix(ax),az:fix(az),tx,tz,nx,nz,len:fix(len),shelf:SEA-7-Math.floor(R()*2),deep:SEA-24-Math.floor(R()*3),k:fix(R()*50)};
@@ -3693,11 +3713,12 @@ function ruinWorld(r,u,v){return{x:r.x+r.dx*u-r.dz*v,z:r.z+r.dz*u+r.dx*v}}
 function ruinLocal(r,x,z){const a=x-r.x,b=z-r.z;return{u:a*r.dx+b*r.dz,v:-a*r.dz+b*r.dx}}
 function buildRuins(){if(!RUINS)return[];const out=[],R=treeRng(417,923,1700);
  // A bounded search on the height map only. No voxel chunks, meshes or distant dungeons are generated here.
- for(let k=0;k<2400&&out.length<12;k++){
+ const scale=WIDE?3:1;
+ for(let k=0;k<2400*scale&&out.length<12*scale;k++){
   const x=160+Math.floor(R()*(W-320)),z=160+Math.floor(R()*(W-320)),h=height4(x,z),land=gLand,mount=gMount,wl=gWL;
   if(h<SEA+2||h>SEA+42||mount>.28||wl>h||Math.hypot(x-vista.x,z-vista.z)<180||out.some(r=>Math.hypot(x-r.x,z-r.z)<235))continue;
-  const coast=h<=SEA+7&&land<.65,kind=coast?'coast':out.filter(r=>r.kind==='city').length<3&&k%3===0?'city':'forest';
-  if(out.filter(r=>r.kind===kind).length>=5)continue;
+  const coast=h<=SEA+7&&land<.65,kind=coast?'coast':out.filter(r=>r.kind==='city').length<3*scale&&k%3===0?'city':'forest';
+  if(out.filter(r=>r.kind===kind).length>=5*scale)continue;
   const rot=Math.floor(R()*4),dx=[1,0,-1,0][rot],dz=[0,1,0,-1][rot],r={id:'r'+out.length,x,z,base:h,f:h-16,dx,dz,kind,side:R()<.5?-1:1,variant:Math.floor(R()*3)};
   // Reserve the entire footprint, including the approach and roof. Wonders retain their complete bounds.
   if([...WF,...WA].some(w=>w.bb&&x+70>=w.bb[0]&&x-70<=w.bb[1]&&z+70>=w.bb[2]&&z-70<=w.bb[3]))continue;
@@ -4796,7 +4817,9 @@ function* tileMesh(s,x0,z0){
 function uploadTile(t,bytes,r){if(!renderReady)return;if(!t.buffer)t.buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,t.buffer);gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);t.quads=r.quads;t.ymin=r.ymin;t.ymax=r.ymax;t.bytes=bytes.byteLength;t.ready=true}
 function* buildTile(t){const r=yield* tileMesh(t.step,t.x0,t.z0);uploadTile(t,new Uint8Array(lw.buf,0,lw.n*12),r)}
 function buildOcean(){for(const t of oceanTiles)if(t.buffer)gl.deleteBuffer(t.buffer);oceanTiles=[];for(let ox=-1;ox<=1;ox++)for(let oz=-1;oz<=1;oz++){if(!ox&&!oz)continue;lw.n=0;lgrow(4);const y=SEA+.875;
- lvert(0,y,0,WATER_DEEP,1,17);lvert(W,y,0,WATER_DEEP,1,17);lvert(W,y,W,WATER_DEEP,1,17);lvert(0,y,W,WATER_DEEP,1,17);
+ // Packed eighth-block coordinates use signed shorts. Center the quad to fit 4096.
+ const r=W/2;
+ lvert(-r,y,-r,WATER_DEEP,1,17);lvert(r,y,-r,WATER_DEEP,1,17);lvert(r,y,r,WATER_DEEP,1,17);lvert(-r,y,r,WATER_DEEP,1,17);
  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(lw.buf,0,lw.n*12),gl.STATIC_DRAW);
  oceanTiles.push({x0:ox*W,z0:oz*W,size:W,buffer:b,quads:1,ymin:SEA,ymax:SEA+1})}}
 function makeFrustum(cam,aspect){const kx=aspect/1.35,ky=1/1.35;return{x:cam.x,y:cam.y,z:cam.z,cy:Math.cos(cam.yaw),sy:Math.sin(cam.yaw),cp:Math.cos(cam.pitch),sp:Math.sin(cam.pitch),kx,ky,nx:1/Math.hypot(1,kx),ny:1/Math.hypot(1,ky)}}
@@ -5218,7 +5241,7 @@ function switchWorld(raw){if(resettingWorld||benchLock)return false;decodeSave(r
 function importWorld(raw){try{const d=decodeSave(raw);if(!confirm('バックアップの世界（シード '+d.seed+' / 地形 v'+(d.terrainVersion??1)+' / 変更 '+d.changes.length+'件）に切り替えますか？現在の世界を退避してから復元します。'))return false;return switchWorld(raw)}catch(e){saveFailure(e);return false}}
 function recoverWorld(){try{const raw=localStorage.getItem(BACKUP_KEY);if(raw===null)throw Error('直前の正常セーブがありません。ファイルから復元できます');return importWorld(raw)}catch(e){saveFailure(e);return false}}
 function downloadSave(raw,name){const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.textContent='バックアップを保存';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
-function exportWorld(){try{const raw=storageBlocked?expectedRaw:encodeSave(snapshot());if(raw===null)throw Error('書き出せるデータがありません');downloadSave(raw,'JOCRAFT2-'+seed+'-'+Date.now()+'.json');toast('ファイルの保存先を確認してください')}catch(e){saveFailure(e)}}
+function exportWorld(){try{const raw=storageBlocked?expectedRaw:encodeSave(snapshot());if(raw===null)throw Error('書き出せるデータがありません');downloadSave(raw,(WIDE?'JOCRAFT2-wide-':'JOCRAFT2-')+seed+'-'+Date.now()+'.json');toast('ファイルの保存先を確認してください')}catch(e){saveFailure(e)}}
 $('exportWorld').onclick=exportWorld;$('importWorld').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{const file=e.target.files?.[0];try{if(!file)return;if(file.size>MAX_SAVE_CHARS)throw Error('ファイルが大きすぎます');importWorld(await file.text())}catch(err){saveFailure(err)}finally{e.target.value=''}};
 $('recoverWorld').onclick=recoverWorld;
@@ -5251,7 +5274,7 @@ function setQuality(name){if(!QUALITY[name])return;qualityName=name;qualityAuto=
 $('play').onclick=()=>{if(!modeChosen&&!storageBlocked)openModePick();else play()};$('menuBtn').onclick=pause;$('mode').onclick=()=>{setGameMode(GAME_MODES[(GAME_MODES.indexOf(gameMode)+1)%GAME_MODES.length]);modeChosen=true};$('quality').onclick=()=>setQuality(qualityName==='low'?'standard':qualityName==='standard'?'high':'low');$('home').onclick=()=>{spawn();streamChunks(true);save();play()};$('spots').onclick=nextSpot;$('caves').onclick=nextCave;$('save').onclick=()=>toast(save()?'世界を保存した':'保存に失敗した');$('reset').onclick=()=>{if(resettingWorld||benchLock)return;if(storageBlocked){toast('元データを保護中です。先に復旧またはバックアップしてください');return}
  if(!confirm('現在の世界を退避して、新しい世界を作成しますか？端末故障に備え、先に「ワールドをバックアップ」でファイル保存をおすすめします。'))return;
  try{checkCurrent();if(!protectCurrent(encodeSave(snapshot())))return;resettingWorld=true;localStorage.removeItem(KEY);
- try{sessionStorage.removeItem(playFlag)}catch(e){}location.href=worldPath()+(SKYLAND||FLAT?'&seed=':'?seed=')+Math.floor(Math.random()*1000000)
+ try{sessionStorage.removeItem(playFlag)}catch(e){}location.href=worldOption('seed=')+Math.floor(Math.random()*1000000)
  }catch(e){resettingWorld=false;saveFailure(e)}
 };
 $('craftBtn').onclick=()=>{if(cart||photoMode)return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();craftUI();$('craft').classList.remove('hidden')};$('closeCraft').onclick=play;const recipes={plank:[4,1,7,4],brick:[3,3,8,4],glass:[6,2,9,2]};function craftBlock(k,b){const[a,n,c,m]=recipes[k];if(!creative&&(inventory[a]||0)<n){toast('材料が足りないよ');if(b)b.textContent='材料不足 — '+defs[a][0]+' '+n+' 必要';return false}if(!creative)inventory[a]-=n;inventory[c]=(inventory[c]||0)+m;dirty=true;refresh();toast(defs[c][0]+'を'+m+'個つくった');if(b)b.textContent=defs[a][0]+' '+n+' → '+defs[c][0]+' '+m+' ✓';return true}document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>craftBlock(b.dataset.recipe,b));
@@ -5310,15 +5333,20 @@ function nextSpot(){
   const step=()=>{const t0=performance.now();try{while(performance.now()-t0<8)if(it.next().done){
     // Interleave the kinds so consecutive presses show different landscapes.
     const kinds=['cliff','summit','valley','river'].map(k=>out.spots.filter(s=>s.kind===k));spotList=[];for(let i=0;i<3;i++)for(const l of kinds)if(l[i])spotList.push(l[i]);
+    if(out.easternPeak){
+     const peak=out.easternPeak;
+     spotList=spotList.filter(p=>Math.hypot(p.x-peak.x,p.z-peak.z)>48);
+     spotList.unshift(peak)
+    }
     spotList.push(...wonderTour()); // v9 wonders come after the classic spots, so their order is unchanged
     spotBusy=false;btn.textContent='絶景スポットへ';return nextSpot()}}catch(e){console.warn('Spot search failed:',e);spotBusy=false;btn.textContent='絶景スポットへ';return}
    setTimeout(step,0)};step();return}
  if(!spotList.length){toast('この世界では絶景スポットが見つかりませんでした');return}
  spotIdx=(spotIdx+1)%spotList.length;const s=spotList[spotIdx];
  if(s.w){visitWonder(s.w);toast(`絶景スポット ${spotIdx+1}/${spotList.length}：${s.w.label}`);return}
- const pt=s.kind==='cliff'?-.3:-.1,c=clearSpot(s,pt);
+ const pt=s.pitch??(s.kind==='cliff'?-.3:-.1),c=clearSpot(s,pt);
  stopRace();endRide();flying=false;player.x=c.x+.5;player.z=c.z+.5;player.y=c.y+.02;vy=0;yaw=c.yaw;pitch=pt;streamChunks(true);dirty=true;play();
- toast(`絶景スポット ${spotIdx+1}/${spotList.length}：${SPOT_KINDS[s.kind]}（標高${s.h-SEA}m）`)}
+ toast(`絶景スポット ${spotIdx+1}/${spotList.length}：${s.label||SPOT_KINDS[s.kind]}（標高${s.h-SEA}m）`)}
 // ---- v9 wonders on the tour and found on foot. The tour interleaves the kinds; each visit picks a viewpoint that frames the wonder
 // (downstream of a fall, on a canyon rim, through a rock window, beside a sea-floor arch) and finds real footing there.
 function wonderTour(){const order=['falls','canyon','arch','seaArch','reefHill','hoodoo','bridge','uwArch','trench','drop'],by=order.map(k=>WLIST.filter(s=>s.kind===k)),out=[];
@@ -5362,7 +5390,7 @@ function visitWonder(s){stopRace();leaveCart();endRide();const v=wonderView(s);f
  pitch=Math.max(-.7,Math.min(.6,Math.atan2(v.ty-(v.y+1.62),Math.hypot(v.tx-v.x,v.tz-v.z)+.01)));streamChunks(true);dirty=true;play()}
 // Finding one on foot: the first time the player comes near a wonder (under water for the sea-floor ones) a short note names it.
 // Found wonders are remembered per world seed on this device (outside the save, so saves stay unchanged).
-let wonderFound=null,wonderNext=0;const WONDER_FOUND_KEY='jocraft2-wonders-';
+let wonderFound=null,wonderNext=0;const WONDER_FOUND_KEY=WIDE?'jocraft2-wide-wonders-':'jocraft2-wonders-';
 function wonderTick(now){if(!WON||!WLIST.length||now<wonderNext)return;wonderNext=now+700;
  if(!wonderFound){wonderFound=new Set();try{const a=JSON.parse(localStorage.getItem(WONDER_FOUND_KEY+seed)||'[]');if(Array.isArray(a))for(const i of a)if(Number.isInteger(i))wonderFound.add(i)}catch(e){}}
  for(const s of WLIST){if(wonderFound.has(s.id)||(s.uw&&player.y>SEA+1))continue;if(wonderDist(s,player.x,player.z)>wonderReach(s))continue;
@@ -6383,6 +6411,16 @@ $('bulkHeight').onclick=()=>{
  const next={start:buildArea.start,size:buildArea.size.slice()};next.size[1]=Number($('bulkH').value);
  const why=areaWhy(next);if(!why)buildArea=next;buildUI(why)
 };
+$('benchLink').href=worldOption('bench');
+$('worldSize').textContent=W+'×'+W;
+$('wideSwitch').classList.toggle('hidden',SKYLAND||FLAT);
+$('wideSwitch').textContent=WIDE?'通常ワールドに戻る　｜　別セーブ':'大陸ワールドへ　｜　広さ4倍・別セーブ';
+if(WIDE)$('play').textContent='大陸ワールドで遊ぶ';
+$('wideSwitch').onclick=()=>{
+ if(SKYLAND||FLAT)return;
+ if(!save()){toast('保存できなかったので切り替えを中止しました');return}
+ rememberPlaying(false);location.href=location.pathname+(WIDE?'':'?wide=1')
+};
 $('flatSwitch').onclick=()=>{
  if(!save()){toast('保存できなかったので切り替えを中止しました');return}
  rememberPlaying(false);location.href=location.pathname+(FLAT?'':'?flat=1')
@@ -6405,7 +6443,7 @@ function craftUI(){
  $('travel').classList.toggle('hidden',!creative||!!cart||riding||starActive);
  $('travelNote').textContent='陸で馬を呼ぶか、近くのウマを狙って乗ろう。ボートは水面を狙ってね。';
  climateUI();
- $('starSwitch').textContent=SKYLAND?(skyHomeFlat?'平坦ワールドに帰る':'通常ワールドに帰る'):'✦ 星渡りの空へ';
+ $('starSwitch').textContent=SKYLAND?(skyHomeFlat?'平坦ワールドに帰る':skyHomeWide?'大陸ワールドに帰る':'通常ワールドに帰る'):'✦ 星渡りの空へ';
  $('starReward').classList.toggle('hidden',!starPrize||!creative);
  $('starReplay').classList.toggle('hidden',!SKYLAND||!!star.hp);
  $('flatSwitch').classList.toggle('hidden',SKYLAND);
@@ -7161,7 +7199,7 @@ function render(cam,titleOpen,w,h){
   useProgram(lodProg,2);setEnv(lodU,env,fog);setView(lodU,cam,aspect,farNear,farFar);gl.uniform3f(lodU.eyeF,cam.x,cam.y,cam.z);
   if(readyR>=0)gl.uniform4f(lodU.hole,(centerCX-readyR)*CHUNK-cam.x+.01,(centerCZ-readyR)*CHUNK-cam.z+.01,(centerCX+readyR+1)*CHUNK-cam.x-.01,(centerCZ+readyR+1)*CHUNK-cam.z-.01);else gl.uniform4f(lodU.hole,1,1,-1,-1);
   for(const t of lodDraw){gl.uniform3f(lodU.org,t.x0-cam.x,-cam.y,t.z0-cam.z);drawQuads(t.buffer,t.quads,bindLod,12)}
-  for(const t of oceanTiles)if(sphereVisible(F,t.x0+W/2,SEA,t.z0+W/2,W*.71)){gl.uniform3f(lodU.org,t.x0-cam.x,-cam.y,t.z0-cam.z);drawQuads(t.buffer,1,bindLod,12)}
+  for(const t of oceanTiles)if(sphereVisible(F,t.x0+W/2,SEA,t.z0+W/2,W*.71)){gl.uniform3f(lodU.org,t.x0+W/2-cam.x,-cam.y,t.z0+W/2-cam.z);drawQuads(t.buffer,1,bindLod,12)}
   // The sky is drawn after the far terrain with the depth test on, so its (costly) cloud layers only run for pixels that really show sky.
   useProgram(skyProg,1);setEnv(skyU,env,fog);const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
   gl.uniform3f(skyU.cFwd,sy*cp,sp,cy*cp);gl.uniform3f(skyU.cRight,cy,0,-sy);gl.uniform3f(skyU.cUp,-sp*sy,cp,-sp*cy);gl.uniform2f(skyU.cScale,aspect/1.35,1/1.35);
@@ -7291,7 +7329,7 @@ let bench=null,benchLock=false,benchReport=null;
 function openBench(){if(bench||benchLock)return false;
  if(storageBlocked){if(!confirm('この環境では世界を保存できません。計測すると、いまの世界は最初の状態に戻ります。計測しますか？'))return false}
  else if(!save()){toast('保存できなかったので、計測をやめました');return false}
- location.href=worldPath()+(SKYLAND||FLAT?'&bench':'?bench');return true}
+ location.href=worldOption('bench');return true}
 function benchGpu(){try{const e=gl.getExtension('WEBGL_debug_renderer_info');return String(gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||'').slice(0,60)}catch(e){return ''}}
 function startBench(){perfEnabled=true;perfStats={};benchLock=true;paused=false;suspended=false;$('menu').classList.add('hidden');$('craft').classList.add('hidden');flying=true;clearInput();refresh();
  if(timeOverride===null)timeOverride=.45;const bx=vista?vista.x:Math.floor(player.x),bz=vista?vista.z:Math.floor(player.z);
@@ -7315,7 +7353,7 @@ function finishBench(){const f=bench.frames.slice().sort((a,b)=>a-b),n=f.length|
  copy.className=close.className='primary';copy.textContent='結果をコピー';close.textContent='閉じる（通常プレイへ）';
  copy.onclick=()=>{const done=ok=>{copy.textContent=ok?'コピーした ✓':'コピーできなかった：上の文字を長押しで選んでコピーしてね'};
   const fallback=()=>{try{const g=getSelection(),rg=document.createRange();rg.selectNodeContents(pre);g.removeAllRanges();g.addRange(rg);done(!!document.execCommand('copy'))}catch(e){done(false)}};
-  try{navigator.clipboard.writeText(text).then(()=>done(true),fallback)}catch(e){fallback()}};close.onclick=()=>{location.href=location.pathname};
+  try{navigator.clipboard.writeText(text).then(()=>done(true),fallback)}catch(e){fallback()}};close.onclick=()=>{location.href=worldPath()};
  panel.appendChild(pre);panel.appendChild(copy);panel.appendChild(close);wrap.appendChild(panel);(document.body||{appendChild(){}}).appendChild(wrap)}
 if(BENCH)startBench();
 requestAnimationFrame(frame);
