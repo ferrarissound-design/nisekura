@@ -341,6 +341,11 @@ function createSaveCodec({
         used.add(key);
       }
     }
+    if (d.rallyBest !== undefined) {
+      if (!TRAIL || !Array.isArray(d.rallyBest) || d.rallyBest.length !== 3 ||
+          !d.rallyBest.every((t,i) => Number.isFinite(t) && t >= 0 &&
+            (t === 0 || d.trailFriends?.bonds?.[[1,3,8][i]] === 3))) bad();
+    }
     if (d.trailFriends !== undefined) {
       const f = d.trailFriends;
       if (!TRAIL || !obj(f) || !Array.isArray(f.bonds) || f.bonds.length !== 12 ||

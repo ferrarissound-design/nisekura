@@ -32,6 +32,9 @@
 <button id="trailBuy" class="hidden"></button><div id="trailMsg" role="status"></div>
 <div id="friendPanel">
 <button id="feedLocal" class="hidden"></button><div id="friendStatus" role="status"></div>
+<details id="rideBook"><summary>🏁 騎乗・3村障害レース</summary>
+<p>♥3個で騎乗できます。砂丘村 → 火口村 → 夕陽村の直線コースを前進して、黄色いバーをジャンプ！ 接触は1本につき＋2秒。</p>
+<div id="rideList"></div><div id="rideMsg" role="status"></div></details>
 <details><summary id="friendBook"></summary><div id="friendList"></div></details></div>
 <details><summary id="trailBook"></summary><div id="trailShelf"></div></details></section>
 <section id="passport" class="hidden"><strong id="stampCount"></strong><div id="stampHint"></div>
@@ -580,7 +583,7 @@ function travelTick(dt){
  $('fly').textContent=Math.round(Math.abs(c.speed)*3.6)+' km/h'
 }
 function travelCamera(){
- const tx=player.x,ty=player.y+(cart.kind==='bus'?1.5:cart.horse?1.55:.76),tz=player.z;
+ const tx=player.x,ty=player.y+(cart.kind==='saddle'?cart.spec.seat+.6:cart.kind==='bus'?1.5:cart.horse?1.55:.76),tz=player.z;
  const p=Math.max(-1.15,Math.min(.08,pitch)),cp=Math.cos(p);
  const dx=Math.sin(yaw)*cp,dy=Math.sin(p),dz=Math.cos(yaw)*cp;
  let d=cart.kind==='bus'?7:innerWidth<innerHeight?6.2:4.7;
@@ -643,6 +646,9 @@ function boardCart(x,y,z){
 }
 function leaveCart(message){
  if(!cart)return;
+ if(cart.kind==='saddle'){
+  document.body.classList.remove('saddled');$('raceHUD').textContent='';trailRecall=0
+ }
  if(cart.park){
   if(!collides(cart.home))Object.assign(player,cart.home);
   yaw=cart.yaw;pitch=cart.pitch
@@ -661,6 +667,7 @@ function leaveCart(message){
  document.body.classList.remove('on-track');flying=cart.park?cart.flying:creative;cart=null;vy=0;refresh();if(message)toast(message)
 }
 function cartTick(dt){
+ if(cart.kind==='saddle')return saddleTick(dt);
  if(cart.kind==='bus')return busTick(dt);
  if(cart.kind==='car')return carTick(dt);
  if(cart.kind==='tube')return tubeTick(dt);
@@ -697,6 +704,7 @@ function cartCamera(){
  return {x:player.x-a*.22,y:player.y+1.15,z:player.z-b*.22,yaw,pitch}
 }
 function drawCart(w){
+ if(cart.kind==='saddle')return drawSaddle(w);
  if(cart.kind==='bus')return drawBus(w);
  if(cart.kind==='car')return Roads.car(roadBoxes(w,player.x,player.y,player.z,cart.heading),Roads.colors[streets.color],cart.brake,cart.spin,cart.steer);
  if(cart.kind)return drawTravel(w);
@@ -2250,6 +2258,162 @@ const bonds=saved?.trailFriends?.bonds.slice()||Array(12).fill(0);
 let friendId=saved?.trailFriends?.active??-1,trailPet=null,trailRecall=0;
 const friendIcons=['🐇','🐪','🐧','🐐','🦜','🐢','🦌','🦆','🦒','🐿️','🦊','🐑'];
 const friendFood=['にんじん','干し草','小魚','若草','木の実','海藻','若葉','麦','木の葉','どんぐり','ベリー','牧草'];
+// Village mounts use the existing ride camera, ground checks and steering controls.
+const saddles={
+ 1:{speed:11,jump:8.4,seat:1.55,height:2.9},
+ 3:{speed:9,jump:12,seat:.96,height:2.45},
+ 8:{speed:13,jump:9.6,seat:1.18,height:3.05}
+};
+const rallyLegs=[
+ {village:1,bars:[0]},
+ {village:3,bars:[-6,7]},
+ {village:8,bars:[-7,7]}
+];
+const rallyBest=saved?.rallyBest?.slice()||[0,0,0];
+const mountIds=[1,3,8];
+function rideUI(){
+ const panel=$('rideBook');
+ panel.classList.toggle('hidden',!creative);
+ if(!creative)return;
+ const list=$('rideList');list.textContent='';
+ for(const [k,i] of mountIds.entries()){
+  const spec=saddles[i],v=regions.villages[i],row=document.createElement('div');
+  const label=document.createElement('strong');
+  label.textContent=friendIcons[i]+' '+v.animal+'　'+hearts(i);
+  row.appendChild(label);
+  const stats=document.createElement('small');
+  stats.textContent=v.name+' ・ 速さ '+spec.speed+' m/s ・ ジャンプ '+(spec.jump**2/44).toFixed(1)+' m';
+  row.appendChild(stats);
+  if(bonds[i]===3){
+   const best=document.createElement('span');
+   best.textContent=rallyBest[k]?'🏆 '+raceTime(rallyBest[k]):'初完走で 🪙 5枚';
+   row.appendChild(best);
+   for(const raceMode of [false,true]){
+    const b=document.createElement('button');b.textContent=raceMode?'レース':'乗る';
+    b.disabled=!atlasCanWarp();b.onclick=()=>mountFriend(i,raceMode);row.appendChild(b)
+   }
+  }
+  list.appendChild(row)
+ }
+}
+function rallyOrigin(stage){
+ const leg=rallyLegs[stage],v=regions.villages[leg.village];
+ return {x:v.x-12.5,y:v.y+1,z:v.z+13.5}
+}
+function laneClear(p){
+ for(let x=Math.floor(p.x);x<=Math.floor(p.x)+26;x++){
+  const z=Math.floor(p.z);
+  if(!solid(x,p.y-1,z)||PART[get(x,p.y-1,z)])return false;
+  for(let k=0;k<7;k++)if(get(x,p.y+k,z))return false
+ }
+ return true
+}
+function mountFriend(i,timed){
+ if(!TRAIL||!atlasCanWarp()||!saddles[i]||bonds[i]!==3||starActive)return false;
+ const spec=saddles[i],spot=timed?rallyOrigin(0):{...player};
+ const fail=msg=>{$('rideMsg').textContent=msg;return false};
+ if(timed){
+  for(let j=0;j<rallyLegs.length;j++)if(!laneClear(rallyOrigin(j)))return fail(regions.villages[rallyLegs[j].village].name+'の走路に穴か障害物があります')
+ }else{
+  pkX=1e9;
+  const y=groundAt(spot.x,spot.z,spot.y+.4,5);
+  if(y<1||horseFloor(spot.x,y,spot.z,1)===null||!dragonFree(spot.x,y,spot.z,.42,spec.height))return fail('平らな陸地に近づいて、頭上を4マス空けてね');
+  spot.y=y
+ }
+ friendId=i;trailPet=null;trailRecall=0;
+ if(timed)yaw=Math.PI/2;
+ Object.assign(player,spot);
+ cart={kind:'saddle',spec,speed:0,heading:yaw,stroke:0,cam:5,up:0,landed:true,
+  rally:timed?{stage:0,elapsed:0,miss:0,next:0,started:false}:null};
+ document.body.classList.add('on-track');document.body.classList.add('saddled');
+ pitch=-.29;stepEye=vy=0;ground=flying=false;dig=null;eggSp=-1;dirty=true;
+ clearInput();refresh();if(paused)play();
+ toast(timed?'前進で開始！ 黄色いバーを跳び越えよう':'前後で移動・左右で旋回・ジャンプで跳ぶ・降りるは F');
+ return true
+}
+function saddleJump(){
+ if(cart.landed&&(!cart.rally||cart.rally.started)){
+  cart.up=cart.spec.jump;cart.landed=false;clickSound()
+ }
+}
+function saddleTick(dt){
+ const c=cart,s=c.spec,r=c.rally;
+ pkX=1e9;
+ const throttle=Math.max(-1,Math.min(1,-joy.y+(keys.KeyW?1:0)-(keys.KeyS?1:0)));
+ if(r){
+  const p=rallyOrigin(r.stage);
+  if(!r.started){
+   const ready=peek(p.x,p.y-1,p.z)>0&&peek(p.x+26,p.y-1,p.z)>0;
+   $('raceHUD').textContent=regions.villages[rallyLegs[r.stage].village].name+(ready?'　前進でスタート':'　読み込み中…');
+   if(!ready||throttle<=0)return;
+   r.started=true
+  }
+  yaw=c.heading=Math.PI/2;r.elapsed+=dt
+ }else{
+  yaw+=Math.max(-1,Math.min(1,joy.x+(keys.KeyD?1:0)-(keys.KeyA?1:0)))*dt*2.2;
+  c.heading+=Math.max(-dt*4,Math.min(dt*4,angTo(c.heading,yaw)))
+ }
+ const brake=descendHeld||keys.KeyQ,goal=brake?0:throttle<0?(r?0:throttle*3):s.speed*throttle;
+ const accel=(brake?30:19)*dt;
+ c.speed+=Math.max(-accel,Math.min(accel,goal-c.speed));
+ const n=Math.max(1,Math.ceil(dt*Math.max(Math.abs(c.speed),Math.abs(c.up))/.12)),h=dt/n;
+ for(let j=0;j<n;j++){
+  if(!c.landed){
+   c.up-=22*h;
+   const dy=c.up*h;
+   if(dragonFree(player.x,player.y+dy,player.z,.42,s.height))player.y+=dy;
+   else{
+    if(dy<0){player.y=Math.round(player.y);c.landed=true}
+    c.up=0
+   }
+  }
+  const d=c.speed*h,x=player.x+Math.sin(c.heading)*d,z=player.z+Math.cos(c.heading)*d;
+  let y=player.y;
+  if(c.landed)y=horseFloor(x,y,z,1);
+  if(y===null||!dragonFree(x,y,z,.42,s.height)||peek(x,y,z)===10||(!c.landed&&groundAt(x,z,y,7)<1)){
+   c.speed=0;continue
+  }
+  player.x=x;player.z=z;player.y=y;c.stroke+=d*3
+ }
+ dirty=true;$('fly').textContent='降りる　'+Math.round(Math.abs(c.speed)*3.6)+' km/h';
+ if(r)advanceRally(r)
+}
+function advanceRally(r){
+ const leg=rallyLegs[r.stage],p=rallyOrigin(r.stage),x=player.x-p.x-13;
+ if(x>=leg.bars[r.next]){
+  if(player.y-p.y<.85){r.miss++;toast('バーに接触！ ＋2秒')}
+  else{noteSound(6);burst(player.x,player.y+.3,player.z,'#ffd45d',6)}
+  r.next++
+ }
+ const left=leg.bars[r.next]-x,score=r.elapsed+2*r.miss;
+ $('raceHUD').textContent=(r.stage+1)+'/3 '+regions.villages[leg.village].name+'　'+raceTime(score)+'　'+
+  (Number.isFinite(left)?(left<=5?'跳んで！':'バー '+Math.ceil(left)+' m'):'ゴール '+Math.max(0,Math.ceil(13-x))+' m');
+ if(x<13)return;
+ if(++r.stage<rallyLegs.length){
+  Object.assign(player,rallyOrigin(r.stage));cart.speed=cart.up=r.next=0;cart.landed=true;r.started=false;
+  noteSound(7);return
+ }
+ const k=mountIds.indexOf(friendId),old=rallyBest[k],record=!old||old>score;
+ if(record)rallyBest[k]=score;
+ if(!old)items.coin+=5;
+ leaveCart();dirty=true;queueSave();
+ announce((record?'新記録！ ':'完走！ ')+raceTime(score),'接触 '+r.miss+'回　'+(!old?'🪙 ＋5枚':'ベスト '+raceTime(rallyBest[k])),'rare')
+}
+function drawSaddle(w){
+ const c=cart;
+ trailAnimal(w,friendId,player.x,player.y,player.z,c.heading,false,c.stroke);
+ drawRider(w,{...player,yaw:c.heading,pitch:0,roll:0,size:1},c.spec.seat);
+ const r=c.rally;if(!r)return;
+ const p=rallyOrigin(r.stage),bars=rallyLegs[r.stage].bars;
+ const box=(x,y,z,l,h,d,color)=>cuboid(w,p.x+13+x,p.y+y,p.z+z,l,h,d,color,30);
+ for(const side of [-1,1]){
+  box(-13,.05,side*1.55,26,.06,.08,'#f8db92');
+  for(let j=0;j<bars.length;j++)box(bars[j]-.1,0,side*1.55-.1,.2,1.4,.2,'#eb5b32');
+  box(12.9,0,side*1.55-.1,.2,5,.2,'#41e8c2')
+ }
+ bars.forEach((x,j)=>box(x-.08,.69,-1.55,.16,.16,3.1,j<r.next?'#8e9289':'#ffce27'));
+ for(let j=0;j<10;j++)for(let k=0;k<2;k++)box(12.9,4.4+k*.31,-1.55+j*.31,.2,.31,.31,(j+k)%2?'#fffbe5':'#23252b')
+}
 function journalSave(){
  return TRAIL&&bonds.some(Boolean)?{trailFriends:{bonds:bonds.slice(),active:friendId}}:{}
 }
@@ -2299,7 +2463,7 @@ function feedFriend(i){
  if(!v||v.i!==i||bonds[i]>=3)return;
  bonds[i]++;dirty=true;queueSave();noteSound(2+bonds[i]);
  const {x,y,z}=villageAnimal(v);burst(x,y+1,z,'#ff7593',8);
- journalUI(v.animal+(bonds[i]===1?'を図鑑に登録！':bonds[i]===2?'がもっとなついた！':'と仲良し！ 連れていけるよ。'))
+ rideUI();journalUI(v.animal+(bonds[i]===1?'を図鑑に登録！':bonds[i]===2?'がもっとなついた！':'と仲良し！ 連れていけるよ。'))
 }
 function chooseFriend(i){
  if(!TRAIL||dead||cart||riding||photoMode||benchLock||storageBlocked||!Number.isInteger(i)||i!==-1&&bonds[i]!==3)return;
@@ -2308,7 +2472,7 @@ function chooseFriend(i){
  if(i>=0){play();toast(regions.villages[i].animal+'と出発！ 地面の近くで合流するよ')}
 }
 function trailFriendTick(dt){
- if(friendId<0)return;
+ if(friendId<0||cart?.kind==='saddle')return;
  let c=trailPet;
  if(c&&(Math.hypot(c.x-player.x,c.z-player.z)>16||Math.abs(c.y-player.y)>6||c.blocked>3||peek(c.x,1,c.z)<0)){
   c=trailPet=null
@@ -2332,7 +2496,7 @@ function trailFriendTick(dt){
 function trailUI(message=''){
  $('trailPanel').classList.toggle('hidden',!TRAIL);
  if(!TRAIL)return;
- journalUI();
+ journalUI();rideUI();
  const v=localTrader(),price=souvenirs.size?1:0;
  $('trailMode').textContent=villageRoutes?'🗺 名所の行き先に戻す':'🏡 地図の行き先を村に切り替える';
  $('trailText').textContent=v?v.name+'の商人「'+v.animal+'の置物はいかが？」　🪙 '+items.coin:'各村のしま模様の露店から12マス以内で買い物できます。最初の1個は無料！';
@@ -5368,7 +5532,7 @@ const hotbarButtons=[];
 // Survival and peaceful show only the slots that hold something (plus the selected one); creative shows every block.
 function slotShown(i){return creative||(inventory[slots[i]]||0)>0||i===selected}
 function shownSlots(){const r=[];for(let i=0;i<slots.length;i++)if(slotShown(i))r.push(i);return r}
-function refresh(){const bar=$('bar');slots.forEach((t,i)=>{let b=hotbarButtons[i];if(!b){b=document.createElement('button');hotbarButtons[i]=b;b.onclick=()=>{selected=i;eggSp=-1;refresh()};bar.appendChild(b)}b.className=i===selected&&eggSp<0?'selected':'';b.classList.toggle('empty',!slotShown(i));const markup=`<i class="block-icon block-${t}${isSlab(t)?' slab-icon':''}" style="--block:${defs[t][1]}"></i>${defs[t][0]}<b>${creative?'∞':inventory[t]||0}</b>`;if(b.innerHTML!==markup)b.innerHTML=markup});if(typeof eggChip==='function')eggChip();$('mode').textContent='モード：'+MODE_LABEL[gameMode];if(typeof lifeModeText==='function')$('lifeMenu').textContent=$('lifeMode').textContent=lifeModeText();survivalUI();if(typeof craftUI==='function')craftUI();$('quality').textContent='画質：'+Q.label;$('fly').textContent=flying?'✦ 飛行中':'✦ 飛ぶ';$('jump').textContent=cart?'↓ 降りる':flying||riding?'↑ 上昇':'↑ ジャンプ';$('down').disabled=!flying&&!riding&&!cart;$('down').textContent=cart?'ブレーキ':'↓ 下降';$('fly').classList.toggle('active',flying)}
+function refresh(){const bar=$('bar');slots.forEach((t,i)=>{let b=hotbarButtons[i];if(!b){b=document.createElement('button');hotbarButtons[i]=b;b.onclick=()=>{selected=i;eggSp=-1;refresh()};bar.appendChild(b)}b.className=i===selected&&eggSp<0?'selected':'';b.classList.toggle('empty',!slotShown(i));const markup=`<i class="block-icon block-${t}${isSlab(t)?' slab-icon':''}" style="--block:${defs[t][1]}"></i>${defs[t][0]}<b>${creative?'∞':inventory[t]||0}</b>`;if(b.innerHTML!==markup)b.innerHTML=markup});if(typeof eggChip==='function')eggChip();$('mode').textContent='モード：'+MODE_LABEL[gameMode];if(typeof lifeModeText==='function')$('lifeMenu').textContent=$('lifeMode').textContent=lifeModeText();survivalUI();if(typeof craftUI==='function')craftUI();$('quality').textContent='画質：'+Q.label;$('fly').textContent=cart?.kind==='saddle'?'降りる':flying?'✦ 飛行中':'✦ 飛ぶ';$('jump').textContent=cart?.kind==='saddle'?'↑ ジャンプ':cart?'↓ 降りる':flying||riding?'↑ 上昇':'↑ ジャンプ';$('down').disabled=!flying&&!riding&&!cart;$('down').textContent=cart?'ブレーキ':'↓ 下降';$('fly').classList.toggle('active',flying)}
 let sound;function clickSound(){try{sound??=new(window.AudioContext||window.webkitAudioContext)();sound.resume();const o=sound.createOscillator(),g=sound.createGain();o.type='triangle';o.frequency.setValueAtTime(180,sound.currentTime);o.frequency.exponentialRampToValueAtTime(50,sound.currentTime+.08);g.gain.setValueAtTime(.06,sound.currentTime);g.gain.exponentialRampToValueAtTime(.001,sound.currentTime+.1);o.connect(g);g.connect(sound.destination);o.start();o.stop(sound.currentTime+.1)}catch(e){}}
 // v17 sealed doors (block 39). The main stone door opens with the stepping stone (adventure gate), the hidden-passage door with its chest
 // (adventure secret). While the matching flag is unset, survival cannot dig the door: both mine() and breakBlock() ask doorBlocked().
@@ -5671,9 +5835,9 @@ function partPreview(){const t=slots[selected];if(!hit||hit.t===MARKET||hit.t===
  const up=PART[t]===1&&aimUp(hit),d=decorFacing(t,hit),key=((idx(x,y,z)*4+d)*256+t)*2+(up?1:0);if(key!==previewKey||worldStamp!==previewStamp){previewKey=key;previewStamp=worldStamp;preview=partCells(t,x,y,z,up,d)}
  const why=preview.why||partWhy(t,preview.cells);if(!why)return preview;
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
-function jump(){if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
-function toggleFlight(){if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,...journalSave(),...(souvenirs.size?{souvenirs:[...souvenirs.values()].map(p=>({...p}))}:{}),...(royalFinds?{royalFinds}:{}),...(regionStamps?{regionStamps}:{}),...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function jump(){if(cart?.kind==='saddle'&&!paused)return saddleJump();if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
+function toggleFlight(){if(cart?.kind==='saddle'&&!paused)return leaveCart(cart.rally?'レースを中止しました':'降りたよ');if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
+function snapshot(){return{version:1,...(rallyBest.some(Boolean)?{rallyBest:rallyBest.slice()}:{}),...journalSave(),...(souvenirs.size?{souvenirs:[...souvenirs.values()].map(p=>({...p}))}:{}),...(royalFinds?{royalFinds}:{}),...(regionStamps?{regionStamps}:{}),...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
