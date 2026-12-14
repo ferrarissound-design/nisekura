@@ -2,7 +2,7 @@
 
 ## 現行の保存契約
 
-通常は `nisekura-v1`、大陸は `nisekura-wide-v1`、三地方は `nisekura-regions-v1`、六地方は `nisekura-six-v1`、九地方は `nisekura-nine-v1`、平坦は `nisekura-flat-v1`、星は `nisekura-star-v1`。各キーに `-backup` と `-protected` がある。平坦の flat と星の star を検証し、異なる保存枠へのインポートを拒否する。星の報酬 `nisekura-star-prize` は端末共通。通常の新規地形は11、大陸は12、三地方は13、六地方は14、九地方は15、平坦と星は4。
+通常は `nisekura-v1`、大陸は `nisekura-wide-v1`、三地方は `nisekura-regions-v1`、六地方は `nisekura-six-v1`、九地方は `nisekura-nine-v1`、十二地方は `nisekura-twelve-v1`、平坦は `nisekura-flat-v1`、星は `nisekura-star-v1`。各キーに `-backup` と `-protected` がある。平坦の flat と星の star を検証し、異なる保存枠へのインポートを拒否する。星の報酬 `nisekura-star-prize` は端末共通。通常の新規地形は11、大陸は12、三地方は13、六地方は14、九地方は15、十二地方は16、平坦と星は4。
 
 - 形式は version 1。差分キーは `x + worldWidth * (z + worldWidth * y)`。重複インデックスは拒否する。現在は空気0と定義済み1〜16、26〜255を差分に受理し、所持品の0は拒否する。ID 123 は音符ブロック。再利用不可。
 - `signalDoors` は範囲内のインデックス配列、`restSpot` は未設定、null、または整数座標。waterFlow は水セルと所有元、tuned は音符、signNotes は看板を参照する。読み込み時に重複・参照を検証する範囲は src/save-codec.js が定義する。
@@ -276,3 +276,7 @@ version 1 の通常・大陸・平坦ワールドで任意項目 `atlas` を使�
 ## 第27弾　九地方の大陸
 
 `?regions=3` は `nisekura-nine-v1` を使用する。形式 version 1、terrainVersion 15、worldWidth 4096、worldHeight 192 の組み合わせだけを受け付ける。六地方からの自動移行は行わない。バックアップは `-backup`、退避は `-protected` を付ける。再開は `nisekura-nine-playing`、絶景の発見は `jocraft2-nine-wonders-` とシードで管理する。星からの帰還先は `home=nine`。橋や木道の編集は通常のブロック差分、訪問は atlas に保存する。
+
+## 第28弾　十二地方の大陸
+
+`?regions=4` の保存先は `nisekura-twelve-v1`。形式 version 1、terrainVersion 16、worldWidth 4096、worldHeight 192 を検証する。九地方の保存枠は移行しない。バックアップは `-backup`、退避は `-protected` を付ける。再開は `nisekura-twelve-playing`、絶景の発見は `jocraft2-twelve-wonders-` とシードで管理する。星からの帰還先は `home=twelve`。浮遊島も大陸内にあり、ブロック編集は通常の差分、訪問は atlas に保存する。
