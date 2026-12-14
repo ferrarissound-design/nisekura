@@ -2243,3 +2243,9 @@ for(const terrainVersion of [6,11]){
  assert.equal(D('location.href'),'/jocraft/?regions=6');
  console.log('PASS: village trail route and world-specific souvenirs');
 }
+{
+ const a=boot(),D=c=>run(a,c);
+ assert.throws(()=>D('validateSave({...snapshot(),trailFriends:{bonds:Array(12).fill(3),active:1}})'));
+ assert(D('!Object.hasOwn(snapshot(),"trailFriends")'));
+ console.log('PASS: regional animal journal stays in the village world');
+}

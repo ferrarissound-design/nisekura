@@ -447,3 +447,11 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
 #atlasPanel #trailPanel #trailBuy{background:#914619}
 #trailPanel summary{cursor:pointer;color:#ffd986}
 #trailMsg{color:#a6ffda}
+#friendPanel{background:#213e3a;border:1px solid #749e88;border-radius:6px;margin:6px 0;padding:7px}
+#friendStatus{font-size:12px;color:#def7dd}
+#atlasPanel #trailPanel #feedLocal{background:#943953;line-height:1.5}
+#friendBook{padding:6px 0;font-weight:700}
+#friendList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#friendList>div{display:flex;flex-direction:column;background:#152d29;border-radius:5px;padding:6px;text-align:center;font-size:12px}
+#friendList small{color:#c3d9ca;font-size:11px}
+#friendList span{color:#ff95ac;letter-spacing:3px;font-size:16px}
