@@ -2,7 +2,7 @@
 
 ## 現行の保存契約
 
-通常は `nisekura-v1`、大陸は `nisekura-wide-v1`、平坦は `nisekura-flat-v1`、星は `nisekura-star-v1`。各キーに `-backup` と `-protected` がある。平坦の flat と星の star を検証し、異なる保存枠へのインポートを拒否する。星の報酬 `nisekura-star-prize` は端末共通。通常の新規地形は11、大陸は12、平坦と星は4。
+通常は `nisekura-v1`、大陸は `nisekura-wide-v1`、三地方は `nisekura-regions-v1`、平坦は `nisekura-flat-v1`、星は `nisekura-star-v1`。各キーに `-backup` と `-protected` がある。平坦の flat と星の star を検証し、異なる保存枠へのインポートを拒否する。星の報酬 `nisekura-star-prize` は端末共通。通常の新規地形は11、大陸は12、三地方は13、平坦と星は4。
 
 - 形式は version 1。差分キーは `x + worldWidth * (z + worldWidth * y)`。重複インデックスは拒否する。現在は空気0と定義済み1〜16、26〜255を差分に受理し、所持品の0は拒否する。ID 123 は音符ブロック。再利用不可。
 - `signalDoors` は範囲内のインデックス配列、`restSpot` は未設定、null、または整数座標。waterFlow は水セルと所有元、tuned は音符、signNotes は看板を参照する。読み込み時に重複・参照を検証する範囲は src/save-codec.js が定義する。
@@ -260,3 +260,9 @@ version 1 の通常・大陸・平坦ワールドで任意項目 `atlas` を使�
 - `areas` は各区画の最初の位置 {x,y,z} を最大64件保持する。保存幅を8等分して区画番号を復元し、同一区画の重複を拒否する。
 - `pins` は発見済み区画の位置に name を付けた最大8件の配列。名前は空白だけのもの、前後の空白、制御文字、重複、16 UTF-16コード単位を超えるものを拒否する。
 - 両配列とも座標は有限数で、プレイヤーの当たり判定がワールド内に収まることを確認する。移動先の地形や水はワープ時に再確認する。地図画像や選択中の区画は保存しない。
+
+## 第25弾　三地方の大陸
+
+`?regions=1` の専用キーは `nisekura-regions-v1`。形式 version 1、terrainVersion 13、worldWidth 4096、worldHeight 192 の組み合わせを検証する。従来の大陸は地形12のまま維持し、両者の相互インポートは拒否する。自動バックアップと退避には専用キーに -backup と -protected を付ける。再開は `nisekura-regions-playing`、絶景の発見は `jocraft2-regions-wonders-` とシードに分ける。星からの帰還先は `home=regions` で伝える。
+
+建物、雪柱、木は既存ブロックを使って生成する。編集は通常の差分に記録し、訪問は atlas に保存する。地方名・色と自動天候は現在の座標から算出する。追加の必須保存項目はない。
