@@ -20,7 +20,14 @@
  </div>
 </div>
 <div class="title-footer"><span>JOCRAFT2 · GRAND VISTA</span><span id="saveInfo">オリジナル・ブロック建築ゲーム / v20.5</span></div>
-</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="roadPanel"><summary id="roadTitle">🚗 自動車と道路</summary>
+</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="busPanel"><summary id="busTitle">🚌 路線バス</summary>
+<div id="busInfo"></div>
+<button id="busStart">お試し路線を作る　7 × 49</button>
+<button id="busToggle">バス停を設置</button>
+<div id="busMsg" role="status"></div><div class="roadButtons" id="busDest"></div>
+空き地でお試し路線を作るか、直線道路にバス停を2つ以上置こう。交差点で曲がれます。自動運転で各停留所から1人ずつ乗車（定員8人）。終点で1人につき🪙1枚。ジャンプで途中下車（運賃なし）。
+</details>
+<details id="roadPanel"><summary id="roadTitle">🚗 自動車と道路</summary>
 <div id="roadInfo"></div>
 <div class="roadButtons"><button id="carDrive">運転する</button><button id="carPaint">車の色</button></div>
 <button id="roadStart">練習コースを作る　7 × 35</button>
@@ -129,6 +136,7 @@
 <script src="src/terrain-noise.js"></script>
 <script src="src/collision.js"></script>
 <script src="src/roads.js"></script>
+<script src="src/bus.js"></script>
 <script src="src/album.js"></script>
 <script src="src/save-codec.js"></script>
 <script src="src/input.js"></script>
@@ -533,10 +541,10 @@ function travelTick(dt){
  $('fly').textContent=Math.round(Math.abs(c.speed)*3.6)+' km/h'
 }
 function travelCamera(){
- const tx=player.x,ty=player.y+(cart.horse?1.55:.76),tz=player.z;
+ const tx=player.x,ty=player.y+(cart.kind==='bus'?1.5:cart.horse?1.55:.76),tz=player.z;
  const p=Math.max(-1.15,Math.min(.08,pitch)),cp=Math.cos(p);
  const dx=Math.sin(yaw)*cp,dy=Math.sin(p),dz=Math.cos(yaw)*cp;
- let d=innerWidth<innerHeight?6.2:4.7;
+ let d=cart.kind==='bus'?7:innerWidth<innerHeight?6.2:4.7;
  for(let t=.25;t<=d;t+=.2){
   const b=peek(tx-dx*t,ty-dy*t,tz-dz*t);
   if(b!==0&&b!==10){d=Math.max(.1,t-.22);break}
@@ -614,6 +622,7 @@ function leaveCart(message){
  document.body.classList.remove('on-track');flying=cart.park?cart.flying:creative;cart=null;vy=0;refresh();if(message)toast(message)
 }
 function cartTick(dt){
+ if(cart.kind==='bus')return busTick(dt);
  if(cart.kind==='car')return carTick(dt);
  if(cart.kind==='tube')return tubeTick(dt);
  if(cart.park)return parkTick(dt);
@@ -649,6 +658,7 @@ function cartCamera(){
  return {x:player.x-a*.22,y:player.y+1.15,z:player.z-b*.22,yaw,pitch}
 }
 function drawCart(w){
+ if(cart.kind==='bus')return drawBus(w);
  if(cart.kind==='car')return Roads.car(roadBoxes(w,player.x,player.y,player.z,cart.heading),Roads.colors[streets.color],cart.brake,cart.spin,cart.steer);
  if(cart.kind)return drawTravel(w);
  const a=Math.sin(cart.heading),b=Math.cos(cart.heading);
@@ -1845,6 +1855,7 @@ function inviteResident(job){
 function villageNight(){return dayTime<.23||dayTime>.77}
 function villageTick(dt){
  for(const v of residents.values()){
+  if(cart?.kind==='bus'&&cart.passengers.includes(v))continue;
   if(townDistance(v)>32)continue;
   const room=townRoom(v);if(!room||villageNight())continue;
   const key=Math.floor(v.px)+W*Math.floor(v.pz);
@@ -1863,6 +1874,7 @@ function drawVillage(w){
  drawPlate(w);
  if(guest&&!villageNight()&&creative)drawVillager(w,guest,false);
  for(const v of residents.values()){
+  if(cart?.kind==='bus'&&cart.passengers.includes(v))continue;
   if(townDistance(v)>32||!townRoom(v))continue;
   drawVillager(w,v,villageNight())
  }
@@ -2157,7 +2169,7 @@ function parkExtent(p){
 const streets=saved?.streets||{color:0,tiles:[]},roadTiles=streets.tiles;
 const carNames=['赤','青','黄','緑'];
 function streetSnapshot(){
- return roadTiles.length||streets.color?{streets:{color:streets.color,tiles:roadTiles.map(p=>({...p}))}}:{}
+ return roadTiles.length||streets.color||streets.served?{streets:{color:streets.color,...(streets.served?{served:streets.served}:{}),tiles:roadTiles.map(p=>({...p}))}}:{}
 }
 function roadFloor(x,y,z){
  const t=get(x,y,z);
@@ -2179,6 +2191,7 @@ function roadUnderfoot(){
  return Roads.at(roadTiles,player.x,Math.floor(player.y+.01),player.z)
 }
 function roadUI(msg=''){
+ busUI();
  $('roadPanel').classList.toggle('hidden',!creative||!!cart||riding||starActive);
  if(!creative)return;
  const here=roadUnderfoot(),lots=roadTiles.filter(p=>p.kind===2);
@@ -2196,19 +2209,109 @@ function roadBuild(kind){
   if(here){roadTiles.splice(roadTiles.indexOf(here),1);dirty=true;queueSave();roadUI('足元の道路を片付けました')}
   return
  }
- const dir=facing4(),[dx,dz]=DIR4[dir],plan=kind===3?[0,0,1,0,2]:[kind];
- if(roadTiles.length+plan.length>Roads.limit)return roadUI('道路は全部で64区画までです');
+ const report=kind===4?busUI:roadUI;
+ const dir=facing4(),[dx,dz]=DIR4[dir],plan=kind===4?[0,0,1,0,0,0,0]:kind===3?[0,0,1,0,2]:[kind];
+ if(roadTiles.length+plan.length>Roads.limit)return report('道路は全部で64区画までです');
  const start=here||{x:Math.floor(player.x),y:Math.floor(player.y+.01),z:Math.floor(player.z)};
  let offset=here?7:0;
  // Repeated presses extend the same road while the player stands still.
  while(here&&roadTiles.some(p=>p.y===start.y&&p.x===start.x+dx*offset&&p.z===start.z+dz*offset))offset+=7;
  const tiles=plan.map((kind,i)=>({kind,dir,x:start.x+dx*(offset+i*7),y:start.y,z:start.z+dz*(offset+i*7)}));
  for(const tile of tiles){
-  if(roadTiles.some(q=>Roads.overlap(q,tile)))return roadUI('道路が重なります。既存の道路に立ってつなげよう');
-  if(!canBuildRoad(tile))return roadUI('高さ4マスの平らな空き地が必要です。練習コースは幅7×奥行35マスです')
+  if(roadTiles.some(q=>Roads.overlap(q,tile)))return report('道路が重なります。既存の道路に立ってつなげよう');
+  if(!canBuildRoad(tile))return report(kind===4?'幅7×奥行49×高さ4マスの平らな空き地が必要です':'高さ4マスの平らな空き地が必要です。練習コースは幅7×奥行35マスです')
  }
+ if(kind===4)for(const i of [0,3,6])tiles[i].stop=true;
  roadTiles.push(...tiles);yaw=dir*Math.PI/2;pitch=-.19;dirty=true;queueSave();clickSound();
+ if(kind===4)return roadUI();
  roadUI(kind===3?'準備できました。「運転する」で出発！':'道路を追加しました')
+}
+function busUI(msg=''){
+ const panel=$('busPanel'),hide=!creative||!!cart||riding||starActive;
+ panel.classList.toggle('hidden',hide);
+ if(hide)return;
+ const stops=roadTiles.filter(p=>p.stop),here=roadUnderfoot();
+ $('busTitle').textContent='🚌 路線バス　'+stops.length+'か所';
+ if(!panel.open)return;
+ $('busInfo').textContent=(here?.stop?'現在地　バス停 '+(stops.indexOf(here)+1)+'　':'')+'累計 '+(streets.served||0)+'人　🪙 '+items.coin;
+ $('busToggle').disabled=here?.kind!==0;
+ $('busToggle').textContent=here?.stop?'バス停を撤去':'バス停を設置';
+ $('busStart').disabled=!!here;
+ const paths=Bus.routes(roadTiles,here),dest=$('busDest');
+ dest.textContent='';
+ for(const [i,p] of stops.entries()){
+  if(p===here||!paths.has(p))continue;
+  const btn=document.createElement('button');
+  btn.textContent='バス停 '+(i+1)+' 行き　'+(paths.get(p).length-1)*7+'m';
+  btn.onclick=()=>boardBus(p);dest.appendChild(btn)
+ }
+ $('busMsg').textContent=msg||(here?.stop?(dest.childElementCount?'行き先を選んで出発！':'別のバス停まで道路をつなげよう'):'直線道路の上でバス停を設置できます')
+}
+$('busPanel').ontoggle=()=>busUI();
+$('busStart').onclick=()=>{if(!roadUnderfoot())roadBuild(4)};
+$('busToggle').onclick=()=>{
+ const p=roadUnderfoot();
+ if(!creative||cart||riding||starActive||storageBlocked||p?.kind!==0)return;
+ if(p.stop)delete p.stop;else p.stop=true;
+ dirty=true;queueSave();clickSound();busUI()
+};
+function boardBus(dest){
+ if(!creative||cart||riding||starActive||dead||photoMode||storageBlocked||!dest?.stop)return;
+ const path=Bus.routes(roadTiles,roadUnderfoot()).get(dest);
+ if(!path||path.length<2)return busUI('路線を確認してね');
+ const [p,q]=path,heading=Math.atan2(q.x-p.x,q.z-p.z);
+ if(!Roads.clear(p.x+.5,p.y,p.z+.5,heading,get,roadFloor,roadTiles,true))return busUI('バス停の中央を空けてね');
+ stopRace();Object.assign(player,{x:p.x+.5,y:p.y,z:p.z+.5});
+ cart={kind:'bus',heading,cam:7,path,next:1,wait:0,passengers:[],brake:true};
+ document.body.classList.add('on-track');yaw=heading;pitch=-.32;stepEye=vy=0;ground=flying=false;dig=null;eggSp=-1;
+ clearInput();refresh();play();busPickup(cart)
+}
+function busPickup(c){
+ const v=!villageNight()&&[...residents.values()].find(v=>!c.passengers.includes(v)&&townDistance(v)<=14&&townRoom(v));
+ const id=((streets.served||0)%townNames.length+c.next)%townNames.length;
+ c.passengers.push(v||{id,job:id%3});c.wait=1.8;c.brake=true;
+ noteSound(5);toast((v?townNames[v.id]:'旅行客')+'が乗車！　ジャンプで途中下車')
+}
+function busTick(dt){
+ const c=cart,p=c.path[c.next],dx=p.x+.5-player.x,dz=p.z+.5-player.z;
+ const dist=Math.hypot(dx,dz),turn=angTo(c.heading,Math.atan2(dx,dz));
+ let status='';
+ if(descendHeld||keys.KeyQ)status='ブレーキ';
+ else if(c.wait>0){c.wait=Math.max(0,c.wait-dt);status=c.passengers.length===8?'満員':'乗車中'}
+ else if(Math.abs(turn)>.001){
+  const a=Math.sign(turn)*Math.min(Math.abs(turn),dt*2);
+  if(!Roads.clear(player.x,player.y,player.z,c.heading+a,get,roadFloor,roadTiles,true))return leaveCart('交差点に障害物があります');
+  c.heading+=a;yaw+=a;status=turn>0?'右折':'左折'
+ }else{
+  const f=Math.min(1,dt*5/dist),x=player.x+dx*f,z=player.z+dz*f;
+  if(Roads.blocked(roadTiles,time,player.x,p.y,player.z,x,z,5.6))status='赤信号';
+  else if(!roadTiles.includes(p)||!Roads.clear(x,p.y,z,c.heading,get,roadFloor,roadTiles,true))return leaveCart('道路に障害物があります');
+  else{
+   player.x=x;player.z=z;dirty=true;
+   if(f===1){
+    if(++c.next===c.path.length){
+     const n=c.passengers.length,total=(streets.served||0)+n;
+     if(!Number.isSafeInteger(total)||!Number.isSafeInteger(items.coin+n))return leaveCart('運賃を受け取れません');
+     streets.served=total;items.coin+=n;noteSound(7);
+     leaveCart('終点に到着！ '+n+'人を送迎　🪙 ＋'+n);queueSave();return
+    }
+    if(p.stop){
+     if(c.passengers.length<8){busPickup(c);status='乗車中'}
+     else{c.wait=1;status='満員'}
+    }
+   }
+  }
+ }
+ c.brake=!!status;
+ $('fly').textContent=(status||Math.ceil(dist+7*(c.path.length-c.next-1))+'m')+' '+c.passengers.length+'人'
+}
+function drawBus(w){
+ const c=cart,s=Math.sin(c.heading),b=Math.cos(c.heading);
+ Bus.vehicle(roadBoxes(w,player.x,player.y,player.z,c.heading),c.brake,Math.min(1,c.wait*3));
+ for(const [i,v] of c.passengers.entries()){
+  const u=i<4?.43:-.43,k=-1.32+(i%4)*.86;
+  drawVillager(w,{id:v.id,job:v.job,px:player.x+b*u+s*k,pz:player.z-s*u+b*k,y:player.y+.44,angle:c.heading,step:0},false)
+ }
 }
 function driveCar(){
  if(!creative||cart||riding||starActive||storageBlocked||dead||photoMode)return;
@@ -2264,7 +2367,11 @@ function drawRoads(w){
  if(!creative)return;
  for(const p of roadTiles){
   const d=Math.hypot(p.x+.5-player.x,p.y-player.y,p.z+.5-player.z);
-  if(d<52)Roads.surface(roadBoxes(w,p.x+.5,p.y,p.z+.5,p.dir*Math.PI/2),p,time,d<30)
+  if(d<52){
+   const box=roadBoxes(w,p.x+.5,p.y,p.z+.5,p.dir*Math.PI/2);
+   Roads.surface(box,p,time,d<30);
+   if(p.stop)Bus.stop(box)
+  }
  }
 }
 $('carDrive').onclick=driveCar;

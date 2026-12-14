@@ -394,12 +394,14 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
 #albumPanel canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 #albumPanel #albumPreview{margin:9px auto 0;max-width:192px;border:4px solid ivory}
 #albumCaption,#albumMsg{color:#ffda8e;text-align:center}
-#roadPanel{background:#1c3040;color:#d9e7ec;font-size:13px;line-height:1.55;padding:11px;border-radius:12px;margin:8px 0;border:1px solid #638398}
-#roadPanel summary{font-weight:bold;font-size:15px;color:#ffdd88;cursor:pointer}
-#roadInfo,#roadMsg{color:#a6efdc;margin:6px 0}
+:is(#roadPanel,#busPanel){background:#1c3040;color:#d9e7ec;font-size:13px;line-height:1.55;padding:11px;border-radius:12px;margin:8px 0;border:1px solid #638398}
+:is(#roadPanel,#busPanel) summary{font-weight:bold;font-size:15px;color:#ffdd88;cursor:pointer}
+#busInfo,#busMsg,#roadInfo,#roadMsg{color:#a6efdc;margin:6px 0}
 .roadButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0}
-#roadPanel button{background:#38586d;color:white;min-height:42px;font-size:13px;margin:0;padding:6px 2px;border-radius:8px}
-#roadPanel #carDrive{background:#ffd468;color:#3a290b}
-#roadPanel #carPaint{border:3px solid}
-#roadPanel #roadStart{background:#197564;margin-bottom:6px}
-#roadPanel button:disabled{opacity:.6}
+:is(#roadPanel,#busPanel) button{background:#38586d;color:white;min-height:42px;font-size:13px;margin:0;padding:6px 2px;border-radius:8px}
+:is(#roadPanel,#busPanel) #carDrive{background:#ffd468;color:#3a290b}
+:is(#roadPanel,#busPanel) #carPaint{border:3px solid}
+:is(#roadPanel,#busPanel) #roadStart{background:#197564;margin-bottom:6px}
+:is(#roadPanel,#busPanel) button:disabled{opacity:.6}
+#busPanel #busStart{background:#197564;margin-bottom:6px}
+#busDest button{background:#ffd468;color:#3a290b}
