@@ -21,7 +21,16 @@
  </div>
 </div>
 <div class="title-footer"><span>JOCRAFT2 · GRAND VISTA</span><span id="saveInfo">オリジナル・ブロック建築ゲーム / v20.5</span></div>
-</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="busPanel"><summary id="busTitle">🚌 路線バス</summary>
+</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="atlasPanel"><summary id="atlasTitle">🗺 世界地図</summary>
+<div class="atlasGrid"><div>
+<canvas id="atlasMap" width="512" height="512" aria-label="北が上の地図。区画をタップして選択"></canvas>
+<div class="atlasKey">↑ 北　🔺 現在地　⌂ 出発地点　★ 登録地</div></div>
+<div><strong id="atlasHere"></strong><span id="atlasLoad"></span>
+<div id="atlasPlace"></div><button id="atlasGo"></button><div id="atlasMsg" role="status"></div>
+<label for="atlasName">お気に入り　最大8か所</label>
+<div class="atlasPair"><input id="atlasName" maxlength="16" placeholder="場所の名前"><button id="atlasAdd">登録</button></div>
+<div id="atlasList" class="atlasPair"></div></div></div></details>
+<details id="busPanel"><summary id="busTitle">🚌 路線バス</summary>
 <div id="busInfo"></div>
 <button id="busStart">お試し路線を作る　7 × 49</button>
 <button id="busToggle">バス停を設置</button>
@@ -138,6 +147,7 @@
 <script src="src/collision.js"></script>
 <script src="src/roads.js"></script>
 <script src="src/bus.js"></script>
+<script src="src/atlas.js"></script>
 <script src="src/album.js"></script>
 <script src="src/save-codec.js"></script>
 <script src="src/input.js"></script>
@@ -876,7 +886,7 @@ const player={x:32.5,y:25,z:32.5},keys={},joy={x:0,y:0};let saved=null;
 // Keep the v1 payload readable by older releases. Never replace unreadable input automatically.
 const BACKUP_KEY=KEY+'-backup',ARCHIVE_KEY=KEY+'-protected',MAX_SAVE_CHARS=12*1024*1024;
 let storageBlocked=false,expectedRaw=null,saving=false,lastPayload='',saveQueued=false;
-const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,WIDE,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,isPainting,PhotoAlbum,Roads,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
+const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,WIDE,Atlas,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,isPainting,PhotoAlbum,Roads,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
 
 try{expectedRaw=localStorage.getItem(KEY);if(expectedRaw!==null){saved=decodeSave(expectedRaw);if(Number.isFinite(saved.dayTime))dayTime=((saved.dayTime%1)+1)%1;seed=saved.seed;creative=!!saved.creative;flying=!!saved.flying;Object.assign(inventory,saved.inventory)}}catch(e){saved=null;storageBlocked=true;$('saveInfo').textContent='セーブを読み込めません。元データを保護中。「保存データを復旧」を選んでください。'}
 // Climate lives in the world save. Automatic weather changes every two play minutes.
@@ -2173,6 +2183,105 @@ function parkExtent(p){
 // Roads are removable markings on a flat floor, independent of the terrain.
 const streets=saved?.streets||{color:0,tiles:[]},roadTiles=streets.tiles;
 const carNames=['赤','青','黄','緑'];
+// Atlas data stays local to the current world. Generation resumes when the panel reopens.
+const atlasAreas=new Map((saved?.atlas?.areas||[]).map(p=>[Atlas.area(p.x,p.z,W),p]));
+const atlasPins=saved?.atlas?.pins||[];
+let atlasBase=null,atlasRow=0,atlasTimer=0,atlasChoice=0;
+function atlasSnapshot(){
+ return atlasAreas.size?{atlas:{areas:[...atlasAreas.values()].map(p=>({...p})),pins:atlasPins.map(p=>({...p}))}}:{}
+}
+function atlasVisit(){
+ if(SKYLAND||dead||photoMode||storageBlocked||benchLock||player.y<1||player.y+1.8>=H||
+    player.x<.3||player.x>W-.3||player.z<.3||player.z>W-.3)return;
+ const i=Atlas.area(player.x,player.z,W);
+ if(atlasAreas.has(i))return;
+ atlasAreas.set(i,{x:player.x,y:player.y,z:player.z});dirty=true;
+ if(!paused&&atlasAreas.size>1)toast('新エリア '+Atlas.label(i)+'・'+atlasTerrain(player)+' を発見！　'+atlasAreas.size+' / 64')
+}
+function atlasDraw(){
+ if(!$('atlasPanel').open||$('craft').classList.contains('hidden')||SKYLAND)return;
+ if(!atlasBase){
+  atlasBase=document.createElement('canvas');atlasBase.width=atlasBase.height=128
+ }
+ const ctx=atlasBase.getContext('2d'),start=performance.now();
+ while(atlasRow<128){
+  Atlas.row(ctx,atlasRow++,128,W,SEA,terrainH);
+  if(performance.now()-start>=5)break
+ }
+ $('atlasLoad').textContent=atlasRow<128?'測量中　'+Math.floor(atlasRow*100/128)+'%':'';
+ if(atlasRow<128&&!atlasTimer)atlasTimer=setTimeout(()=>{atlasTimer=0;atlasDraw()},16);
+ Atlas.paint($('atlasMap').getContext('2d'),atlasBase,W,atlasAreas,atlasPins,player,yaw,atlasChoice,{x:homeX,z:homeZ})
+}
+function atlasCanWarp(){
+ return creative&&!SKYLAND&&!dead&&!cart&&!riding&&!race&&!photoMode&&!storageBlocked&&!benchLock
+}
+function atlasBlocked(p){
+ if(collides(p))return true;
+ for(let y=Math.floor(p.y);y<=Math.floor(p.y+1.79);y++)
+  if(get(Math.floor(p.x),y,Math.floor(p.z))===10)return true;
+ return false
+}
+function atlasTerrain(p){
+ const h=terrainH(Math.floor(p.x),Math.floor(p.z))-SEA;
+ return FLAT?'平坦':h<0?'海域':h<4?'水辺':h<20?'低地':h<50?'丘陵':'山岳'
+}
+function atlasWarp(p){
+ if(!atlasCanWarp()||!p)return;
+ const target={x:p.x,y:p.y,z:p.z};
+ const x=Math.floor(p.x),z=Math.floor(p.z);
+ if(atlasBlocked(target)){
+  if(atlasPins.includes(p))return atlasUI('登録地点が水中か障害物の中です');
+  target.y=surface(x,z)+.02;
+  if(atlasBlocked(target))return atlasUI('安全な移動先がありません')
+ }
+ Object.assign(player,target);stepEye=vy=0;ground=false;flying=true;dig=null;hit=null;
+ dirty=true;clearInput();play();queueSave();toast((p.name||Atlas.label(atlasChoice))+' に移動しました')
+}
+function atlasUI(message=''){
+ const panel=$('atlasPanel');
+ panel.classList.toggle('hidden',SKYLAND);
+ if(SKYLAND)return;
+ $('atlasTitle').textContent='🗺 世界地図　'+atlasAreas.size+' / 64';
+ if(!panel.open)return;
+ const p=atlasAreas.get(atlasChoice),here=Atlas.area(player.x,player.z,W);
+ $('atlasHere').textContent='現在地 '+Atlas.label(here)+'　X '+Math.floor(player.x)+'　Z '+Math.floor(player.z);
+ $('atlasPlace').textContent=p?Atlas.label(atlasChoice)+' ・ '+atlasTerrain(p)+'　約'+Math.round(Math.hypot(p.x-player.x,p.z-player.z))+'m':'この区画を訪れると地図が明るくなります';
+ $('atlasGo').textContent=Atlas.label(atlasChoice)+(p?' にワープ':'　未発見');
+ $('atlasGo').disabled=!p||!atlasCanWarp();
+ $('atlasAdd').disabled=atlasPins.length>=8||!atlasAreas.has(here)||storageBlocked;
+ $('atlasMsg').textContent=message||(!creative?'ワープはクリエイティブ専用です':!atlasCanWarp()?'乗り物やレースを終了してね':'明るい区画を選ぶと最初に訪れた地点へ戻れます');
+ const list=$('atlasList');list.textContent='';
+ for(const pin of atlasPins){
+  const go=document.createElement('button'),del=document.createElement('button');
+  go.textContent='★ '+pin.name+'　'+Atlas.label(Atlas.area(pin.x,pin.z,W));
+  go.disabled=!atlasCanWarp();go.onclick=()=>atlasWarp(pin);
+  del.textContent='削除';del.onclick=()=>{
+   if(storageBlocked||!confirm(pin.name+' を地図から削除しますか？'))return;
+   atlasPins.splice(atlasPins.indexOf(pin),1);dirty=true;queueSave();atlasUI()
+  };
+  list.appendChild(go);list.appendChild(del)
+ }
+ atlasDraw()
+}
+function atlasOpen(){
+ if(SKYLAND)return;
+ atlasVisit();atlasChoice=Atlas.area(player.x,player.z,W);atlasUI()
+}
+$('atlasPanel').ontoggle=()=>{if($('atlasPanel').open)atlasOpen()};
+$('atlasMap').onclick=e=>{
+ const b=$('atlasMap').getBoundingClientRect();
+ const x=(e.clientX-b.left)/b.width,z=(e.clientY-b.top)/b.height;
+ if(x>=0&&x<1&&z>=0&&z<1){atlasChoice=Atlas.area(x,z,1);atlasUI()}
+};
+$('atlasGo').onclick=()=>atlasWarp(atlasAreas.get(atlasChoice));
+$('atlasAdd').onclick=()=>{
+ if(SKYLAND||storageBlocked||dead||atlasPins.length>=8)return;
+ const input=$('atlasName'),name=input.value.trim();
+ if(!Atlas.nameOK(name)||atlasPins.some(p=>p.name===name))return atlasUI('重複しない名前を16文字以内で入力してね');
+ const pin={name,x:player.x,y:player.y,z:player.z};
+ if(!Atlas.valid({areas:[...atlasAreas.values()],pins:[pin]},W,H)||atlasBlocked(pin))return atlasUI('水や障害物のない場所で登録してね');
+ atlasPins.push(pin);input.value='';dirty=true;queueSave();atlasUI('★ '+name+' を登録しました')
+};
 function streetSnapshot(){
  return roadTiles.length||streets.color||streets.served?{streets:{color:streets.color,...(streets.served?{served:streets.served}:{}),tiles:roadTiles.map(p=>({...p}))}}:{}
 }
@@ -5221,7 +5330,7 @@ function partPreview(){const t=slots[selected];if(!hit||hit.t===MARKET||hit.t===
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
@@ -5277,7 +5386,7 @@ $('play').onclick=()=>{if(!modeChosen&&!storageBlocked)openModePick();else play(
  try{sessionStorage.removeItem(playFlag)}catch(e){}location.href=worldOption('seed=')+Math.floor(Math.random()*1000000)
  }catch(e){resettingWorld=false;saveFailure(e)}
 };
-$('craftBtn').onclick=()=>{if(cart||photoMode)return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();craftUI();$('craft').classList.remove('hidden')};$('closeCraft').onclick=play;const recipes={plank:[4,1,7,4],brick:[3,3,8,4],glass:[6,2,9,2]};function craftBlock(k,b){const[a,n,c,m]=recipes[k];if(!creative&&(inventory[a]||0)<n){toast('材料が足りないよ');if(b)b.textContent='材料不足 — '+defs[a][0]+' '+n+' 必要';return false}if(!creative)inventory[a]-=n;inventory[c]=(inventory[c]||0)+m;dirty=true;refresh();toast(defs[c][0]+'を'+m+'個つくった');if(b)b.textContent=defs[a][0]+' '+n+' → '+defs[c][0]+' '+m+' ✓';return true}document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>craftBlock(b.dataset.recipe,b));
+$('craftBtn').onclick=()=>{if(cart||photoMode)return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();craftUI();$('craft').classList.remove('hidden');if($('atlasPanel').open)atlasOpen()};$('closeCraft').onclick=play;const recipes={plank:[4,1,7,4],brick:[3,3,8,4],glass:[6,2,9,2]};function craftBlock(k,b){const[a,n,c,m]=recipes[k];if(!creative&&(inventory[a]||0)<n){toast('材料が足りないよ');if(b)b.textContent='材料不足 — '+defs[a][0]+' '+n+' 必要';return false}if(!creative)inventory[a]-=n;inventory[c]=(inventory[c]||0)+m;dirty=true;refresh();toast(defs[c][0]+'を'+m+'個つくった');if(b)b.textContent=defs[a][0]+' '+n+' → '+defs[c][0]+' '+m+' ✓';return true}document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>craftBlock(b.dataset.recipe,b));
 let mineHeld=false,placeHeld=false,actionClock=0,lookId=null,stickId=null,lx=0,ly=0;
 const holds=createHoldControls({enabled:()=>!paused&&!photoMode,onAction:()=>{actionClock=.3}});
 holds.bind($('attack'),()=>strike(true),on=>attackHeld=on);
@@ -5297,7 +5406,11 @@ canvas.addEventListener('pointerup',e=>{if(e.pointerId!==tapId)return;tapId=null
  // v19: a quick tap on a door opens or closes it (破壊は「壊す」だけ)
  else if(tap&&!riding&&!dead){const dir=screenDir(e.clientX,e.clientY);if(holdingWand()){markBuild(ray(dir));return}if(bucketUse(dir,false)||farmUse(dir,false))return;const local=residents.size&&townAim(dir,ray(dir));if(local){talkTo(local);return}if(useDecoration(ray(dir)))return;const h=tapDoor(dir);if(h){swing=1;if(isRail(h.t))boardCart(h.x,h.y,h.z);else if(isBed(h.t))rest(h);else if((h.t&~1)===SWITCH)flipSwitch(h);else toggleDoor(h.x,h.y,h.z)}}
 });
-canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>{if(e.pointerId===lookId)lookId=tapId=null});document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{if(e.target?.tagName==='INPUT'||e.target?.tagName==='SELECT')return;if(e.code==='KeyP'&&!e.repeat&&!paused){e.preventDefault();setPhotoMode(!photoMode);return}if(photoMode){if(e.code==='Escape'){e.preventDefault();setPhotoMode(false)}return}if(dead)return;if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){selected=v[n];eggSp=-1;refresh()}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>keys[e.code]=false;// Transient browser focus changes must NEVER open the title/menu.
+canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>{if(e.pointerId===lookId)lookId=tapId=null});document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{if(e.target?.tagName==='INPUT'||e.target?.tagName==='SELECT')return;if(e.code==='KeyP'&&!e.repeat&&!paused){e.preventDefault();setPhotoMode(!photoMode);return}if(photoMode){if(e.code==='Escape'){e.preventDefault();setPhotoMode(false)}return}if(dead)return;if(e.code==='KeyM'&&!e.repeat&&!cart&&!SKYLAND){
+ if(!paused){$('craftBtn').onclick();$('atlasPanel').open=true;$('atlasPanel').scrollIntoView?.({block:'start'})}
+ else if(!$('craft').classList.contains('hidden')&&$('atlasPanel').open)play();
+ return
+}if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){selected=v[n];eggSp=-1;refresh()}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>keys[e.code]=false;// Transient browser focus changes must NEVER open the title/menu.
 // Suspend simulation on actual backgrounding, then resume the same play state.
 window.onblur=()=>{clearInput();save()};
 window.onfocus=()=>{clearInput();last=performance.now()};
@@ -6436,6 +6549,7 @@ if(SKYLAND)document.body.classList.add('star-world');
 $('rideHorse').onclick=()=>boardTravel('horse');
 $('launchBoat').onclick=()=>boardTravel('boat');
 function craftUI(){
+ atlasUI();
  roadUI();
  albumUI();
  raceUI();
@@ -7295,7 +7409,7 @@ function frame(now){
  if(now-lastCompassUpdate>=100){if(!paused||!compassHUD.classList.contains('hidden'))updateCompass();lastCompassUpdate=now}
  if(eggIconQueue.length&&!$('eggs').classList.contains('hidden'))scheduleEggIcons();
  if(bench)benchStep(raw,dt);
- if(!paused){time+=dt;update(dt);raceTick(raw);animateWorld(dt);advanceDay(dt);wonderTick(now)}
+ if(!paused){time+=dt;update(dt);raceTick(raw);animateWorld(dt);advanceDay(dt);atlasVisit();wonderTick(now)}
  else if(titleOpen){time+=dt*.65;updateLife(dt*.65,titleCamera())} // Keep the background grass, water, clouds and creatures alive.
  chestTick(dt);dragonHUD(dt);
  // Wind alternates between calm spells and gusty periods; grass, leaves and clouds share it.

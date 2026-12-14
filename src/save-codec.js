@@ -4,6 +4,7 @@ function createSaveCodec({
   SKYLAND,
   FLAT,
   WIDE = false,
+  Atlas,
   MAX_SAVE_CHARS,
   defs,
   slots,
@@ -195,6 +196,7 @@ function createSaveCodec({
         used.add(e[0]);
       }
     }
+    if (d.atlas !== undefined && (SKYLAND || !Atlas.valid(d.atlas,w,h))) bad();
     if (d.streets !== undefined && !Roads.valid(d.streets,w,h)) bad();
     if (d.album !== undefined && !PhotoAlbum.valid(d.album, blocksByIndex, isPainting)) bad();
     if (d.signNotes !== undefined) {

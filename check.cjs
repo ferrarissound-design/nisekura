@@ -2190,3 +2190,10 @@ for(const terrainVersion of [6,11]){
  assert.equal(D('location.href'),'/jocraft/?wide=1');
  console.log('PASS: original world stride, continent isolation and switch');
 }
+// Missing atlas data keeps older saves playable, invalid discovery records are rejected.
+{
+ const a=boot(),R=c=>run(a,c);
+ assert(R('!snapshot().atlas&&Atlas.label(Atlas.area(W-1,W-1,W))==="H8"'));
+ assert.throws(()=>R('validateSave({...snapshot(),atlas:{areas:[{x:W,y:40,z:0}],pins:[]}})'));
+ console.log('PASS: optional world map, edge labels and invalid discovery');
+}
