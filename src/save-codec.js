@@ -341,6 +341,13 @@ function createSaveCodec({
         used.add(key);
       }
     }
+    if (d.trailFriends !== undefined) {
+      const f = d.trailFriends;
+      if (!TRAIL || !obj(f) || !Array.isArray(f.bonds) || f.bonds.length !== 12 ||
+          !f.bonds.every(n => Number.isInteger(n) && n >= 0 && n <= 3) ||
+          !Number.isInteger(f.active) || f.active < -1 || f.active >= 12 ||
+          (f.active >= 0 && f.bonds[f.active] !== 3)) bad();
+    }
     if (d.souvenirs !== undefined) {
       if (!TRAIL || !Array.isArray(d.souvenirs) || d.souvenirs.length > 12) bad();
       const seen = new Set();

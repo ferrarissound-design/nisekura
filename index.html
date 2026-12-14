@@ -30,6 +30,9 @@
 <section id="trailPanel" class="hidden">
 <button id="trailMode"></button><div id="trailText"></div>
 <button id="trailBuy" class="hidden"></button><div id="trailMsg" role="status"></div>
+<div id="friendPanel">
+<button id="feedLocal" class="hidden"></button><div id="friendStatus" role="status"></div>
+<details><summary id="friendBook"></summary><div id="friendList"></div></details></div>
 <details><summary id="trailBook"></summary><div id="trailShelf"></div></details></section>
 <section id="passport" class="hidden"><strong id="stampCount"></strong><div id="stampHint"></div>
 <button id="royalBloom" class="hidden">🎆 制覇記念の花火を打ち上げる</button>
@@ -2242,9 +2245,94 @@ function stallOpen(v){
 function localTrader(){
  return TRAIL&&regions.villages.find(v=>Math.hypot(v.x+.5-player.x,v.y+1-player.y,v.z+2.5-player.z)<=12&&stallOpen(v))
 }
+// The journal stores bonds and a selection. Movement state is rebuilt on safe ground.
+const bonds=saved?.trailFriends?.bonds.slice()||Array(12).fill(0);
+let friendId=saved?.trailFriends?.active??-1,trailPet=null,trailRecall=0;
+const friendIcons=['🐇','🐪','🐧','🐐','🦜','🐢','🦌','🦆','🦒','🐿️','🦊','🐑'];
+const friendFood=['にんじん','干し草','小魚','若草','木の実','海藻','若葉','麦','木の葉','どんぐり','ベリー','牧草'];
+function journalSave(){
+ return TRAIL&&bonds.some(Boolean)?{trailFriends:{bonds:bonds.slice(),active:friendId}}:{}
+}
+function villageAnimal(v){
+ const a=(time*.44+v.i)*.8;
+ return {x:v.x+4+1.05*Math.sin(a),y:v.y+1,z:v.z+5.5+1.05*Math.cos(a),yaw:a+Math.PI/2}
+}
+function feedingSpot(){
+ if(!TRAIL||lifeMode==='off'||dead||cart||riding||photoMode||benchLock||storageBlocked)return null;
+ for(const v of regions.villages){
+  if(friendId===v.i||Math.abs(player.x-v.x)>18||Math.abs(player.z-v.z)>18)continue;
+  const {x,y,z}=villageAnimal(v),u=Math.floor(x),b=Math.floor(z);
+  if(Math.hypot(x-player.x,y-player.y,z-player.z)<=12&&solid(u,y-1,b)&&!get(u,y,b)&&!get(u,y+1,b))return v
+ }
+ return null
+}
+function hearts(i){return '♥'.repeat(bonds[i])+'♡'.repeat(3-bonds[i])}
+function journalUI(message=''){
+ if(!TRAIL)return;
+ const v=feedingSpot(),n=bonds.filter(Boolean).length,m=bonds.filter(b=>b===3).length;
+ $('feedLocal').classList.toggle('hidden',!v);
+ if(v){
+  const i=v.i;
+  $('feedLocal').textContent=friendIcons[i]+' '+v.animal+'　'+hearts(i)+'　'+(bonds[i]===3?'連れていく':friendFood[i]+'をあげる');
+  $('feedLocal').onclick=()=>bonds[i]===3?chooseFriend(i):feedFriend(i)
+ }
+ $('friendStatus').textContent=message||(friendId>=0?'一緒に旅しています：'+regions.villages[friendId].animal:
+  lifeMode==='off'?'生き物の自然発生をオンにすると村の動物に会えます。':'村の動物の近くでえさを3回あげよう。えさは無料です。');
+ $('friendBook').textContent='🐾 動物図鑑　'+n+' / 12　'+(m===12?'🏆 全員なかよし！':'なかよし '+m);
+ const list=$('friendList');list.textContent='';
+ for(const p of regions.villages){
+  const i=p.i,row=document.createElement('div'),title=document.createElement('strong'),info=document.createElement('small');
+  title.textContent=bonds[i]?friendIcons[i]+' '+p.animal:'？ '+p.name;
+  info.textContent=bonds[i]?p.name+' ・ '+friendFood[i]:'会いに行こう';
+  row.appendChild(title);row.appendChild(info);
+  const level=document.createElement('span');level.textContent=hearts(i);row.appendChild(level);
+  if(bonds[i]===3){
+   const button=document.createElement('button');
+   button.textContent=i===friendId?'村へ帰す':'連れていく';
+   button.onclick=()=>chooseFriend(i===friendId?-1:i);row.appendChild(button)
+  }
+  list.appendChild(row)
+ }
+}
+function feedFriend(i){
+ const v=feedingSpot();
+ if(!v||v.i!==i||bonds[i]>=3)return;
+ bonds[i]++;dirty=true;queueSave();noteSound(2+bonds[i]);
+ const {x,y,z}=villageAnimal(v);burst(x,y+1,z,'#ff7593',8);
+ journalUI(v.animal+(bonds[i]===1?'を図鑑に登録！':bonds[i]===2?'がもっとなついた！':'と仲良し！ 連れていけるよ。'))
+}
+function chooseFriend(i){
+ if(!TRAIL||dead||cart||riding||photoMode||benchLock||storageBlocked||!Number.isInteger(i)||i!==-1&&bonds[i]!==3)return;
+ friendId=i;trailPet=null;trailRecall=0;dirty=true;queueSave();
+ journalUI(i<0?'村へ帰りました。図鑑からまた呼べます。':'');
+ if(i>=0){play();toast(regions.villages[i].animal+'と出発！ 地面の近くで合流するよ')}
+}
+function trailFriendTick(dt){
+ if(friendId<0)return;
+ let c=trailPet;
+ if(c&&(Math.hypot(c.x-player.x,c.z-player.z)>16||Math.abs(c.y-player.y)>6||c.blocked>3||peek(c.x,1,c.z)<0)){
+  c=trailPet=null
+ }
+ if(!c){
+  trailRecall-=dt;if(trailRecall>0)return;
+  trailRecall=.5;
+  const sp={cat:'land',h:[1.1,2.3,1,1.45,1,.7,1.9,1,2.95,1.35,1.25,1.4][friendId],r:.42,sc:1};
+  const pos=buddySpot(sp,true);
+  if(!pos)return;
+  const angle=Math.atan2(player.x-pos.x,player.z-pos.z);
+  c=trailPet={...pos,sp,size:1,mode:'idle',yaw:angle,want:angle,ph:0,vy:0,stuck:0,blocked:0,detour:0,ground:true}
+ }
+ const dx=player.x-c.x,dz=player.z-c.z,d=Math.hypot(dx,dz);
+ c.detour-=dt;
+ if(c.detour<=0||d<2.4)c.want=Math.atan2(dx,dz);
+ c.speed=d>2.4&&Math.abs(angTo(c.yaw,c.want))<1.2?Math.min(6,(d-1.8)*2.5):0;
+ lifeWalk(c,dt);lifeGravity(c,dt);
+ c.blocked=d>3&&d-Math.hypot(player.x-c.x,player.z-c.z)<dt*.2?c.blocked+dt:0
+}
 function trailUI(message=''){
  $('trailPanel').classList.toggle('hidden',!TRAIL);
  if(!TRAIL)return;
+ journalUI();
  const v=localTrader(),price=souvenirs.size?1:0;
  $('trailMode').textContent=villageRoutes?'🗺 名所の行き先に戻す':'🏡 地図の行き先を村に切り替える';
  $('trailText').textContent=v?v.name+'の商人「'+v.animal+'の置物はいかが？」　🪙 '+items.coin:'各村のしま模様の露店から12マス以内で買い物できます。最初の1個は無料！';
@@ -2287,7 +2375,7 @@ function placeSouvenir(i,take){
  souvenirs.set(i,p);dirty=true;queueSave();trailUI(take?'しまいました':'飾りました');if(!take)play()
 }
 // Local animals and their collectible miniatures share the same box model.
-function trailAnimal(w,i,x,y,z,angle,mini){
+function trailAnimal(w,i,x,y,z,angle,mini,step=time*5+i){
  const c=['#ffe5e7','#cd8d45','#23334e','#74605c','#19a979','#479362','#ad6336','#27805d','#f4bd56','#b95c32','#aa78e8','#e5f6ff'][i];
  const accent=['#ff829a','#815533','#ffac28','#ffbd59','#e33a36','#165041','#604225','#ffbf32','#88552e','#e03e53','#88ebff','#8ed4ff'][i];
  const s=mini?.35:[.76,1.35,.94,1,.75,.86,1.1,.77,1.24,.78,.92,1][i];
@@ -2295,7 +2383,7 @@ function trailAnimal(w,i,x,y,z,angle,mini){
  const pose=([u,h,v])=>[x+s*(cs*u+sn*v),y+s*h,z+s*(cs*v-sn*u)];
  const box=(u,h,v,a,b,d,t)=>cuboid(w,u-a/2,h,v-d/2,a,b,d,t,0,pose);
  const leg=i===5?.1:bird?.18:.4,neck=i===8?1:i===1?.46:0,head=leg+.33+neck;
- const stride=mini?0:.085*Math.sin(time*5+i);
+ const stride=mini?0:.085*Math.sin(step);
  box(0,leg,0,.62,i===5?.28:.54,bird?.58:1,c);
  if(neck)box(0,leg+.35,.37,.27,neck+.24,.3,c);
  box(0,head,.49,.48,.44,.46,c);
@@ -2328,8 +2416,12 @@ function drawTrails(w){
   const t=time*.44+v.i,px=x-4.8,pz=z+4+3*Math.sin(t);
   const clear=(u,b)=>solid(Math.floor(u),y-1,Math.floor(b))&&!get(Math.floor(u),y,Math.floor(b))&&!get(Math.floor(u),y+1,Math.floor(b));
   if(clear(px,pz))drawVillager(w,{id:v.i+1,job:v.i%2,px,pz,y,angle:Math.cos(t)>0?0:Math.PI,step:.12*Math.sin(time*5)},false);
-  const a=t*.8,ax=x+3.5+1.05*Math.sin(a),az=z+5+1.05*Math.cos(a);
-  if(lifeMode!=='off'&&clear(ax,az))trailAnimal(w,v.i,ax,y,az,a+Math.PI/2,false)
+  const {x:ax,z:az,yaw:angle}=villageAnimal(v);
+  if(lifeMode!=='off'&&friendId!==v.i&&clear(ax,az))trailAnimal(w,v.i,ax,y,az,angle,false)
+ }
+ if(trailPet){
+  const c=trailPet;
+  trailAnimal(w,friendId,c.x,c.y,c.z,c.yaw,false,c.speed?c.ph:0)
  }
  for(const {i,x,y,z} of souvenirs.values()){
   if(x===undefined||Math.hypot(x-player.x,y-player.y,z-player.z)>36||!solid(x,y-1,z)||get(x,y,z)||get(x,y+1,z))continue;
@@ -5581,7 +5673,7 @@ function partPreview(){const t=slots[selected];if(!hit||hit.t===MARKET||hit.t===
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
 function toggleFlight(){if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,...(souvenirs.size?{souvenirs:[...souvenirs.values()].map(p=>({...p}))}:{}),...(royalFinds?{royalFinds}:{}),...(regionStamps?{regionStamps}:{}),...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,...journalSave(),...(souvenirs.size?{souvenirs:[...souvenirs.values()].map(p=>({...p}))}:{}),...(royalFinds?{royalFinds}:{}),...(regionStamps?{regionStamps}:{}),...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
@@ -5828,7 +5920,7 @@ function drawTorchHalos(){if(!torchSpots.size){thN=0;return}
   TH_C[0]=f;TH_C[1]=.62*f;TH_C[2]=.24*f;ffQuad(ffGlow,thX[i]-rx*h,thY[i]-h,thZ[i]-rz*h,rx*h*2,0,rz*h*2,0,h*2,0,TH_C,30.25)}}
 function animateWorld(dt){festivalTick(dt);climateTick(dt);starTick(dt);swing=Math.max(0,swing-dt*3.5);const moving=Math.hypot(joy.x,joy.y)> .1||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD;if(moving&&ground)walkPhase+=dt*9;
 for(const p of particles){p.life-=dt;p.vy-=dt*8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
-farmTick(dt);dinerTick(dt);buddyTick(dt);villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
+farmTick(dt);dinerTick(dt);buddyTick(dt);if(TRAIL)trailFriendTick(dt);villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
 }
 function drawWorldDetails(weatherCam){const a=dyn;a.n=0;doorGlass.n=0;ffGlow.n=0;
 drawRoads(a);drawRace(a);drawFestival();drawSigns(a);drawPhotos(a);drawStarRealm(a);drawFarm(a);drawVillage(a);drawPark(a);if(cart?.kind==='tube')drawTube(a);else if(cart&&!cart.park)drawCart(a);
@@ -6338,13 +6430,16 @@ for(const p of saved?.buddies||[])newBuddy(buddyModels.find(s=>s.id===p.id),p,p.
 function buddySave(){
  return buddies.map(({sp,x,y,z,nickname,wait})=>({id:sp.id,x,y,z,name:nickname,wait}))
 }
-function buddySpot(sp){
+function buddySpot(sp,below=false){
  const side=sp.id==='dog'?-1:1;
  for(const radius of [2.9,2.1,1.6])for(let i=0;i<12;i++){
   const a=yaw+side*(.33+i*Math.PI/6);
   const x=Math.floor(player.x+radius*Math.sin(a))+.5,z=Math.floor(player.z+radius*Math.cos(a))+.5;
   if(Math.hypot(x-player.x,z-player.z)<1.25||buddies.some(c=>Math.hypot(c.x-x,c.z-z)<1.1))continue;
-  const y=standAt({sp,size:1,y:player.y},x,z);
+  // Village arrival points hover two blocks above the path.
+  const base=below?groundAt(x,z,player.y+.6,5):player.y;
+  if(base<1)continue;
+  const y=standAt({sp,size:1,y:base},x,z);
   if(y!==null&&y>0&&y<H-2&&peek(x,y,z)!==10)return{x,y,z}
  }
  return null
