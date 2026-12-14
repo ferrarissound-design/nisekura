@@ -2173,3 +2173,11 @@ for(const terrainVersion of [6,11]){
  assert.throws(()=>D('validateSave({...snapshot(),streets:{color:4,tiles:[]}})'));
  console.log('PASS: street defaults, traffic lights and invalid car color');
 }
+// Stops need straight roads. Only junctions can connect perpendicular lines.
+{
+ const world=boot(),D=code=>run(world,code);
+ assert(D('!snapshot().streets'));
+ assert(D('(()=>{const a={x:8,y:4,z:8,kind:0,dir:0,stop:true},b={...a,z:15,kind:1,stop:undefined},c={...a,x:15,z:15,dir:1};return Bus.routes([a,b,c],a).get(c).length===3&&!Bus.routes([a,c],a).has(c)})()'));
+ assert.throws(()=>D('validateSave({...snapshot(),streets:{color:0,tiles:[],served:-1}})'));
+ console.log('PASS: bus junction, disconnected stops and fare counter');
+}

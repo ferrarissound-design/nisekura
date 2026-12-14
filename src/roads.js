@@ -5,13 +5,14 @@ const Roads = (() => {
   const colors=['#ec453e','#168eee','#ffb629','#49b878'];
   const limit=64;
   function valid(data,w,h){
-    if(!data||!Number.isInteger(data.color)||!colors[data.color]||
+    if(!data||(data.served!==undefined&&(!Number.isSafeInteger(data.served)||data.served<0))||!Number.isInteger(data.color)||!colors[data.color]||
        !Array.isArray(data.tiles)||data.tiles.length>limit)return false;
     for(let i=0;i<data.tiles.length;i++){
       const p=data.tiles[i];
       if(!p||![p.x,p.y,p.z,p.dir,p.kind].every(Number.isInteger)||
          p.x<3||p.x>=w-3||p.z<3||p.z>=w-3||p.y<2||p.y>=h-3||
          p.kind<0||p.kind>2||p.dir<0||p.dir>3||
+         (p.stop!==undefined&&(p.kind!==0||typeof p.stop!=='boolean'))||
          (p.done!==undefined&&(p.kind!==2||typeof p.done!=='boolean')))return false;
       for(let j=0;j<i;j++)if(overlap(p,data.tiles[j]))return false;
     }
@@ -29,12 +30,12 @@ const Roads = (() => {
     const phase=(time+axis*6)%12;
     return phase<4.8?0:phase<6?1:2;
   }
-  function blocked(tiles,time,x,y,z,nx,nz){
+  function blocked(tiles,time,x,y,z,nx,nz,line=4.6){
     for(const p of tiles){
       if(p.kind!==1||p.y!==y)continue;
       const u=x-p.x-.5,v=z-p.z-.5,U=nx-p.x-.5,V=nz-p.z-.5;
-      if(Math.abs(U)<3.5&&Math.abs(v)>=4.6&&Math.abs(V)<4.6&&light(time,0)===2)return true;
-      if(Math.abs(V)<3.5&&Math.abs(u)>=4.6&&Math.abs(U)<4.6&&light(time,1)===2)return true;
+      if(Math.abs(U)<3.5&&Math.abs(v)>=line&&Math.abs(V)<line&&light(time,0)===2)return true;
+      if(Math.abs(V)<3.5&&Math.abs(u)>=line&&Math.abs(U)<line&&light(time,1)===2)return true;
     }
     return false;
   }
@@ -45,28 +46,33 @@ const Roads = (() => {
     return side<Math.sin(Math.PI/12)&&Math.abs(u)+.76*along+1.35*side<1.52&&Math.abs(v)+1.35*along+.76*side<2.56;
   }
   // Test the car's oriented footprint against each nearby block square.
-  function clear(x,y,z,angle,read,floor,tiles){
+  function clear(x,y,z,angle,read,floor,tiles,bus=false){
+    const width=bus?1:.76,length=bus?2.14:1.35;
     const s=Math.sin(angle),c=Math.cos(angle),a=Math.abs(s),b=Math.abs(c);
-    const rx=.76*b+1.35*a,rz=.76*a+1.35*b;
+    const rx=width*b+length*a,rz=width*a+length*b;
     // Check signposts in the same local coordinates as the car body.
     for(const p of tiles){
       const u=x-p.x-.5,v=z-p.z-.5;
-      if(!p.kind||p.y!==y||Math.abs(u)>5||Math.abs(v)>5)continue;
+      if((!p.kind&&!p.stop)||p.y!==y||Math.abs(u)>5||Math.abs(v)>5)continue;
       let dx,dz;
-      if(p.kind===1){
+      if(p.stop){
+        const t=p.dir*Math.PI/2,side=p.dir%2?rz:rx,along=p.dir%2?rx:rz;
+        if(Math.abs(u*Math.cos(t)-v*Math.sin(t)-2.75)<.36+side&&Math.abs(v*Math.cos(t)+u*Math.sin(t))<2+along)return false;
+        continue;
+      }else if(p.kind===1){
         dx=u-Math.sign(u||1)*3;dz=v-Math.sign(v||1)*3;
       }else{
         const a=p.dir*Math.PI/2;
         dx=u+2.66*Math.cos(a)-2.72*Math.sin(a);
         dz=v-2.66*Math.sin(a)-2.72*Math.cos(a);
       }
-      if(Math.abs(dx*c-dz*s)<.86&&Math.abs(dx*s+dz*c)<1.45)return false;
+      if(Math.abs(dx*c-dz*s)<width+.1&&Math.abs(dx*s+dz*c)<length+.1)return false;
     }
     for(let X=Math.floor(x-rx);X<=Math.floor(x+rx);X++)
       for(let Z=Math.floor(z-rz);Z<=Math.floor(z+rz);Z++){
         const u=X+.5-x,v=Z+.5-z;
-        if(Math.abs(u*c-v*s)>=.76+.5*(a+b)||Math.abs(u*s+v*c)>=1.35+.5*(a+b))continue;
-        if(!floor(X,y-1,Z)||read(X,y,Z)||read(X,y+1,Z))return false;
+        if(Math.abs(u*c-v*s)>=width+.5*(a+b)||Math.abs(u*s+v*c)>=length+.5*(a+b))continue;
+        if(!floor(X,y-1,Z)||read(X,y,Z)||read(X,y+1,Z)||(bus&&read(X,y+2,Z)))return false;
       }
     return true;
   }
