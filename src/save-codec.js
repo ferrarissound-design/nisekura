@@ -8,6 +8,7 @@ function createSaveCodec({
   SIX = false,
   NINE = false,
   TWELVE = false,
+  QUEST = false,
   Atlas,
   MAX_SAVE_CHARS,
   defs,
@@ -79,7 +80,7 @@ function createSaveCodec({
     if (
       !Number.isInteger(tv) ||
       tv < 1 ||
-      (WIDE ? tv !== (TWELVE ? 16 : NINE ? 15 : SIX ? 14 : REGIONS ? 13 : 12) || w !== width || h !== 192 : tv > 11) ||
+      (WIDE ? tv !== (QUEST ? 17 : TWELVE ? 16 : NINE ? 15 : SIX ? 14 : REGIONS ? 13 : 12) || w !== width || h !== 192 : tv > 11) ||
       !Number.isInteger(w) ||
       w < 1 ||
       w > width ||
@@ -339,6 +340,8 @@ function createSaveCodec({
         used.add(key);
       }
     }
+    if (d.royalFinds !== undefined && (!QUEST || !Number.isInteger(d.royalFinds) || d.royalFinds < 0 || d.royalFinds > 7)) bad();
+    if (d.regionStamps !== undefined && (!TWELVE || !Number.isInteger(d.regionStamps) || d.regionStamps < 0 || d.regionStamps > 4095)) bad();
     if (d.zooStamps !== undefined && (!Number.isInteger(d.zooStamps) || d.zooStamps < 0 || d.zooStamps > 63)) bad();
     if (d.park !== undefined) {
       if (!Array.isArray(d.park) || d.park.length > 8) bad();
