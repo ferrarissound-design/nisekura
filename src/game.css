@@ -405,3 +405,17 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
 :is(#roadPanel,#busPanel) button:disabled{opacity:.6}
 #busPanel #busStart{background:#197564;margin-bottom:6px}
 #busDest button{background:#ffd468;color:#3a290b}
+#atlasPanel{padding:11px;margin:8px 0;background:#112f38;border:1px solid #568381;border-radius:12px;color:#daf1ed;font-size:13px;line-height:1.6}
+#atlasTitle{font-weight:bold;font-size:15px;color:#ffde94;cursor:pointer}
+.atlasGrid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:10px}
+#atlasMap{width:100%;height:auto;aspect-ratio:1;background:#183a50;cursor:crosshair;outline:1px solid #b2c7a8}
+.atlasKey{font-size:11px;text-align:center;color:#fff1c9;margin-top:4px}
+#atlasPanel button,#atlasName{border-radius:8px;min-height:42px;margin:0;padding:6px;font-size:14px;background:#305965;color:#fff;overflow-wrap:anywhere}
+#atlasName{width:100%;min-width:0;border:1px solid #739692;font-size:16px;background:#fff9e8;color:#152f37;user-select:text}
+#atlasPanel #atlasGo{margin-top:6px;background:#ffdb86;color:#352916}
+#atlasPanel button:disabled{opacity:.65}
+#atlasMsg{margin:6px 0 12px;color:#aadecf}
+#atlasLoad{display:block;color:#ffdb86}
+.atlasPair{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:6px;margin-top:6px}
+@media(max-width:570px){.atlasGrid{grid-template-columns:1fr}}
+#atlasPanel{scroll-margin-top:74px}#atlasPlace{color:#ffdf94}
