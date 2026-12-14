@@ -341,6 +341,26 @@ function createSaveCodec({
         used.add(key);
       }
     }
+    if (d.ranches !== undefined) {
+      if (!TRAIL || !Array.isArray(d.ranches) || d.ranches.length > 12) bad();
+      const seen = new Set(), placed = [];
+      for (const p of d.ranches) {
+        if (!obj(p) || !Number.isInteger(p.i) || p.i < 0 || p.i >= 12 || seen.has(p.i) ||
+            d.trailFriends?.bonds?.[p.i] !== 3 ||
+            !Number.isInteger(p.feed) || p.feed < 0 || p.feed > 6 ||
+            !Number.isInteger(p.young) || p.young < -1 || p.young > 3 ||
+            !Number.isInteger(p.stock) || p.stock < 0 || p.stock > 12 ||
+            !Number.isSafeInteger(p.collected) || p.collected < 0 ||
+            !Number.isFinite(p.elapsed) || p.elapsed < 0 || p.elapsed >= 15) bad();
+        seen.add(p.i);
+        if ('x' in p || 'y' in p || 'z' in p) {
+          if (![p.x,p.y,p.z].every(Number.isInteger) || p.x < 3 || p.x >= w-3 ||
+              p.z < 3 || p.z >= w-3 || p.y < 2 || p.y > h-4 ||
+              placed.some(q => Math.abs(q.x-p.x)<=6 && Math.abs(q.z-p.z)<=6 && Math.abs(q.y-p.y)<4)) bad();
+          placed.push(p);
+        }
+      }
+    }
     if (d.rallyBest !== undefined) {
       if (!TRAIL || !Array.isArray(d.rallyBest) || d.rallyBest.length !== 3 ||
           !d.rallyBest.every((t,i) => Number.isFinite(t) && t >= 0 &&
