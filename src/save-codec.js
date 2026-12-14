@@ -7,6 +7,7 @@ function createSaveCodec({
   REGIONS = false,
   SIX = false,
   NINE = false,
+  TWELVE = false,
   Atlas,
   MAX_SAVE_CHARS,
   defs,
@@ -78,7 +79,7 @@ function createSaveCodec({
     if (
       !Number.isInteger(tv) ||
       tv < 1 ||
-      (WIDE ? tv !== (NINE ? 15 : SIX ? 14 : REGIONS ? 13 : 12) || w !== width || h !== 192 : tv > 11) ||
+      (WIDE ? tv !== (TWELVE ? 16 : NINE ? 15 : SIX ? 14 : REGIONS ? 13 : 12) || w !== width || h !== 192 : tv > 11) ||
       !Number.isInteger(w) ||
       w < 1 ||
       w > width ||

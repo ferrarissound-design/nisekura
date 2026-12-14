@@ -7,7 +7,7 @@
  <div class="title-logo"><h1>JOCRAFT2</h1><span class="edition">BLOCK WORLD</span><span class="splash">あの山の向こうへ！</span></div>
  <div class="title-menu">
   <button id="play" class="title-button">シングルプレイ</button>
-  <div id="regionChoices" class="title-pair hidden"><button id="regionSwitch" class="title-button">三地方の大陸へ</button><button id="sixSwitch" class="title-button">六地方の大陸へ</button><button id="nineSwitch" class="title-button">九地方の大陸へ</button></div>
+  <div id="regionChoices" class="title-pair hidden"><button id="regionSwitch" class="title-button">三地方の大陸へ</button><button id="sixSwitch" class="title-button">六地方の大陸へ</button><button id="nineSwitch" class="title-button">九地方の大陸へ</button><button id="twelveSwitch" class="title-button">十二地方の大陸へ</button></div>
   <button id="wideSwitch" class="title-button hidden"></button>
   <div class="title-pair"><button id="mode" class="title-button">モード：素材集め</button><button id="quality" class="title-button">画質：標準</button></div>
   <div class="title-pair"><button id="spots" class="title-button">絶景スポットへ</button><button id="caves" class="title-button">洞窟探検へ</button></div>
@@ -27,7 +27,7 @@
 <canvas id="atlasMap" width="512" height="512" aria-label="北が上の地図。区画をタップして選択"></canvas>
 <div class="atlasKey">↑ 北　🔺 現在地　⌂ 出発地点　★ 登録地</div></div>
 <div><strong id="atlasHere"></strong><span id="atlasLoad"></span>
-<div id="regionRoutes" class="hidden"><button id="region0">🌸 桜の里</button><button id="region1">🏜 大砂漠</button><button id="region2">❄ 極寒地帯</button><button id="region3" class="hidden">🌋 火山</button><button id="region4" class="hidden">🌴 熱帯雨林</button><button id="region5" class="hidden">🏝 南国諸島</button><button id="region6" class="hidden">🌲 巨木の森</button><button id="region7" class="hidden">🌿 湿地帯</button><button id="region8" class="hidden">🌾 サバンナ</button></div><div id="atlasPlace"></div><button id="atlasGo"></button><div id="atlasMsg" role="status"></div>
+<div id="regionRoutes" class="hidden"><button id="region0">🌸 桜の里</button><button id="region1">🏜 大砂漠</button><button id="region2">❄ 極寒地帯</button><button id="region3" class="hidden">🌋 火山</button><button id="region4" class="hidden">🌴 熱帯雨林</button><button id="region5" class="hidden">🏝 南国諸島</button><button id="region6" class="hidden">🌲 巨木の森</button><button id="region7" class="hidden">🌿 湿地帯</button><button id="region8" class="hidden">🌾 サバンナ</button><button id="region9" class="hidden">🍄 巨大キノコの森</button><button id="region10" class="hidden">💎 水晶の洞窟</button><button id="region11" class="hidden">🏝 天空の浮遊島</button></div><div id="atlasPlace"></div><button id="atlasGo"></button><div id="atlasMsg" role="status"></div>
 <label for="atlasName">お気に入り　最大8か所</label>
 <div class="atlasPair"><input id="atlasName" maxlength="16" placeholder="場所の名前"><button id="atlasAdd">登録</button></div>
 <div id="atlasList" class="atlasPair"></div></div></div></details>
@@ -178,19 +178,21 @@ const SKYLAND=/(?:^|[?&])realm=star(?:&|$)/.test(location.search||'');
 const skyHomeFlat=/(?:^|[?&])home=flat(?:&|$)/.test(location.search||'');
 const skyHomeWide=!skyHomeFlat&&/(?:^|[?&])home=wide(?:&|$)/.test(location.search||'');
 const skyHomeRegions=!skyHomeFlat&&!skyHomeWide&&/(?:^|[?&])home=regions(?:&|$)/.test(location.search||'');
+const skyHomeTwelve=/(?:^|[?&])home=twelve(?:&|$)/.test(location.search||'');
 const skyHomeNine=/(?:^|[?&])home=nine(?:&|$)/.test(location.search||'');
 const skyHomeSix=/(?:^|[?&])home=six(?:&|$)/.test(location.search||'');
-const skyQuery='?realm=star'+(skyHomeFlat?'&home=flat':skyHomeWide?'&home=wide':skyHomeRegions?'&home=regions':skyHomeNine?'&home=nine':skyHomeSix?'&home=six':'');
+const skyQuery='?realm=star'+(skyHomeFlat?'&home=flat':skyHomeWide?'&home=wide':skyHomeRegions?'&home=regions':skyHomeTwelve?'&home=twelve':skyHomeNine?'&home=nine':skyHomeSix?'&home=six':'');
 const FLAT=!SKYLAND&&/(?:^|[?&])flat=1(?:&|$)/.test(location.search||'');
-const NINE=!SKYLAND&&!FLAT&&/(?:^|[?&])regions=3(?:&|$)/.test(location.search||'');
+const TWELVE=!SKYLAND&&!FLAT&&/(?:^|[?&])regions=4(?:&|$)/.test(location.search||'');
+const NINE=TWELVE||!SKYLAND&&!FLAT&&/(?:^|[?&])regions=3(?:&|$)/.test(location.search||'');
 const SIX=NINE||!SKYLAND&&!FLAT&&/(?:^|[?&])regions=2(?:&|$)/.test(location.search||'');
 const REGIONS=SIX||!SKYLAND&&!FLAT&&/(?:^|[?&])regions=1(?:&|$)/.test(location.search||'');
 const WIDE=REGIONS||!SKYLAND&&!FLAT&&/(?:^|[?&])wide=1(?:&|$)/.test(location.search||'');
-const worldQuery=SKYLAND?skyQuery:FLAT?'?flat=1':NINE?'?regions=3':SIX?'?regions=2':REGIONS?'?regions=1':WIDE?'?wide=1':'';
+const worldQuery=SKYLAND?skyQuery:FLAT?'?flat=1':TWELVE?'?regions=4':NINE?'?regions=3':SIX?'?regions=2':REGIONS?'?regions=1':WIDE?'?wide=1':'';
 const worldPath=()=>location.pathname+worldQuery;
 const worldOption=name=>worldPath()+(worldQuery?'&':'?')+name;
-const playFlag=SKYLAND?'nisekura-star-playing':FLAT?'nisekura-flat-playing':NINE?'nisekura-nine-playing':SIX?'nisekura-six-playing':REGIONS?'nisekura-regions-playing':WIDE?'nisekura-wide-playing':'nisekura-playing';
-const W=WIDE?4096:2048,CHUNK=16,CHUNKS=W/CHUNK,ORIGIN=W/2,KEY=SKYLAND?'nisekura-star-v1':FLAT?'nisekura-flat-v1':NINE?'nisekura-nine-v1':SIX?'nisekura-six-v1':REGIONS?'nisekura-regions-v1':WIDE?'nisekura-wide-v1':'nisekura-v1',QUALITY_KEY='jocraft2-quality';
+const playFlag=SKYLAND?'nisekura-star-playing':FLAT?'nisekura-flat-playing':TWELVE?'nisekura-twelve-playing':NINE?'nisekura-nine-playing':SIX?'nisekura-six-playing':REGIONS?'nisekura-regions-playing':WIDE?'nisekura-wide-playing':'nisekura-playing';
+const W=WIDE?4096:2048,CHUNK=16,CHUNKS=W/CHUNK,ORIGIN=W/2,KEY=SKYLAND?'nisekura-star-v1':FLAT?'nisekura-flat-v1':TWELVE?'nisekura-twelve-v1':NINE?'nisekura-nine-v1':SIX?'nisekura-six-v1':REGIONS?'nisekura-regions-v1':WIDE?'nisekura-wide-v1':'nisekura-v1',QUALITY_KEY='jocraft2-quality';
 const blocks=new Map(),changes=new Map(),changeIndex=new Map(),chunks=new Map(),columns=new Map();
 const defs=[null,['草','#72a542'],['土','#916444'],['石','#89918e'],['原木','#86613c'],['葉','#438449'],['砂','#d9c78d'],['木材','#b78d55'],['レンガ','#b66d54'],['ガラス','#afdce0'],['水','#417dc0'],['岩盤','#424c50'],['雪','#eef3f6'],['白樺','#e3ddcc'],['白樺の葉','#9cc95a'],['針葉','#2d5a40'],['低木の葉','#6aa341'],null,null,null,null,null,null,null,null,null,['青い結晶','#4d8cff'],['紫の結晶','#b45cff'],['翠の結晶','#38f09a'],['光ゴケ','#3fbf9a'],['石炭鉱石','#2f3133'],['鉄鉱石','#d39a6e'],['金鉱石','#f2c93a'],['ダイヤモンド鉱石','#5ee8e4'],['宝箱','#a8742f'],['開いた宝箱','#7e5626'],['古代の石材','#8b9984'],['苔むした石材','#5c8261'],['古代の灯石','#70d9e0'],['封印の石扉','#537c88'],['光る踏み石','#84dbcc']];
 // ---- v19 BUILDING PARTS: doors, stairs and windows. Every orientation and state is its own block id, so the voxel bytes, the saved
@@ -894,7 +896,7 @@ const player={x:32.5,y:25,z:32.5},keys={},joy={x:0,y:0};let saved=null;
 // Keep the v1 payload readable by older releases. Never replace unreadable input automatically.
 const BACKUP_KEY=KEY+'-backup',ARCHIVE_KEY=KEY+'-protected',MAX_SAVE_CHARS=12*1024*1024;
 let storageBlocked=false,expectedRaw=null,saving=false,lastPayload='',saveQueued=false;
-const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,WIDE,REGIONS,SIX,NINE,Atlas,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,isPainting,PhotoAlbum,Roads,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
+const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,WIDE,REGIONS,SIX,NINE,TWELVE,Atlas,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,isPainting,PhotoAlbum,Roads,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
 
 try{expectedRaw=localStorage.getItem(KEY);if(expectedRaw!==null){saved=decodeSave(expectedRaw);if(Number.isFinite(saved.dayTime))dayTime=((saved.dayTime%1)+1)%1;seed=saved.seed;creative=!!saved.creative;flying=!!saved.flying;Object.assign(inventory,saved.inventory)}}catch(e){saved=null;storageBlocked=true;$('saveInfo').textContent='セーブを読み込めません。元データを保護中。「保存データを復旧」を選んでください。'}
 // Climate lives in the world save. Automatic weather changes every two play minutes.
@@ -1288,10 +1290,10 @@ if(saved?.items)for(const k in items)if(Number.isSafeInteger(saved.items[k]))ite
 let health=Number.isFinite(saved?.health)?Math.max(0,Math.min(MAX_HP,saved.health)):MAX_HP,defeated=Number.isSafeInteger(saved?.defeated)?saved.defeated:0;
 let dead=false,atkCD=0,invulT=0,protectT=0,camKick=0,hurtGlow=0,kbx=0,kbz=0,sinceHurt=99,regenT=0,darkT=0,hostileT=2,duskWarned=false,nightWarned=false,attackHeld=false;
 const {rand,noise,smooth,pn,fbm}=createTerrainNoise({seed});
-const terrainVersion=SKYLAND||FLAT?4:saved?.version===1?(saved.terrainVersion||1):NINE?15:SIX?14:REGIONS?13:WIDE?12:11,GRAND=terrainVersion>=4,VEG=terrainVersion>=5,SCENIC=terrainVersion>=6,CAVES=terrainVersion>=7;
+const terrainVersion=SKYLAND||FLAT?4:saved?.version===1?(saved.terrainVersion||1):TWELVE?16:NINE?15:SIX?14:REGIONS?13:WIDE?12:11,GRAND=terrainVersion>=4,VEG=terrainVersion>=5,SCENIC=terrainVersion>=6,CAVES=terrainVersion>=7;
 // v10 adds ores (coal, iron, gold, diamond) in the rock and treasure chests in caves; v9 worlds keep their exact terrain.
 // v11 adds ruins only to new worlds; all older generators stay unchanged.
-const regions=REGIONS?createRegions(pn,smooth,SIX,NINE):null;
+const regions=REGIONS?createRegions(pn,smooth,SIX,NINE,TWELVE):null;
 const ORES=terrainVersion>=10;
 // Underwater life (v7 worlds): water plants and coral are mesh-only, fish are runtime-only, so nothing is added to saves.
 const AQUA=CAVES;
@@ -1326,7 +1328,7 @@ if(SKYLAND&&!star.hp)unlockStar();
 function changeRealm(){
  if(!save()){toast('保存できなかったので移動を中止しました');return false}
  rememberPlaying(false);
- location.href=location.pathname+(SKYLAND?(skyHomeFlat?'?flat=1':skyHomeWide?'?wide=1':skyHomeRegions?'?regions=1':skyHomeNine?'?regions=3':skyHomeSix?'?regions=2':''):'?realm=star'+(FLAT?'&home=flat':NINE?'&home=nine':SIX?'&home=six':REGIONS?'&home=regions':WIDE?'&home=wide':''));
+ location.href=location.pathname+(SKYLAND?(skyHomeFlat?'?flat=1':skyHomeWide?'?wide=1':skyHomeRegions?'?regions=1':skyHomeTwelve?'?regions=4':skyHomeNine?'?regions=3':skyHomeSix?'?regions=2':''):'?realm=star'+(FLAT?'&home=flat':TWELVE?'&home=twelve':NINE?'&home=nine':SIX?'&home=six':REGIONS?'&home=regions':WIDE?'&home=wide':''));
  return true
 }
 function starCount(){return stars.filter((_,i)=>star.mask&(1<<i)).length}
@@ -5021,7 +5023,7 @@ function lodWorkerSource(){
  const k=v=>JSON.stringify(v);
  return `'use strict';const SKYLAND=${SKYLAND},FLAT=${FLAT},W=${W},H=${H},SEA=${SEA},ORIGIN=${ORIGIN},GRAND=${GRAND},VEG=${VEG},SCENIC=${SCENIC},terrainVersion=${terrainVersion},seed=${k(seed)},LOD_N=${LOD_N},VOID=${VOID};
 const {rand,noise,smooth,pn,fbm}=(${createTerrainNoise})({seed});
-const regions=terrainVersion>=13?(${createRegions})(pn,smooth,terrainVersion>=14,terrainVersion===15):null;
+const regions=terrainVersion>=13?(${createRegions})(pn,smooth,terrainVersion>=14,terrainVersion>=15,terrainVersion===16):null;
 const defsRGB=${k(defsRGB)},CANOPY=${k(CANOPY)},STONE=${k(STONE)},DIRT=${k(DIRT)},SAND=${k(SAND)},SNOW=${k(SNOW)},WATER_DEEP=${k(WATER_DEEP)};
 const mix3=${mix3},clamp01=${clamp01},f01=${f01},VEGK=${k(VEGK)},E=${k(E)},FP=${k(FP)};let gLand=0,gMount=0,gOpen=0;const PKC=new Float64Array(8*8*5).fill(NaN);
 const RUINS=${RUINS},ruins=${k(ruins)},ruinPlans=new Map();
@@ -5424,7 +5426,7 @@ function switchWorld(raw){if(resettingWorld||benchLock)return false;decodeSave(r
 function importWorld(raw){try{const d=decodeSave(raw);if(!confirm('バックアップの世界（シード '+d.seed+' / 地形 v'+(d.terrainVersion??1)+' / 変更 '+d.changes.length+'件）に切り替えますか？現在の世界を退避してから復元します。'))return false;return switchWorld(raw)}catch(e){saveFailure(e);return false}}
 function recoverWorld(){try{const raw=localStorage.getItem(BACKUP_KEY);if(raw===null)throw Error('直前の正常セーブがありません。ファイルから復元できます');return importWorld(raw)}catch(e){saveFailure(e);return false}}
 function downloadSave(raw,name){const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.textContent='バックアップを保存';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
-function exportWorld(){try{const raw=storageBlocked?expectedRaw:encodeSave(snapshot());if(raw===null)throw Error('書き出せるデータがありません');downloadSave(raw,(NINE?'JOCRAFT2-nine-':SIX?'JOCRAFT2-six-':REGIONS?'JOCRAFT2-regions-':WIDE?'JOCRAFT2-wide-':'JOCRAFT2-')+seed+'-'+Date.now()+'.json');toast('ファイルの保存先を確認してください')}catch(e){saveFailure(e)}}
+function exportWorld(){try{const raw=storageBlocked?expectedRaw:encodeSave(snapshot());if(raw===null)throw Error('書き出せるデータがありません');downloadSave(raw,(TWELVE?'JOCRAFT2-twelve-':NINE?'JOCRAFT2-nine-':SIX?'JOCRAFT2-six-':REGIONS?'JOCRAFT2-regions-':WIDE?'JOCRAFT2-wide-':'JOCRAFT2-')+seed+'-'+Date.now()+'.json');toast('ファイルの保存先を確認してください')}catch(e){saveFailure(e)}}
 $('exportWorld').onclick=exportWorld;$('importWorld').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{const file=e.target.files?.[0];try{if(!file)return;if(file.size>MAX_SAVE_CHARS)throw Error('ファイルが大きすぎます');importWorld(await file.text())}catch(err){saveFailure(err)}finally{e.target.value=''}};
 $('recoverWorld').onclick=recoverWorld;
@@ -5577,7 +5579,7 @@ function visitWonder(s){stopRace();leaveCart();endRide();const v=wonderView(s);f
  pitch=Math.max(-.7,Math.min(.6,Math.atan2(v.ty-(v.y+1.62),Math.hypot(v.tx-v.x,v.tz-v.z)+.01)));streamChunks(true);dirty=true;play()}
 // Finding one on foot: the first time the player comes near a wonder (under water for the sea-floor ones) a short note names it.
 // Found wonders are remembered per world seed on this device (outside the save, so saves stay unchanged).
-let wonderFound=null,wonderNext=0;const WONDER_FOUND_KEY=NINE?'jocraft2-nine-wonders-':SIX?'jocraft2-six-wonders-':REGIONS?'jocraft2-regions-wonders-':WIDE?'jocraft2-wide-wonders-':'jocraft2-wonders-';
+let wonderFound=null,wonderNext=0;const WONDER_FOUND_KEY=TWELVE?'jocraft2-twelve-wonders-':NINE?'jocraft2-nine-wonders-':SIX?'jocraft2-six-wonders-':REGIONS?'jocraft2-regions-wonders-':WIDE?'jocraft2-wide-wonders-':'jocraft2-wonders-';
 function wonderTick(now){if(!WON||!WLIST.length||now<wonderNext)return;wonderNext=now+700;
  if(!wonderFound){wonderFound=new Set();try{const a=JSON.parse(localStorage.getItem(WONDER_FOUND_KEY+seed)||'[]');if(Array.isArray(a))for(const i of a)if(Number.isInteger(i))wonderFound.add(i)}catch(e){}}
  for(const s of WLIST){if(wonderFound.has(s.id)||(s.uw&&player.y>SEA+1))continue;if(wonderDist(s,player.x,player.z)>wonderReach(s))continue;
@@ -6602,16 +6604,18 @@ $('benchLink').href=worldOption('bench');
 $('worldSize').textContent=W+'×'+W;
 $('wideSwitch').classList.toggle('hidden',SKYLAND||FLAT);
 $('wideSwitch').textContent=WIDE?'通常ワールドに戻る　｜　別セーブ':'大陸ワールドへ　｜　広さ4倍・別セーブ';
-if(WIDE)$('play').textContent=NINE?'九地方の大陸で遊ぶ':SIX?'六地方の大陸で遊ぶ':REGIONS?'三地方の大陸で遊ぶ':'大陸ワールドで遊ぶ';
-$('regionChoices').classList.toggle('hidden',SKYLAND||FLAT||NINE);
+if(WIDE)$('play').textContent=TWELVE?'十二地方の大陸で遊ぶ':NINE?'九地方の大陸で遊ぶ':SIX?'六地方の大陸で遊ぶ':REGIONS?'三地方の大陸で遊ぶ':'大陸ワールドで遊ぶ';
+$('regionChoices').classList.toggle('hidden',SKYLAND||FLAT||TWELVE);
+$('nineSwitch').classList.toggle('hidden',NINE);
 $('sixSwitch').classList.toggle('hidden',SIX);
 $('regionSwitch').classList.toggle('hidden',REGIONS);
 function switchRegions(version){
- if(SKYLAND||FLAT||NINE||SIX&&version===2||REGIONS&&version===1)return;
+ if(SKYLAND||FLAT||TWELVE||NINE&&version===3||SIX&&version===2||REGIONS&&version===1)return;
  if(!save()){toast('保存できなかったので切り替えを中止しました');return}
  rememberPlaying(false);location.href=location.pathname+'?regions='+version
 }
 $('regionSwitch').onclick=()=>switchRegions(1);
+$('twelveSwitch').onclick=()=>switchRegions(4);
 $('nineSwitch').onclick=()=>switchRegions(3);
 $('sixSwitch').onclick=()=>switchRegions(2);
 $('wideSwitch').onclick=()=>{
@@ -6642,7 +6646,7 @@ function craftUI(){
  $('travel').classList.toggle('hidden',!creative||!!cart||riding||starActive);
  $('travelNote').textContent='陸で馬を呼ぶか、近くのウマを狙って乗ろう。ボートは水面を狙ってね。';
  climateUI();
- $('starSwitch').textContent=SKYLAND?(skyHomeFlat?'平坦ワールドに帰る':skyHomeWide?'大陸ワールドに帰る':skyHomeRegions?'三地方の大陸に帰る':skyHomeNine?'九地方の大陸に帰る':skyHomeSix?'六地方の大陸に帰る':'通常ワールドに帰る'):'✦ 星渡りの空へ';
+ $('starSwitch').textContent=SKYLAND?(skyHomeFlat?'平坦ワールドに帰る':skyHomeWide?'大陸ワールドに帰る':skyHomeRegions?'三地方の大陸に帰る':skyHomeTwelve?'十二地方の大陸に帰る':skyHomeNine?'九地方の大陸に帰る':skyHomeSix?'六地方の大陸に帰る':'通常ワールドに帰る'):'✦ 星渡りの空へ';
  $('starReward').classList.toggle('hidden',!starPrize||!creative);
  $('starReplay').classList.toggle('hidden',!SKYLAND||!!star.hp);
  $('flatSwitch').classList.toggle('hidden',SKYLAND);

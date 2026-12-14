@@ -431,3 +431,8 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
 #atlasPanel #region6{background:#225441}
 #atlasPanel #region7{background:#226962}
 #atlasPanel #region8{background:#90511b}
+#menu #regionChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#menu #regionChoices .title-button:only-child,#menu #regionChoices #twelveSwitch:nth-child(odd of :not(.hidden)){grid-column:1/-1}
+#atlasPanel #region9{background:#99334b}
+#atlasPanel #region10{background:#5643a0}
+#atlasPanel #region11{background:#1d6386}

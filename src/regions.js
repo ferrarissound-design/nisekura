@@ -1,7 +1,7 @@
 'use strict';
 
 // Shared verbatim with the terrain worker. All distances are in world blocks.
-function createRegions(pn,smooth,six=false,nine=false){
+function createRegions(pn,smooth,six=false,nine=false,twelve=false){
  const sites=[
   {name:'桜の里',x:1320,z:2060,r:333,color:'#f9a3c1',view:31},
   {name:'大砂漠',x:820,z:3180,r:490,color:'#f7c679',view:64},
@@ -16,6 +16,11 @@ function createRegions(pn,smooth,six=false,nine=false){
   {name:'巨木の森',x:2750,z:850,r:390,color:'#327352',view:48,eye:108,pitch:-.23},
   {name:'湿地帯',x:3350,z:1630,r:365,color:'#52aca1',view:38,eye:77,pitch:-.29},
   {name:'サバンナ',x:2770,z:2260,r:364,color:'#e8b452',view:55,eye:91,pitch:-.24}
+ );
+ if(twelve)sites.push(
+  {name:'巨大キノコの森',x:615,z:1910,r:293,color:'#e46778',view:44,eye:93,pitch:-.18},
+  {name:'水晶の洞窟',x:2020,z:1480,r:248,color:'#9c8afa',view:24,eye:77,pitch:-.07},
+  {name:'天空の浮遊島',x:3480,z:730,r:250,color:'#89d9f5',view:64,eye:147,pitch:-.22}
  );
  // Relative centres and radii of the islands surrounding the lagoon.
  const islands=[[0,0,19],[-49,12,21],[42,-24,26],[-34,-59,30],[9,-101,29],[76,36,18],[-92,-21,25]];
@@ -67,10 +72,17 @@ function createRegions(pn,smooth,six=false,nine=false){
   }else if(i===7){
    const channel=Math.abs(u+12*Math.sin(v/13));
    target=59+smooth(5,18,channel)*(4+6*pn(u/27,v/27)+2*pn(u/9,v/9))
-  }else{
+  }else if(i===8){
    const rim=Math.hypot(u*.82,v+37)+5*pn(u/11,v/11);
    target=71+smooth(38,90,d)*10*pn(u/72,v/72)+
     7*(1-smooth(18,26,rim))+14*(1-smooth(13,17,rim))
+  }else if(i===9){
+   target=73+smooth(50,105,d)*(13*pn(u/42,v/42)+4*pn(u/13,v/13))
+  }else if(i===10){
+   const ridge=1-Math.abs(pn(u/68,v/66));
+   target=70+smooth(35,76,d)*(8+35*ridge*ridge)*smooth(8,34,Math.abs(u)+Math.max(0,-v))
+  }else{
+   target=48+smooth(76,134,d)*(21+14*pn(u/47,v/47))
   }
   return h+(target-h)*f
  }
@@ -86,6 +98,7 @@ function createRegions(pn,smooth,six=false,nine=false){
   if(q.i===3)return lava(q)?8:3;
   if(q.i===4)return h<64?6:1;
   if(q.i===5)return h<67?6:1;
+  if(q.i===10)return 3;
   if(q.i===8&&h>75&&q.d<68)return h>=91?1:3;
   if(q.i>=6)return h<62?2:1;
   return 0
@@ -103,6 +116,9 @@ function createRegions(pn,smooth,six=false,nine=false){
    e.shrub=opening||q.d<17?0:.32;e.tl=.9;e.gd=.9
   }else if(q.i===5&&h>=67){
    e.dens=.1;e.shrub=.18;e.lush=1;e.bare=e.dry=0
+  }else if(q.i>=9){
+   e.dens=q.i===9?.4*smooth(45,68,q.d):0;
+   e.bare=e.shrub=e.gd=e.tl=e.fc=0
   }else if(q.i>=6){
    const edge=smooth(46,78,q.d);
    e.dens=edge*(q.i===6?.77:q.i===7?.22:.028);
@@ -259,6 +275,54 @@ function createRegions(pn,smooth,six=false,nine=false){
     box(x+3*a-4,y+3,z-3,9,1,7,5);box(x+3*a-3,y+4,z-2,7,1,5,5)
    }
   }
+ }
+ if(twelve){
+  // Stepped octagons use three boxes per layer, shared with the far mesh.
+  function disk(x,y,z,r,h,t){
+   if(!r)return box(x,y,z,1,h,1,t);
+   const cut=Math.ceil(r*.32);
+   box(x-r,y,z-r+cut,2*r+1,h,2*(r-cut)+1,t);
+   for(const dz of [-r,r-cut+1])box(x-r+cut,y,z+dz,2*(r-cut)+1,h,cut,t)
+  }
+  const grove=sites[9],cave=sites[10],sky=sites[11];
+  const white=128,red=133,amber=134,blue=139,violet=142;
+  for(const [u,v,h,r,t] of [[0,-8,22,11,red],[-18,6,14,8,amber],[17,9,13,7,red],[-29,-17,24,10,violet],[25,-22,18,9,amber],[-7,-34,16,7,red],[6,21,6,4,violet],[-11,26,5,4,red],[32,19,11,6,amber],[-32,23,10,6,red]]){
+   const x=grove.x+u,z=grove.z+v,y=74+h,w=r>=8?2:1;
+   box(x-w,74,z-w,2*w+1,h,2*w+1,white);
+   disk(x,y-1,z,r-2,1,white);
+   disk(x,y,z,r,2,t);disk(x,y+2,z,r-2,2,t);disk(x,y+4,z,r-4,1,t);
+   for(const a of [-1,1]){
+    box(x-1,y,z+r*a,2,2,1,white);
+    box(x+r*a,y,z,1,2,2,white);
+    if(r>=6)for(const b of [-1,1])box(x+a*(r-4),y+2,z+b*(r-3),2,2,2,white)
+   }
+  }
+  // A walk-through rock vault with a skylight and two open ends.
+  const cx=cave.x,cz=cave.z;
+  for(let k=-5;k<=5;k++){
+   const z=cz+k*4,span=13+Math.round(2*Math.cos(k*1.5)),top=90+Math.round(2*Math.sin(k*2));
+   for(const a of [-1,1]){
+    box(cx+(a>0?span:-26),71,z,27-span,top-70,4,3);
+    for(let j=1;j<=3;j++)box(cx+(a>0?span-3*j:-span+3*j-2),top-8+2*j,z,3,10,4,3);
+    box(cx+(a>0?18:-29),71,z,12,10-k%3,4,3)
+   }
+   if(Math.abs(k)>1)box(cx-9,top,z,19,9,4,3)
+  }
+  for(const a of [-1,1])for(let j=0;j<5;j++){
+   const x=cx+a*(7+j%3),z=cz+16-j*8,h=5+(j*5+a+2)%9,t=(j+a+1)%2?blue:violet;
+   box(x-1,71,z-1,3,h,3,t);box(x,71+h,z,1,2,1,white);
+   box(x-2*a,71,z,1,h-2,1,t===blue?violet:blue);
+   box(x-a,71,z+1,1,Math.ceil(h/2),1,blue);
+   if(j!==2)box(x,85-j%3,z,1,9,1,t)
+  }
+  // Floating turf on tapered stone cores. The middle pair share a footbridge.
+  for(const [u,v,y,r] of [[-15,0,132,12],[15,0,132,10],[1,-39,149,9],[-42,-22,144,7],[41,-28,122,11],[-7,27,117,6],[37,19,141,5]]){
+   const x=sky.x+u,z=sky.z+v;
+   disk(x,y,z,r,1,1);disk(x,y-3,z,r,3,2);
+   for(let i=1;i<r;i+=2)disk(x,y-6-3*((i-1)/2),z,r-i,3,3);
+   box(x,y+1,z,1,6,1,4);disk(x,y+5,z,3,2,5);disk(x,y+7,z,2,2,5)
+  }
+  box(sky.x-2,132,sky.z-1,7,1,3,7)
  }
  function build(x0,z0,write){
   if(!sites.some(p=>Math.abs(x0-p.x)<128&&Math.abs(z0-p.z)<128))return;
