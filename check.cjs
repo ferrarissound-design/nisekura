@@ -2222,3 +2222,10 @@ for(const terrainVersion of [6,11]){
  assert.equal(D('location.href'),'/jocraft/?regions=3');
  console.log('PASS: separate nine-region continent route and save format');
 }
+{
+ const a=boot(),D=c=>run(a,c);
+ assert.throws(()=>D('validateSave({...snapshot(),terrainVersion:16,worldWidth:4096})'));
+ D('$("twelveSwitch").onclick()');
+ assert.equal(D('location.href'),'/jocraft/?regions=4');
+ console.log('PASS: separate twelve-region continent route and save format');
+}
