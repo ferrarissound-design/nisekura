@@ -9,6 +9,7 @@ function createSaveCodec({
   NINE = false,
   TWELVE = false,
   QUEST = false,
+  TRAIL = false,
   Atlas,
   MAX_SAVE_CHARS,
   defs,
@@ -80,7 +81,7 @@ function createSaveCodec({
     if (
       !Number.isInteger(tv) ||
       tv < 1 ||
-      (WIDE ? tv !== (QUEST ? 17 : TWELVE ? 16 : NINE ? 15 : SIX ? 14 : REGIONS ? 13 : 12) || w !== width || h !== 192 : tv > 11) ||
+      (WIDE ? tv !== (TRAIL ? 18 : QUEST ? 17 : TWELVE ? 16 : NINE ? 15 : SIX ? 14 : REGIONS ? 13 : 12) || w !== width || h !== 192 : tv > 11) ||
       !Number.isInteger(w) ||
       w < 1 ||
       w > width ||
@@ -338,6 +339,18 @@ function createSaveCodec({
         )
           bad();
         used.add(key);
+      }
+    }
+    if (d.souvenirs !== undefined) {
+      if (!TRAIL || !Array.isArray(d.souvenirs) || d.souvenirs.length > 12) bad();
+      const seen = new Set();
+      for (const p of d.souvenirs) {
+        if (!obj(p) || !Number.isInteger(p.i) || p.i < 0 || p.i >= 12 || seen.has(p.i)) bad();
+        seen.add(p.i);
+        if ('x' in p || 'y' in p || 'z' in p) {
+          if (![p.x,p.y,p.z].every(Number.isInteger) || p.x < 0 || p.x >= w ||
+              p.z < 0 || p.z >= w || p.y < 1 || p.y >= h - 1) bad();
+        }
       }
     }
     if (d.royalFinds !== undefined && (!QUEST || !Number.isInteger(d.royalFinds) || d.royalFinds < 0 || d.royalFinds > 7)) bad();
