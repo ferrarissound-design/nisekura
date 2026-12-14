@@ -2,7 +2,7 @@
 
 ## 現行の保存契約
 
-通常は `nisekura-v1`、大陸は `nisekura-wide-v1`、三地方は `nisekura-regions-v1`、六地方は `nisekura-six-v1`、九地方は `nisekura-nine-v1`、十二地方は `nisekura-twelve-v1`、冒険は `nisekura-quest-v1`、平坦は `nisekura-flat-v1`、星は `nisekura-star-v1`。各キーに `-backup` と `-protected` がある。平坦の flat と星の star を検証し、異なる保存枠へのインポートを拒否する。星の報酬 `nisekura-star-prize` は端末共通。通常の新規地形は11、大陸は12、三地方は13、六地方は14、九地方は15、十二地方は16、冒険は17、平坦と星は4。
+通常は `nisekura-v1`、大陸は `nisekura-wide-v1`、三地方は `nisekura-regions-v1`、六地方は `nisekura-six-v1`、九地方は `nisekura-nine-v1`、十二地方は `nisekura-twelve-v1`、冒険は `nisekura-quest-v1`、村めぐりは `nisekura-trail-v1`、平坦は `nisekura-flat-v1`、星は `nisekura-star-v1`。各キーに `-backup` と `-protected` がある。平坦の flat と星の star を検証し、異なる保存枠へのインポートを拒否する。星の報酬 `nisekura-star-prize` は端末共通。通常の新規地形は11、大陸は12、三地方は13、六地方は14、九地方は15、十二地方は16、冒険は17、村めぐりは18、平坦と星は4。
 
 - 形式は version 1。差分キーは `x + worldWidth * (z + worldWidth * y)`。重複インデックスは拒否する。現在は空気0と定義済み1〜16、26〜255を差分に受理し、所持品の0は拒否する。ID 123 は音符ブロック。再利用不可。
 - `signalDoors` は範囲内のインデックス配列、`restSpot` は未設定、null、または整数座標。waterFlow は水セルと所有元、tuned は音符、signNotes は看板を参照する。読み込み時に重複・参照を検証する範囲は src/save-codec.js が定義する。
@@ -285,7 +285,13 @@ version 1 の通常・大陸・平坦ワールドで任意項目 `atlas` を使�
 
 `?regions=5` は `nisekura-quest-v1` に保存する。形式 version 1、terrainVersion 17、worldWidth 4096、worldHeight 192 の組み合わせを検証する。バックアップは `-backup`、退避は `-protected` を付ける。再開は `nisekura-quest-playing`、絶景の発見は `jocraft2-quest-wonders-` とシード、星からの帰還は `home=quest` を使う。
 
-- `regionStamps` は地形16・17専用の整数（0〜4095）。地方の登録順に1ビットずつ使用。4095で記念花火を解放する。制覇時のコイン12枚は items.coin に加算し、復元時には加算しない。
-- `royalFinds` は地形17専用の整数（0〜7）。王家の宝箱の登録順に開封状態を保持し、空箱を撤去しても消さない。開封によるブロックの変更は通常の差分にも保存する。
+- `regionStamps` は地形16〜18専用の整数（0〜4095）。地方の登録順に1ビットずつ使用。4095で記念花火を解放する。制覇時のコイン12枚は items.coin に加算し、復元時には加算しない。
+- `royalFinds` は地形17・18専用の整数（0〜7）。王家の宝箱の登録順に開封状態を保持し、空箱を撤去しても消さない。開封によるブロックの変更は通常の差分にも保存する。
 
 どちらも欠落時は0、0の場合は保存時に省略する。過去の地図の区画発見からスタンプを推定しない。
+
+## 第30弾　村めぐりの大陸
+
+`?regions=6` は `nisekura-trail-v1` に保存する。形式 version 1、terrainVersion 18、worldWidth 4096、worldHeight 192 を検証する。バックアップは `-backup`、退避は `-protected` を付ける。再開は `nisekura-trail-playing`、絶景の発見は `jocraft2-trail-wonders-` とシード、星からの帰還は `home=trail` を使う。
+
+地形18専用の任意項目 `souvenirs` は最大12件。購入済みの村の番号 i は0〜11の重複しない整数。配置時のみ整数 x、y、z をまとめて付け、x と z は0〜4095、y は1〜190に制限する。未購入なら省略し、欠落時は空として復元する。しまった状態でも購入記録が残り、再配置は無料。コイン残高は items.coin に保存する。置物の位置にブロックが置かれた場合は非表示になり、地図から回収できる。
