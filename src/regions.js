@@ -1,14 +1,21 @@
 'use strict';
 
 // Shared verbatim with the terrain worker. All distances are in world blocks.
-function createRegions(pn,smooth){
+function createRegions(pn,smooth,six=false){
  const sites=[
   {name:'桜の里',x:1320,z:2060,r:333,color:'#f9a3c1',view:31},
   {name:'大砂漠',x:820,z:3180,r:490,color:'#f7c679',view:64},
   {name:'極寒地帯',x:1080,z:790,r:460,color:'#d7f6ff',view:58}
  ];
+ if(six)sites.push(
+  {name:'火山',x:1820,z:860,r:305,color:'#e06339',view:82,eye:177,pitch:-.57},
+  {name:'熱帯雨林',x:1810,z:3190,r:350,color:'#168560',view:42,eye:96,pitch:-.32},
+  {name:'南国諸島',x:3220,z:3110,r:428,color:'#f8e2a1',view:51,eye:86,pitch:-.39}
+ );
+ // Relative centres and radii of the islands surrounding the lagoon.
+ const islands=[[0,0,19],[-49,12,21],[42,-24,26],[-34,-59,30],[9,-101,29],[76,36,18],[-92,-21,25]];
  function zone(x,z){
-  for(let i=0;i<3;i++){
+  for(let i=0;i<sites.length;i++){
    const p=sites[i],u=x-p.x,v=z-p.z;
    if(Math.abs(u)>p.r+68||Math.abs(v)>p.r+68)continue;
    const d=Math.hypot(u,v),edge=p.r+60*pn(x/150+27,z/150+7);
@@ -30,17 +37,41 @@ function createRegions(pn,smooth){
    const shore=Math.hypot(u*.85,v*1.24)+4*pn(u/14,v/14);
    target=57+smooth(13,31,shore)*9;
    target+=(dunes-target)*smooth(32,73,shore)
-  }else{
+  }else if(i===2){
    const ridge=1-Math.abs(pn(u/109+14,v/93+4));
    const peaks=94+56*ridge*ridge+15*pn(u/38,v/38);
    target=81+(peaks-81)*smooth(23,145,d+15*pn(u/33,v/33))
+  }else if(i===3){
+   const radius=d+5*pn(u/14,v/14)*smooth(11,38,d);
+   const cone=137-64*smooth(22,147,radius)+6*pn(u/19,v/19);
+   target=119+(cone-119)*smooth(14,25,radius)
+  }else if(i===4){
+   const bank=Math.abs(u-30-9*Math.sin(v/26)-5*pn(u/32,v/32));
+   const hills=17*pn(u/71,v/71)+6*pn(u/22,v/22);
+   target=57+smooth(4,14,bank)*(16+hills*smooth(38,106,d));
+   if(d<24)target=73+(target-73)*smooth(18,24,d)
+  }else{
+   let shore=-100;
+   for(const [x,z,r] of islands)shore=Math.max(shore,r-Math.hypot(u-x,v-z));
+   shore+=3*pn(u/11,v/11);
+   const lagoon=62.8+Math.max(-8,Math.min(6,shore*.36));
+   const reef=54+24*pn(u/67,v/67)+4*pn(u/22,v/22);
+   target=lagoon+(reef-lagoon)*smooth(108,161,d)
   }
   return h+(target-h)*f
+ }
+ function lava(q){
+  if(q.d<15+2*pn(q.u/5,q.v/5))return true;
+  const vein=Math.sin(Math.atan2(q.v,q.u)*5+.6*pn(q.u/11,q.v/11)+q.d*.03);
+  return q.d<108&&Math.abs(vein)<.34*(1-q.d/124)
  }
  function surface(q,h){
   if(!q||q.f<.5)return 0;
   if(q.i===1)return h>63&&h<68&&q.d<42?1:6;
   if(q.i===2)return 12;
+  if(q.i===3)return lava(q)?8:3;
+  if(q.i===4)return h<64?6:1;
+  if(q.i===5)return h<67?6:1;
   return 0
  }
  function plants(q,e,h){
@@ -50,6 +81,12 @@ function createRegions(pn,smooth){
    e.shrub*=smooth(27,42,q.d);e.bare=0;e.fc*=.5;
   }else if(q.i===1&&h>63&&h<68&&q.d<42){
    e.dens=.38;e.lush=1;e.dry=0;e.bare=0
+  }else if(q.i===4&&h>=64){
+   const opening=Math.abs(q.u)<11&&q.v>0&&q.v<53;
+   e.dens=opening?0:.94*smooth(16,25,q.d);e.lush=1;e.dry=e.bare=0;
+   e.shrub=opening||q.d<17?0:.32;e.tl=.9;e.gd=.9
+  }else if(q.i===5&&h>=67){
+   e.dens=.1;e.shrub=.18;e.lush=1;e.bare=e.dry=0
   }else e.dens=e.gd=e.shrub=e.tl=e.fc=0
  }
  function blossom(x,z){
@@ -62,6 +99,11 @@ function createRegions(pn,smooth){
  function tint(x,z,t,base){
   const q=zone(x,z);
   if(!q||q.f<.5)return base;
+  if(q.i===3){
+   if(t===8)return [1,.32+.27*pn(x/4,z/4),.025];
+   if(t===3)return [.24,.21,.23]
+  }
+  if(q.i===5&&t===6)return [1,.96,.8];
   if(t===6&&q.i===1)return [.98,.73+.06*pn(x/24,z/24),.38];
   if(t===12&&q.i===2&&q.d<36){
    const v=pn(x/6,z/6);
@@ -111,8 +153,37 @@ function createRegions(pn,smooth){
   box(x-3,base,z,2,Math.ceil(h*.6),2,12);
   box(x-3,base+Math.ceil(h*.6),z,1,2,1,12)
  }
+ if(six){
+  const forest=sites[4],sea=sites[5];
+  const ground=(p,u,v)=>Math.floor(height({i:p===forest?4:5,u,v,d:Math.hypot(u,v),f:1},0));
+  // Stepped stone shrine and gate in a clearing.
+  for(let k=0;k<8;k++)box(forest.x-12+k,74+k,forest.z-12+k,25-2*k,1,25-2*k,36);
+  for(let k=0;k<8;k++)box(forest.x-2,74+k,forest.z+13-k,5,1,1,37);
+  for(const x of [-4,3])for(const z of [-4,3])box(forest.x+x,82,forest.z+z,2,5,2,37);
+  box(forest.x-5,87,forest.z-5,11,1,11,36);
+  box(forest.x-4,88,forest.z-4,9,1,9,37);
+  // Giant emergent trees with hanging strands of leaves.
+  for(const [u,v,h] of [[-19,8,26],[17,3,25],[-9,-23,31],[-23,28,24],[-35,-7,27],[29,-32,32]]){
+   const x=forest.x+u,z=forest.z+v,y=ground(forest,u,v)+1;
+   box(x-1,y,z-1,3,h,3,4);
+   box(x-7,y+h-3,z-5,15,4,11,5);box(x-5,y+h-3,z-7,11,4,15,5);
+   box(x-5,y+h+1,z-4,11,2,9,5);
+   for(let k=0;k<6;k++){
+    const len=4+(h+k*3)%10;
+    box(x+(k%2?6:-6),y+h-3-len,z-4+Math.floor(k/2)*4,1,len,1,5)
+   }
+  }
+  for(const [u,v] of [[-9,6],[6,9],[10,-6],[-47,20],[-40,11],[43,-9],[54,-20],[-29,-43],[1,-87],[73,29],[-81,-18]]){
+   const x=sea.x+u,z=sea.z+v,y=ground(sea,u,v)+1,h=7+Math.abs(u)%5;
+   box(x,y,z,1,h-3,1,4);box(x+1,y+h-3,z,1,4,1,4);
+   for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
+    for(let k=1;k<=(a*b?3:5);k++)box(x+1+a*k,y+h+1-Math.floor(k*k/10),z+b*k,1,1,1,5)
+   }
+   box(x+1,y+h+1,z,1,2,1,5)
+  }
+ }
  function build(x0,z0,write){
-  if(!sites.some(p=>Math.abs(x0-p.x)<56&&Math.abs(z0-p.z)<56))return;
+  if(!sites.some(p=>Math.abs(x0-p.x)<128&&Math.abs(z0-p.z)<128))return;
   for(const [x,y,z,X,Y,Z,t] of boxes){
    if(x>x0+15||X<x0||z>z0+15||Z<z0)continue;
    for(let u=Math.max(x,x0);u<=Math.min(X,x0+15);u++)

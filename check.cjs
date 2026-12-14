@@ -2206,3 +2206,12 @@ for(const terrainVersion of [6,11]){
  assert.equal(D('location.href'),'/jocraft/?regions=1');
  console.log('PASS: region switch and separate terrain format');
 }
+// Switching to six regions cannot replace the original terrain.
+{
+ const a=boot(),D=c=>run(a,c);
+ assert(D('!SIX&&!REGIONS'));
+ assert.throws(()=>D('validateSave({...snapshot(),terrainVersion:14,worldWidth:4096})'));
+ D('$("sixSwitch").onclick()');
+ assert.equal(D('location.href'),'/jocraft/?regions=2');
+ console.log('PASS: separate six-region continent route and save format');
+}
