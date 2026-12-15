@@ -352,6 +352,8 @@ function createSaveCodec({
           !f.bonds.every(n => Number.isInteger(n) && n >= 0 && n <= 3) ||
           !Number.isInteger(f.active) || f.active < -1 || f.active >= 12 ||
           (f.active >= 0 && f.bonds[f.active] !== 3)) bad();
+      if (f.training !== undefined && (!Array.isArray(f.training) || f.training.length !== 12 ||
+          !f.training.every((n,i) => Number.isInteger(n) && n >= 0 && n <= 2 && (!n || f.bonds[i] === 3)))) bad();
     }
     if (d.souvenirs !== undefined) {
       if (!TRAIL || !Array.isArray(d.souvenirs) || d.souvenirs.length > 12) bad();
