@@ -716,8 +716,11 @@ function drawCart(w){
  if(cart.kind==='bus')return drawBus(w);
  if(cart.kind==='car')return Roads.car(roadBoxes(w,player.x,player.y,player.z,cart.heading),Roads.colors[streets.color],cart.brake,cart.spin,cart.steer);
  if(cart.kind)return drawTravel(w);
- const a=Math.sin(cart.heading),b=Math.cos(cart.heading);
- const frame=([x,y,z])=>[player.x+b*x+a*z,player.y+y,player.z-a*x+b*z];
+ drawRailCar(w,player,cart.heading)
+}
+function drawRailCar(w,pos,heading){
+ const a=Math.sin(heading),b=Math.cos(heading);
+ const frame=([x,y,z])=>[pos.x+b*x+a*z,pos.y+y,pos.z-a*x+b*z];
  const box=(x,y,z,l,h,d,c)=>cuboid(w,x,y,z,l,h,d,c,0,frame);
  box(-.44,-.09,-.5,.88,.12,1,'#343f51');
  for(const k of [-1,1]){
@@ -1980,7 +1983,7 @@ function villageNight(){return dayTime<.23||dayTime>.77}
 // A walk is temporary. Keep the bed coordinates for trades, saving and sleep.
 function residentHome(v){
  [v.px,v.pz]=v.room.values().next().value;
- v.py=v.y;v.route=[];v.target=null;v.step=0;v.wait=0;v.activity='在宅';v.working=false;v.period=null
+ v.py=v.y;v.route=[];v.target=null;v.step=0;v.wait=0;v.activity='在宅';v.working=false;v.period=null;v.destination=null
 }
 function residentFloor(x,y,z){
  if(!inside(x,y+1,z)||y<1||plots.has(idx(x,y-1,z)))return false;
@@ -1992,6 +1995,9 @@ function residentPlan(v,period,probe=false){
  const queue=[start],seen=new Set([idx(start.x,start.y,start.z)]);
  const indoors=p=>p.y===v.y&&v.room.has(p.x+W*p.z);
  const returning=period==='帰宅'||period==='雨宿り';
+ const outing=creative&&period==='散歩中'&&time>=(v.nextTrip||0);
+ const rail=outing&&freeRail();
+ v.destination=null;
  let goal=null,stroll=null,best=-Infinity;
  v.working=false;v.activity=period;
  // Bound the search even on an open plain. Only cross doors of this home.
@@ -1999,6 +2005,10 @@ function residentPlan(v,period,probe=false){
   const p=queue[i],{x,y,z,depth}=p;
   if(returning&&indoors(p)){goal=p;break}
   if(!returning&&!isDoor(get(x,y,z))){
+   if(outing&&!indoors(p)){
+    v.destination=outingDestination(x,y,z,rail);
+    if(v.destination){goal=p;v.activity=v.destination.park?'遊園地へ移動中':'駅へ移動中';break}
+   }
    if(period==='仕事'&&!indoors(p)){
     for(const [dx,dz] of DIR4){
      const t=get(x+dx,y,z+dz);
@@ -2035,11 +2045,125 @@ function residentPlan(v,period,probe=false){
 }
 function residentArrive(v,period){
  v.step=0;v.wait=5+v.id%4;
+ if(v.destination){boardOuting(v);return}
  if(v.activity==='仕事'){
   v.activity=['畑を見回り中','鍛冶仕事中','店番中'][v.job];v.angle=v.face;v.working=true;v.wait=16
  }else if(period==='帰宅'||period==='雨宿り'){
   v.activity=period==='帰宅'?'在宅':'雨宿り';v.wait=Infinity
  }
+}
+// Outings never replace the bed or the resident's last safe walking position.
+function outingWeather(){
+ const w=currentWeather();
+ return creative&&!villageNight()&&dayTime<.72&&w!==1&&w!==2
+}
+function rideSlot(p){
+ const step=Math.PI/(p.type===0?4:3),a=parkAngle(p);
+ const first=Math.round(((p.type===0?0:Math.PI)-a)/step);
+ const count=p.type===0?8:6;
+ for(let i=0;i<count;i++){
+  const offset=(first+(i%2?1:-1)*Math.ceil(i/2))*step;
+  const same=other=>Math.cos(other-offset)>.999;
+  if(cart?.park===p&&same(cart.offset))continue;
+  let taken=false;
+  for(const r of residents.values())if(r.outing?.park===p&&same(r.outing.offset)){taken=true;break}
+  if(!taken)return offset
+ }
+ return null
+}
+function startParkVisit(v,p){
+ if(!outingWeather()||!park.includes(p)||p.type>1||!parkClear(p))return false;
+ const offset=rideSlot(p);
+ if(offset===null)return false;
+ v.outing={park:p,offset,stamp:worldStamp,remaining:2*Math.PI/(p.type===0?.24:.7)};
+ v.activity=parkNames[p.type]+'に乗車中';return true
+}
+function endOuting(v){
+ v.outing=null;v.nextTrip=time+45;v.activity='在宅';
+ if(townRoom(v))residentHome(v)
+}
+function visitFromStop(v,x,y,z){
+ if(!outingWeather())return false;
+ const distance=p=>Math.hypot(p.x+.5-x,p.y-y,p.z+.5-z);
+ const nearby=park.filter(p=>p.type<2&&distance(p)<=14).sort((a,b)=>distance(a)-distance(b));
+ return nearby.some(p=>startParkVisit(v,p))
+}
+function transferVisitors(c){
+ let visitors=0;
+ for(const v of c.passengers){
+  if(v.bed==null||residents.get(v.bed)!==v||!townRoom(v))continue;
+  if(visitFromStop(v,player.x,player.y,player.z))visitors++
+ }
+ return visitors
+}
+function freeRail(){
+ if(cart?.s)return false;
+ for(const v of residents.values())if(v.outing?.rail)return false;
+ return true
+}
+function outingDestination(x,y,z,rail){
+ for(const p of park){
+  if(p.type>1||p.y!==y)continue;
+  const [dx,dz]=DIR4[p.dir],u=x-p.x,w=z-p.z;
+  if(u*dx+w*dz===-parkSizes[p.type][1]-1&&Math.abs(u*dz-w*dx)<=2)return {park:p}
+ }
+ if(rail)for(const [dx,dz] of DIR4){
+  const a=x+dx,b=z+dz;
+  if(!inside(a,y,b)||!isRail(changes.get(idx(a,y,b))))continue;
+  const s=trackAt(a,y,b);
+  if(s.first.x!==undefined&&s.last.x===undefined)return {rail:s}
+ }
+ return null
+}
+function boardOuting(v){
+ const dest=v.destination;v.destination=null;
+ v.activity='散歩中';
+ if(!dest||!outingWeather())return;
+ if(dest.park){
+  if(!startParkVisit(v,dest.park))v.nextTrip=time+15
+ }else if(freeRail()){
+  const {x,y,z}=dest.rail,s=trackAt(x,y,z);
+  if(s.first.x===undefined||s.last.x!==undefined||!isRail(get(x,y,z)))return;
+  v.outing={rail:s,u:.5,sign:-1,remaining:25};
+  v.activity='トロッコに乗車中';outingTick(v,0)
+ }
+}
+function outingTick(v,dt){
+ const o=v.outing;
+ if(!outingWeather()||(o.remaining-=dt)<=0||!townRoom(v))return endOuting(v);
+ if(o.park){
+  if(!park.includes(o.park)||o.stamp!==worldStamp&&!parkClear(o.park))return endOuting(v);
+  o.stamp=worldStamp;return
+ }
+ if(cart?.s||!isRail(get(o.rail.x,o.rail.y,o.rail.z)))return endOuting(v);
+ let distance=dt*4;
+ while(distance>0){
+  const s=o.rail,step=Math.min(distance,(o.sign>0?1-o.u:o.u)*s.length);
+  o.u+=o.sign*step/s.length;distance-=step;
+  if(distance<=1e-7)break;
+  const link=o.sign>0?s.last:s.first;
+  if(link.x===undefined){
+   if(visitFromStop(v,s.x+.5,s.y,s.z+.5))return;
+   return endOuting(v)
+  }
+  if(!isRail(get(link.x,link.y,link.z)))return endOuting(v);
+  const next=trackAt(link.x,link.y,link.z),back=link.d^2;
+  const prev=next.first.d===back?next.first:next.last;
+  if(prev.d!==back||prev.y!==s.y)return endOuting(v);
+  o.rail=next;o.sign=prev===next.first?1:-1;o.u=o.sign===1?0:1
+ }
+ const pt=trackPoint(o.rail,o.u);pt.y+=.42;
+ if(collides(pt))return endOuting(v);
+ o.pos=pt;o.heading=Math.atan2(o.sign*pt.dx,o.sign*pt.dz)
+}
+function drawOuting(w,v){
+ const o=v.outing,p=o.park,a=p?parkAngle(p)+o.offset:0;
+ const point=p?parkSeat(p,a):o.pos;
+ if(!point||Math.hypot(player.x-point.x,player.y-point.y,player.z-point.z)>48)return;
+ const angle=p?p.dir*Math.PI/2+(p.type===0?Math.PI:a+Math.PI/2):o.heading;
+ if(!p)drawRailCar(w,point,angle);
+ const lift=!p ? .03 : p.type===0 ? .09 : .19;
+ drawVillager(w,{id:v.id,job:v.job,px:point.x,pz:point.z,y:point.y+lift,angle,step:0,mounted:p?.type===1},false)
 }
 function villageTick(dt){
  if(!residents.size)return;
@@ -2049,6 +2173,7 @@ function villageTick(dt){
   dayTime>=.72?'帰宅':dayTime<.31||dayTime>=.64?'散歩中':'仕事';
  for(const v of residents.values()){
   if(cart?.kind==='bus'&&cart.passengers.includes(v))continue;
+  if(v.outing){outingTick(v,dt);continue}
   if(townDistance(v)>32||!townRoom(v))continue;
   if(v.closeDoor&&v.target!==v.closeDoor&&(v.retryClose-=dt)<=0){
    v.retryClose=.5;
@@ -2092,6 +2217,7 @@ function drawVillage(w){
  if(guest&&!villageNight()&&creative)drawVillager(w,guest,false);
  for(const v of residents.values()){
   if(cart?.kind==='bus'&&cart.passengers.includes(v))continue;
+  if(v.outing){drawOuting(w,v);continue}
   if(townDistance(v)>32||!townRoom(v))continue;
   drawVillager(w,v,villageNight())
  }
@@ -2108,7 +2234,13 @@ function drawVillager(w,v,night){
   const box=(x,y,z,a,b,c,color)=>cuboid(w,x-a/2,y,z-c/2,a,b,c,color,0,pose);
   const skin=['#cf8557','#f0b483','#a46140'][v.id%3];
   for(const side of [-1,1]){
-   box(side*.106,.08,side*s,.176,.46,.2,'#374050');box(side*.106,0,.035+side*s,.19,.12,.26,'#432d27');
+   if(v.mounted){
+    box(side*.21,.45,0,.22,.14,.2,'#374050');
+    box(side*.32,.15,.04,.15,.4,.18,'#374050');
+    box(side*.32,.06,.08,.18,.12,.25,'#432d27')
+   }else{
+    box(side*.106,.08,side*s,.176,.46,.2,'#374050');box(side*.106,0,.035+side*s,.19,.12,.26,'#432d27')
+   }
    const lift=side===1?work:0;
    box(side*.265,.64+lift*.16,-side*s+lift*.09,.12,.39,.18,coat);
    box(side*.265,.54+lift*.2,-side*s+lift*.17,.115,.12,.16,skin)
@@ -2149,7 +2281,7 @@ function townAim(dir,block){
  let best=null,limit=Math.min(4,block?.dist??4);
  const eye=[player.x,player.y+1.62,player.z];
  for(const v of residents.values()){
-  if(townDistance(v)>15||!townRoom(v)||cart?.kind==='bus'&&cart.passengers.includes(v))continue;
+  if(v.outing||townDistance(v)>15||!townRoom(v)||cart?.kind==='bus'&&cart.passengers.includes(v))continue;
   const center=[v.px,v.py+.82,v.pz],r=[.31,.82,.31];
   let enter=0,exit=limit;
   for(let i=0;i<3;i++){
@@ -3013,7 +3145,7 @@ function boardBus(dest){
  clearInput();refresh();play();busPickup(cart)
 }
 function busPickup(c){
- const v=!villageNight()&&[...residents.values()].find(v=>!c.passengers.includes(v)&&townDistance(v)<=14&&townRoom(v));
+ const v=!villageNight()&&[...residents.values()].find(v=>!v.outing&&!c.passengers.includes(v)&&townDistance(v)<=14&&townRoom(v));
  const id=((streets.served||0)%townNames.length+c.next)%townNames.length;
  c.passengers.push(v||{id,job:id%3});c.wait=1.8;c.brake=true;
  noteSound(5);toast((v?townNames[v.id]:'旅行客')+'が乗車！　ジャンプで途中下車')
@@ -3039,7 +3171,8 @@ function busTick(dt){
      const n=c.passengers.length,total=(streets.served||0)+n;
      if(!Number.isSafeInteger(total)||!Number.isSafeInteger(items.coin+n))return leaveCart('運賃を受け取れません');
      streets.served=total;items.coin+=n;noteSound(7);
-     leaveCart('終点に到着！ '+n+'人を送迎　🪙 ＋'+n);queueSave();return
+     const visitors=transferVisitors(c);
+     leaveCart('終点に到着！ '+n+'人を送迎　🪙 ＋'+n+(visitors?'　🎡 '+visitors+'人が遊園地へ':''));queueSave();return
     }
     if(p.stop){
      if(c.passengers.length<8){busPickup(c);status='乗車中'}
@@ -3225,6 +3358,7 @@ function parkBuild(type){
 function parkRemove(p){
  const i=park.indexOf(p);
  if(!creative||cart||riding||i<0||parkDistance(p)>14)return;
+ for(const v of residents.values())if(v.outing?.park===p)endOuting(v);
  park.splice(i,1);dirty=true;queueSave();parkUI(p.type<5?parkNames[p.type]+'を片付けました':'',p.type>=5?parkNames[p.type]+'を片付けました':'')
 }
 function parkUI(msg='',exhibitMsg=''){
@@ -3232,7 +3366,9 @@ function parkUI(msg='',exhibitMsg=''){
  $('parkPanel').classList.toggle('hidden',!creative);
  if(!creative)return;
  $('parkTitle').textContent='🎡 遊園地　'+park.length+' / 8台';
- $('parkMsg').textContent=msg;
+ const visitors=[];
+ for(const v of residents.values())if(v.outing)visitors.push(townNames[v.id]+'・'+v.activity);
+ $('parkMsg').textContent=msg||visitors.join('　')||'朝夕は家の近くから遊びに来るよ。昼間はバスの終点から14マス以内の観覧車やメリーゴーランドにも乗れるよ。';
  const list=$('parkList');list.innerHTML='';
  for(const p of park.filter(p=>p.type<5).sort((a,b)=>parkDistance(a)-parkDistance(b))){
   const row=document.createElement('div'),near=parkDistance(p)<=14;
@@ -3329,8 +3465,8 @@ function parkSeat(p,a){
 function boardPark(p){
  if(!creative||cart||riding||!park.includes(p)||p.type>=2||parkDistance(p)>14)return;
  if(!parkClear(p))return parkUI('遊具の中のブロックや足元を確認してね');
- const step=Math.PI/(p.type===0?4:3),a=parkAngle(p),target=p.type===0?0:Math.PI;
- const offset=Math.round((target-a)/step)*step,home={...player};
+ const a=parkAngle(p),offset=rideSlot(p),home={...player};
+ if(offset===null)return parkUI('満席です。少し待ってね');
  stopRace();cart={park:p,offset,home,flying,yaw,pitch,heading:p.dir*Math.PI/2+Math.PI};
  yaw=p.type===1?p.dir*Math.PI/2+a+offset+2.02:cart.heading;pitch=-.2;
  Object.assign(player,parkSeat(p,a+offset));
@@ -3462,7 +3598,7 @@ function townUI(message=''){
  const list=$('townList');list.innerHTML='';
  for(const v of residents.values()){
   const dist=townDistance(v),j=townJobs[v.job],near=dist<=12;
-  const status=!near?Math.ceil(dist)+'マス先':!townRoom(v)?'家の修理が必要':villageNight()?'就寝中':v.activity+'　交換　'+j.label+'（所持 '+(inventory[j.cost]||0)+'）';
+  const status=v.outing?v.activity:!near?Math.ceil(dist)+'マス先':!townRoom(v)?'家の修理が必要':villageNight()?'就寝中':v.activity+'　交換　'+j.label+'（所持 '+(inventory[j.cost]||0)+'）';
   const row=document.createElement('button');
   row.textContent=townNames[v.id]+'（'+j.name+'）　'+status;
   row.disabled=!near||!v.room||villageNight();row.onclick=()=>townUI(townTrade(v));list.appendChild(row);
@@ -7707,7 +7843,9 @@ if(dragon.riding&&pet&&dragon.stage==='adult'&&Math.hypot(pet.x-player.x,pet.z-p
 dragonReady=true;
 
 // ---- Modes: switching is always safe (from the title menu). Entering survival lands the player and grants a short shield.
-function setGameMode(m){if(!GAME_MODES.includes(m))return;stopRace();if(cart)leaveCart();const was=gameMode;gameMode=m;creative=m==='creative';dirty=true;if(!creative){bulkUndo.length=bulkRedo.length=0;firstCorner=buildArea=blueprint=null;buildMode='block';if(slots[selected]>=SWITCH)selected=0}
+function setGameMode(m){if(!GAME_MODES.includes(m))return;stopRace();if(cart)leaveCart();const was=gameMode;gameMode=m;creative=m==='creative';dirty=true;if(!creative){
+ for(const v of residents.values())if(v.outing)endOuting(v);
+ bulkUndo.length=bulkRedo.length=0;firstCorner=buildArea=blueprint=null;buildMode='block';if(slots[selected]>=SWITCH)selected=0}
  if(m==='survival'){if(flying){flying=false;vy=0}if(was!=='survival'){if(health<=0)health=MAX_HP;protectT=Math.max(protectT,3);if(monsterNotice())toast(monsterNotice())}}
  if(m!=='survival'){arrows.length=0;invulT=0;kbx=kbz=0;for(const c of life)if(HOSTILE_MODES.has(c.mode)){c.mode='idle';c.timer=1;c.flash=0}}
  refresh()}
