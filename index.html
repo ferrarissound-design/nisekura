@@ -155,8 +155,17 @@
 <div class="builderGrid"><button id="bulkfill">一括設置</button><button id="bulkshell">外側だけ設置</button>
 <button id="bulkcopy">コピー</button><button id="bulkPaste">貼り付け</button>
 <button id="bulkundo">↶ 元に戻す</button><button id="bulkredo">↷ やり直す</button></div>
+<details id="planShelf"><summary id="planTitle">📚 設計図</summary>
+<p>同じブラウザの全ワールドで共有。看板と音程は残り、写真は絵の枠だけになります。</p>
+<div id="planCopy"></div><button id="planUse" class="hidden">このコピーを貼り付け</button>
+<input id="planName" type="text" maxlength="20" aria-label="設計図の名前" placeholder="名前を付ける（20文字まで）">
+<div class="builderGrid"><button id="planSave">設計図に保存</button><button id="planExport">ファイル保存</button></div>
+<button id="planImport">設計図ファイルを開く</button>
+<input id="planFile" hidden type="file" accept=".json,application/json">
+<div id="planMsg" role="status"></div><div id="planList"></div>
+</details>
 <div class="builderGrid"><button id="bulklevel">最下段に整地</button><button id="bulkclear">範囲内を消去</button></div>
-<p class="craft-empty">整地は最下段を選択した建材で埋め、範囲内の上の段を消去します。最大4096マス・各辺32まで。貼り付けは選んだ面から東・上・南に広がります。履歴はこのパネルで行った直近12回分。コピーと履歴は再読み込みで消えます。</p>
+<p class="craft-empty">整地は最下段を選択した建材で埋め、範囲内の上の段を消去します。最大4096マス・各辺32まで。貼り付けは選んだ面から東・上・南に広がります。履歴はこのパネルで行った直近12回分。未保存のコピーと履歴は再読み込みで消えます。</p>
 </details>
 <details id="farm"><summary>🌱 農業・牧場・釣り</summary>
 <div id="farmTools"><div id="farmPick"></div>
@@ -177,6 +186,7 @@
 <script src="src/bus.js"></script>
 <script src="src/atlas.js"></script>
 <script src="src/album.js"></script>
+<script src="src/blueprints.js"></script>
 <script src="src/save-codec.js"></script>
 <script src="src/input.js"></script>
 <script src="src/effects.js"></script>
@@ -7354,7 +7364,7 @@ function runBulk(op,material=7,anchor=null){
   for(const [i,j,k,t,note] of blueprint.cells){
    const x=anchor[0]+i,y=anchor[1]+j,z=anchor[2]+k,old=get(x,y,z);
    if(old!==0&&old!==10)return '貼り付け先にブロックがあります';
-   if(old!==t)list.push([x,y,z,t,old,note])
+   if(old!==t)list.push([x,y,z,t,old,note??undefined])
   }
  }else{
   for(const [x,y,z,old] of areaCells(area)){
@@ -7383,8 +7393,91 @@ function buildOutline(h){
  if(buildMode==='paste'&&blueprint)return {start:p,size:blueprint.size};
  return firstCorner?areaBetween(firstCorner,p):buildArea||areaBetween(p,p)
 }
+const library=createBlueprintLibrary({
+ allowed:t=>t>0&&t<256&&defs[t]&&t!==11&&t!==B_CHEST&&t!==B_CHEST_OPEN&&
+  !(t>=CART&&t<=WAND)&&!(t>=PISTON+8&&t<=STAR_TILE),
+ pairedCell,isSign,NOTE,limit:bulkLimit,storage:()=>localStorage
+});
+function planReady(){
+ return creative&&!cart&&!riding&&!storageBlocked&&!benchLock&&!dead
+}
+function planAction(action){
+ if(!planReady())return;
+ let message;
+ try{message=action()}catch(e){
+  message=e.name==='QuotaExceededError'?'保存容量が足りません。ファイルに保存できます':
+   e.name==='SecurityError'?'ブラウザの保存設定を確認してね':e.message
+ }
+ renderPlans(message)
+}
+function renderPlans(message=''){
+ if(!creative)return;
+ const list=$('planList');list.textContent='';
+ $('planMsg').textContent=message;
+ $('planUse').classList.toggle('hidden',!blueprint);
+ $('planUse').disabled=$('planSave').disabled=$('planExport').disabled=!blueprint||!planReady();
+ $('planImport').disabled=!planReady();
+ $('planCopy').textContent=blueprint?'コピー中　'+planSummary(blueprint):'範囲を選び「コピー」を押してね';
+ let entries;
+ try{entries=library.read()}catch{
+  $('planSave').disabled=true;
+  list.textContent='ブラウザの保存領域を開けません。ファイルを使ってね';return
+ }
+ $('planTitle').textContent='📚 設計図　'+entries.length+' / '+library.capacity;
+ for(const entry of entries){
+  const {doc}=entry,row=document.createElement('div'),name=document.createElement('strong');
+  name.textContent=doc?doc.name:'読み込めない設計図（枠 '+(entry.i+1)+'）';
+  row.appendChild(name);
+  if(doc){
+   const info=document.createElement('small');info.textContent=planSummary(doc);row.appendChild(info)
+  }
+  function button(text,action){
+   const b=document.createElement('button');b.textContent=text;b.disabled=!planReady();
+   b.onclick=()=>planAction(action);row.appendChild(b)
+  }
+  if(doc)button('貼り付け',()=>{
+   blueprint=library.decode(library.current(entry));useWand('paste')
+  });
+  button(doc?'書き出す':'原文保存',()=>downloadSave(library.current(entry),'JOCRAFT2-plan-'+(entry.i+1)+'.json'));
+  button('削除',()=>{
+   if(!confirm('「'+name.textContent+'」を設計図から削除しますか？ 元に戻せません。'))return;
+   library.remove(entry);return '設計図を削除しました。建てたものは残ります'
+  });
+  list.appendChild(row)
+ }
+}
+function planSummary(doc){return doc.size.join(' × ')+'　'+doc.cells.length+'ブロック'}
+function namedCopy(){
+ const name=$('planName').value.trim();
+ if(!name)throw Error('設計図に名前を付けてね');
+ return library.capture(name,blueprint)
+}
+$('planShelf').ontoggle=()=>{if($('planShelf').open)renderPlans()};
+$('planUse').onclick=()=>{if(planReady()&&blueprint)useWand('paste')};
+$('planSave').onclick=()=>planAction(()=>{
+ const doc=namedCopy();library.add(doc);$('planName').value='';
+ return '「'+doc.name+'」を保存しました。別のワールドでも使えます'
+});
+$('planExport').onclick=()=>planAction(()=>{
+ const doc=namedCopy();downloadSave(JSON.stringify(doc),'JOCRAFT2-'+doc.name.replace(/[^一-龠ぁ-んァ-ヶa-zA-Z0-9_-]/g,'_')+'.json')
+});
+$('planImport').onclick=()=>{if(planReady())$('planFile').click()};
+$('planFile').onchange=async e=>{
+ const file=e.target.files?.[0];e.target.value='';
+ if(!file||!planReady())return;
+ if(file.size>library.maxBytes)return renderPlans('ファイルは512KBまでです');
+ let raw;
+ try{raw=await file.text()}catch{return renderPlans('ファイルを開けませんでした')}
+ if(!$('builder').open||!$('planShelf').open||$('craft').classList.contains('hidden'))return;
+ planAction(()=>{
+  const doc=library.decode(raw);
+  blueprint=doc;$('planName').value=doc.name;buildUI();
+  return '「'+doc.name+'」を読み込みました。貼り付けるか、設計図に保存してね'
+ })
+};
 function buildUI(message=''){
  $('builder').classList.toggle('hidden',!creative);
+ if($('planShelf').open)renderPlans();
  $('flatSwitch').textContent=FLAT?'通常ワールドに戻る':'平坦ワールドへ';
  $('buildSize').textContent=buildArea?'選択中　'+buildArea.size.join(' × ')+'（'+buildArea.size.reduce((a,b)=>a*b)+'マス）':firstCorner?'始点 '+firstCorner.join(', ')+'　反対側の角を指定':'範囲を指定してください';
  $('buildNote').textContent=message;
