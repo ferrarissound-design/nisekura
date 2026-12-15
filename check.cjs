@@ -2289,3 +2289,14 @@ for(const terrainVersion of [6,11]){
  assert(R('!Object.hasOwn(snapshot(),"happiness")'));
  console.log('PASS: empty town, new growth thresholds and unchanged town save fields');
 }
+
+{
+ const game=boot(),R=code=>run(game,code);
+ R('setGameMode("creative");climate.weather=0;dayTime=.27;time=0');
+ assert(R('outingWeather()&&freeRail()'));
+ R('window.wheel={type:0};cart={park:wheel,offset:0}');
+ assert(R('Math.cos(rideSlot(wheel))<.999'));
+ assert(R('climate.weather=2;!outingWeather()'));
+ assert(R('climate.weather=0;dayTime=.73;!outingWeather()'));
+ console.log('PASS: resident outing hours, storm and player seat reservation');
+}
