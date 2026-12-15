@@ -32,6 +32,11 @@
 <button id="trailBuy" class="hidden"></button><div id="trailMsg" role="status"></div>
 <div id="friendPanel">
 <button id="feedLocal" class="hidden"></button><div id="friendStatus" role="status"></div>
+<section id="talentCard" class="hidden">
+<strong id="talentName"></strong><div id="talentEffect"></div>
+<div id="talentHint" role="status"></div>
+<button id="talentTrain"></button><button id="talentScan" class="hidden">💎 鉱石を探す</button>
+</section>
 <details id="rideBook"><summary>🏁 騎乗・3村障害レース</summary>
 <p>♥3個で騎乗できます。砂丘村 → 火口村 → 夕陽村の直線コースを前進して、黄色いバーをジャンプ！ 接触は1本につき＋2秒。</p>
 <div id="rideList"></div><div id="rideMsg" role="status"></div></details>
@@ -1512,8 +1517,10 @@ function plantPlot(h,kind){
  if(p){
   const [key,name,color]=produce[p.kind];
   if(p.age<30)return name+' 成長 '+Math.floor(p.age*100/30)+'%'+(p.wet?' 💧':'');
-  items[key]+=2;p.age=0;dirty=true;burst(x+.5,y+1.35,z+.5,color,6);clickSound();
-  return name+' ＋2　植え直したよ'
+  const amount=2+activeTalent(9);
+  if(!Number.isSafeInteger(items[key]+amount))return '持ち物がいっぱいです';
+  items[key]+=amount;p.age=0;dirty=true;burst(x+.5,y+1.35,z+.5,color,6);clickSound();
+  return name+' ＋'+amount+'　植え直したよ'
  }
  if(plots.size>=MAX_PLOTS)return '畑は128マスまでだよ';
  makePlot(x,y,z,kind);dirty=true;clickSound();return produce[kind][1]+'を植えたよ'
@@ -1545,7 +1552,7 @@ function castLine(dir){
   const x=player.x+t*dir[0],y=Math.floor(player.y+1.62+t*dir[1]),z=player.z+t*dir[2];
   if(get(Math.floor(x),y,Math.floor(z))!==10)continue;
   if(get(Math.floor(x),y+1,Math.floor(z)))break;
-  floatHook={x,y:y+1,z,wait:1.6+Math.random()*2.4,biting:false};
+  floatHook={x,y:y+1,z,wait:(1.6+Math.random()*2.4)*(1-.2*activeTalent(2)),biting:false};
   return '浮きが沈んだら、もう一度タップ！'
  }
  return '水面に向かって投げよう'
@@ -1581,7 +1588,7 @@ function farmTick(dt){
    if(![1,2].includes(get(x,y,z))||get(x,y+1,z)!==0){plots.delete(key);dirty=true;continue}
    p.wet=DIR4.some(([a,b])=>get(x+a,y,z+b)===10);p.stamp=worldStamp
   }
-  if(p.age<30){const w=currentWeather(),watered=p.wet||((w===1||w===2)&&rainSurface(x,z)===y+1);p.age=Math.min(30,p.age+span*(watered?2:1));dirty=true}
+  if(p.age<30){const w=currentWeather(),watered=p.wet||((w===1||w===2)&&rainSurface(x,z)===y+1);p.age=Math.min(30,p.age+span*(watered?2:1)*(1+.2*activeTalent(7)));dirty=true}
  }
 }
 function drawFarm(w){
@@ -2701,8 +2708,76 @@ function drawSaddle(w){
  bars.forEach((x,j)=>box(x-.08,.69,-1.55,.16,.16,3.1,j<r.next?'#8e9289':'#ffce27'));
  for(let j=0;j<10;j++)for(let k=0;k<2;k++)box(12.9,4.4+k*.31,-1.55+j*.31,.2,.31,.31,(j+k)%2?'#fffbe5':'#23252b')
 }
+// The third heart unlocks level 1. Only extra training is saved.
+const training=saved?.trailFriends?.training?.slice()||Array(12).fill(0);
+const talents=[
+ ['花のジャンプ',2,n=>'ジャンプの初速 ＋'+10*n+'％'],
+ ['砂丘ダッシュ',0,n=>'砂の上の移動速度 ＋'+20*n+'％'],
+ ['釣り名人',6,n=>'魚が食いつくまでの時間 −'+20*n+'％'],
+ ['岩くだき',0,n=>'サバイバルの採掘速度 ＋'+25*n+'％'],
+ ['追い風',1,n=>'飛行中の水平速度 ＋'+10*n+'％'],
+ ['潮乗り',6,n=>'水中の移動速度 ＋'+25*n+'％'],
+ ['森の疾走',2,n=>'地上の移動速度 ＋'+10*n+'％'],
+ ['田畑の恵み',0,n=>'畑の成長速度 ＋'+20*n+'％'],
+ ['高所の達人',1,n=>'クリエイティブで上を向くとブロックに届く距離 ＋'+n+'マス'],
+ ['収穫上手',3,n=>'畑の収穫量 ＋'+n+'個'],
+ ['鉱石さがし',3,n=>'半径'+(4+2*n)+'マスの鉱石を探せる'],
+ ['ふわり着地',0,n=>'空中での落下速度を毎秒'+(10-2*n)+'マスまでに抑える']
+];
+function talentLevel(i){return bonds[i]===3?1+training[i]:0}
+function activeTalent(i){
+ return TRAIL&&friendId===i&&!cart&&!riding?talentLevel(i):0
+}
+function trainFriend(i){
+ if(!TRAIL||i!==friendId||i<0||dead||cart||riding||photoMode||benchLock||storageBlocked)return;
+ const level=talentLevel(i);
+ if(!level||level>=3)return;
+ const [key,name]=produce[talents[i][1]],cost=level===1?1:3;
+ if(items[key]<cost)return;
+ items[key]-=cost;training[i]++;dirty=true;queueSave();noteSound(5+level);
+ farmUI();dinerUI();townUI();journalUI(regions.villages[i].animal+'に'+name+'をあげたよ！ 特技 Lv.'+(level+1))
+}
+function scoutOre(){
+ const level=activeTalent(10);
+ if(!level||dead||photoMode||benchLock||storageBlocked)return;
+ const range=4+2*level,x=Math.floor(player.x),y=Math.floor(player.y),z=Math.floor(player.z);
+ let best=range*range+1,found='';
+ for(let dx=-range;dx<=range;dx++)for(let dz=-range;dz<=range;dz++)for(let dy=-range;dy<=range;dy++){
+  const d=dx*dx+dy*dy+dz*dz;
+  if(d>=best)continue;
+  const t=get(x+dx,y+dy,z+dz);
+  if(!isOre(t))continue;
+  best=d;
+  const axis=(n,plus,minus)=>n?' '+(n>0?plus:minus)+Math.abs(n):'';
+  found=defs[t][0]+'まで'+axis(dx,'東','西')+axis(dz,'南','北')+axis(dy,'上','下')+' マス'
+ }
+ $('talentHint').textContent=found||'半径'+range+'マスに鉱石はないみたい。場所を変えてみよう。'
+}
+function talentUI(){
+ const i=friendId;
+ $('talentCard').classList.toggle('hidden',i<0);
+ if(i<0)return;
+ const [name,food,describe]=talents[i],[key,label]=produce[food],level=talentLevel(i),cost=level===1?1:3;
+ $('talentName').textContent=friendIcons[i]+' '+name+'　Lv.'+level+' / 3';
+ $('talentEffect').textContent=describe(level);
+ $('talentHint').textContent=level===3?'育成完了！':'次は'+describe(level+1)+'　｜　'+label+'の所持数 '+items[key];
+ $('talentTrain').classList.toggle('hidden',level===3);
+ $('talentTrain').textContent=label+'を'+cost+'個あげる';
+ $('talentTrain').disabled=items[key]<cost;
+ $('talentTrain').onclick=()=>trainFriend(i);
+ $('talentScan').classList.toggle('hidden',i!==10);
+ $('talentScan').onclick=scoutOre
+}
+function travelBonus(water){
+ if(!TRAIL||friendId<0)return 1;
+ if(flying)return 1+.1*activeTalent(4);
+ if(water)return 1+.25*activeTalent(5);
+ if(!ground)return 1;
+ if(friendId===1&&get(Math.floor(player.x),Math.floor(player.y-.01),Math.floor(player.z))===6)return 1+.2*activeTalent(1);
+ return 1+.1*activeTalent(6)
+}
 function journalSave(){
- return TRAIL&&bonds.some(Boolean)?{trailFriends:{bonds:bonds.slice(),active:friendId}}:{}
+ return TRAIL&&bonds.some(Boolean)?{trailFriends:{bonds:bonds.slice(),active:friendId,...(training.some(Boolean)?{training:training.slice()}:{})}}:{}
 }
 function villageAnimal(v){
  const a=(time*.44+v.i)*.8;
@@ -2720,6 +2795,7 @@ function feedingSpot(){
 function hearts(i){return '♥'.repeat(bonds[i])+'♡'.repeat(3-bonds[i])}
 function journalUI(message=''){
  if(!TRAIL)return;
+ talentUI();
  const v=feedingSpot(),n=bonds.filter(Boolean).length,m=bonds.filter(b=>b===3).length;
  $('feedLocal').classList.toggle('hidden',!v);
  if(v){
@@ -2737,6 +2813,11 @@ function journalUI(message=''){
   info.textContent=bonds[i]?p.name+' ・ '+friendFood[i]:'会いに行こう';
   row.appendChild(title);row.appendChild(info);
   const level=document.createElement('span');level.textContent=hearts(i);row.appendChild(level);
+  if(bonds[i]){
+   const skill=document.createElement('small');
+   skill.textContent=talents[i][0]+(bonds[i]===3?' Lv.'+talentLevel(i):'　♥3で解放');
+   row.appendChild(skill)
+  }
   if(bonds[i]===3){
    const button=document.createElement('button');
    button.textContent=i===friendId?'村へ帰す':'連れていく';
@@ -5817,7 +5898,9 @@ function segmentBlocked(x0,y0,z0,x1,y1,z1){
  return false}
 function rayPart(t,c,o,d){return!!rayPartHit(t,c,o,d)}
 if(collides(player))spawn();
-function ray(dir,maxD=6){const d=dir||[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)],o=[player.x,player.y+1.62,player.z];let cell=o.map(Math.floor),step=d.map(v=>v>=0?1:-1),delta=d.map(v=>Math.abs(1/v)),next=d.map((v,i)=>v===0?Infinity:((cell[i]+(v>0?1:0)-o[i])/v)),prev=cell.slice(),dist=0;while(dist<maxD){const t=get(...cell);if(t&&t!==10){const shape=PART[t]?rayPartHit(t,cell,o,d):null;
+function ray(dir,maxD){const d=dir||[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)],o=[player.x,player.y+1.62,player.z];let cell=o.map(Math.floor),step=d.map(v=>v>=0?1:-1),delta=d.map(v=>Math.abs(1/v)),next=d.map((v,i)=>v===0?Infinity:((cell[i]+(v>0?1:0)-o[i])/v)),prev=cell.slice(),dist=0;
+ if(maxD===undefined)maxD=6+(creative&&d[1]>.3?activeTalent(8):0);
+ while(dist<maxD){const t=get(...cell);if(t&&t!==10){const shape=PART[t]?rayPartHit(t,cell,o,d):null;
  if(!PART[t]||shape&&shape.dist<maxD){const h={x:cell[0],y:cell[1],z:cell[2],t,prev,dist};if(shape){Object.assign(h,shape);h.prev=cell.map((v,i)=>v+shape.normal[i]);if(isSlab(t))h.half=slabHalf(h)}return h}}
  prev=cell.slice();let a=next[0]<next[1]?(next[0]<next[2]?0:2):(next[1]<next[2]?1:2);dist=next[a];cell[a]+=step[a];next[a]+=delta[a]}return null}
 function slabHalf(h){if(slabState(h.t)!==2)return slabState(h.t);const y=(h.point?h.point[1]:player.y+1.62+Math.sin(pitch)*h.dist)-h.y;return y>.5||y===.5&&h.normal?.[1]!==1?1:0}
@@ -5861,7 +5944,7 @@ function breakBlock(h){const t=h.t;if(doorBlocked(h))return;dig=null;
 let dig=null,mouseMine=false;
 function digTick(dt){if(!dig)return;if(!(mineHeld||mouseMine)||paused){dig.idle+=dt;if(dig.idle>1.2)dig=null;return}
  const h=ray();if(!h||h.x!==dig.x||h.y!==dig.y||h.z!==dig.z||h.t!==dig.t){dig=null;return}
- dig.idle=0;dig.p+=dt/dig.need;swing=Math.max(swing,.55);
+ dig.idle=0;dig.p+=dt*(1+.25*activeTalent(3))/dig.need;swing=Math.max(swing,.55);
  if((dig.chipT-=dt)<=0){dig.chipT=.17;burst(dig.x+.5+(Math.random()-.5)*.6,dig.y+.5+(Math.random()-.5)*.6,dig.z+.5+(Math.random()-.5)*.6,defs[dig.t][1],qualityName==='low'?2:3);sfx('dig')}
  if(dig.p>=1)breakBlock(h)}
 function targetLabel(h){if(holdingWand())return (buildMode==='paste'?'貼り付け':firstCorner?'終点':'範囲指定')+'　'+buildOutline(h).size.join(' × ');const t=h.t;let s=defs[t][0];
@@ -6129,7 +6212,7 @@ function partPreview(){const t=slots[selected];if(!hit||hit.t===MARKET||hit.t===
  const up=PART[t]===1&&aimUp(hit),d=decorFacing(t,hit),key=((idx(x,y,z)*4+d)*256+t)*2+(up?1:0);if(key!==previewKey||worldStamp!==previewStamp){previewKey=key;previewStamp=worldStamp;preview=partCells(t,x,y,z,up,d)}
  const why=preview.why||partWhy(t,preview.cells);if(!why)return preview;
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
-function jump(){if(cart?.kind==='saddle'&&!paused)return saddleJump();if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7;ground=false}}
+function jump(){if(cart?.kind==='saddle'&&!paused)return saddleJump();if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7*(1+.1*activeTalent(0));ground=false}}
 function toggleFlight(){if(cart?.kind==='saddle'&&!paused)return leaveCart(cart.rally?'レースを中止しました':'降りたよ');if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
 function snapshot(){return{version:1,...(rallyBest.some(Boolean)?{rallyBest:rallyBest.slice()}:{}),...journalSave(),...(souvenirs.size?{souvenirs:[...souvenirs.values()].map(p=>({...p}))}:{}),...(royalFinds?{royalFinds}:{}),...(regionStamps?{regionStamps}:{}),...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
@@ -8057,7 +8140,7 @@ function update(dt){
  let right=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,forward=(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y;
  const n=Math.max(1,Math.hypot(right,forward));right/=n;forward/=n;
  const water=get(Math.floor(player.x),Math.floor(player.y+1),Math.floor(player.z))===10;
- const speed=flying?(keys.ShiftLeft?16:10):water?2.8:keys.ShiftLeft?6.2:4.3;
+ const speed=(flying?(keys.ShiftLeft?16:10):water?2.8:keys.ShiftLeft?6.2:4.3)*travelBonus(water);
  const current=!flying&&flowDir.size&&flowDir.get(idx(Math.floor(player.x),Math.floor(player.y+.1),Math.floor(player.z)));
  const dx=((Math.cos(yaw)*right+Math.sin(yaw)*forward)*speed+(current?current[0]*1.65:0))*dt;
  const dz=((-Math.sin(yaw)*right+Math.cos(yaw)*forward)*speed+(current?current[1]*1.65:0))*dt;
@@ -8066,7 +8149,7 @@ function update(dt){
  if(!flying&&ground&&vy<=0&&!water)stepDown();
  stepEye*=Math.exp(-dt*14);if(Math.abs(stepEye)<.003)stepEye=0;
  if(flying){vy=0;ground=false;const up=riseHeld||keys.Space,down=descendHeld||keys.KeyQ||keys.ControlLeft||keys.ControlRight;moveAxis('y',((up?1:0)-(down?1:0))*7*dt)}
- else {vy-=(water?5:20)*dt;if(water)vy=Math.max(vy,-2);ground=false;if(!moveAxis('y',vy*dt)){ground=vy<=0;vy=0}}
+ else {vy-=(water?5:20)*dt;if(water)vy=Math.max(vy,-2);else if(activeTalent(11))vy=Math.max(vy,-10+2*activeTalent(11));ground=false;if(!moveAxis('y',vy*dt)){ground=vy<=0;vy=0}}
  if(park.length&&ground)bouncePark();
  actionClock-=dt;if(actionClock<=0&&(mineHeld||placeHeld||mouseMine&&gameMode==='survival')){if(mineHeld||mouseMine)mine();else place(true);actionClock=.23}
  digTick(dt);

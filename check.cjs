@@ -2247,6 +2247,8 @@ for(const terrainVersion of [6,11]){
  const a=boot(),D=c=>run(a,c);
  assert.throws(()=>D('validateSave({...snapshot(),trailFriends:{bonds:Array(12).fill(3),active:1}})'));
  assert(D('!Object.hasOwn(snapshot(),"trailFriends")'));
+ assert.throws(()=>D('validateSave({...snapshot(),trailFriends:{bonds:Array(12).fill(3),active:10,training:Array(12).fill(2)}})'));
+ assert(D('activeTalent(0)===0&&travelBonus(false)===1'));
  console.log('PASS: regional animal journal stays in the village world');
 }
 {

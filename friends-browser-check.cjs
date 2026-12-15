@@ -45,8 +45,23 @@ const { serveGame } = require('./tests/assets.cjs');
     }));
     await page.reload();
     assert.deepEqual(await page.evaluate(()=>[storageBlocked,friendId,bonds[1]]),[false,1,3]);
+    if(await page.locator('#play').isVisible())await page.locator('#play').tap();
+    await page.locator('#craftBtn').tap();
+    await page.locator('#atlasTitle').tap();
+    await page.locator('#talentName').waitFor({state:'visible',timeout:12000});
+    assert.match(await page.locator('#talentName').innerText(),/砂丘ダッシュ.*Lv.1/);
+    const train=page.locator('#talentTrain');
+    assert(await train.isDisabled());
+    await page.evaluate(()=>{items.wheat=4;journalUI()});
+    await train.tap();
+    assert.equal(await page.evaluate(()=>items.wheat),3);
+    await train.tap();
+    assert(await train.isHidden());
+    assert(await page.evaluate(()=>items.wheat===0&&talentLevel(1)===3&&save()));
+    await page.reload();
+    assert.deepEqual(await page.evaluate(()=>[storageBlocked,friendId,talentLevel(1)]),[false,1,3]);
     assert.deepEqual(errors,[]);
-    console.log('PASS: touch feeding, journal, companion rendering and reload');
+    console.log('PASS: touch feeding, journal, companion rendering, training and reload');
   } finally {
     await browser.close();
   }

@@ -477,3 +477,10 @@ body.saddled #fly{pointer-events:auto;background:#994725;color:white;font-size:1
 #growthStats{display:flex;flex-wrap:wrap;gap:4px 14px}
 #growthStats span{white-space:nowrap}
 @media(max-width:520px){#growthStats{display:grid;grid-template-columns:1fr 1fr}}
+
+#talentCard{margin:8px 0;padding:10px;border:1px solid #8ba774;border-radius:8px;background:#142f2c;line-height:1.55;font-size:13px}
+#talentName{color:#ffe397;font-size:15px}
+#talentEffect{color:#ecfff3}
+#talentHint{margin:4px 0;color:#b8d9c9;font-size:12px}
+#atlasPanel #trailPanel #talentTrain{background:#ffd283;color:#332a14;font-weight:bold}
+#atlasPanel #trailPanel #talentScan{background:#285887}
