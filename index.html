@@ -95,8 +95,16 @@
 <button id="huntToggle"></button><button id="huntCancel"></button></div>
 </details><details id="market"><summary id="marketTitle">🏘 街の発展と商店</summary>
 <div id="growthStats"></div>
-<progress id="growthBar" max="1" value="0"></progress>
+<progress id="growthBar" aria-label="街の発展度" max="1" value="0"></progress>
 <div id="growthGuide"></div>
+<section id="townJoy">
+<div class="joyHead"><strong>♥ 街の幸福度</strong><span id="joyValue"></span></div>
+<progress id="joyBar" aria-label="街の幸福度" max="100" value="0"></progress>
+<details><summary id="joySummary">住民の声を聞く</summary>
+<p>家が整うと40点。通える仕事場で＋30点、ベッドから16マス以内にご近所さんと配膳台があると各＋15点。全員の平均が街の幸福度だよ。</p>
+<div id="joyList"></div></details>
+<button id="townBloom" disabled>街の記念花火</button>
+</section>
 <div id="marketNotice" role="status"></div>
 <div class="marketActions"><button id="chooseMarket">商店を置く</button><button id="goVillage">住民を招く</button></div>
 <b>住民の依頼</b>
@@ -1773,7 +1781,7 @@ function newResident(bed,job,id){
 for(const [bed,job,id] of saved?.village||[])residents.set(bed,newResident(bed,job,id));
 // Population peaks and completed requests are permanent. Restaurant sales already live in diner.
 const civic=saved?.civic||{peak:residents.size,done:Array(12).fill(0),outfit:false,wear:false};
-const districts=['小さな集落','にぎやかな村','市場の街','お祭りの都'],thresholds=[0,5,12,24];
+const districts=['小さな集落','にぎやかな村','市場の街','お祭りの都','大都市','花咲く王国'],thresholds=[0,5,12,24,40,60];
 const requestBook=[
  [['carrot',2,3,'種まきの準備'],['soup',1,4,'畑仕事の昼食'],['pie',1,6,'収穫祭のおやつ']],
  [['bread',1,4,'工房の朝食'],['catchFish',2,5,'仲間への差し入れ'],['omelet',1,6,'仕事終わりの夕食']],
@@ -1784,7 +1792,9 @@ const goods=[
  ['にんじん ×2',2,1,{carrot:2}],['かぼちゃ',1,1,{pumpkin:1}],
  ['卵 ×2',3,2,{egg:2}],['牛乳',2,2,{milk:1}],['魚',2,2,{catchFish:1}],
  ['シチューセット',4,3,{catchFish:1,carrot:1,milk:1}],
- ['パンケーキセット',5,3,{wheat:2,egg:1,milk:1}]
+ ['パンケーキセット',5,3,{wheat:2,egg:1,milk:1}],
+ ['オムレツセット',4,5,{egg:2,tomato:1}],
+ ['かぼちゃパイセット',5,6,{pumpkin:1,milk:1,egg:1}]
 ];
 function growth(){
  const count=civic.done.reduce((sum,n)=>sum+n,0),points=civic.peak*2+count*3+diner.sales;
@@ -1832,14 +1842,64 @@ function setCoats(){
  }
  civic.wear=!civic.wear;dirty=true;refresh();noteSound(6)
 }
+// Recalculate only when the market is open. Probe from home without changing a walk.
+let joyCache=null;
+function townWellbeing(){
+ if(joyCache&&joyCache.stamp===worldStamp&&joyCache.plots===plots.size&&joyCache.rows.length===residents.size)return joyCache;
+ const people=[...residents.values()],homes=people.filter(v=>townRoom(v));
+ const counters=[];
+ for(const key of kitchens)if(changes.get(key)===COUNTER)counters.push(cellXYZ(key));
+ const rows=people.map(v=>{
+  if(!v.room)return {v,score:0,hint:'床・壁・屋根・ドアと室内の空き場所を確認しよう'};
+  const [px,pz]=v.room.values().next().value;
+  const job=residentPlan({...v,px,pz,py:v.y},'仕事',true);
+  const near=(x,y,z)=>Math.hypot(x-v.x,y-v.y,z-v.z)<=16;
+  const friend=homes.some(r=>r!==v&&near(r.x,r.y,r.z));
+  const food=counters.some(p=>near(...p));
+  const score=40+30*job+15*friend+15*food;
+  const hint=!job?['畑','石かコンロ','商店'][v.job]+'を家のそばに置き、道を空けよう':
+   !friend?'16マス以内にもう1人招こう':!food?'16マス以内に配膳台を置こう':'暮らしに大満足！';
+  return {v,score,hint}
+ });
+ return joyCache={stamp:worldStamp,plots:plots.size,rows,average:rows.length?Math.round(rows.reduce((s,r)=>s+r.score,0)/rows.length):0}
+}
+function canCelebrate(report){
+ return report.rows.length>=3&&report.average>=80
+}
+function wellbeingUI(){
+ if(!creative||!$('market').open)return;
+ const report=townWellbeing(),{rows,average}=report;
+ $('joyValue').textContent=rows.length?average+' / 100':'未集計';
+ $('joyBar').value=average;
+ $('joySummary').textContent=rows.length?'住民の声を聞く（'+rows.length+'人）':'住民を招くと幸福度がわかるよ';
+ const list=$('joyList');list.innerHTML='';
+ for(const {v,score,hint} of rows){
+  const row=document.createElement('div');
+  const label=document.createElement('strong'),tip=document.createElement('span');
+  label.textContent=townNames[v.id]+'（'+townJobs[v.job].name+'） ♥ '+score;
+  tip.textContent=hint;row.appendChild(label);row.appendChild(tip);
+  list.appendChild(row)
+ }
+ $('townBloom').disabled=!canCelebrate(report);
+ $('townBloom').textContent=canCelebrate(report)?'🎆 街の記念花火を打ち上げる':'🎆 人口3人・幸福度80以上で記念花火'
+}
+$('market').ontoggle=wellbeingUI;
+$('townBloom').onclick=()=>{
+ if(!creative||dead||photoMode||benchLock||!canCelebrate(townWellbeing()))return;
+ if(!celebrationFireworks())marketUI('前方の空が開けた場所で、少し待ってから試してね')
+};
 function marketUI(msg=''){
  $('market').classList.toggle('hidden',!creative);
  if(!creative)return;
  const {count,level,points}=growth(),next=thresholds[level],near=nearKitchen(MARKET)!==null;
  $('marketTitle').textContent='🏘 商店と依頼　Lv.'+level+' '+districts[level-1];
- $('growthStats').textContent='最多人口 '+civic.peak+'人　販売 '+diner.sales+'皿　依頼達成 '+count+'件';
+ const stats=$('growthStats');stats.innerHTML='';
+ for(const label of ['人口 '+residents.size+' / 12人','最多人口 '+civic.peak+'人','販売 '+diner.sales+'皿','依頼達成 '+count+'件']){
+  const cell=document.createElement('span');cell.textContent=label;stats.appendChild(cell)
+ }
  $('growthBar').max=next||points;$('growthBar').value=points;
- $('growthGuide').textContent='発展 '+points+(next?' / '+next+'　次は'+['','卵・牛乳・魚','食材セット','お祭り衣装'][level]+'を解禁':'　最高レベル！')+'　最多人口＋1人で2点、販売1皿で1点、依頼1件で3点';
+ $('growthGuide').textContent='発展 '+points+(next?' / '+next+'　あと'+(next-points)+'点で'+['','卵・牛乳・魚','食材セット','お祭り衣装','オムレツセット','かぼちゃパイセット'][level]+'を解禁':'　最高レベル！')+'　最多人口＋1人で2点、販売1皿で1点、依頼1件で3点';
+ wellbeingUI();
  $('marketNotice').textContent=msg;
  const list=$('requests');list.innerHTML='';
  if(!residents.size)list.textContent='「街づくり」で小さな家を建て、住民を招こう。';
@@ -1865,7 +1925,7 @@ function marketUI(msg=''){
  outfit.disabled=!civic.outfit&&(!near||level<4||items.coin<12)
 }
 function marketOpen(){
- $('market').open=true;marketUI();$('market').scrollIntoView?.({block:'nearest'})
+ $('market').open=true;marketUI();$('market').scrollIntoView?.({block:'start'})
 }
 $('chooseMarket').onclick=()=>{showSlot(MARKET);play();toast('商店を置いてタップすると買い物できるよ')};
 $('festivalCoats').onclick=setCoats;
@@ -1927,7 +1987,7 @@ function residentFloor(x,y,z){
  const floor=get(x,y-1,z),t=get(x,y,z),head=get(x,y+1,z);
  return (PFULL[floor]||isGlass(floor))&&((!t&&!head)||(isDoor(t)&&!((t-B_DOOR)&1)&&head===t+1))
 }
-function residentPlan(v,period){
+function residentPlan(v,period,probe=false){
  const start={x:Math.floor(v.px),y:v.py,z:Math.floor(v.pz),depth:0};
  const queue=[start],seen=new Set([idx(start.x,start.y,start.z)]);
  const indoors=p=>p.y===v.y&&v.room.has(p.x+W*p.z);
@@ -1948,8 +2008,10 @@ function residentPlan(v,period){
     }
     if(goal)break
    }
-   const score=(indoors(p)?0:20)+Math.min(depth,7)+Math.random()*4;
-   if(depth&&score>best){best=score;stroll=p}
+   if(!probe){
+    const score=(indoors(p)?0:20)+Math.min(depth,7)+Math.random()*4;
+    if(depth&&score>best){best=score;stroll=p}
+   }
   }
   if(depth>=12)continue;
   for(const [dx,dz] of DIR4){
@@ -1964,6 +2026,7 @@ function residentPlan(v,period){
    }
   }
  }
+ if(probe)return !!goal;
  if(!returning&&!goal){goal=stroll;v.activity='散歩中'}
  if(!goal){residentHome(v);v.period=period;v.wait=6;return}
  v.route=[];
@@ -2727,15 +2790,18 @@ $('castleGo').onclick=()=>{
 };
 $('royalBloom').onclick=()=>{
  if(!TWELVE||regionStamps!==allStamps||dead||photoMode||benchLock)return;
+ if(!celebrationFireworks())atlasUI('前方の空が開けた場所で、少し待ってから試してね')
+};
+function celebrationFireworks(){
  const dx=Math.sin(yaw),dz=Math.cos(yaw);
  let count=0;
  for(const i of [-8,-4,0,4,8]){
   const x=player.x+dx*19+dz*i,z=player.z+dz*19-dx*i,y=Math.floor(player.y)+2;
   if(inside(Math.floor(x),y,Math.floor(z))&&lightSky(x,y,z))count++
  }
- if(!count)return atlasUI('前方の空が開けた場所で、少し待ってから試してね');
- pitch=.38;play()
-};
+ if(!count)return false;
+ pitch=.38;play();return true
+}
 function atlasSnapshot(){
  return atlasAreas.size?{atlas:{areas:[...atlasAreas.values()].map(p=>({...p})),pins:atlasPins.map(p=>({...p}))}}:{}
 }

@@ -2278,3 +2278,14 @@ for(const terrainVersion of [6,11]){
  assert.equal(R('localResident.activity'),'散歩中');
  console.log('PASS: resident commute, door, jobs, storm shelter, sleep and morning stroll');
 }
+
+{
+ const game=boot(),R=code=>run(game,code);
+ assert(R('townWellbeing().rows.length===0&&!canCelebrate(townWellbeing())'));
+ R('diner.sales=39');assert.equal(R('growth().level'),4);
+ R('diner.sales=40');assert.equal(R('growth().level'),5);
+ R('diner.sales=59');assert.equal(R('growth().level'),5);
+ R('diner.sales=60');assert.equal(R('growth().level'),6);
+ assert(R('!Object.hasOwn(snapshot(),"happiness")'));
+ console.log('PASS: empty town, new growth thresholds and unchanged town save fields');
+}
