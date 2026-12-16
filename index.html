@@ -43,6 +43,7 @@
 <details><summary id="friendBook"></summary><div id="friendList"></div></details></div>
 <details><summary id="trailBook"></summary><div id="trailShelf"></div></details></section>
 <section id="passport" class="hidden"><strong id="stampCount"></strong><div id="stampHint"></div>
+<button id="vaultOpen">十二地方の試練</button>
 <button id="royalBloom" class="hidden">🎆 制覇記念の花火を打ち上げる</button>
 <button id="castleGo" class="hidden">🏰 古代の城と廃墟へ</button><div id="castleHint"></div></section>
 <div id="regionRoutes" class="hidden"><button id="region0">🌸 桜の里</button><button id="region1">🏜 大砂漠</button><button id="region2">❄ 極寒地帯</button><button id="region3" class="hidden">🌋 火山</button><button id="region4" class="hidden">🌴 熱帯雨林</button><button id="region5" class="hidden">🏝 南国諸島</button><button id="region6" class="hidden">🌲 巨木の森</button><button id="region7" class="hidden">🌿 湿地帯</button><button id="region8" class="hidden">🌾 サバンナ</button><button id="region9" class="hidden">🍄 巨大キノコの森</button><button id="region10" class="hidden">💎 水晶の洞窟</button><button id="region11" class="hidden">🏝 天空の浮遊島</button></div><div id="atlasPlace"></div><button id="atlasGo"></button><div id="atlasMsg" role="status"></div>
@@ -178,6 +179,26 @@
 <button id="showRequests">📜 住民の依頼と商店を開く</button><div id="townNote" role="status"></div><div id="townList"></div></details><div id="railway" class="hidden"><div class="craft-head">🚃 鉄道・コースター</div><div class="craft-grid" id="railItems"></div><p class="craft-empty">レールを並べるとカーブや1段差の坂に。トロッコを選び、レールをタップ・右クリックで乗車。Sキーかブレーキ長押しで停車、ジャンプで降車。</p><button id="sampleTrack">🎢 空中に周回コースを作って乗る（10×16）</button></div><div id="interiors" class="hidden"><div class="craft-head">🏠 家具と建材</div><div id="furnishings" class="craft-grid"></div><p class="craft-empty">看板は16文字まで。看板・カーテンをタップまたは右クリックで編集・開閉。</p><details><summary>🎨 16色のブロック・色ガラス・カーペット</summary><div id="swatches"></div></details></div><div id="circuits" class="hidden"><div class="craft-head">⚡ 仕掛け</div><p class="craft-empty">スイッチか感圧床から、信号線を上下左右・前後につないでドアやランプへ。感圧床は地面に埋めてね。</p><div class="craft-grid" id="deviceGrid"></div>
 <p class="craft-empty">ピストンは向いている方向に最大6個押します。粘着式は戻る時に1個引きます。水バケツで水を流し、空バケツで水源を回収できます。</p>
 <button id="secretDoor">🧱 配線済みの隠し扉を作る（幅5×高さ3）</button></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><button id="buddyBack" class="primary">戻る</button><div class="eyebrow">PETS &amp; SPAWN EGGS</div><h2>ペットと生き物</h2><div id="buddies"></div><div id="buddyInfo"></div><b>生き物を置く</b><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
+<dialog id="vault" aria-labelledby="vaultTitle">
+<header><strong id="vaultTitle">十二地方の試練</strong><button id="vaultExit">地図へ戻る</button></header>
+<section id="vaultSelect"><p id="vaultIntro"></p><div id="vaultCards"></div></section>
+<section id="vaultRun" class="hidden">
+<canvas id="vaultMap" width="264" height="264" aria-label="迷宮の地図"></canvas>
+<div id="vaultSide">
+<div id="vaultHealth"></div><div id="vaultGoal"></div>
+<div id="vaultTip" role="status"></div>
+<div id="vaultPad">
+<button data-step="-11" aria-label="上へ">▲</button>
+<button data-step="-1" aria-label="左へ">◀</button>
+<button id="vaultCast" data-step="0">光</button>
+<button data-step="1" aria-label="右へ">▶</button>
+<button data-step="11" aria-label="下へ">▼</button>
+</div>
+<div id="vaultResult" class="hidden"><button id="vaultRetry">もう一度</button><button id="vaultBack">地方を選ぶ</button></div>
+<small id="vaultGuide"></small>
+</div></section>
+</dialog>
+<script src="src/dungeons.js"></script>
 <script src="src/shaders.js"></script>
 <script src="src/regions.js"></script>
 <script src="src/terrain-noise.js"></script>
@@ -2986,10 +3007,94 @@ function stampRegion(){
  }else toast('★ '+regions.sites[q.i].name+'　スタンプ '+stampCount()+' / 12');
  queueSave();return true
 }
+let clearedVaults=saved?.clearedVaults||0,vaultRun=null;
+function vaultCount(){return clearedVaults.toString(2).split('1').length-1}
+function vaultReady(){
+ return TWELVE&&paused&&!dead&&!cart&&!riding&&!race&&!photoMode&&!storageBlocked&&!benchLock
+}
+function showVaultList(){
+ if(!vaultReady())return;
+ vaultRun=null;$('vaultTitle').style.color='';
+ $('vaultTitle').textContent='十二地方の試練　'+vaultCount()+' / 12';
+ $('vaultIntro').textContent='地方の★スタンプで解放。鍵を2個集め、守護者に挑もう。初勝利で各3コイン。';
+ $('vaultSelect').classList.remove('hidden');$('vaultRun').classList.add('hidden');
+ const list=$('vaultCards');list.textContent='';
+ Dungeons.themes.forEach(([name,boss,,color],i)=>{
+  const button=document.createElement('button'),pic=document.createElement('canvas');
+  pic.width=45;pic.height=36;drawDungeonBoss(pic.getContext('2d'),i,0,0,3);
+  const title=document.createElement('strong'),sub=document.createElement('span');
+  button.disabled=!(regionStamps&(1<<i));button.style.setProperty('--tint',color);
+  title.textContent=(clearedVaults&(1<<i)?'✓ ':button.disabled?'☆ ':'★ ')+regions.sites[i].name;
+  sub.textContent=button.disabled?'スタンプ未取得':name;
+  button.title=boss;button.append(pic,title,sub);button.onclick=()=>enterVault(i);list.appendChild(button)
+ });
+ if(!$('vault').open)$('vault').showModal()
+}
+function enterVault(i){
+ if(!vaultReady()||!Number.isInteger(i)||i<0||i>=12||!(regionStamps&(1<<i)))return;
+ vaultRun=Dungeons.start(i);renderVault()
+}
+function vaultReward(i){
+ if(!vaultReady()||vaultRun?.phase!=='won'||vaultRun.i!==i||!(regionStamps&(1<<i)))return '';
+ if(clearedVaults&(1<<i))return '再挑戦クリア！';
+ if(!Number.isSafeInteger(items.coin+3))return 'コインがいっぱいです。空きを作って再挑戦してね';
+ const before=items.found;
+ clearedVaults|=1<<i;items.coin+=3;items.found|=FOUND_BIT.coin;dirty=true;
+ if(!save()){
+  clearedVaults&=~(1<<i);items.coin-=3;items.found=before;
+  return '保存できなかったため報酬は未受取です。保存状態を確認してね'
+ }
+ return (clearedVaults===allStamps?'十二地方制覇！':'初クリア！')+'　🪙 ＋3'
+}
+function vaultMove(step){
+ const g=vaultRun;
+ if(!g||!vaultReady()||g.phase==='won'||g.phase==='lost')return;
+ const hp=g.hp,boss=g.boss,keys=g.runes.size;
+ if(Dungeons.advance(g,step)){
+  if(g.phase==='won'){g.msg=vaultReward(g.i);noteSound(7)}
+  else if(g.hp<hp)noteSound(0);
+  else if(g.boss<boss||g.runes.size<keys)noteSound(5);
+  else clickSound()
+ }
+ renderVault()
+}
+function renderVault(){
+ const g=vaultRun,[name,boss,attack,color]=Dungeons.themes[g.i];
+ const maze=g.phase==='maze',over=g.phase==='won'||g.phase==='lost';
+ $('vaultSelect').classList.add('hidden');$('vaultRun').classList.remove('hidden');
+ $('vaultTitle').textContent=regions.sites[g.i].name+'　'+(maze?name:boss);
+ $('vaultTitle').style.color=color;
+ $('vaultHealth').textContent='♥'.repeat(g.hp)+'♡'.repeat(5-g.hp);
+ $('vaultGoal').textContent=maze?'🗝 鍵　'+(2-g.runes.size)+' / 2':g.phase==='won'?'守護者を倒した！':g.phase==='lost'?'もう一度挑戦しよう':'守護者　HP '+g.boss;
+ $('vaultTip').textContent=over?g.msg:g.danger.size?attack+'！ 赤い床から逃げよう（♥−2）':g.msg||(maze?'金の鍵を集めよう':'金枠内で「光」を放とう');
+ $('vaultTip').classList.toggle('alert',!!g.danger.size&&!over);
+ $('vaultPad').classList.toggle('hidden',over);$('vaultResult').classList.toggle('hidden',!over);
+ $('vaultCast').disabled=maze||!Dungeons.inRange(g);
+ $('vaultGuide').textContent=over?'地上の体力と持ち物は減りません。':maze?'矢印・WASDで移動。トゲは♥−1、ハートは♥＋2。':'金枠内で「光」かスペース。移動・光で1ターン。';
+ drawDungeon($('vaultMap'),g)
+}
+$('vaultOpen').onclick=showVaultList;
+$('vaultExit').onclick=()=>$('vault').close();
+$('vault').onclose=()=>{vaultRun=null;passportUI();refresh()};
+$('vaultBack').onclick=showVaultList;
+$('vaultRetry').onclick=()=>{if(vaultRun)enterVault(vaultRun.i)};
+$('vaultPad').onclick=e=>{
+ const value=e.target.dataset.step;
+ if(value!==undefined)vaultMove(Number(value))
+};
+$('vault').onkeydown=e=>{
+ e.stopPropagation();
+ const step={KeyW:-11,ArrowUp:-11,KeyS:11,ArrowDown:11,KeyA:-1,ArrowLeft:-1,KeyD:1,ArrowRight:1,Space:0}[e.code];
+ if(vaultRun&&step!==undefined){
+  e.preventDefault();if(!e.repeat&&!(step===0&&$('vaultCast').disabled))vaultMove(step)
+ }
+};
 function passportUI(){
  trailUI();
  $('passport').classList.toggle('hidden',!TWELVE);
  if(!TWELVE)return;
+ $('vaultOpen').textContent='◆ 十二地方の試練　'+vaultCount()+' / 12';
+ $('vaultOpen').disabled=!vaultReady();
  const done=regionStamps===allStamps;
  $('stampCount').textContent=done?'🏆 十二地方制覇！':'旅のスタンプ　'+stampCount()+' / 12';
  $('stampHint').textContent=done?'空が開けた場所で記念花火を楽しもう！':'各地方の中心へ行こう。12個でコイン12枚と記念花火！';
@@ -6224,7 +6329,7 @@ function partPreview(){const t=slots[selected];if(!hit||hit.t===MARKET||hit.t===
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart?.kind==='saddle'&&!paused)return saddleJump();if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7*(1+.1*activeTalent(0));ground=false}}
 function toggleFlight(){if(cart?.kind==='saddle'&&!paused)return leaveCart(cart.rally?'レースを中止しました':'降りたよ');if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,...(rallyBest.some(Boolean)?{rallyBest:rallyBest.slice()}:{}),...journalSave(),...(souvenirs.size?{souvenirs:[...souvenirs.values()].map(p=>({...p}))}:{}),...(royalFinds?{royalFinds}:{}),...(regionStamps?{regionStamps}:{}),...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,...(rallyBest.some(Boolean)?{rallyBest:rallyBest.slice()}:{}),...journalSave(),...(souvenirs.size?{souvenirs:[...souvenirs.values()].map(p=>({...p}))}:{}),...(royalFinds?{royalFinds}:{}),...(regionStamps?{regionStamps}:{}),...(clearedVaults?{clearedVaults}:{}),...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
