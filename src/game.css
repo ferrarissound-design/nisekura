@@ -484,3 +484,18 @@ body.saddled #fly{pointer-events:auto;background:#994725;color:white;font-size:1
 #talentHint{margin:4px 0;color:#b8d9c9;font-size:12px}
 #atlasPanel #trailPanel #talentTrain{background:#ffd283;color:#332a14;font-weight:bold}
 #atlasPanel #trailPanel #talentScan{background:#285887}
+
+#planShelf{margin:10px 0;padding:10px;background:#10272f;border:1px solid #567e87;border-radius:9px;font-size:13px;line-height:1.5}
+#planShelf summary{color:#ffdf97;font-size:15px;padding:4px 0}
+#planShelf p,#planList small{color:#bcd2d9;margin:6px 0}
+#planCopy{color:#a6f1cd}
+#planName{width:100%;min-height:42px;margin-top:7px;padding:8px;font-size:16px;border-radius:7px;border:1px solid #648891;background:#1a3640;color:white}
+#planName::placeholder{color:#b8cbd1}
+#builder #planSave,#planList button:first-of-type{background:#80dfbc;color:#0d302d;font-weight:bold}
+#builder #planImport{width:100%;background:#2a5265}
+#planMsg{color:#ffdf97;margin-top:6px}
+#planList>div{display:grid;grid-template-columns:1fr 1fr .7fr;gap:5px;padding-top:9px;margin-top:9px;border-top:1px solid #44616c}
+#planList strong,#planList small{grid-column:1/-1;overflow-wrap:anywhere;margin:0}
+#builder #planList button{font-size:13px;padding:5px 1px;min-width:0}
+#builder #planList button:last-child{background:#693e49}
+#builder #planUse{width:100%;margin-top:6px;background:#305f6e}

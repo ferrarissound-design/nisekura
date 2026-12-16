@@ -2302,3 +2302,12 @@ for(const terrainVersion of [6,11]){
  assert(R('climate.weather=0;dayTime=.73;!outingWeather()'));
  console.log('PASS: resident outing hours, storm and player seat reservation');
 }
+
+{
+ const game=boot(),R=code=>run(game,code);
+ R('window.plan=library.capture("小屋",{size:[1,1,1],cells:[[0,0,0,7]]});library.add(plan)');
+ assert(R('library.read()[0].doc.name==="小屋"&&!Object.hasOwn(snapshot(),"blueprint")'));
+ assert.throws(()=>R('library.decode(JSON.stringify(snapshot()))'));
+ assert(R('library.remove(library.read()[0]);library.read().length===0'));
+ console.log('PASS: blueprint library is separate from world saves');
+}
