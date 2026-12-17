@@ -168,3 +168,10 @@ src/blueprints.js は設計図の検証と保存枠の管理を担当する。in
 
 - `node dungeons-check.cjs` で全地方の鍵と門への経路、退避先、勝敗、重複報酬防止、再読込、保存失敗を検証します。
 - `node dungeons-browser-check.cjs` で Chromium のタップ操作、縦横切替、勝利、再読込を検証します。
+
+## 天空城
+
+`vaultUnlocked(12)` は全地方のクリアを確認します。`Dungeons.start(12)` は四隅の水晶を集める固定の回廊を生成します。地方の配列は12件のまま維持し、描画時は `Dungeons.theme` で天空城も扱います。王のHPが6と3になると、予告済みの攻撃を解決してから部屋の入口に戻し、次の形態の予告を開始します。
+
+- `node citadel-check.cjs` で旧セーブからの解放、攻略経路、3形態、初回報酬、再保存、保存失敗を確認します。
+- `node citadel-browser-check.cjs` で12個目の取得から天空城への移動、画面回転、タップでの勝利、称号の復元を確認します。
