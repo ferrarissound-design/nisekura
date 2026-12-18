@@ -368,6 +368,7 @@ function createSaveCodec({
       }
     }
     if (d.royalFinds !== undefined && (!QUEST || !Number.isInteger(d.royalFinds) || d.royalFinds < 0 || d.royalFinds > 7)) bad();
+    if (d.guardianTitle !== undefined && (!TWELVE || !GuardianBook.title(d,d.guardianTitle))) bad();
     if (d.relics !== undefined) {
       if (!d.relics || d.skyCrowned !== true) bad();
       const {mask, gear} = d.relics;

@@ -182,3 +182,10 @@ src/blueprints.js は設計図の検証と保存枠の管理を担当する。in
 
 - `node relics-check.cjs` で全3門と装備の組み合わせ、解放条件、装備の効果、旧セーブと保存失敗を検証します。
 - `node relics-browser-check.cjs` でタップによる4連戦、縦横切替、装備と解除、キーボード入力、再読込を検証します。
+
+## モンスター図鑑と実績
+
+`src/guardian-book.js` は既存のワールド記録から図鑑13枠と実績8件を算出します。`preview` は表示専用の戦闘状態に対して `Dungeons.advance` を実行し、予告を生成します。矢印は隣接する床のうち攻撃範囲に入っていない方向です。表示用の戦闘はプレイ中の状態や所持品に影響しません。
+
+- `node guardian-book-check.cjs` で156通りの予告と退避方向、実績、称号の検証と保存失敗を確認します。
+- `node guardian-book-browser-check.cjs` でタップ操作、画面回転、未登録表示、称号の切り替えと再読み込みを確認します。
