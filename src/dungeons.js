@@ -78,7 +78,18 @@ const Dungeons=(()=>{
   }
   g.msg='中央の守護者に光を放とう。赤い床は次の手で回避！'
  }
- function inRange(g){return Math.max(Math.abs(g.pos%11-5),Math.abs(Math.floor(g.pos/11)-4))<=3}
+ const trials=[
+  {name:'暁の門',order:[0,4,1,3],item:'暁の盾',effect:'赤い床のダメージを半減',color:'#ffab80'},
+  {name:'潮の門',order:[7,2,6,5],item:'潮の弓',effect:'光の射程が1マス伸びる',color:'#74edff'},
+  {name:'星の門',order:[8,9,10,11],item:'星の剣',effect:'光の威力が2倍になる',color:'#ffdc72'}
+ ];
+ function gauntlet(trial,gear=0,wave=0,hp=5){
+  const g=start(trials[trial-1].order[wave]);
+  g.runes.clear();enterArena(g);
+  return Object.assign(g,{trial,gear,wave,hp,boss:6+wave,heal:-1,msg:'4連戦！ 体力を残して次の戦いへ'})
+ }
+ const damage=g=>g.gear===1?1:2;
+ function inRange(g){return Math.max(Math.abs(g.pos%11-5),Math.abs(Math.floor(g.pos/11)-4))<=(g.gear===2?4:3)}
  function advance(g,step){
   if(g.phase==='won'||g.phase==='lost'||step!==0&&!steps.includes(step))return false;
   const k=g.pos+step;
@@ -93,24 +104,31 @@ const Dungeons=(()=>{
   }else{
    if(step===0){
     if(!inRange(g)){g.msg="中央の金色の枠内へ進もう";return false}
-    g.boss--;g.msg='光が命中！';
+    // Never jump past a phase change when the sword hits the king.
+    const limit=g.i===12?Math.floor((g.boss-1)/3)*3:0;
+    g.boss=Math.max(limit,g.boss-(g.gear===3?2:1));g.msg='光が命中！';
     if(g.i===12&&(g.boss===6||g.boss===3)){
      // A new wave pushes the player to the entrance after resolving the current attack.
-     if(g.danger.has(k))g.hp=Math.max(0,g.hp-2);
+     if(g.danger.has(k))g.hp=Math.max(0,g.hp-damage(g));
      g.pos=93;g.turn=0;g.danger.clear();g.msg='星の風で入口へ！ もう一度近づこう';
      if(!g.hp)g.phase='lost';
      return true
     }
+    if(!g.boss&&g.trial&&g.wave<3){
+     Object.assign(g,gauntlet(g.trial,g.gear,g.wave+1,g.hp));
+     g.msg='勝利！ 次の守護者を倒そう';
+     return true
+    }
     if(!g.boss){g.phase='won';g.danger.clear();return true}
    }
-   if(g.danger.has(k)){g.hp=Math.max(0,g.hp-2);g.msg='攻撃を受けた！ ♥−2'}
+   if(g.danger.has(k)){g.hp=Math.max(0,g.hp-damage(g));g.msg='攻撃を受けた！ ♥−'+damage(g)}
    g.danger.clear();
    if(++g.turn%2===1)warning(g)
   }
   if(!g.hp)g.phase='lost';
   return true
  }
- return {themes,theme,start,advance,inRange,enterArena}
+ return {trials,gauntlet,damage,themes,theme,start,advance,inRange,enterArena}
 })();
 
 // Each sprite is mirrored from its left half. All art is drawn at integer pixel sizes.
@@ -163,7 +181,7 @@ function drawDungeon(canvas,g){
   if(g.runes.size)for(let i=0;i<3;i++)rect(127+i*5,27,2,20,color);
   else icon(127,32,['..a..','.aaa.','aaaaa','..a..','..a..'],{a:color})
  }else{
-  ctx.strokeStyle='#e9c67d';ctx.lineWidth=2;ctx.strokeRect(49,25,166,166);
+  ctx.strokeStyle='#e9c67d';ctx.lineWidth=2;if(g.gear===2)ctx.strokeRect(25,1,214,214);else ctx.strokeRect(49,25,166,166);
   if(g.boss)drawDungeonBoss(ctx,g.i,102,84,4);
   else icon(117,91,['..w..','.wcw.','wcccw','.wcw.','..w..'],{w:'#fff',c:accent},6)
  }
@@ -191,4 +209,17 @@ function drawCitadel(ctx,won){
  }
  bar(44,38,8,10,'#443063');bar(46,36,4,2,'#443063');
  for(let i=0;i<6;i++)bar(15+i*5,48+i*2,66-i*10,2,i?'#544785':'#9cf7f4')
+}
+
+function drawRelic(canvas,id){
+ const ctx=canvas.getContext('2d');
+ const pixels=[
+  '.....w...../...wwwww.../.wwpppppww./.wppwpwppb./.wpwwwwwpb./.wppwpwppb./..wppwppb../..wpppppb../...wpppb.../....wpb..../.....b.....',
+  '.......wwpp/.....wwpp.b/....wp...wb/...wp...w.b/..wp...w..b/.wp...w...b/.wp..w....b/wp..w.....b/wp.w......b/p.w.......b/pbbbbbbbbbb',
+  '.........ww/........wpw/.......wpb./......wpb../.....wpb.../.p..wpb..../..pwpb...../...pb....../..b.pp...../.b....p..../p..........'
+ ][id-1].split('/');
+ const colors={w:'#fffbf1',p:Dungeons.trials[id-1].color,b:'#9396de'};
+ pixels.forEach((line,y)=>[...line].forEach((c,x)=>{
+  if(colors[c]){ctx.fillStyle=colors[c];ctx.fillRect(x,y,1,1)}
+ }))
 }
