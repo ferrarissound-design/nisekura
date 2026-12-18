@@ -2319,3 +2319,11 @@ for(const terrainVersion of [6,11]){
  for(let i=0;i<12;i++)assert(solve(engine,i).route.length>0);
  console.log('PASS: all twelve vaults can be cleared and classic worlds exclude vault progress');
 }
+{
+ const game=boot(),R=code=>run(game,code);
+ assert.throws(()=>R('validateSave({...snapshot(),skyCrowned:true})'));
+ assert(!R('Object.hasOwn(snapshot(),"skyCrowned")'));
+ const engine=R('Dungeons'),solve=require(__dirname+'/tests/solve-vault.cjs');
+ assert(solve(engine,12).split>0);
+ console.log('PASS: sky citadel is solvable and crown is excluded from classic worlds');
+}

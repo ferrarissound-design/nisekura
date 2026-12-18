@@ -14,9 +14,18 @@ const Dungeons=(()=>{
   ['光晶の鉱脈','水晶ゴーレム','光の屈折','#c4a2ff','#6341ac','.......h/..h...hp/..ph.hpp/..pppphp/h..ppppp/phppkeek/ppbppppb/pbbbpwhp/.ppbphhh/.pb.bphp/..p.ppbb/...ppp..'],
   ['雲海の門','天空の神竜','天の裁き','#80ecf8','#4864b6','h...h..h/ph..phhp/.ph..phh/hpph.ppp/.phphpee/hpp.bppp/.phppphb/..p.bphh/.p.p.bph/p..pb.bh/...ppbpp/..p..ppp']
  ];
+ const castle=['四塔の回廊','星冠の王','星の嵐','#ffde87','#645298','h..h...h/ph.hhhh./.phhhehh/.p.bpppp/..ppkkbk/h.pkwwee/ph.pbbbb/.pphhiih/..pbheee/.pbbhhih/pbb.bppp/h..hhbbp'];
+ const theme=i=>i===12?castle:themes[i];
+ function citadel(){
+  const floor=new Set();
+  const rows=['...#.#...','.###.###.','.........','.#.###.#.','...#.#...','.#...#.#.','...#.#...','.###.###.','.........'];
+  rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(c==='.')floor.add(12+x+11*y)}));
+  return {i:12,floor,runes:new Set([100,12,20,108]),traps:new Set([45,53,79,85]),pos:104,hp:5,heal:71,phase:'maze',turn:0,danger:new Set(),boss:9,msg:'四隅の水晶を集めて、上の門へ！'}
+ }
  const steps=[-11,1,11,-1];
  const dist=(a,b)=>Math.abs(a%11-b%11)+Math.abs(Math.floor(a/11)-Math.floor(b/11));
  function start(i){
+  if(i===12)return citadel();
   if(!Number.isInteger(i)||!themes[i])throw Error('地方を選んでね');
   // Carve a connected maze of 25 chambers, then add loops between corridors.
   let seed=547+i*73;
@@ -54,7 +63,7 @@ const Dungeons=(()=>{
     a*b===0||Math.abs(a*b)===4,(a+2*b)%5===0||r===2,
     Math.abs(a)===Math.abs(b)||b===0,r%2===0,
     Math.abs(a)===Math.abs(b)||a===0,a*b===0||r===4||Math.abs(a)===Math.abs(b)
-   ][g.i];
+   ][g.i===12?((g.turn-1)/2+4*Math.floor((9-g.boss)/3))%12:g.i];
    if(hit)g.danger.add(k)
   }
   if(!steps.some(s=>g.floor.has(g.pos+s)&&!g.danger.has(g.pos+s))){
@@ -74,7 +83,7 @@ const Dungeons=(()=>{
   if(g.phase==='won'||g.phase==='lost'||step!==0&&!steps.includes(step))return false;
   const k=g.pos+step;
   if(!g.floor.has(k))return false;
-  if(g.phase==='maze'&&k===16&&g.runes.size){g.msg='鍵があと'+g.runes.size+'個必要だよ';return false}
+  if(g.phase==='maze'&&k===16&&g.runes.size){g.msg=(g.i===12?'水晶':'鍵')+'があと'+g.runes.size+'個必要だよ';return false}
   g.pos=k;g.msg='';
   if(g.heal===k){g.heal=-1;g.hp=Math.min(5,g.hp+2);g.msg='ハートを拾った！'}
   if(g.phase==='maze'){
@@ -85,6 +94,13 @@ const Dungeons=(()=>{
    if(step===0){
     if(!inRange(g)){g.msg="中央の金色の枠内へ進もう";return false}
     g.boss--;g.msg='光が命中！';
+    if(g.i===12&&(g.boss===6||g.boss===3)){
+     // A new wave pushes the player to the entrance after resolving the current attack.
+     if(g.danger.has(k))g.hp=Math.max(0,g.hp-2);
+     g.pos=93;g.turn=0;g.danger.clear();g.msg='星の風で入口へ！ もう一度近づこう';
+     if(!g.hp)g.phase='lost';
+     return true
+    }
     if(!g.boss){g.phase='won';g.danger.clear();return true}
    }
    if(g.danger.has(k)){g.hp=Math.max(0,g.hp-2);g.msg='攻撃を受けた！ ♥−2'}
@@ -94,12 +110,12 @@ const Dungeons=(()=>{
   if(!g.hp)g.phase='lost';
   return true
  }
- return {themes,start,advance,inRange,enterArena}
+ return {themes,theme,start,advance,inRange,enterArena}
 })();
 
 // Each sprite is mirrored from its left half. All art is drawn at integer pixel sizes.
 function drawDungeonBoss(ctx,i,x,y,s){
- const [,,,p,b,art]=Dungeons.themes[i],ink={p,b,h:'#ffedaa',e:'#ff354e',k:'#140e23',w:'#f4fcff',g:'#8e6045',i:'#fff'};
+ const [,,,p,b,art]=Dungeons.theme(i),ink={p,b,h:'#ffedaa',e:'#ff354e',k:'#140e23',w:'#f4fcff',g:'#8e6045',i:'#fff'};
  const rows=art.split('/');
  for(let j=0;j<rows.length;j++)for(let k=0;k<15;k++){
   const color=ink[rows[j][Math.min(k,14-k)]];
@@ -108,7 +124,7 @@ function drawDungeonBoss(ctx,i,x,y,s){
  }
 }
 function drawDungeon(canvas,g){
- const ctx=canvas.getContext('2d'),[,,,accent,stone]=Dungeons.themes[g.i];
+ const ctx=canvas.getContext('2d'),[,,,accent,stone]=Dungeons.theme(g.i);
  const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
  const icon=(x,y,rows,colors,s=2)=>{
   rows.forEach((line,j)=>[...line].forEach((c,i)=>{
@@ -118,6 +134,11 @@ function drawDungeon(canvas,g){
  rect(0,0,264,264,'#0d1223');
  for(let k=0;k<121;k++){
   const x=k%11*24,y=Math.floor(k/11)*24;
+  if(g.i===12&&(k<11||k>=110||k%11===0||k%11===10)){
+   rect(x,y,24,24,['#231d53','#342868','#463689','#52439b','#6853ac','#8063c1','#a176ca','#db93ce','#ffd5b8','#fff2df','#e2dbff'][y/24]);
+   if(k%3===0){rect(x+7,y+9,8,2,'#fff6ce');rect(x+10,y+6,2,8,'#fff6ce')}
+   continue
+  }
   if(g.floor.has(k)){
    rect(x,y,23,23,k%2?'#25334a':'#28374e');
    rect(x+4+k%12,y+4+(k*7)%13,4,2,'#33445b');
@@ -130,7 +151,8 @@ function drawDungeon(canvas,g){
    rect(x+1,y+3,21,15,'#16193160');rect(x,y+10,23,2,'#10162566');
    rect(x+(k%2?15:7),y+3,2,7,'#10162566');rect(x+11,y+12,2,7,'#10162566')
   }
-  if(g.runes.has(k))icon(x+3,y+4,['.yyy.....','ywwyy....','yw..y....','ywwyyyyyy','.yyyy.y.y','......y.y'],{y:'#ffbd35',w:'#fff6a7'});
+  if(g.runes.has(k)&&g.i===12)icon(x+3,y+2,['....w....','...whh...','..whhpp..','.whhpppb.','whhppppbb','.hppppbb.','..hppbb..','...hbb...','....b....'],{w:'#fff',h:'#b4ffff',p:'#33dfed',b:'#5893ff'});
+  else if(g.runes.has(k))icon(x+3,y+4,['.yyy.....','ywwyy....','yw..y....','ywwyyyyyy','.yyyy.y.y','......y.y'],{y:'#ffbd35',w:'#fff6a7'});
   if(g.traps.has(k))icon(x+2,y+6,['..r...r...','..w...w...','.rwr.rwr..','.rrr.rrr..','rrrrrrrrr.'],{r:'#f4585d',w:'#ffc2a4'});
   if(g.heal===k)icon(x+5,y+6,['.rr.rr.','rwrrrrr','rrrrrrr','.rrrrr.','..rrr..','...r...'],{r:'#ff638e',w:'#fff'});
  }
@@ -149,4 +171,24 @@ function drawDungeon(canvas,g){
  rect(x+2,y+20,20,3,'#101425');
  icon(x+3,y+1,['...yyy...','..ywwyy..','.bbbbbbb.','.bsssssb.','.bsksksb.','..sssss..','.baayaab.','sbaaaaabs','..bbbbb..','..ww.ww..'],{w:'#fff',s:'#ffcd92',b:'#172138',a:'#30efdb',y:'#ffc746',k:'#172138'});
  if(g.danger.has(g.pos)){ctx.strokeStyle='#ff6662';ctx.strokeRect(x+1,y+1,21,21)}
+}
+
+// The same skyline appears at the entrance and after the final battle.
+function drawCitadel(ctx,won){
+ const bar=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+ const sky=won?['#684984','#af6799','#ec898e','#ffb483','#ffda99','#ffe9bd']:['#191940','#2b2263','#453486','#6e51a8','#ae80cb','#f4b3cf'];
+ sky.forEach((c,i)=>bar(0,i*10,96,10,c));
+ for(let i=0;i<18;i++)bar(i*41%96,i*17%39,1,1,'#fff');
+ for(let i=0;i<10;i++)bar(61+Math.abs(5-i),6+i,12-2*Math.abs(5-i),1,'#fff7bd');
+ for(const [x,y] of [[0,44],[16,51],[66,48],[82,40]]){
+  bar(x,y,20,5,'#ffe2ed');bar(x+4,y-3,10,4,'#ffe2ed')
+ }
+ bar(22,35,52,13,'#b3a5df');
+ for(const [x,y] of [[32,24],[54,24],[19,32],[67,32],[43,16]]){
+  bar(x,y,10,48-y,'#fff0cb');bar(x+6,y,4,48-y,'#c0a6d7');
+  for(let i=0;i<7;i++)bar(x+4-i,y-14+i*2,2+i*2,2,i===0?'#ffce54':'#55429a');
+  bar(x+3,y+2,3,5,'#463079');bar(x-1,y,12,2,'#ffbf55')
+ }
+ bar(44,38,8,10,'#443063');bar(46,36,4,2,'#443063');
+ for(let i=0;i<6;i++)bar(15+i*5,48+i*2,66-i*10,2,i?'#544785':'#9cf7f4')
 }
