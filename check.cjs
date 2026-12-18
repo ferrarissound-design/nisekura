@@ -2327,3 +2327,10 @@ for(const terrainVersion of [6,11]){
  assert(solve(engine,12).split>0);
  console.log('PASS: sky citadel is solvable and crown is excluded from classic worlds');
 }
+{
+ const game=boot(),R=code=>run(game,code),engine=R('Dungeons');
+ assert.throws(()=>R('validateSave({...snapshot(),relics:{mask:1,gear:1}})'));
+ const solve=require(__dirname+'/tests/solve-gauntlet.cjs');
+ for(let trial=1;trial<=3;trial++)assert(solve(engine,trial).length);
+ console.log('PASS: three guardian gauntlets can be cleared without legendary equipment');
+}

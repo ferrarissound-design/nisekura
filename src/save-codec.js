@@ -368,6 +368,13 @@ function createSaveCodec({
       }
     }
     if (d.royalFinds !== undefined && (!QUEST || !Number.isInteger(d.royalFinds) || d.royalFinds < 0 || d.royalFinds > 7)) bad();
+    if (d.relics !== undefined) {
+      if (!d.relics || d.skyCrowned !== true) bad();
+      const {mask, gear} = d.relics;
+      if (!Number.isInteger(mask) || mask < 1 || mask > 7 ||
+          !Number.isInteger(gear) || gear < 0 || gear > 3 ||
+          (gear && !(mask & (1 << (gear - 1))))) bad();
+    }
     if (d.skyCrowned !== undefined && (!TWELVE || d.skyCrowned !== true || d.clearedVaults !== 4095)) bad();
     if (d.clearedVaults !== undefined && (!TWELVE || !Number.isInteger(d.clearedVaults) ||
         d.clearedVaults < 0 || d.clearedVaults > 4095 || (d.clearedVaults & ~(d.regionStamps || 0)))) bad();
