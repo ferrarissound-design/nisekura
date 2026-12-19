@@ -2334,3 +2334,14 @@ for(const terrainVersion of [6,11]){
  for(let trial=1;trial<=3;trial++)assert(solve(engine,trial).length);
  console.log('PASS: three guardian gauntlets can be cleared without legendary equipment');
 }
+{
+ const game=boot(),R=code=>run(game,code);
+ assert.throws(()=>R('validateSave({...snapshot(),guardianTitle:"trail"})'));
+ assert(R('!snapshot().guardianTitle'));
+ const book=R('GuardianBook');
+ for(let i=0;i<13;i++)for(let j=0;j<12;j++){
+  const g=book.preview(i,j);
+  assert(g.danger.has(g.pos)&&[1,-1,11,-11].some(s=>g.floor.has(g.pos+s)&&!g.danger.has(g.pos+s)))
+ }
+ console.log('PASS: guardian guide previews show an escape and titles stay out of classic worlds');
+}

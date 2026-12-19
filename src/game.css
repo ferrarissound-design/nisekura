@@ -574,3 +574,42 @@ body.saddled #fly{pointer-events:auto;background:#994725;color:white;font-size:1
  #legendList article>*{grid-column:1!important;grid-row:auto}
  #legendList canvas{justify-self:center;margin:6px}
 }
+#atlasPanel #passport #guideOpen{background:#47385f;color:#fff0ba;font-weight:bold}
+#guardianBook{width:min(94vw,710px);max-width:94vw;max-height:94dvh;padding:14px;border:2px solid #8976ae;border-radius:16px;background:#15162b;color:#faf4ec;overflow:auto;touch-action:pan-y}
+#guardianBook::backdrop{background:#090c19e6}
+#guardianBook header,#guardianBook nav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
+#guideHeading{font-size:18px;color:#ffdb91}
+#guardianBook button{min-height:42px;background:#303552;color:#e2e4ff;padding:7px;font-size:13px;touch-action:pan-y}
+#guardianBook nav button{flex:1;font-weight:bold}
+#guardianBook button[aria-pressed=true]{background:#504375;color:#ffdf99;box-shadow:inset 0 0 0 2px #f9cd86}
+#guideMonsters{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+#guideDetail{display:flex;align-items:center;gap:12px;flex-direction:column;background:linear-gradient(140deg,#323359,#1c253e);border-radius:12px;padding:12px;text-align:center;font-size:14px}
+#guideArena,#guideUnknown{width:216px;height:216px;image-rendering:pixelated;border-radius:8px}
+#guideUnknown{background:#161b32;color:#8a8caf;display:grid;place-items:center;font-size:50px}
+#guideState{color:#a6f2e2}
+#guideName{margin:4px 0;font-size:17px}
+#guideAttack{white-space:pre-line;line-height:1.65;color:#ffda96;margin:7px 0}
+#guideIcons{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start}
+#guardianBook #guideIcons button{display:grid;justify-items:center;align-items:center;gap:2px;min-height:70px;font-size:20px}
+#guideIcons small{font-size:11px;color:#caf4ea}
+#guideIcons canvas{width:45px;height:36px;image-rendering:pixelated}
+#badgeList{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#guardianBook #badgeList button{text-align:left;padding:12px}
+#badgeList small{display:block;margin-top:5px}
+#guardianBook button:disabled{opacity:1;background:#20263e;color:#acb3ca}
+#badgeInfo{color:#e0dcf5;font-size:13px}
+@media(max-width:640px),(max-height:500px){
+ #guideMonsters{grid-template-columns:1fr}
+ #guideDetail{flex-direction:row;justify-content:space-evenly;gap:6px;padding:8px;font-size:12px}
+ #guideArena,#guideUnknown{width:min(40vw,165px);height:min(40vw,165px)}
+ #guideName{font-size:14px}
+ #guideIcons{grid-template-columns:repeat(5,1fr)}
+ #guardianBook #guideIcons button{padding:4px;min-height:60px}
+ #guideIcons canvas{width:min(11vw,45px);height:auto}
+}
+@media(max-width:520px){#badgeList{grid-template-columns:1fr}#guardianBook #badgeList button{padding:9px}}
+@media(orientation:landscape) and (max-height:500px){
+ #guideMonsters{grid-template-columns:1.4fr 1fr}
+ #guideArena,#guideUnknown{width:145px;height:145px}
+ #guardianBook{padding:9px}
+}
