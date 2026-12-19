@@ -30,5 +30,21 @@ const Guild=(()=>{
   }
   return true
  }
- return {jobs,empty,ready,pending,valid}
+ const ranks=['見習い','銅級','銀級','金級'];
+ // Item ids are 1-based and permanent. A purchase also equips the charm.
+ const charms=[
+  ['若葉の護符',2,'迷路で最初のトゲを1回防ぐ','#88e994','.......ggg/....gggwwg/...ggwwwpg/..gwwwpppg/.gwwpgppg./.gwpgpppg./.gpgpppg../..gppgg.../.gggg...../g.........'],
+  ['泉のしずく',4,'守護者の部屋に入ると♥2回復','#65dafe','....pp..../....wp..../...wwpp.../..wwpppp../..wppppp../.wwppppbb./.wpppppbb./.pppppbbb./..ppbbbb../...bbbb...'],
+  ['雷光の牙',6,'各戦で最初の光の威力が＋1','#ffcf57','......www./.....wwp../....wwpp../...wwpp.../..wwppppp./.wpppppb../....ppb.../...ppb..../..ppb...../.pb.......'],
+  ['不死鳥の羽',9,'挑戦中に1回だけ♥2で復活','#ff8f81','.......ppp/.....ppwwp/....ppwwpp/...ppwwpp./..ppww.pp./.ppwwppp../.pww.pp.../.wwppp..../.wpp....../w.........']
+ ].map(([name,price,effect,color,art],i)=>({id:i+1,bit:1<<i,rank:i,name,price,effect,color,art}));
+ function validCharms(d){
+  const s=d.guildCharms;
+  if(!s||!Number.isInteger(s.owned)||s.owned<1||s.owned>15||
+     !Number.isInteger(s.active)||s.active<0||s.active>4||
+     (s.active&&!(s.owned&charms[s.active-1].bit)))return false;
+  const reports=jobs.filter(j=>d.guild?.paid&j.bit).length;
+  return charms.every(c=>!(s.owned&c.bit)||reports>=c.rank*2)
+ }
+ return {jobs,empty,ready,pending,valid,ranks,charms,validCharms}
 })();
