@@ -613,3 +613,27 @@ body.saddled #fly{pointer-events:auto;background:#994725;color:white;font-size:1
  #guideArena,#guideUnknown{width:145px;height:145px}
  #guardianBook{padding:9px}
 }
+#atlasPanel #passport #guildOpen{background:#73502c;color:#ffedb1;font-weight:bold}
+#guildBoard{width:min(94vw,820px);max-width:94vw;max-height:94dvh;overflow:auto;touch-action:pan-y;color:#fff5df;background:#192a30;border:2px solid #d1ad70;padding:0 14px 14px;border-radius:14px}
+#guildBoard::backdrop{background:#050e17de}
+#guildBoard header{position:sticky;top:0;display:flex;gap:10px;align-items:center;background:#192a30;padding:10px 0;border-bottom:1px solid #647070}
+#guildHeading{font-size:clamp(15px,4vw,22px);color:#ffdf9e}
+#guildRank{font-weight:bold;font-size:13px;color:#92eec6}
+#guildBoard button{min-height:42px;padding:6px 10px;touch-action:pan-y;font-size:14px;background:#82542c;color:#fff6dc;font-weight:bold}
+#guildBoard #guildExit{margin-left:auto;background:#374e56;font-size:12px}
+#guildNote{line-height:1.55;font-size:13px;color:#cee3df;margin:10px 0}
+#guildJobs{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#guildJobs article{display:flex;flex-direction:column;gap:4px;background:linear-gradient(115deg,#ffefc4,#f5dcac);color:#412b22;border-radius:8px;border-top:4px solid #c38742;padding:12px;box-shadow:0 3px 0 #091a20}
+#guildJobs strong{font-size:15px}
+#guildJobs small{font-size:12px;color:#795133;border-bottom:1px dashed #ae8657;padding-bottom:6px;margin-bottom:3px}
+#guildJobs span{font-size:13px;line-height:1.5}
+#guildJobs span:last-of-type{margin-bottom:6px}
+#guildJobs .complete{color:#186348;font-weight:bold}
+#guildJobs button{margin-top:auto}
+#guildJobs button:disabled{background:#e6c892;color:#654826;opacity:1}
+#guildJobs .ready,#guildJobs .taken{border-color:#4ec699}
+#guildJobs .ready button{background:#126759}
+#guildJobs .paid{background:#c8e2cf;border-color:#81b3aa}
+#guildJobs .paid button{color:#195443;background:#aed1bb}
+@media(max-width:740px){#guildJobs{grid-template-columns:1fr 1fr}}
+@media(max-width:510px){#guildJobs{grid-template-columns:1fr}#guildBoard{padding:0 10px 10px}#guildBoard header{gap:6px}#guildRank{font-size:11px}}
