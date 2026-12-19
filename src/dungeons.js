@@ -90,6 +90,19 @@ const Dungeons=(()=>{
  }
  const damage=g=>g.gear===1?1:2;
  function inRange(g){return Math.max(Math.abs(g.pos%11-5),Math.abs(Math.floor(g.pos/11)-4))<=(g.gear===2?4:3)}
+ function checkHealth(g){
+  if(g.hp)return;
+  if(g.charm===4&&!g.charmUsed){
+   g.charmUsed=true;g.hp=2;g.msg='不死鳥の羽で復活！ ♥2'
+  }else g.phase='lost'
+ }
+ function roomCharm(g){
+  if(g.charm===2){
+   g.hp=Math.min(5,g.hp+2);
+   g.msg='泉のしずくで体力回復！'
+  }
+  if(g.charm===3)g.charmUsed=false
+ }
  function advance(g,step){
   if(g.phase==='won'||g.phase==='lost'||step!==0&&!steps.includes(step))return false;
   const k=g.pos+step;
@@ -98,25 +111,30 @@ const Dungeons=(()=>{
   g.pos=k;g.msg='';
   if(g.heal===k){g.heal=-1;g.hp=Math.min(5,g.hp+2);g.msg='ハートを拾った！'}
   if(g.phase==='maze'){
-   if(g.traps.delete(k)){g.hp--;g.msg='トゲを踏んだ！ ♥−1'}
+   if(g.traps.delete(k)){
+    if(g.charm===1&&!g.charmUsed){g.charmUsed=true;g.msg='若葉の護符でトゲを防いだ！'}
+    else{g.hp--;g.msg='トゲを踏んだ！ ♥−1'}
+   }
    if(g.runes.delete(k))g.msg=g.runes.size?'鍵を発見！ あと1個':'門が開いた！ 上の門へ';
-   if(k===16)enterArena(g)
+   if(k===16){enterArena(g);roomCharm(g)}
   }else{
    if(step===0){
     if(!inRange(g)){g.msg="中央の金色の枠内へ進もう";return false}
     // Never jump past a phase change when the sword hits the king.
     const limit=g.i===12?Math.floor((g.boss-1)/3)*3:0;
-    g.boss=Math.max(limit,g.boss-(g.gear===3?2:1));g.msg='光が命中！';
+    const boost=g.charm===3&&!g.charmUsed;
+    if(boost)g.charmUsed=true;
+    g.boss=Math.max(limit,g.boss-(g.gear===3?2:1)-(boost?1:0));g.msg=boost?'雷光の牙で追撃！':'光が命中！';
     if(g.i===12&&(g.boss===6||g.boss===3)){
      // A new wave pushes the player to the entrance after resolving the current attack.
      if(g.danger.has(k))g.hp=Math.max(0,g.hp-damage(g));
      g.pos=93;g.turn=0;g.danger.clear();g.msg='星の風で入口へ！ もう一度近づこう';
-     if(!g.hp)g.phase='lost';
+     checkHealth(g);
      return true
     }
     if(!g.boss&&g.trial&&g.wave<3){
      Object.assign(g,gauntlet(g.trial,g.gear,g.wave+1,g.hp));
-     g.msg='勝利！ 次の守護者を倒そう';
+     g.msg='勝利！ 次の守護者を倒そう';roomCharm(g);
      return true
     }
     if(!g.boss){g.phase='won';g.danger.clear();return true}
@@ -125,7 +143,7 @@ const Dungeons=(()=>{
    g.danger.clear();
    if(++g.turn%2===1)warning(g)
   }
-  if(!g.hp)g.phase='lost';
+  checkHealth(g);
   return true
  }
  return {trials,gauntlet,damage,themes,theme,start,advance,inRange,enterArena}
