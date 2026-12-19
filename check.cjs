@@ -2345,3 +2345,9 @@ for(const terrainVersion of [6,11]){
  }
  console.log('PASS: guardian guide previews show an escape and titles stay out of classic worlds');
 }
+{
+ const game=boot(),R=code=>run(game,code);
+ assert.throws(()=>R('validateSave({...snapshot(),guild:{taken:1,paid:0,visits:0,hunts:0}})'));
+ assert(R('!snapshot().guild&&Guild.pending({...Guild.empty(),taken:63})===4095'));
+ console.log('PASS: guild contracts cover all twelve regions and stay out of classic saves');
+}
