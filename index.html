@@ -183,7 +183,8 @@
 <button id="secretDoor">🧱 配線済みの隠し扉を作る（幅5×高さ3）</button></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><button id="buddyBack" class="primary">戻る</button><div class="eyebrow">PETS &amp; SPAWN EGGS</div><h2>ペットと生き物</h2><div id="buddies"></div><div id="buddyInfo"></div><b>生き物を置く</b><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
 <dialog id="guildBoard" aria-labelledby="guildHeading">
 <header><strong id="guildHeading">冒険者ギルド</strong><span id="guildRank"></span><button id="guildExit">地図へ戻る</button></header>
-<p id="guildNote" role="status"></p><section id="guildJobs"></section>
+<nav id="guildNav"><button id="guildQuestTab">依頼掲示板</button><button id="guildShopTab">ショップ</button><span id="guildBalance"></span></nav>
+<p id="guildNote" role="status"></p><section id="guildJobs"></section><section id="charmList" class="hidden"></section>
 </dialog>
 <dialog id="guardianBook" aria-labelledby="guideHeading">
 <header><strong id="guideHeading">モンスター図鑑</strong><button id="guideExit">地図へ戻る</button></header>
@@ -3069,10 +3070,69 @@ function guildAction(i,report){
  guildTargets=Guild.pending(guild);
  return report?j.client+'から'+j.reward+'コインを受け取りました！':'受注しました。世界地図から出発しよう！'
 }
+const guildCharms=saved?.guildCharms?{...saved.guildCharms}:{owned:0,active:0};
+function changeCharm(id,buy){
+ const c=Guild.charms[id-1];
+ if(!vaultReady()||!c||id!==c.id||guildCount()<c.rank*2)return '';
+ const owned=!!(guildCharms.owned&c.bit);
+ if(buy===owned||typeof buy!=='boolean'||(buy&&items.coin<c.price))return '';
+ const before={...guildCharms},coins=items.coin;
+ if(buy){items.coin-=c.price;guildCharms.owned|=c.bit}
+ guildCharms.active=guildCharms.active===id?0:id;
+ dirty=true;
+ if(!save()){
+  items.coin=coins;Object.assign(guildCharms,before);
+  return '保存できなかったため変更を取り消しました'
+ }
+ return c.name+(buy?'を購入して装着しました':guildCharms.active?'を装着しました':'を外しました')
+}
+function guildPage(shop){
+ $('guildJobs').classList.toggle('hidden',shop);
+ $('charmList').classList.toggle('hidden',!shop);
+ $('guildQuestTab').setAttribute('aria-pressed',String(!shop));
+ $('guildShopTab').setAttribute('aria-pressed',String(shop));
+ $('guildBalance').textContent='🪙 '+items.coin+' 枚'
+}
+function showCharmShop(message=''){
+ if(!vaultReady())return;
+ guildPage(true);
+ $('guildNote').textContent=message||'購入すると自動で装着。試練で何度でも使えます。伝説の装備とは別に1つ選べます。';
+ const list=$('charmList');list.textContent='';
+ for(const c of Guild.charms){
+  const owned=!!(guildCharms.owned&c.bit),active=guildCharms.active===c.id;
+  const card=document.createElement('article'),pic=document.createElement('canvas');
+  const title=document.createElement('strong'),hint=document.createElement('small'),button=document.createElement('button');
+  card.style.setProperty('--gem',c.color);
+  pic.width=pic.height=10;
+  const ctx=pic.getContext('2d'),palette={g:'#45986f',w:'#fff6cb',p:c.color,b:'#9366ad'};
+  c.art.split('/').forEach((row,y)=>[...row].forEach((key,x)=>{
+   if(palette[key]){ctx.fillStyle=palette[key];ctx.fillRect(x,y,1,1)}
+  }));
+  title.textContent=c.name;
+  hint.textContent=c.effect;
+  const left=c.rank*2-guildCount();
+  button.disabled=left>0||!owned&&items.coin<c.price;
+  button.textContent=active?'装着中・外す':owned?'装着する':left>0?Guild.ranks[c.rank]+'で解放（あと'+left+'件）':items.coin<c.price?'あと'+(c.price-items.coin)+'枚必要':'購入して装着';
+  if(owned)button.setAttribute('aria-pressed',String(active));
+  const cost=document.createElement('span');
+  cost.textContent=owned?'購入済み':'🪙 '+c.price+' 枚';
+  button.onclick=()=>{
+   const result=changeCharm(c.id,!owned);
+   if(result){
+    showCharmShop(result);
+    $('charmList').querySelectorAll('button')[c.id-1].focus({preventScroll:true})
+   }
+  };
+  card.append(pic,title,cost,hint,button);list.append(card)
+ }
+}
+$('guildQuestTab').onclick=()=>showGuild();
+$('guildShopTab').onclick=()=>showCharmShop();
 function showGuild(message=''){
  if(!vaultReady())return;
+ guildPage(false);
  const list=$('guildJobs'),count=guildCount();
- $('guildRank').textContent=['見習い','銅級','銀級','金級'][Math.floor(count/2)]+'　'+count+' / 6';
+ $('guildRank').textContent=Guild.ranks[Math.floor(count/2)]+'　'+count+' / 6';
  $('guildNote').textContent=message||(count===6?'全依頼を達成！ ありがとう、金級冒険者！':'同時に受注できます。受注後に各地方の中心へ行き、討伐は「十二地方の試練」で。再訪・再戦も対象です。');
  list.textContent='';
  Guild.jobs.forEach((j,i)=>{
@@ -3252,7 +3312,7 @@ function showLegend(){
 }
 function enterTrial(id){
  if(!skyCrowned||!vaultReady()||!Number.isInteger(id)||!Dungeons.trials[id-1])return;
- vaultRun=Dungeons.gauntlet(id,relicGear);renderVault()
+ vaultRun=Dungeons.gauntlet(id,relicGear);vaultRun.charm=guildCharms.active;renderVault()
 }
 function trialReward(g){
  if(!skyCrowned||g.wave!==3||g.phase!=='won')return '';
@@ -3268,7 +3328,7 @@ function vaultUnlocked(i){
 }
 function enterVault(i){
  if(!vaultReady()||!vaultUnlocked(i))return;
- vaultRun=Dungeons.start(i);vaultRun.gear=relicGear;renderVault()
+ vaultRun=Dungeons.start(i);vaultRun.gear=relicGear;vaultRun.charm=guildCharms.active;renderVault()
 }
 function vaultReward(i){
  if(!vaultReady()||vaultRun?.phase!=='won'||vaultRun.i!==i||!vaultUnlocked(i))return '';
@@ -3325,6 +3385,10 @@ function renderVault(){
  $('vaultCast').disabled=maze||!Dungeons.inRange(g);
  $('vaultGuide').textContent=over?'地上の体力と持ち物は減りません。':maze?'矢印・WASDで移動。トゲは♥−1、ハートは♥＋2。':'金枠内で「光」かスペース。移動・光で1ターン。';
  if(g.gear&&!over)$('vaultGuide').textContent='装備中　'+Dungeons.trials[g.gear-1].item+'　'+(maze?'トゲは♥−1':'金枠内で「光」');
+ if(g.charm&&!over){
+  const charm=Guild.charms[g.charm-1];
+  $('vaultGuide').textContent=(g.gear?Dungeons.trials[g.gear-1].item+' ＋ ':'')+charm.name+(g.charmUsed?'（使用済み）':'　'+charm.effect)
+ }
  if(final&&g.phase==='won'){
   const ctx=$('vaultMap').getContext('2d');
   ctx.fillStyle='#211d49';ctx.fillRect(0,0,264,264);
@@ -6596,7 +6660,7 @@ function partPreview(){const t=slots[selected];if(!hit||hit.t===MARKET||hit.t===
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart?.kind==='saddle'&&!paused)return saddleJump();if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7*(1+.1*activeTalent(0));ground=false}}
 function toggleFlight(){if(cart?.kind==='saddle'&&!paused)return leaveCart(cart.rally?'レースを中止しました':'降りたよ');if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,...(rallyBest.some(Boolean)?{rallyBest:rallyBest.slice()}:{}),...journalSave(),...(souvenirs.size?{souvenirs:[...souvenirs.values()].map(p=>({...p}))}:{}),...(royalFinds?{royalFinds}:{}),...(regionStamps?{regionStamps}:{}),...(guild.taken?{guild:{...guild}}:{}),...(chosenTitle?{guardianTitle:chosenTitle}:{}),...(relicMask?{relics:{mask:relicMask,gear:relicGear}}:{}),...(skyCrowned?{skyCrowned:true}:{}),...(clearedVaults?{clearedVaults}:{}),...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,...(rallyBest.some(Boolean)?{rallyBest:rallyBest.slice()}:{}),...journalSave(),...(souvenirs.size?{souvenirs:[...souvenirs.values()].map(p=>({...p}))}:{}),...(royalFinds?{royalFinds}:{}),...(regionStamps?{regionStamps}:{}),...(guildCharms.owned?{guildCharms:{...guildCharms}}:{}),...(guild.taken?{guild:{...guild}}:{}),...(chosenTitle?{guardianTitle:chosenTitle}:{}),...(relicMask?{relics:{mask:relicMask,gear:relicGear}}:{}),...(skyCrowned?{skyCrowned:true}:{}),...(clearedVaults?{clearedVaults}:{}),...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;

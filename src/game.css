@@ -637,3 +637,27 @@ body.saddled #fly{pointer-events:auto;background:#994725;color:white;font-size:1
 #guildJobs .paid button{color:#195443;background:#aed1bb}
 @media(max-width:740px){#guildJobs{grid-template-columns:1fr 1fr}}
 @media(max-width:510px){#guildJobs{grid-template-columns:1fr}#guildBoard{padding:0 10px 10px}#guildBoard header{gap:6px}#guildRank{font-size:11px}}
+#guildNav{display:flex;align-items:center;gap:6px;margin-top:10px}
+#guildNav button{background:#30464b;color:#d3e8e6;flex:1}
+#guildNav button[aria-pressed=true]{background:#f4d79a;color:#462e21}
+#guildBalance{color:#ffe1a0;font-weight:bold;min-width:75px;text-align:center;font-size:14px;overflow-wrap:anywhere}
+#charmList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#charmList article{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:6px 10px;padding:14px;background:linear-gradient(115deg,#293a48,#253039);border:1px solid #556770;border-top:3px solid var(--gem);border-radius:10px}
+#charmList canvas{width:50px;height:50px;image-rendering:pixelated;grid-row:1/3}
+#charmList strong{color:var(--gem);font-size:16px}
+#charmList span{font-size:13px;color:#ffe1a0}
+#charmList small{grid-column:2/4;color:#dfebef;font-size:13px}
+#charmList button{grid-column:1/4;background:#28685f;margin-top:5px}
+#charmList button[aria-pressed=true]{color:#462e21;background:#f4d79a}
+#charmList button:disabled{opacity:1;background:#394b5a;color:#c5d3d5}
+@media(max-width:650px){#charmList{grid-template-columns:1fr}#charmList article{padding:9px}#guildNav button{padding:4px;font-size:13px}}
+@media(min-width:740px) and (max-height:480px){
+ #charmList{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #charmList article{grid-template-columns:1fr auto;gap:5px;padding:8px}
+ #charmList canvas{grid-column:1/3;grid-row:auto;justify-self:center;width:40px;height:40px}
+ #charmList strong{font-size:14px}
+ #charmList small,#charmList button{grid-column:1/3;font-size:12px}
+ #charmList small{min-height:3em}
+ #guildBoard header{padding:5px 0}
+ #guildNav{margin-top:5px}
+}

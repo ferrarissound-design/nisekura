@@ -2351,3 +2351,9 @@ for(const terrainVersion of [6,11]){
  assert(R('!snapshot().guild&&Guild.pending({...Guild.empty(),taken:63})===4095'));
  console.log('PASS: guild contracts cover all twelve regions and stay out of classic saves');
 }
+{
+ const game=boot(),R=code=>run(game,code);
+ assert.throws(()=>R('validateSave({...snapshot(),guildCharms:{owned:1,active:1}})'));
+ assert(R('!snapshot().guildCharms&&Guild.charms.reduce((n,c)=>n+c.price,0)===Guild.jobs.reduce((n,j)=>n+j.reward,0)'));
+ console.log('PASS: guild rewards cover all charms and classic saves exclude purchases');
+}
