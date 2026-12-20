@@ -369,6 +369,7 @@ function createSaveCodec({
     }
     if (d.royalFinds !== undefined && (!QUEST || !Number.isInteger(d.royalFinds) || d.royalFinds < 0 || d.royalFinds > 7)) bad();
     if (d.angling !== undefined && !Angling.valid(d.angling)) bad();
+    if (d.aquarium !== undefined && !Aquarium.valid(d.aquarium,d.angling)) bad();
     if (d.guild !== undefined && (!TWELVE || !Guild.valid(d))) bad();
     if (d.guildCharms !== undefined && (!TWELVE || !Guild.validCharms(d))) bad();
     if (d.guardianTitle !== undefined && (!TWELVE || !GuardianBook.title(d,d.guardianTitle))) bad();

@@ -2364,3 +2364,10 @@ for(const terrainVersion of [6,11]){
  assert(R('Angling.fish.length===12&&Angling.valid(Angling.empty())'));
  console.log('PASS: angling book is optional and malformed catch records are rejected');
 }
+{
+ const world=boot(),R=code=>run(world,code);
+ assert(R('!snapshot().aquarium'));
+ assert.throws(()=>R('validateSave({...snapshot(),aquarium:Aquarium.empty()})'));
+ assert(R('!Aquarium.change(Aquarium.empty(),Angling.empty(),"toggle",1)'));
+ console.log('PASS: aquarium is optional and requires recorded fish');
+}
