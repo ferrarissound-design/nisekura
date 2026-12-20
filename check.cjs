@@ -2357,3 +2357,10 @@ for(const terrainVersion of [6,11]){
  assert(R('!snapshot().guildCharms&&Guild.charms.reduce((n,c)=>n+c.price,0)===Guild.jobs.reduce((n,j)=>n+j.reward,0)'));
  console.log('PASS: guild rewards cover all charms and classic saves exclude purchases');
 }
+{
+ const world=boot(),R=code=>run(world,code);
+ assert(R('!Object.hasOwn(snapshot(),"angling")'));
+ assert.throws(()=>R('validateSave({...snapshot(),angling:{sizes:[],round:null,best:0}})'));
+ assert(R('Angling.fish.length===12&&Angling.valid(Angling.empty())'));
+ console.log('PASS: angling book is optional and malformed catch records are rejected');
+}

@@ -171,6 +171,7 @@
 <p class="craft-empty">整地は最下段を選択した建材で埋め、範囲内の上の段を消去します。最大4096マス・各辺32まで。貼り付けは選んだ面から東・上・南に広がります。履歴はこのパネルで行った直近12回分。未保存のコピーと履歴は再読み込みで消えます。</p>
 </details>
 <details id="farm"><summary>🌱 農業・牧場・釣り</summary>
+<button id="anglerOpen">魚図鑑・釣り大会</button>
 <div id="farmTools"><div id="farmPick"></div>
 <p class="craft-empty">種を選び、草か土をタップ・右クリック。30秒後に同じ畑をもう一度タップで収穫。横に水があれば15秒！</p>
 <p class="craft-empty">牧場の餌は小麦1個で牛乳・卵を入手。繁殖の餌は小麦2個と近くの同じ動物2匹が必要です。釣り竿は水面に投げて、ヒットしたらもう一度タップ。</p></div>
@@ -181,6 +182,14 @@
 <button id="showRequests">📜 住民の依頼と商店を開く</button><div id="townNote" role="status"></div><div id="townList"></div></details><div id="railway" class="hidden"><div class="craft-head">🚃 鉄道・コースター</div><div class="craft-grid" id="railItems"></div><p class="craft-empty">レールを並べるとカーブや1段差の坂に。トロッコを選び、レールをタップ・右クリックで乗車。Sキーかブレーキ長押しで停車、ジャンプで降車。</p><button id="sampleTrack">🎢 空中に周回コースを作って乗る（10×16）</button></div><div id="interiors" class="hidden"><div class="craft-head">🏠 家具と建材</div><div id="furnishings" class="craft-grid"></div><p class="craft-empty">看板は16文字まで。看板・カーテンをタップまたは右クリックで編集・開閉。</p><details><summary>🎨 16色のブロック・色ガラス・カーペット</summary><div id="swatches"></div></details></div><div id="circuits" class="hidden"><div class="craft-head">⚡ 仕掛け</div><p class="craft-empty">スイッチか感圧床から、信号線を上下左右・前後につないでドアやランプへ。感圧床は地面に埋めてね。</p><div class="craft-grid" id="deviceGrid"></div>
 <p class="craft-empty">ピストンは向いている方向に最大6個押します。粘着式は戻る時に1個引きます。水バケツで水を流し、空バケツで水源を回収できます。</p>
 <button id="secretDoor">🧱 配線済みの隠し扉を作る（幅5×高さ3）</button></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><button id="buddyBack" class="primary">戻る</button><div class="eyebrow">PETS &amp; SPAWN EGGS</div><h2>ペットと生き物</h2><div id="buddies"></div><div id="buddyInfo"></div><b>生き物を置く</b><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
+<dialog id="angler" aria-labelledby="anglerTitle">
+<header><strong id="anglerTitle">魚図鑑</strong><span id="anglerCount"></span><button id="anglerExit">持ち物へ戻る</button></header>
+<section id="cupPanel"><strong id="cupScore"></strong><span id="cupBest"></span><button id="cupEnter"></button>
+<div id="cupLog" role="status"></div>
+<small>魚種ごとの大きさで10〜100点。★は＋20点。金400・銀300・銅200点。</small></section>
+<div id="catchList"></div>
+<p>★はレア魚。深海は水深16マス以上の海。人工の池でも淡水魚を釣れます。</p>
+</dialog>
 <dialog id="guildBoard" aria-labelledby="guildHeading">
 <header><strong id="guildHeading">冒険者ギルド</strong><span id="guildRank"></span><button id="guildExit">地図へ戻る</button></header>
 <nav id="guildNav"><button id="guildQuestTab">依頼掲示板</button><button id="guildShopTab">ショップ</button><span id="guildBalance"></span></nav>
@@ -225,6 +234,7 @@
 </div></section>
 </dialog>
 <script src="src/dungeons.js"></script>
+<script src="src/angling.js"></script>
 <script src="src/guild.js"></script>
 <script src="src/guardian-book.js"></script>
 <script src="src/shaders.js"></script>
@@ -1600,11 +1610,55 @@ function tendAnimal(c,pair){
  items.wheat--;items[cow?'milk':'egg']++;dirty=true;clickSound();
  return cow?'牛乳 ＋1':'卵 ＋1'
 }
+const catchBook=saved?.angling?Angling.copy(saved.angling):Angling.empty();
+function cupInProgress(){return catchBook.round!==null&&catchBook.round.length<5}
+function startCup(){
+ if(!creative||!paused||storageBlocked||benchLock||dead||cupInProgress())return false;
+ const previous=catchBook.round;
+ catchBook.round=[];dirty=true;
+ if(save())return true;
+ catchBook.round=previous;return false
+}
+function fishSummary(){
+ const n=catchBook.sizes.filter(Boolean).length;
+ return '魚図鑑 '+n+' / 12　'+(cupInProgress()?'大会 '+catchBook.round.length+' / 5':'釣り大会')
+}
+function showCatchBook(){
+ if(!paused)return;
+ const round=catchBook.round,score=round?Angling.score(round):0;
+ $('anglerCount').textContent=catchBook.sizes.filter(Boolean).length+' / 12';
+ $('cupBest').textContent='自己ベスト '+catchBook.best+' 点';
+ $('cupScore').textContent=!round?'5匹の合計点で腕試し':cupInProgress()?'開催中　'+round.length+' / 5 匹　'+score+'点':(score>=400?'🥇 金賞':score>=300?'🥈 銀賞':score>=200?'🥉 銅賞':'完走')+'　'+score+'点';
+ $('cupEnter').textContent=!creative?'クリエイティブで参加':cupInProgress()?'参加中':round?'再挑戦':'大会に参加';
+ $('cupEnter').disabled=!creative||cupInProgress()||storageBlocked||benchLock||dead;
+ $('cupLog').textContent=round?.map(([i,n])=>Angling.fish[i].name+' '+n+'cm（'+Angling.points([i,n])+'点）').join(' ・ ')||'参加後に釣り竿で釣った5匹を自動で集計。途中で閉じても続きから遊べます。';
+ const list=$('catchList');list.textContent='';
+ Angling.fish.forEach((f,i)=>{
+  const size=catchBook.sizes[i],card=document.createElement('article'),icon=document.createElement('canvas');
+  const name=document.createElement('strong'),desc=document.createElement('small');
+  icon.width=19;icon.height=13;drawCatch(icon,f,!!size);
+  name.textContent=(f.rare?'★ ':'')+(size?f.name:'？？？');
+  desc.textContent=f.place+'　'+(size?'最大 '+size+'cm':'未登録');
+  if(f.rare)card.className='rare';
+  card.append(icon,name,desc);list.append(card)
+ });
+ if(!$('angler').open)$('angler').showModal()
+}
+$('anglerOpen').onclick=showCatchBook;
+$('anglerExit').onclick=()=>$('angler').close();
+$('angler').onclose=()=>{$('anglerOpen').textContent=fishSummary()};
+$('cupEnter').onclick=()=>{
+ if(startCup())showCatchBook();
+ else $('cupLog').textContent='参加を保存できませんでした'
+};
+document.addEventListener('keydown',e=>{if($('angler').open)e.stopPropagation()},true);
 function castLine(dir){
  if(floatHook){
-  const caught=floatHook.biting;floatHook=null;
+  const hook=floatHook,caught=hook.biting;floatHook=null;
   if(!caught)return 'まだ早い！ もう一度投げよう';
-  items.catchFish++;dirty=true;clickSound();return '魚を釣った！ 魚 ＋1'
+  const water=hook.y===SEA+1?fishWater(Math.floor(hook.x),Math.floor(hook.z)):null;
+  const msg=Angling.record(catchBook,Angling.pick(water));
+  items.catchFish++;dirty=true;clickSound();queueSave();return msg+'　魚 ＋1'
  }
  const end=ray(dir,14)?.dist??14;
  for(let t=.15;t<end;t+=.1){
@@ -1818,7 +1872,8 @@ function farmTrade(v){
  items.wheat-=2;items.coin++;dirty=true;clickSound();refresh();return '小麦を売った！ コイン ＋1'
 }
 function farmUI(){
- if(!creative&&!plots.size&&!produce.concat(meals).some(([k])=>items[k])){$('farm').classList.add('hidden');return}
+ $('anglerOpen').textContent=fishSummary();
+ if(!creative&&!catchBook.sizes.some(Boolean)&&!catchBook.round&&!plots.size&&!produce.concat(meals).some(([k])=>items[k])){$('farm').classList.add('hidden');return}
  $('farm').classList.remove('hidden');
  $('farmTools').classList.toggle('hidden',!creative);
  $('pantry').textContent=produce.map(([k,name])=>name+' '+items[k]).join('　')+'　🪙 '+items.coin;
@@ -6660,7 +6715,7 @@ function partPreview(){const t=slots[selected];if(!hit||hit.t===MARKET||hit.t===
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
 function jump(){if(cart?.kind==='saddle'&&!paused)return saddleJump();if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7*(1+.1*activeTalent(0));ground=false}}
 function toggleFlight(){if(cart?.kind==='saddle'&&!paused)return leaveCart(cart.rally?'レースを中止しました':'降りたよ');if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,...(rallyBest.some(Boolean)?{rallyBest:rallyBest.slice()}:{}),...journalSave(),...(souvenirs.size?{souvenirs:[...souvenirs.values()].map(p=>({...p}))}:{}),...(royalFinds?{royalFinds}:{}),...(regionStamps?{regionStamps}:{}),...(guildCharms.owned?{guildCharms:{...guildCharms}}:{}),...(guild.taken?{guild:{...guild}}:{}),...(chosenTitle?{guardianTitle:chosenTitle}:{}),...(relicMask?{relics:{mask:relicMask,gear:relicGear}}:{}),...(skyCrowned?{skyCrowned:true}:{}),...(clearedVaults?{clearedVaults}:{}),...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function snapshot(){return{version:1,...(rallyBest.some(Boolean)?{rallyBest:rallyBest.slice()}:{}),...journalSave(),...(souvenirs.size?{souvenirs:[...souvenirs.values()].map(p=>({...p}))}:{}),...(royalFinds?{royalFinds}:{}),...(regionStamps?{regionStamps}:{}),...(catchBook.round||catchBook.sizes.some(Boolean)?{angling:Angling.copy(catchBook)}:{}),...(guildCharms.owned?{guildCharms:{...guildCharms}}:{}),...(guild.taken?{guild:{...guild}}:{}),...(chosenTitle?{guardianTitle:chosenTitle}:{}),...(relicMask?{relics:{mask:relicMask,gear:relicGear}}:{}),...(skyCrowned?{skyCrowned:true}:{}),...(clearedVaults?{clearedVaults}:{}),...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
