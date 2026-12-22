@@ -3809,19 +3809,22 @@ $('atlasAdd').onclick=()=>{
 function streetSnapshot(){
  return roadTiles.length||streets.color||streets.served?{streets:{color:streets.color,...(streets.served?{served:streets.served}:{}),tiles:roadTiles.map(p=>({...p}))}}:{}
 }
-function roadFloor(x,y,z){
- const t=get(x,y,z);
+function roadRemovedBy(x,y,z,t){
+ if(roadTiles.length&&(!t||t===10||PART[t]))return Roads.at(roadTiles,x+.5,y+1,z+.5)
+}
+function roadFloor(x,y,z,read=get){
+ const t=read(x,y,z);
  return t>0&&t!==10&&!PART[t]&&!plots.has(idx(x,y,z))
 }
 function overlapsPark(p,q){
  const [u,v]=parkExtent(q);
  return p.y<q.y+parkSizes[q.type][2]&&q.y<p.y+4&&Math.abs(q.x-p.x)<=3+u&&Math.abs(q.z-p.z)<=3+v
 }
-function canBuildRoad(p){
+function canBuildRoad(p,read=get){
  if(p.y<2||!inside(p.x-3,p.y-1,p.z-3)||!inside(p.x+3,p.y+3,p.z+3)||park.some(q=>overlapsPark(p,q)))return false;
  for(let x=p.x-3;x<=p.x+3;x++)for(let z=p.z-3;z<=p.z+3;z++){
-  if(!roadFloor(x,p.y-1,z))return false;
-  for(let y=p.y;y<p.y+4;y++)if(get(x,y,z))return false
+  if(!roadFloor(x,p.y-1,z,read))return false;
+  for(let y=p.y;y<p.y+4;y++)if(read(x,y,z))return false;
  }
  return true
 }
@@ -4369,10 +4372,8 @@ function townUI(message=''){
  }
 }
 function set(x,y,z,t){if(!inside(x,y,z))return;worldStamp++;const i=idx(x,y,z),key=chunkKey(x,z);const before=changes.get(i);
- if(roadTiles.length&&(!t||t===10||PART[t])){
-  const street=Roads.at(roadTiles,x+.5,y+1,z+.5);
-  if(street)roadTiles.splice(roadTiles.indexOf(street),1)
- }
+ const street=roadRemovedBy(x,y,z,t);
+ if(street)roadTiles.splice(roadTiles.indexOf(street),1);
  if(before===B_CHEST&&t!==B_CHEST&&hunt.spot&&idx(hunt.spot.x,hunt.spot.y,hunt.spot.z)===i)releaseHunt();
  if(t===STOVE||t===COUNTER||t===MARKET)kitchens.add(i);
  else if(before===STOVE||before===COUNTER||before===MARKET)kitchens.delete(i);
@@ -6928,7 +6929,12 @@ function applyHUD(){
 function toggleHUD(){hudMinimal=!hudMinimal;applyHUD();saveHUD()}
 function toggleDetails(){hudDetails=!hudDetails;applyHUD();saveHUD()}
 function saveHUD(){try{localStorage.setItem(HUD_KEY,JSON.stringify({minimal:hudMinimal,details:hudDetails}))}catch(e){}}
+function canPlay(){
+ if(!storageBlocked)return true;
+ toast('セーブを保護中です。保存データの復旧を選んでください');return false
+}
 function setPhotoMode(on){
+ if(on&&!canPlay())return;
  if(on===photoMode)return;
  pendingShot=false;$('cameraTools').classList.toggle('hidden',!on||!creative);
  $('shotStatus').textContent='';
@@ -6939,9 +6945,15 @@ function setPhotoMode(on){
 $('hudMode').onclick=toggleHUD;$('hudDetails').onclick=toggleDetails;
 $('photoBtn').onclick=$('photoMenu').onclick=()=>setPhotoMode(true);$('benchMenu').onclick=()=>openBench();$('photoExit').onclick=()=>setPhotoMode(false);
 applyHUD();
-function pause(){paused=true;setPhotoMode(false);rememberPlaying(false);clearInput();document.exitPointerLock?.();$('eggs').classList.add('hidden');$('menu').classList.remove('hidden');save()}
+// Leaving the untouched title must not commit the default mode as a player choice.
+function saveOnLeave(){if(modeChosen||!paused||dirty)save()}
+function pause(){
+ paused=true;setPhotoMode(false);rememberPlaying(false);clearInput();document.exitPointerLock?.();
+ for(const id of ['eggs','craft','modePick'])$(id).classList.add('hidden');
+ $('menu').classList.remove('hidden');saveOnLeave()
+}
 function rememberPlaying(on){try{sessionStorage.setItem(playFlag,on?'1':'0')}catch(e){}}
-function play(){if(storageBlocked){toast('セーブを保護中です。保存データの復旧を選んでください');return}if(dead){respawn();return}$('modePick').classList.add('hidden');paused=false;suspended=false;rememberPlaying(true);$('menu').classList.add('hidden');$('craft').classList.add('hidden');$('eggs').classList.add('hidden');try{sound??=new(window.AudioContext||window.webkitAudioContext)();sound.resume()}catch(e){}streamChunks(true);if(matchMedia('(pointer:fine)').matches){try{const lock=canvas.requestPointerLock?.();lock?.catch?.(()=>{})}catch(e){}}toast(SKYLAND?'星渡りの空　クラフトからいつでも帰れます':monsterNotice()||(gameMode==='survival'?'木を集める → 木の剣をクラフト → 夜のモンスターにそなえよう':'木を集める → 木材にクラフト → ドア・窓・階段で家を建てる'))}
+function play(){if(!canPlay())return;if(dead){respawn();return}modeChosen=true;$('modePick').classList.add('hidden');paused=false;suspended=false;rememberPlaying(true);$('menu').classList.add('hidden');$('craft').classList.add('hidden');$('eggs').classList.add('hidden');try{sound??=new(window.AudioContext||window.webkitAudioContext)();sound.resume()}catch(e){}streamChunks(true);if(matchMedia('(pointer:fine)').matches){try{const lock=canvas.requestPointerLock?.();lock?.catch?.(()=>{})}catch(e){}}toast(SKYLAND?'星渡りの空　クラフトからいつでも帰れます':monsterNotice()||(gameMode==='survival'?'木を集める → 木の剣をクラフト → 夜のモンスターにそなえよう':'木を集める → 木材にクラフト → ドア・窓・階段で家を建てる'))}
 function setQuality(name){if(!QUALITY[name])return;qualityName=name;qualityAuto=false;Q=QUALITY[name];renderScale=1;streamDirty=true;try{localStorage.setItem(QUALITY_KEY,name)}catch(e){}refresh()}
 $('play').onclick=()=>{if(!modeChosen&&!storageBlocked)openModePick();else play()};$('menuBtn').onclick=pause;$('mode').onclick=()=>{setGameMode(GAME_MODES[(GAME_MODES.indexOf(gameMode)+1)%GAME_MODES.length]);modeChosen=true};$('quality').onclick=()=>setQuality(qualityName==='low'?'standard':qualityName==='standard'?'high':'low');$('home').onclick=()=>{spawn();streamChunks(true);save();play()};$('spots').onclick=nextSpot;$('caves').onclick=nextCave;$('save').onclick=()=>toast(save()?'世界を保存した':'保存に失敗した');$('reset').onclick=()=>{if(resettingWorld||benchLock)return;if(storageBlocked){toast('元データを保護中です。先に復旧またはバックアップしてください');return}
  if(!confirm('現在の世界を退避して、新しい世界を作成しますか？端末故障に備え、先に「ワールドをバックアップ」でファイル保存をおすすめします。'))return;
@@ -6975,10 +6987,10 @@ canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-
  return
 }if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){selected=v[n];eggSp=-1;refresh()}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>keys[e.code]=false;// Transient browser focus changes must NEVER open the title/menu.
 // Suspend simulation on actual backgrounding, then resume the same play state.
-window.onblur=()=>{clearInput();save()};
+window.onblur=()=>{clearInput();saveOnLeave()};
 window.onfocus=()=>{clearInput();last=performance.now()};
-document.addEventListener('visibilitychange',()=>{suspended=!!document.hidden;clearInput();last=performance.now();if(suspended)save()});
-window.addEventListener('pagehide',()=>{clearInput();save()});
+document.addEventListener('visibilitychange',()=>{suspended=!!document.hidden;clearInput();last=performance.now();if(suspended)saveOnLeave()});
+window.addEventListener('pagehide',()=>{clearInput();saveOnLeave()});
 window.addEventListener('pageshow',()=>{suspended=false;clearInput();last=performance.now()});
 // Dynamic geometry uses the same pixel materials as the terrain.
 let swing=0,walkPhase=0;const particles=[];
@@ -7021,7 +7033,7 @@ function nextSpot(){
  spotIdx=(spotIdx+1)%spotList.length;const s=spotList[spotIdx];
  if(s.w){visitWonder(s.w);toast(`絶景スポット ${spotIdx+1}/${spotList.length}：${s.w.label}`);return}
  const pt=s.pitch??(s.kind==='cliff'?-.3:-.1),c=clearSpot(s,pt);
- stopRace();endRide();flying=false;player.x=c.x+.5;player.z=c.z+.5;player.y=c.y+.02;vy=0;yaw=c.yaw;pitch=pt;streamChunks(true);dirty=true;play();
+ stopRace();leaveCart();endRide();flying=false;player.x=c.x+.5;player.z=c.z+.5;player.y=c.y+.02;vy=0;yaw=c.yaw;pitch=pt;streamChunks(true);dirty=true;play();
  toast(`絶景スポット ${spotIdx+1}/${spotList.length}：${s.label||SPOT_KINDS[s.kind]}（標高${s.h-SEA}m）`)}
 // ---- v9 wonders on the tour and found on foot. The tour interleaves the kinds; each visit picks a viewpoint that frames the wonder
 // (downstream of a fall, on a canyon rim, through a rock window, beside a sea-floor arch) and finds real footing there.
@@ -7084,7 +7096,7 @@ function nextCave(){
  if(!caveList.length){toast('この世界には洞窟が見つかりませんでした');return}
  caveIdx=(caveIdx+1)%caveList.length;const p=caveList[caveIdx];
  if(p.air){const f=caveStand(p.x,p.y+(p.kind==='entrance'?.5:1.5),p.z);if(f){p.x=f.x;p.y=f.y;p.z=f.z}p.air=0}
- stopRace();endRide();flying=false;player.x=p.x;player.z=p.z;player.y=p.y+.02;vy=0;yaw=p.yaw;pitch=p.kind==='entrance'?-.05:-.12;streamChunks(true);caveRaw=caveF=p.kind==='entrance'?0:1;caveT=.3;dirty=true;play();
+ stopRace();leaveCart();endRide();flying=false;player.x=p.x;player.z=p.z;player.y=p.y+.02;vy=0;yaw=p.yaw;pitch=p.kind==='entrance'?-.05:-.12;streamChunks(true);caveRaw=caveF=p.kind==='entrance'?0:1;caveT=.3;dirty=true;play();
  toast(`洞窟 ${caveIdx+1}/${caveList.length}：${CAVE_SPOT_KINDS[p.kind]}`)}
 function surface(x,z,from=H-3){for(let y=Math.min(H-3,Math.floor(from));y>=1;y--)if(solid(Math.floor(x),y,Math.floor(z)))return y+1;return 1}
 function cowFits(x,y,z){for(let dx of [-.44,.44])for(let dz of [-.44,.44])for(let dy of [.05,1,1.7])if(solid(Math.floor(x+dx),Math.floor(y+dy),Math.floor(z+dz)))return false;return true}
@@ -7969,9 +7981,9 @@ function copyArea(area){
  return cells.length+'個をコピーしました。貼り付けを選んでね'
 }
 // Preflight every cell before changing the world. No partial edits on conflicts.
-function applyBulk(list){
+function applyBulk(list,roads,op){
  if(!list.length)return '変更するブロックがありません';
- const after=new Map();
+ const after=new Map(),removed=new Set();
  let frames=photoFrames.size;
  for(const [x,y,z,t,old,note,oldNote] of list){
   if(isPainting(old)&&oldNote)frames--;
@@ -7985,6 +7997,8 @@ function applyBulk(list){
   if(isHead(old)||isPiston(old)&&old>=PISTON+8||flowOwner.has(key))return '水を回収し、ピストンを縮めてから編集してね';
   if(old===11||old===B_CHEST||old===B_CHEST_OPEN||plots.has(key)||plots.has(idx(x,y-1,z))||residents.has(key)||restSpot&&idx(...restSpot)===key)return '畑・住民のベッド・復活地点・宝箱・岩盤は保護されています';
   if(t&&t!==10&&!isTorch(t)&&!isRail(t)&&Math.abs(x+.5-player.x)<.79&&Math.abs(z+.5-player.z)<.79&&y+1>player.y+.001&&y<player.y+1.79)return '自分の位置と重なります。少し離れてね';
+  const street=roadRemovedBy(x,y,z,t);
+  if(street)removed.add(street);
   after.set(key,t)
  }
  if(frames>PhotoAlbum.maxFrames)return '飾れるのは64か所までです';
@@ -8001,9 +8015,26 @@ function applyBulk(list){
    if(!torchWall(t))for(const [d,[dx,dz]] of DIR4.entries())if(at(x+dx,y,z+dz)===TORCH+1+d)return '壁のたいまつを先に外してね'
   }
  }
+ // Check the projected floor and clearance before changing even one block.
+ const conflict='道路が変更されたため中止しました';
+ if(op==='undo'){
+  if(removed.size||roadTiles.length+roads.length>Roads.limit)return conflict;
+  for(const {tile} of roads){
+   if(roadTiles.some(p=>Roads.overlap(p,tile))||!canBuildRoad(tile,at))return conflict
+  }
+ }else if(op==='redo'){
+  if(removed.size!==roads.length||roads.some(({tile,stop,done})=>
+   !removed.has(tile)||tile.stop!==stop||tile.done!==done))return conflict
+ }else if(removed.size){
+  roadTiles.forEach((tile,index)=>{
+   if(removed.has(tile))roads.push({tile,index,stop:tile.stop,done:tile.done})
+  })
+ }
  // Keep original-chunk reads local when a selection spans multiple chunk boundaries.
  list.sort((a,b)=>(a[0]>>4)-(b[0]>>4)||(a[2]>>4)-(b[2]>>4));
  editMany(list);
+ if(op==='undo')for(const {tile,index} of roads)roadTiles.splice(index,0,tile);
+ if(roads.length)roadUI();
  for(const [x,y,z,t,old,note] of list)if(note){
   if(isPainting(t))photoFrames.set(idx(x,y,z),note);
   if(isSign(t))signNotes.set(idx(x,y,z),note);
@@ -8017,9 +8048,10 @@ function runBulk(op,material=7,anchor=null){
  if(undo||redo){
   const from=undo?bulkUndo:bulkRedo,entry=from[from.length-1];
   if(!entry)return '履歴がありません';
-  const why=applyBulk(entry.map(([x,y,z,t,old,note,oldNote])=>[x,y,z,old,t,oldNote,note]));
+  const cells=undo?entry.cells.map(([x,y,z,t,old,note,oldNote])=>[x,y,z,old,t,oldNote,note]):entry.cells;
+  const why=applyBulk(cells,entry.roads,op);
   if(why)return why;
-  (undo?bulkRedo:bulkUndo).push(from.pop().map(([x,y,z,t,old,note,oldNote])=>[x,y,z,old,t,oldNote,note]));
+  (undo?bulkRedo:bulkUndo).push(from.pop());
   return undo?'元に戻しました':'やり直しました'
  }
  if(paste&&(!blueprint||!anchor))return '先にコピーしてね';
@@ -8042,8 +8074,8 @@ function runBulk(op,material=7,anchor=null){
    if(t!==old)list.push([x,y,z,t,old,undefined,blockDetail(idx(x,y,z))])
   }
  }
- const error=applyBulk(list);if(error)return error;
- bulkUndo.push(list);if(bulkUndo.length>12)bulkUndo.shift();bulkRedo.length=0;
+ const roads=[],error=applyBulk(list,roads,op);if(error)return error;
+ bulkUndo.push({cells:list,roads});if(bulkUndo.length>12)bulkUndo.shift();bulkRedo.length=0;
  return list.length+'個のブロックを変更しました'
 }
 function buildPoint(h){return buildMode==='block'?[h.x,h.y,h.z]:h.prev.slice()}
