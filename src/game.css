@@ -720,3 +720,54 @@ body.saddled #fly{pointer-events:auto;background:#994725;color:white;font-size:1
  #tankBar,#tankHint{margin:0}
  #tankView{max-height:48dvh}
 }
+#farm #bugOpen{width:100%;background:#466639;color:#f2ffbf;font-weight:bold}
+#bugDialog{width:min(94vw,740px);max-width:94vw;max-height:94dvh;overflow:auto;touch-action:pan-y;padding:0 14px 10px;border-radius:14px;color:#effad3;background:#162f30;border:2px solid #8ab684}
+#bugDialog::backdrop{background:#061613e6}
+#bugDialog header,#bugDialog nav,#bugPlaces{display:flex;gap:8px;align-items:center}
+#bugDialog header{padding:9px 0;justify-content:space-between;position:sticky;top:0;background:#162f30;z-index:2}
+#bugTitle{color:#ffdd87;font-size:20px}
+#bugDialog button{min-height:42px;touch-action:pan-y;font-size:13px;font-weight:bold;padding:6px;background:#2b4944;color:#e2f4d5}
+#bugDialog nav button,#bugPlaces button{flex:1}
+#bugPlaces{margin:8px 0}
+#bugDialog button[aria-pressed=true]{background:#ffda85;color:#3a2911}
+#bugPlaces button[aria-pressed=true]{background:#78c897;color:#0f2d26}
+#bugField{position:relative;overflow:hidden;border-radius:10px;aspect-ratio:320/144;min-height:185px}
+#bugScenery,#bugTargets{position:absolute;inset:0;width:100%;height:100%}
+#bugDialog canvas{image-rendering:pixelated;pointer-events:none}
+#bugDialog .bugSpot{position:absolute;width:62px;height:56px;border:0;box-shadow:none;background:none;font-size:18px;color:white;text-shadow:0 1px 2px #082531;padding:0;animation:bugFlight 4.3s ease-in-out infinite alternate}
+.bugSpot canvas{width:clamp(37px,7vw,54px);height:auto;filter:drop-shadow(0 2px 1px #16203988)}
+#bugDialog .bugSpot:disabled{animation:none;opacity:.64}
+#bugDialog .bugSpot.rare canvas{filter:drop-shadow(0 0 6px #fff07d)}
+#bugDialog .bugSpot:focus-visible{animation-play-state:paused}
+#bugDialog .spot0{left:9%;top:11%}
+#bugDialog .spot1{left:30%;top:58%;animation-delay:-1.9s}
+#bugDialog .spot2{left:68%;top:8%;animation-delay:-3s}
+#bugDialog .spot3{left:71%;top:57%;animation-duration:3.3s}
+@keyframes bugFlight{0%{transform:translate(-22%,-17%) rotate(-9deg)}45%{transform:translate(39%,21%) rotate(9deg)}100%{transform:translate(15%,-23%) rotate(-4deg)}}
+#bugDialog p{font-size:13px;line-height:1.5;color:#d4ebd6;margin:10px 0}
+#bugCage,#bugList{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#bugCage:not(:empty){padding:10px;background:linear-gradient(#8dbd83,#396851);border-radius:10px;margin-bottom:10px}
+#bugDialog #bugCage button{display:grid;gap:3px;justify-items:center;background:#172f30dd}
+#bugCage canvas{width:48px;height:auto;animation:bugRest 1.8s ease-in-out infinite alternate}
+@keyframes bugRest{to{transform:translateY(-3px) rotate(5deg)}}
+#bugCage small{color:#ff98a0}
+#bugList button{display:grid;grid-template-columns:44px 1fr;text-align:left;align-items:center;gap:3px}
+#bugList canvas{width:40px;height:auto;grid-row:1/3}
+#bugList button:not(:has(canvas))>*{grid-column:1/3}
+#bugList small{font-size:12px}
+#bugDialog #bugCage button:disabled{opacity:1}
+@media(max-width:590px){
+ #bugList{grid-template-columns:1fr 1fr}
+ #bugList button{grid-template-columns:32px 1fr;font-size:11px}
+ #bugList canvas{width:30px}
+ #bugDialog{padding:0 9px 9px}
+ #bugCage:not(:empty){padding:5px}
+ #bugCage strong{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:480px){
+ #bugHunt{display:grid;grid-template-columns:120px 1fr;gap:8px;margin-top:6px}
+ #bugPlaces{flex-direction:column;align-items:stretch;margin:0}
+ #bugField{width:100%;max-height:49dvh;aspect-ratio:auto}
+ #bugTip{grid-column:1/3}
+}
+@media(prefers-reduced-motion:reduce){#bugDialog .bugSpot,#bugCage canvas{animation:none}}

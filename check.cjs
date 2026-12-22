@@ -2371,3 +2371,9 @@ for(const terrainVersion of [6,11]){
  assert(R('!Aquarium.change(Aquarium.empty(),Angling.empty(),"toggle",1)'));
  console.log('PASS: aquarium is optional and requires recorded fish');
 }
+{
+ const world=boot(),R=code=>run(world,code);
+ assert(R('!snapshot().insects&&!Insects.change(Insects.empty(),"catch",3)'));
+ assert.throws(()=>R('validateSave({...snapshot(),insects:{...Insects.empty(),found:8}})'));
+ console.log('PASS: insects are optional and rare species require their habitat collection');
+}
