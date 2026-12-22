@@ -26,6 +26,16 @@ R('edit(1200,164,742,3);yaw=0;boardCart(1200,163,740);for(let i=0;i<50;i++)updat
 assert(R('!cart&&player.z<742&&!collides(player)'));
 R('player.x=1180;player.y=161;player.z=740;yaw=0;window.beforeTrack=changes.size;buildCoaster()');
 assert(R('!cart&&changes.size===beforeTrack'));
+
+// A tour must leave the vehicle before the next tick can move the player.
+for(const button of ['spots','caves']){
+ R('player.x=1180;player.y=161;player.z=740;yaw=0;boardCart(1180,162,741)');
+ assert(R('!!cart'));
+ R('pause()');d.nodes[button].onclick();
+ assert(R('!paused && !cart && !document.body.classList.contains("on-track")'));
+ R('window.arrival={...player};update(.016)');
+ assert(R('Math.hypot(player.x-arrival.x,player.z-arrival.z)<1'));
+}
 console.log('PASS: coaster loops, hill, boost, braking, dismount, mesh, reload, terminus and obstacle');
 `;
 new Function('require','__dirname',setup+'\n'+checks)(require,__dirname);
