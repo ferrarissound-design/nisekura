@@ -6928,7 +6928,12 @@ function applyHUD(){
 function toggleHUD(){hudMinimal=!hudMinimal;applyHUD();saveHUD()}
 function toggleDetails(){hudDetails=!hudDetails;applyHUD();saveHUD()}
 function saveHUD(){try{localStorage.setItem(HUD_KEY,JSON.stringify({minimal:hudMinimal,details:hudDetails}))}catch(e){}}
+function canPlay(){
+ if(!storageBlocked)return true;
+ toast('セーブを保護中です。保存データの復旧を選んでください');return false
+}
 function setPhotoMode(on){
+ if(on&&!canPlay())return;
  if(on===photoMode)return;
  pendingShot=false;$('cameraTools').classList.toggle('hidden',!on||!creative);
  $('shotStatus').textContent='';
@@ -6939,9 +6944,15 @@ function setPhotoMode(on){
 $('hudMode').onclick=toggleHUD;$('hudDetails').onclick=toggleDetails;
 $('photoBtn').onclick=$('photoMenu').onclick=()=>setPhotoMode(true);$('benchMenu').onclick=()=>openBench();$('photoExit').onclick=()=>setPhotoMode(false);
 applyHUD();
-function pause(){paused=true;setPhotoMode(false);rememberPlaying(false);clearInput();document.exitPointerLock?.();$('eggs').classList.add('hidden');$('menu').classList.remove('hidden');save()}
+// Leaving the untouched title must not commit the default mode as a player choice.
+function saveOnLeave(){if(modeChosen||!paused||dirty)save()}
+function pause(){
+ paused=true;setPhotoMode(false);rememberPlaying(false);clearInput();document.exitPointerLock?.();
+ for(const id of ['eggs','craft','modePick'])$(id).classList.add('hidden');
+ $('menu').classList.remove('hidden');saveOnLeave()
+}
 function rememberPlaying(on){try{sessionStorage.setItem(playFlag,on?'1':'0')}catch(e){}}
-function play(){if(storageBlocked){toast('セーブを保護中です。保存データの復旧を選んでください');return}if(dead){respawn();return}$('modePick').classList.add('hidden');paused=false;suspended=false;rememberPlaying(true);$('menu').classList.add('hidden');$('craft').classList.add('hidden');$('eggs').classList.add('hidden');try{sound??=new(window.AudioContext||window.webkitAudioContext)();sound.resume()}catch(e){}streamChunks(true);if(matchMedia('(pointer:fine)').matches){try{const lock=canvas.requestPointerLock?.();lock?.catch?.(()=>{})}catch(e){}}toast(SKYLAND?'星渡りの空　クラフトからいつでも帰れます':monsterNotice()||(gameMode==='survival'?'木を集める → 木の剣をクラフト → 夜のモンスターにそなえよう':'木を集める → 木材にクラフト → ドア・窓・階段で家を建てる'))}
+function play(){if(!canPlay())return;if(dead){respawn();return}modeChosen=true;$('modePick').classList.add('hidden');paused=false;suspended=false;rememberPlaying(true);$('menu').classList.add('hidden');$('craft').classList.add('hidden');$('eggs').classList.add('hidden');try{sound??=new(window.AudioContext||window.webkitAudioContext)();sound.resume()}catch(e){}streamChunks(true);if(matchMedia('(pointer:fine)').matches){try{const lock=canvas.requestPointerLock?.();lock?.catch?.(()=>{})}catch(e){}}toast(SKYLAND?'星渡りの空　クラフトからいつでも帰れます':monsterNotice()||(gameMode==='survival'?'木を集める → 木の剣をクラフト → 夜のモンスターにそなえよう':'木を集める → 木材にクラフト → ドア・窓・階段で家を建てる'))}
 function setQuality(name){if(!QUALITY[name])return;qualityName=name;qualityAuto=false;Q=QUALITY[name];renderScale=1;streamDirty=true;try{localStorage.setItem(QUALITY_KEY,name)}catch(e){}refresh()}
 $('play').onclick=()=>{if(!modeChosen&&!storageBlocked)openModePick();else play()};$('menuBtn').onclick=pause;$('mode').onclick=()=>{setGameMode(GAME_MODES[(GAME_MODES.indexOf(gameMode)+1)%GAME_MODES.length]);modeChosen=true};$('quality').onclick=()=>setQuality(qualityName==='low'?'standard':qualityName==='standard'?'high':'low');$('home').onclick=()=>{spawn();streamChunks(true);save();play()};$('spots').onclick=nextSpot;$('caves').onclick=nextCave;$('save').onclick=()=>toast(save()?'世界を保存した':'保存に失敗した');$('reset').onclick=()=>{if(resettingWorld||benchLock)return;if(storageBlocked){toast('元データを保護中です。先に復旧またはバックアップしてください');return}
  if(!confirm('現在の世界を退避して、新しい世界を作成しますか？端末故障に備え、先に「ワールドをバックアップ」でファイル保存をおすすめします。'))return;
@@ -6975,10 +6986,10 @@ canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-
  return
 }if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){selected=v[n];eggSp=-1;refresh()}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>keys[e.code]=false;// Transient browser focus changes must NEVER open the title/menu.
 // Suspend simulation on actual backgrounding, then resume the same play state.
-window.onblur=()=>{clearInput();save()};
+window.onblur=()=>{clearInput();saveOnLeave()};
 window.onfocus=()=>{clearInput();last=performance.now()};
-document.addEventListener('visibilitychange',()=>{suspended=!!document.hidden;clearInput();last=performance.now();if(suspended)save()});
-window.addEventListener('pagehide',()=>{clearInput();save()});
+document.addEventListener('visibilitychange',()=>{suspended=!!document.hidden;clearInput();last=performance.now();if(suspended)saveOnLeave()});
+window.addEventListener('pagehide',()=>{clearInput();saveOnLeave()});
 window.addEventListener('pageshow',()=>{suspended=false;clearInput();last=performance.now()});
 // Dynamic geometry uses the same pixel materials as the terrain.
 let swing=0,walkPhase=0;const particles=[];
