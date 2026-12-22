@@ -3809,19 +3809,22 @@ $('atlasAdd').onclick=()=>{
 function streetSnapshot(){
  return roadTiles.length||streets.color||streets.served?{streets:{color:streets.color,...(streets.served?{served:streets.served}:{}),tiles:roadTiles.map(p=>({...p}))}}:{}
 }
-function roadFloor(x,y,z){
- const t=get(x,y,z);
+function roadRemovedBy(x,y,z,t){
+ if(roadTiles.length&&(!t||t===10||PART[t]))return Roads.at(roadTiles,x+.5,y+1,z+.5)
+}
+function roadFloor(x,y,z,read=get){
+ const t=read(x,y,z);
  return t>0&&t!==10&&!PART[t]&&!plots.has(idx(x,y,z))
 }
 function overlapsPark(p,q){
  const [u,v]=parkExtent(q);
  return p.y<q.y+parkSizes[q.type][2]&&q.y<p.y+4&&Math.abs(q.x-p.x)<=3+u&&Math.abs(q.z-p.z)<=3+v
 }
-function canBuildRoad(p){
+function canBuildRoad(p,read=get){
  if(p.y<2||!inside(p.x-3,p.y-1,p.z-3)||!inside(p.x+3,p.y+3,p.z+3)||park.some(q=>overlapsPark(p,q)))return false;
  for(let x=p.x-3;x<=p.x+3;x++)for(let z=p.z-3;z<=p.z+3;z++){
-  if(!roadFloor(x,p.y-1,z))return false;
-  for(let y=p.y;y<p.y+4;y++)if(get(x,y,z))return false
+  if(!roadFloor(x,p.y-1,z,read))return false;
+  for(let y=p.y;y<p.y+4;y++)if(read(x,y,z))return false;
  }
  return true
 }
@@ -4369,10 +4372,8 @@ function townUI(message=''){
  }
 }
 function set(x,y,z,t){if(!inside(x,y,z))return;worldStamp++;const i=idx(x,y,z),key=chunkKey(x,z);const before=changes.get(i);
- if(roadTiles.length&&(!t||t===10||PART[t])){
-  const street=Roads.at(roadTiles,x+.5,y+1,z+.5);
-  if(street)roadTiles.splice(roadTiles.indexOf(street),1)
- }
+ const street=roadRemovedBy(x,y,z,t);
+ if(street)roadTiles.splice(roadTiles.indexOf(street),1);
  if(before===B_CHEST&&t!==B_CHEST&&hunt.spot&&idx(hunt.spot.x,hunt.spot.y,hunt.spot.z)===i)releaseHunt();
  if(t===STOVE||t===COUNTER||t===MARKET)kitchens.add(i);
  else if(before===STOVE||before===COUNTER||before===MARKET)kitchens.delete(i);
@@ -7980,9 +7981,9 @@ function copyArea(area){
  return cells.length+'個をコピーしました。貼り付けを選んでね'
 }
 // Preflight every cell before changing the world. No partial edits on conflicts.
-function applyBulk(list){
+function applyBulk(list,roads,op){
  if(!list.length)return '変更するブロックがありません';
- const after=new Map();
+ const after=new Map(),removed=new Set();
  let frames=photoFrames.size;
  for(const [x,y,z,t,old,note,oldNote] of list){
   if(isPainting(old)&&oldNote)frames--;
@@ -7996,6 +7997,8 @@ function applyBulk(list){
   if(isHead(old)||isPiston(old)&&old>=PISTON+8||flowOwner.has(key))return '水を回収し、ピストンを縮めてから編集してね';
   if(old===11||old===B_CHEST||old===B_CHEST_OPEN||plots.has(key)||plots.has(idx(x,y-1,z))||residents.has(key)||restSpot&&idx(...restSpot)===key)return '畑・住民のベッド・復活地点・宝箱・岩盤は保護されています';
   if(t&&t!==10&&!isTorch(t)&&!isRail(t)&&Math.abs(x+.5-player.x)<.79&&Math.abs(z+.5-player.z)<.79&&y+1>player.y+.001&&y<player.y+1.79)return '自分の位置と重なります。少し離れてね';
+  const street=roadRemovedBy(x,y,z,t);
+  if(street)removed.add(street);
   after.set(key,t)
  }
  if(frames>PhotoAlbum.maxFrames)return '飾れるのは64か所までです';
@@ -8012,9 +8015,25 @@ function applyBulk(list){
    if(!torchWall(t))for(const [d,[dx,dz]] of DIR4.entries())if(at(x+dx,y,z+dz)===TORCH+1+d)return '壁のたいまつを先に外してね'
   }
  }
+ // Check the projected floor and clearance before changing even one block.
+ const conflict='道路が変更されたため中止しました';
+ if(op==='undo'){
+  if(removed.size||roadTiles.length+roads.length>Roads.limit)return conflict;
+  for(const {tile} of roads){
+   if(roadTiles.some(p=>Roads.overlap(p,tile))||!canBuildRoad(tile,at))return conflict
+  }
+ }else if(op==='redo'){
+  if(removed.size!==roads.length||roads.some(({tile,stop,done})=>
+   !removed.has(tile)||tile.stop!==stop||tile.done!==done))return conflict
+ }else if(removed.size){
+  roadTiles.forEach((tile,index)=>{
+   if(removed.has(tile))roads.push({tile,index,stop:tile.stop,done:tile.done})
+  })
+ }
  // Keep original-chunk reads local when a selection spans multiple chunk boundaries.
  list.sort((a,b)=>(a[0]>>4)-(b[0]>>4)||(a[2]>>4)-(b[2]>>4));
  editMany(list);
+ if(op==='undo')for(const {tile,index} of roads)roadTiles.splice(index,0,tile);
  for(const [x,y,z,t,old,note] of list)if(note){
   if(isPainting(t))photoFrames.set(idx(x,y,z),note);
   if(isSign(t))signNotes.set(idx(x,y,z),note);
@@ -8028,9 +8047,10 @@ function runBulk(op,material=7,anchor=null){
  if(undo||redo){
   const from=undo?bulkUndo:bulkRedo,entry=from[from.length-1];
   if(!entry)return '履歴がありません';
-  const why=applyBulk(entry.map(([x,y,z,t,old,note,oldNote])=>[x,y,z,old,t,oldNote,note]));
+  const cells=undo?entry.cells.map(([x,y,z,t,old,note,oldNote])=>[x,y,z,old,t,oldNote,note]):entry.cells;
+  const why=applyBulk(cells,entry.roads,op);
   if(why)return why;
-  (undo?bulkRedo:bulkUndo).push(from.pop().map(([x,y,z,t,old,note,oldNote])=>[x,y,z,old,t,oldNote,note]));
+  (undo?bulkRedo:bulkUndo).push(from.pop());
   return undo?'元に戻しました':'やり直しました'
  }
  if(paste&&(!blueprint||!anchor))return '先にコピーしてね';
@@ -8053,8 +8073,8 @@ function runBulk(op,material=7,anchor=null){
    if(t!==old)list.push([x,y,z,t,old,undefined,blockDetail(idx(x,y,z))])
   }
  }
- const error=applyBulk(list);if(error)return error;
- bulkUndo.push(list);if(bulkUndo.length>12)bulkUndo.shift();bulkRedo.length=0;
+ const roads=[],error=applyBulk(list,roads,op);if(error)return error;
+ bulkUndo.push({cells:list,roads});if(bulkUndo.length>12)bulkUndo.shift();bulkRedo.length=0;
  return list.length+'個のブロックを変更しました'
 }
 function buildPoint(h){return buildMode==='block'?[h.x,h.y,h.z]:h.prev.slice()}

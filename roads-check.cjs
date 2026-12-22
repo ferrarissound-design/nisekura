@@ -35,6 +35,30 @@ assert(R('cart.speed===0&&player.z<Z+2.7'));
 R('setGameMode("survival");driveCar()');
 assert(R('!cart&&!creative'));
 assert.equal(f.storage['nisekura-v1'],'untouched');
+
+// Removing several blocks under two tiles must remember each tile only once.
+{
+ const b=boot(null,{},{flat:true}),T=c=>run(b,c);
+ T('player.y=69;yaw=0;window.X=Math.floor(player.x);window.Z=Math.floor(player.z);roadBuild(4)');
+ const initial=T('JSON.stringify(roadTiles)');
+ assert(T('roadTiles.length===7&&roadTiles.filter(t=>t.stop).length===3'));
+ T('buildArea=areaBetween([X+1,68,Z],[X+2,68,Z+5]);runBulk("clear")');
+ assert(T('roadTiles.length===5&&!get(X+1,68,Z)'));
+ T('edit(X,69,Z+1,7)');
+ assert.match(T('runBulk("undo")'),/道路/);
+ assert(T('roadTiles.length===5&&!get(X+1,68,Z)'));
+ T('edit(X,69,Z+1,0);runBulk("undo")');
+ assert.equal(T('JSON.stringify(roadTiles)'),initial);
+ T('runBulk("redo")');
+ assert(T('roadTiles.length===5&&!get(X+1,68,Z)'));
+ T('runBulk("undo")');
+ assert(T('save()'));
+ const loaded=boot(null,{},{flat:true,'nisekura-flat-v1':b.storage['nisekura-flat-v1']});
+ assert.equal(run(loaded,'JSON.stringify(roadTiles)'),initial);
+ T('roadBuild(-1);roadBuild(0)');
+ assert.match(T('runBulk("redo")'),/道路/);
+ assert(T('roadTiles.length===7&&get(X+1,68,Z)'));
+}
 console.log('PASS: driving, reverse steering, signals, parking, walls, water, extension, removal, isolation and reload');
 `;
 new Function('require','__dirname',setup+'\n'+tests)(require,__dirname);
