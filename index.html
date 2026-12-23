@@ -7347,13 +7347,19 @@ function lifeSwim(c,dt,dx,dy,dz,dist){const sp=c.sp,X=Math.floor(c.x),Y=Math.flo
  if(!wet){// Out of water (the water was removed): flop, fall, and leave if stranded.
   c.pitch=0;c.roll=Math.sin(c.t*14)*.9;lifeGravity(c,dt);c.stranded=(c.stranded||0)+dt;if(c.stranded>5&&!c.manual)c.vanish=0;return}
  c.stranded=0;c.roll*=.9;
- const bed=groundAt(c.x,c.z,c.y,40),lo=(bed<-1e7?c.y-2:bed)+.5,hi=SEA+.35;
+ // Placed swimmers can live in tanks above or below sea level.
+ let surfaceY=SEA;
+ if(c.manual){
+  surfaceY=Y;
+  while(surfaceY+1<H&&peek(X,surfaceY+1,Z)===10)surfaceY++
+ }
+ const bed=groundAt(c.x,c.z,c.y,40),lo=(bed<-1e7?c.y-2:bed)+.5,hi=surfaceY+.35;
  let fast=false;if(sp.flee&&dist<sp.flee&&Math.abs(dy)<4&&c.mode!=='flee'){c.mode='flee';c.timer=1.6;const a=Math.atan2(-dx,-dz);c.tx=c.x+Math.sin(a)*8;c.tz=c.z+Math.cos(a)*8;c.ty=c.y}
  const L=sp.school&&c.leader&&life.includes(c.leader)?c.leader:null;
  if(c.mode==='flee'){fast=true;if(c.timer<=0)c.mode='swim'}
  else if(L){const cy=Math.cos(L.yaw),sy=Math.sin(L.yaw);c.tx=L.x+cy*c.ox+sy*c.oz;c.tz=L.z-sy*c.ox+cy*c.oz;c.ty=L.y+c.oy*.5}
  else if(c.timer<=0||Math.hypot(c.tx-c.x,c.tz-c.z)<1){const a=c.yaw+(Math.random()-.5)*2.4,d=5+Math.random()*10;c.tx=c.x+Math.sin(a)*d;c.tz=c.z+Math.cos(a)*d;
-  c.ty=sp.id==='dolphin'?SEA-.6-Math.random()*2:sp.id==='squid'?lo+Math.random()*Math.max(.5,(hi-lo)*.5):sp.id==='turtle'&&Math.random()<.3?SEA:lo+Math.random()*(hi-lo);c.timer=4+Math.random()*5}
+  c.ty=sp.id==='dolphin'?surfaceY-.6-Math.random()*2:sp.id==='squid'?lo+Math.random()*Math.max(.5,(hi-lo)*.5):sp.id==='turtle'&&Math.random()<.3?surfaceY:lo+Math.random()*(hi-lo);c.timer=4+Math.random()*5}
  const tx=c.tx-c.x,tz=c.tz-c.z,ty=Math.max(lo,Math.min(hi-.2,c.ty))-c.y,hd=Math.hypot(tx,tz);
  c.want=Math.atan2(tx,tz);c.yaw+=angTo(c.yaw,c.want)*Math.min(1,dt*(fast?5:2));
  let spd=(fast?sp.run:L?Math.min(sp.run,sp.sp*(.6+hd*.35)):sp.sp)*(sp.id==='squid'?.25+1.2*Math.max(0,Math.sin(c.t*2.2)):1);c.speed+=(spd-c.speed)*Math.min(1,dt*3);
@@ -7363,7 +7369,7 @@ function lifeSwim(c,dt,dx,dy,dz,dist){const sp=c.sp,X=Math.floor(c.x),Y=Math.flo
  if(peek(Math.floor(nx),Math.floor(ny),Math.floor(nz))===10&&peek(fx,Math.floor(ny),fz)===10){c.x=nx;c.z=nz;c.y=Math.max(ny,Math.min(c.y,lo))}
  else{c.speed*=.3;c.timer=0;c.yaw+=(Math.random()<.5?-1:1)*1.2;c.ty=c.y}
  // Dolphins break the surface now and then in a leap.
- if(sp.leap&&!c.leap&&c.y>SEA-2.8&&c.speed>sp.sp*.8&&Math.random()<dt*.06){const ax=Math.floor(c.x+Math.sin(c.yaw)*7),az=Math.floor(c.z+Math.cos(c.yaw)*7);
+ if(sp.leap&&!c.leap&&surfaceY===SEA&&c.y>SEA-2.8&&c.speed>sp.sp*.8&&Math.random()<dt*.06){const ax=Math.floor(c.x+Math.sin(c.yaw)*7),az=Math.floor(c.z+Math.cos(c.yaw)*7);
   if(peek(ax,SEA,az)===10&&peek(ax,SEA-3,az)===10){c.leap=true;c.vy=6.8;c.vx=Math.sin(c.yaw)*Math.max(c.speed,4);c.vz=Math.cos(c.yaw)*Math.max(c.speed,4);burst(c.x,SEA+1,c.z,'#dff4ff');lifeVoice(c,'splash',.5)}}}
 function perchSpot(x,z,r){for(let k=0;k<6;k++){const a=Math.random()*6.283,d=r*(.4+Math.random()*.6),X=Math.floor(x+Math.sin(a)*d),Z=Math.floor(z+Math.cos(a)*d);
   for(let y=Math.min(H-2,terrainH(X,Z)+26);y>1;y--){const t=peek(X,y,Z);if(t<0)break;if(!t)continue;if(t===10)break;if(peek(X,y+1,Z)===0&&peek(X,y+2,Z)===0)return{x:X+.5,y:y+1,z:Z+.5};break}}return null}
@@ -7641,11 +7647,15 @@ function pickLife(d,maxD){const o=[player.x,player.y+1.62,player.z];let best=nul
 function placeEgg(dir){if(eggSp<0||gameMode==='survival')return;const sp=LIFE_SPECIES[eggSp],d=dir||[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];
  if(life.filter(c=>c.manual).length>=MANUAL_MAX){toast(`置ける生き物は${MANUAL_MAX}匹まで。🐾メニューで帰せるよ`);return}
  const h=ray(d,24),o=[player.x,player.y+1.62,player.z],end=h?h.dist:16;let pos=null;
- if(sp.cat==='water'){for(let t=.5;t<=end+.01&&!pos;t+=.25){const x=o[0]+d[0]*t,y=o[1]+d[1]*t,z=o[2]+d[2]*t;if(peek(Math.floor(x),Math.floor(y),Math.floor(z))===10)pos=[x,Math.min(y,SEA+.2),z]}
+ if(sp.cat==='water'){for(let t=.5;t<=end+.01&&!pos;t+=.25){const x=o[0]+d[0]*t,y=o[1]+d[1]*t,z=o[2]+d[2]*t;if(peek(Math.floor(x),Math.floor(y),Math.floor(z))===10)pos=[x,Math.floor(y)+.5,z]}
   if(!pos){toast(`${sp.name}は水の中に置いてね`);return}}
  else if(h){const [x,y,z]=h.prev;let g=groundAt(x+.5,z+.5,y+.5,6);if(g<-1e7)g=y;if(peek(x,g,z)===10&&sp.cat!=='bird'){toast(`${sp.name}は陸に置いてね`);return}pos=[x+.5,sp.move==='float'?g+1.4:g,z+.5]}
  else if(sp.cat==='bird'){pos=[o[0]+d[0]*8,o[1]+d[1]*8,o[2]+d[2]*8]}
  else{toast('地面をタップしてね');return}
+ // The save stores positions to two decimals. Rounding must not cross the far edge.
+ if(!inside(...pos)||!inside(...pos.map(v=>+v.toFixed(2)))){
+  toast('ワールドの内側を狙ってね');return
+ }
  const c=lifeNew(sp,pos[0],pos[1],pos[2],true);c.yaw=c.want=Math.atan2(player.x-pos[0],player.z-pos[2]);c.hx=pos[0];c.hz=pos[2];
  if(sp.cat==='bird'){c.air=!h;c.mode=c.air?(sp.soar?'soar':'glide'):'perch';c.alt=sp.soar?24:8;c.timer=c.air?4:3+Math.random()*4}if(sp.cat==='water')c.mode='swim';
  for(let k=0;k<2;k++)burst(pos[0],pos[1]+.4,pos[2],k?'#fff4d6':sp.main);clickSound();dirty=true;lifeVoice(c,sp.voice||'chirp',.8);toast(`${sp.name}を置いた`)}
