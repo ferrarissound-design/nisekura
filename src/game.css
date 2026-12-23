@@ -801,3 +801,49 @@ body.saddled #fly{pointer-events:auto;background:#994725;color:white;font-size:1
  #bar{max-width:min(366px,calc(100vw - 32px))}
  .actions:not(:active){opacity:.82}
 }
+
+/* Field notebook */
+body{--pine:#102e2b;--paper:#fff9e7;--gold:#ffda88}
+#craft .craft-panel,#eggs .panel,#modePick .panel{color:var(--paper);background:linear-gradient(145deg,#1a4039,#102d2a 58%);border:1px solid #bcdfca55;border-radius:18px}
+#craft .craft-top{background:var(--pine);margin:0 -8px;padding:8px 10px;border:0}
+#craft .eyebrow,#craft .craft-head,#craft summary,.pad-prefs legend{color:var(--gold)}
+#craft .craft-top .primary,#modePick .primary{background:var(--gold);color:var(--pine);border:0;border-radius:12px}
+#craft .field-nav{display:flex;gap:6px;position:sticky;top:60px;z-index:2;margin:0 -8px 10px;padding:5px 8px 8px;overflow-x:auto;touch-action:pan-x;background:var(--pine);scrollbar-width:thin}
+#craft .field-nav button{flex:none;width:auto;min-height:42px;padding:6px 12px;margin:0;border-radius:20px;font-size:13px;white-space:nowrap;background:#254841;color:var(--paper);touch-action:pan-x;border:1px solid #ffffff32}
+#craft .field-nav button[aria-pressed=true]{background:var(--gold);color:var(--pine);font-weight:750}
+#craft .field-away,#craft .field-nav button[hidden],#craft .field-tasks[hidden]{display:none!important}
+#craft .craft-panel{scroll-padding-top:122px}
+#craft .field-tasks{border-radius:12px;padding:10px 14px;background:#234b40;border:1px solid #ffda8860;margin:8px 0}
+#craft .field-tasks summary{font-weight:750;line-height:26px;cursor:pointer}
+#craft .field-tasks button{background:var(--pine);color:var(--paper);text-align:left;padding:10px;border-radius:10px}
+.field-tasks small{display:block;color:#c5dfd6;margin-top:5px;font-size:12px;line-height:1.45}
+.pad-prefs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;border:1px solid #ffffff40;border-radius:10px;padding:6px;min-width:0}
+.pad-prefs label{display:grid;gap:3px;flex:1}
+#menu .pad-prefs :is(select,button){background:#295349;color:var(--paper);font:inherit;border:1px solid #ffffff50;padding:4px;border-radius:7px;min-height:40px;margin:0;width:auto;touch-action:manipulation}
+#menu .pad-prefs button{align-self:end}
+.actions button,.hud-tools button{background:#103b35a8;border-radius:14px;color:var(--paper);border:1px solid #fffa}
+.actions #craftBtn,.actions #jump{background:#285946bd;border-color:#ffda888a;color:#fff2cb}
+.actions #down:disabled{visibility:hidden}
+.actions{transform-origin:bottom right}
+body[data-hand=left] .actions{right:auto;left:max(12px,env(safe-area-inset-left));transform-origin:bottom left}
+body[data-hand=left] #stick{left:auto;right:max(16px,env(safe-area-inset-right))}
+body[data-pad=compact] .actions{grid-template-columns:52px 52px;gap:3px}
+body[data-pad=large] .actions{grid-template-columns:68px 68px}
+@media(min-height:440px){
+ body[data-pad=large] .actions button{min-height:51px;font-size:12px}
+ body[data-hand=high] .actions{translate:0 -34px}
+}
+@media(max-height:439px){
+ body[data-hand=high] .actions{translate:0 -10px}
+ #craft .craft-top{padding-block:4px}
+ #craft .field-nav{top:52px;padding-block:3px}
+}
+#craft .craft-panel>details:not(.field-tasks){background:#133832;border-color:#71998e66}
+#craft .craft-panel>details>summary{color:var(--paper)}
+#craft .craft-panel>details[open]>summary,#craft .craft-panel>.field-tasks>summary{color:var(--gold)}
+#craft .field-nav button:focus-visible,.pad-prefs :focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+@media(max-width:480px) and (min-height:600px){
+ #craft .field-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ #craft .field-nav button{padding:4px 0;font-size:clamp(10px,2.9vw,13px);white-space:normal}
+ #craft .craft-panel{scroll-padding-top:172px}
+}
