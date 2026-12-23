@@ -4,20 +4,29 @@
 </div><div id="cross">+</div><div id="target"></div><div id="hint">木を集めて、自分の家を建てよう</div><div id="stick"><div id="knob"></div></div><div class="actions"><button id="attack" aria-label="攻撃">⚔ 攻撃<small>素手</small></button><button id="mine">⛏ 壊す</button><button id="place">▣ 置く</button><button id="craftBtn">クラフト</button><button id="fly">✦ 飛ぶ</button><button id="down" disabled>↓ 下降</button><button id="jump">↑ ジャンプ</button></div><div id="bar"></div><div id="survHud" aria-label="体力"><div id="hearts"></div><span id="armorIco"></span><span id="kills"></span></div><div id="hurtFx"></div><div id="guide" class="hidden" role="status"></div><div id="find" class="hidden" role="status"></div><div id="loot" class="hidden" role="status"></div><button id="openChest" class="hidden" aria-label="宝箱を開ける">🎁 開ける</button><button id="dragonAct" class="hidden" aria-label="ドラゴン"></button><button id="eggChip" class="hidden" aria-label="選んだ生き物を変える"></button><div id="cameraTools" class="hidden"><div id="shotBounds"></div><div id="shotControls">
 <button id="shutter">● 撮影</button><button id="openAlbum">アルバム</button></div><div id="shotStatus" role="status"></div></div><button id="photoExit" aria-label="スクショモードを終了">↩ 戻る</button><div id="menu" class="overlay title-screen" role="dialog" aria-label="JOCRAFT2 タイトル画面">
 <div class="title-stage">
- <div class="title-logo"><h1>JOCRAFT2</h1><span class="edition">BLOCK WORLD</span><span class="splash">あの山の向こうへ！</span></div>
+ <div class="title-logo"><span class="edition">FIELD NOTES　 /　 02</span><h1>JOCRAFT2</h1><span class="motto">村をめぐり、釣った魚で水族館をつくろう。</span></div>
  <div class="title-menu">
   <button id="play" class="title-button">シングルプレイ</button>
+  <details class="journey" name="journey"><summary>大陸を選ぶ</summary>
+<p>城を探すなら「冒険」、動物と旅するなら「村めぐり」。</p>
   <div id="regionChoices" class="title-pair hidden"><button id="regionSwitch" class="title-button">三地方の大陸へ</button><button id="sixSwitch" class="title-button">六地方の大陸へ</button><button id="nineSwitch" class="title-button">九地方の大陸へ</button><button id="twelveSwitch" class="title-button">十二地方の大陸へ</button><button id="questSwitch" class="title-button">🏰 冒険の大陸へ</button><button id="trailSwitch" class="title-button">🏡 村めぐりの大陸へ</button></div>
   <button id="wideSwitch" class="title-button hidden"></button>
+  </details>
+  <details class="journey" name="journey"><summary>遊び方・画質・便利機能</summary>
+<p>クリエイティブで「クラフト」→「農業・牧場・釣り」を開こう。釣った魚は「水族館」で泳ぐよ。</p>
   <div class="title-pair"><button id="mode" class="title-button">モード：素材集め</button><button id="quality" class="title-button">画質：標準</button></div>
   <div class="title-pair"><button id="spots" class="title-button">絶景スポットへ</button><button id="caves" class="title-button">洞窟探検へ</button></div>
-  <div class="title-pair"><button id="home" class="title-button">出発地点へ戻る</button><button id="save" class="title-button">世界を保存</button></div>
+  <div class="title-pair"><button id="home" class="title-button">出発地点へ戻る</button></div>
   <div class="title-pair"><button id="reset" class="title-button">新しい世界</button><button id="hudMode" class="title-button" aria-pressed="false">HUD：通常</button></div>
   <div class="title-pair"><button id="hudDetails" class="title-button" aria-pressed="false">詳細情報：OFF</button><button id="lifeMenu" class="title-button">生き物：すべて</button></div>
   <div class="title-pair"><button id="photoMenu" class="title-button">スクショモード</button><button id="benchMenu" class="title-button">性能を測る</button></div>
+  </details>
+  <details class="journey" name="journey"><summary>保存・バックアップ・復旧</summary>
+  <button id="save" class="title-button">世界を保存</button>
   <div class="title-pair"><button id="exportWorld" class="title-button">ワールドをバックアップ</button><button id="importWorld" class="title-button">バックアップから復元</button></div>
 <input id="importFile" type="file" accept=".json,application/json" hidden>
 <details class="title-help"><summary>保存データの復旧</summary><button id="recoverWorld" class="title-button">保存データを復旧（直前の正常セーブ）</button><button id="restoreProtected" class="title-button">切り替え前の世界に戻す</button><button id="exportProtected" class="title-button">退避データを書き出す</button></details>
+  </details>
   <details class="title-help"><summary>操作方法を見る ▾</summary><p>スマホ：左スティックで移動・画面スワイプで見回す<br>「飛ぶ」で空中へ。↑上昇・↓下降・もう一度で着地<br>PC：WASD移動 / F飛行 / Space上昇 / Q下降<br>左クリックで採掘・右クリックで設置 / 1〜8で選択<br>下のブロック欄は左右スワイプで切り替え<br>P：スクショ切替 / H：HUD切替 / F3：詳細情報<br>スクショ中は移動停止・スワイプで見回す。「戻る」で復帰<br>上のコンパスで方角・出発地点・境界までの距離を確認<br>サバイバル：⚔攻撃ボタン（PCは左クリック）で敵をたたく / 🍎・Rキーで回復<br>敵が白く光ったら攻撃の合図。出発地点のまわりは安全<br>石や鉱石は「壊す」を長押し（PCは左クリック長押し）。ツルハシで速く・鉄や金も掘れる<br>宝箱：近づいて「🎁 開ける」（PCは右クリック／T）。持ち物はクラフト画面で確認<br>家づくり：クラフトの「🏠 建築パーツ」でドア・窓・階段・ハーフブロックをつくる。ハーフは壁の下半分で下付き、上半分で上付き。上面は下付き、下面は上付き。同じ素材を2枚重ねても上下を別々に壊せる。ドアはタップ（置く・右クリック）で開け閉め、「壊す」で回収。ドアの右どなりにもう1つ置くと両開き。階段はジャンプなしで上れ、角に置くと自動で角の形になる。天井（ブロックの下）や壁の上半分をねらって置くと、さかさまの階段になる<br>ドラゴン：卵を巣に置いて温める→なでる・りんごで育てる→大人になったら「🐉 乗る」。スティックで進む・↑↓で高さ（PC：V 乗る/降りる・WASD・Space/Q）<br><a id="benchLink" href="?bench" style="color:#ffe49e">性能を計測する（約35秒・セーブは変更しません）</a><br><span id="worldSize">2048×2048</span>・高さ192の世界。画質ボタンで描画距離を調整。自動保存・横画面推奨。</p></details>
  </div>
 </div>
@@ -6961,6 +6970,7 @@ function setPhotoMode(on){
  pendingShot=false;$('cameraTools').classList.toggle('hidden',!on||!creative);
  $('shotStatus').textContent='';
  clearInput();photoMode=on;document.body.classList.toggle('photo-mode',on);
+ if(!on&&!paused)revealSelectedSlot();
  if(on){paused=false;suspended=false;rememberPlaying(true);$('menu').classList.add('hidden');$('craft').classList.add('hidden');document.exitPointerLock?.();$('photoExit').focus({preventScroll:true})}
  else if(!paused&&matchMedia('(pointer:fine)').matches){try{const lock=canvas.requestPointerLock?.();lock?.catch?.(()=>{})}catch(e){}}
 }
@@ -6975,7 +6985,7 @@ function pause(){
  $('menu').classList.remove('hidden');saveOnLeave()
 }
 function rememberPlaying(on){try{sessionStorage.setItem(playFlag,on?'1':'0')}catch(e){}}
-function play(){if(!canPlay())return;if(dead){respawn();return}modeChosen=true;$('modePick').classList.add('hidden');paused=false;suspended=false;rememberPlaying(true);$('menu').classList.add('hidden');$('craft').classList.add('hidden');$('eggs').classList.add('hidden');try{sound??=new(window.AudioContext||window.webkitAudioContext)();sound.resume()}catch(e){}streamChunks(true);if(matchMedia('(pointer:fine)').matches){try{const lock=canvas.requestPointerLock?.();lock?.catch?.(()=>{})}catch(e){}}toast(SKYLAND?'星渡りの空　クラフトからいつでも帰れます':monsterNotice()||(gameMode==='survival'?'木を集める → 木の剣をクラフト → 夜のモンスターにそなえよう':'木を集める → 木材にクラフト → ドア・窓・階段で家を建てる'))}
+function play(){if(!canPlay())return;if(dead){respawn();return}modeChosen=true;$('modePick').classList.add('hidden');paused=false;suspended=false;rememberPlaying(true);$('menu').classList.add('hidden');$('craft').classList.add('hidden');$('eggs').classList.add('hidden');revealSelectedSlot();try{sound??=new(window.AudioContext||window.webkitAudioContext)();sound.resume()}catch(e){}streamChunks(true);if(matchMedia('(pointer:fine)').matches){try{const lock=canvas.requestPointerLock?.();lock?.catch?.(()=>{})}catch(e){}}toast(SKYLAND?'星渡りの空　クラフトからいつでも帰れます':monsterNotice()||(gameMode==='survival'?'木を集める → 木の剣をクラフト → 夜のモンスターにそなえよう':'木を集める → 木材にクラフト → ドア・窓・階段で家を建てる'))}
 function setQuality(name){if(!QUALITY[name])return;qualityName=name;qualityAuto=false;Q=QUALITY[name];renderScale=1;streamDirty=true;try{localStorage.setItem(QUALITY_KEY,name)}catch(e){}refresh()}
 $('play').onclick=()=>{if(!modeChosen&&!storageBlocked)openModePick();else play()};$('menuBtn').onclick=pause;$('mode').onclick=()=>{setGameMode(GAME_MODES[(GAME_MODES.indexOf(gameMode)+1)%GAME_MODES.length]);modeChosen=true};$('quality').onclick=()=>setQuality(qualityName==='low'?'standard':qualityName==='standard'?'high':'low');$('home').onclick=()=>{spawn();streamChunks(true);save();play()};$('spots').onclick=nextSpot;$('caves').onclick=nextCave;$('save').onclick=()=>toast(save()?'世界を保存した':'保存に失敗した');$('reset').onclick=()=>{if(resettingWorld||benchLock)return;if(storageBlocked){toast('元データを保護中です。先に復旧またはバックアップしてください');return}
  if(!confirm('現在の世界を退避して、新しい世界を作成しますか？端末故障に備え、先に「ワールドをバックアップ」でファイル保存をおすすめします。'))return;
@@ -7003,11 +7013,13 @@ canvas.addEventListener('pointerup',e=>{if(e.pointerId!==tapId)return;tapId=null
  // v19: a quick tap on a door opens or closes it (破壊は「壊す」だけ)
  else if(tap&&!riding&&!dead){const dir=screenDir(e.clientX,e.clientY);if(holdingWand()){markBuild(ray(dir));return}if(bucketUse(dir,false)||farmUse(dir,false))return;const local=residents.size&&townAim(dir,ray(dir));if(local){talkTo(local);return}if(useDecoration(ray(dir)))return;const h=tapDoor(dir);if(h){swing=1;if(isRail(h.t))boardCart(h.x,h.y,h.z);else if(isBed(h.t))rest(h);else if((h.t&~1)===SWITCH)flipSwitch(h);else toggleDoor(h.x,h.y,h.z)}}
 });
-canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>{if(e.pointerId===lookId)lookId=tapId=null});document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{if(e.target?.tagName==='INPUT'||e.target?.tagName==='SELECT')return;if(e.code==='KeyP'&&!e.repeat&&!paused){e.preventDefault();setPhotoMode(!photoMode);return}if(photoMode){if(e.code==='Escape'){e.preventDefault();setPhotoMode(false)}return}if(dead)return;if(e.code==='KeyM'&&!e.repeat&&!cart&&!SKYLAND){
+canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>{if(e.pointerId===lookId)lookId=tapId=null});document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{
+ if(paused&&e.code==='Space'&&['SUMMARY','BUTTON'].includes(e.target?.tagName))return;
+ if(e.target?.tagName==='INPUT'||e.target?.tagName==='SELECT')return;if(e.code==='KeyP'&&!e.repeat&&!paused){e.preventDefault();setPhotoMode(!photoMode);return}if(photoMode){if(e.code==='Escape'){e.preventDefault();setPhotoMode(false)}return}if(dead)return;if(e.code==='KeyM'&&!e.repeat&&!cart&&!SKYLAND){
  if(!paused){$('craftBtn').onclick();$('atlasPanel').open=true;$('atlasPanel').scrollIntoView?.({block:'start'})}
  else if(!$('craft').classList.contains('hidden')&&$('atlasPanel').open)play();
  return
-}if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){selected=v[n];eggSp=-1;refresh()}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>keys[e.code]=false;// Transient browser focus changes must NEVER open the title/menu.
+}if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){showSlot(slots[v[n]])}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>{keys[e.code]=false};// Transient browser focus changes must NEVER open the title/menu.
 // Suspend simulation on actual backgrounding, then resume the same play state.
 window.onblur=()=>{clearInput();saveOnLeave()};
 window.onfocus=()=>{clearInput();last=performance.now()};
@@ -8357,7 +8369,17 @@ $('craftReady').onclick=e=>{const b=e.target?.closest?.('[data-ready]');if(!b)re
 const PARTS={torch:{id:TORCH,make:4,need:{coal:1,7:1},tip:'明るくする・近くに敵が生まれない'},door:{id:B_DOOR,make:1,need:{7:4},tip:'タップで開け閉め'},stairW:{id:B_STAIR_W,make:4,need:{7:3},tip:'上れる・天井にはさかさに'},
  window:{id:B_WINDOW,make:2,need:{9:2,7:2},tip:'外の景色が見える'},stairS:{id:B_STAIR_S,make:4,need:{3:3},tip:'石の家やお城に'}};
 for(let i=0;i<SLAB_MATS.length;i++)PARTS['slab'+i]={id:B_SLAB+i*3,make:6,need:{[SLAB_MATS[i]]:3},tip:'上下に置ける・2枚で1ブロック'};
-function showSlot(t){const i=slots.indexOf(t);if(i<0)return;selected=i;eggSp=-1;refresh();const b=hotbarButtons[i],bar=$('bar');if(b&&typeof b.offsetLeft==='number'&&bar.clientWidth)bar.scrollLeft=Math.max(0,b.offsetLeft-bar.clientWidth/2+b.offsetWidth/2)}
+function revealSelectedSlot(){
+ if(eggSp>=0)return;
+ const b=hotbarButtons[selected],bar=$('bar');
+ if(!b||typeof b.offsetLeft!=='number'||!bar.clientWidth)return;
+ if(b.offsetLeft<bar.scrollLeft||b.offsetLeft+b.offsetWidth>bar.scrollLeft+bar.clientWidth)
+  bar.scrollLeft=Math.max(0,b.offsetLeft-bar.clientWidth/2+b.offsetWidth/2)
+}
+function showSlot(t){
+ const i=slots.indexOf(t);if(i<0)return;
+ selected=i;eggSp=-1;refresh();revealSelectedSlot()
+}
 function craftPart(k){const r=PARTS[k],name=defs[r.id][0];
  if(creative){showSlot(r.id);toast(`クリエイティブでは材料なしで置けるよ。ホットバーの「${name}」を選んだよ`);return true}
  const miss=missingOf(r.need);if(miss.length){toast('材料が足りないよ：'+miss.join('・')+(r.need.coal&&haveOf('coal')<r.need.coal?'（石炭は洞窟の黒いつぶつぶの石から）':r.need[7]&&haveOf(7)<r.need[7]?'（原木→木材をクラフト）':r.need[9]&&haveOf(9)<r.need[9]?'（砂→ガラスをクラフト）':''));sfx('clank');refresh();return false}
@@ -9176,7 +9198,7 @@ function frame(now){
 }
 if(saved?.settings){const q=saved.settings;qualityName=q.qualityName;Q=QUALITY[qualityName];hudMinimal=q.hudMinimal;hudDetails=q.hudDetails;lifeVoices=q.lifeVoices;selected=Number.isInteger(q.hotbar)&&q.hotbar>=0&&q.hotbar<slots.length?q.hotbar:Number.isInteger(q.selected)&&q.selected>=0&&q.selected<slots.length?q.selected:0;eggSp=q.eggSp;applyHUD();streamDirty=true}
 refresh();
-try{if(!BENCH&&saved&&sessionStorage.getItem(playFlag)==='1'){paused=false;$('menu').classList.add('hidden');streamChunks(true);toast('前のプレイを再開した')}}catch(e){}
+try{if(!BENCH&&saved&&sessionStorage.getItem(playFlag)==='1'){paused=false;$('menu').classList.add('hidden');revealSelectedSlot();streamChunks(true);toast('前のプレイを再開した')}}catch(e){}
 // ---- Benchmark (?bench): a fixed 33 s flight (orbit over the vista, then a low pass toward the coast).
 // It never writes the save, so it is safe to run on a real device with an existing world.
 let bench=null,benchLock=false,benchReport=null;

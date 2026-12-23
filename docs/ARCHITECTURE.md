@@ -65,6 +65,8 @@ export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()
 for file in *browser-check.cjs; do node "$file" || exit 1; done
 ```
 
+「旅」メニューの操作は `node journey-browser-check.cjs` で確認する。平坦ワールドでの空メニュー非表示、Space とタッチでの開閉、数字キーによる選択、セーブからの自動復帰とタイトルから再開した時の選択枠を検証する。
+
 browser-check と slab-browser-check は自動フレームを止めて手動描画する。live-browser-check は本番 HTML のフレームをそのまま走らせる。いずれも独立した Chromium の疑似オリジンを使用する。soak-check は30分相当を加速し、実時間や実機の発熱は測らない。制約と既知の問題は [保守記録](MAINTENANCE.md) にある。
 
 ## 大陸ワールドの生成と描画
