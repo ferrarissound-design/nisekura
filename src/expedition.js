@@ -35,6 +35,7 @@ function validTrip(t,d,slots,w,h,trail){
    case 'honey':case 'nectar':
     if(!t.hive||!(d.insects?.found&4)||!int(v,key==='nectar'?60:Number.MAX_SAFE_INTEGER))return false;
     break;
+   case 'crystals':if(!int(v,Number.MAX_SAFE_INTEGER)||!v||v%3)return false;break;
    default:return false
   }
  }
@@ -81,7 +82,8 @@ function installBlockFinder(){
 }
 function installExpedition(){
  if(!document.querySelector)return;
- installNature();
+ installNature();installVolcano();
+ $('lavaStock').textContent='火晶石 ×'+(trip.crystals||0);
  const render=installBlockFinder();
  $('parcel').classList.toggle('hidden',!TRAIL);
  $('route').classList.toggle('hidden',!CAVES);

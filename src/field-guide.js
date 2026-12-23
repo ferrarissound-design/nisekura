@@ -6,7 +6,7 @@ function installFieldGuide(){
   ['all','','すべて',''],
   ['bag','🎒','持ち物','blockFinder gearRow matRow craftReadyBox craftSurvival'],
   ['build','🔨','建築','autoBuild builder interiors circuits craftParts'],
-  ['quest','⚔','冒険','parcel huntPanel racePanel starPanel dragonFold recordFold'],
+  ['quest','⚔','冒険','parcel volcanoPanel huntPanel racePanel starPanel dragonFold recordFold'],
   ['life','🐟','生き物','farm exhibitPanel museumPanel hivePanel seasonPanel'],
   ['town','🏡','街づくり','market village parkPanel festival diner'],
   ['ride','🚗','乗り物','padPanel busPanel roadPanel travel railway'],

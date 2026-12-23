@@ -115,7 +115,10 @@
 <button id="tubeLaunch">海・池で浮き輪に乗る</button>
 <div id="parkMsg" role="status"></div>
 14マス以内の遊具に乗れます。ジャンプで降車。マットは飛行を切って乗ると弾みます。
-<div id="parkList"></div></details><details id="huntPanel"><summary id="huntTitle">🗺 宝探し</summary>
+<div id="parkList"></div></details><details id="volcanoPanel" class="trip"><summary>🌋 巨大火山ダンジョン</summary>
+<p>25×25の火口で火晶石を集め、炎冠の巨人を倒そう。勝つと鉱石を持ち帰れます。途中で戻ると入口から再開します。</p>
+<button id="lavaOpen">火口に入る</button> <span id="lavaStock"></span></details>
+<details id="huntPanel"><summary id="huntTitle">🗺 宝探し</summary>
 <div id="huntStats"></div><div id="huntMsg" role="status"></div>
 <div id="huntNew">地図を手に入れ、宝箱を探そう。3箱目には不思議な結晶も！
 <button id="huntStart"></button>
@@ -259,6 +262,12 @@
 </section>
 <section id="guideAwards"><p id="badgeInfo" role="status"></p><div id="badgeList"></div></section>
 </dialog>
+<dialog id="caldera" aria-label="巨大火山ダンジョン">
+<header><strong>🌋 火晶の火口</strong><button id="lavaClose">戻る</button></header>
+<div id="lavaGame"><canvas id="lavaMap" width="400" height="400" aria-label="火口の地図"></canvas>
+<div id="lavaControls"><div id="lavaHp"></div><p id="lavaMsg" role="status"></p>
+<div id="lavaPad"><button data-index="0" aria-label="上">↑</button><button data-index="3" aria-label="左">←</button><button id="lavaFire" data-index="4">撃つ</button><button data-index="1" aria-label="右">→</button><button data-index="2" aria-label="下">↓</button></div>
+<button id="lavaRetry">もう一度</button><small>移動　矢印・WASD　攻撃　Space</small></div></div></dialog>
 <dialog id="vault" aria-labelledby="vaultTitle">
 <header><strong id="vaultTitle">十二地方の試練</strong><button id="vaultExit">地図へ戻る</button></header>
 <section id="vaultSelect"><p id="vaultIntro"></p><button id="citadel"><canvas width="96" height="60" id="skyIcon"></canvas><span><strong id="skyTitle"></strong><small id="skyGems"></small></span></button><button class="hidden" id="legendOpen">伝説の装備と守護者4連戦</button><div id="vaultCards"></div></section>
@@ -304,6 +313,7 @@
 <script src="src/effects.js"></script>
 <script src="src/chunks.js"></script>
 <script src="src/waterpark.js"></script>
+<script src="src/volcano.js"></script>
 <script src="src/helicopter.js"></script>
 <script src="src/nature.js"></script>
 <script src="src/expedition.js"></script>
