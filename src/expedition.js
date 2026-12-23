@@ -17,7 +17,7 @@ function validTrip(t,d,slots,w,h,trail){
     if(!trail||!object(v)||!int(v.done,4095)||!(v.from===-1||int(v.from,11)&&!(v.done&(1<<v.from))))return false;
     break;
    case 'route':
-    if(d.terrainVersion<7||!Array.isArray(v)||!v.length||v.length>512||!v.every((q,i)=>
+    if(!(d.terrainVersion>=7)||!Array.isArray(v)||!v.length||v.length>512||!v.every((q,i)=>
      Array.isArray(q)&&q.length===3&&int(q[0],w-1)&&int(q[1],h-1)&&int(q[2],w-1)&&
      (!i||Math.hypot(...q.map((n,j)=>n-v[i-1][j]))<=9)))return false;
     break;
@@ -139,7 +139,7 @@ function traceCave(surface){
  if(surface<0)return;
  const p=[Math.floor(player.x),Math.floor(player.y),Math.floor(player.z)];
  if(!inside(...p))return;
- const dist=q=>Math.hypot(...q.map((v,i)=>v-p[i]));
+ const dist=q=>Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]);
  const route=trip.route;
  if(p[1]>=surface-1){
   lastSurface=p;

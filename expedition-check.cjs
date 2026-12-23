@@ -10,6 +10,12 @@ assert.throws(()=>R('validateSave({...snapshot(),expedition:{recent:[7,7]}})'));
 assert.throws(()=>R('validateSave({...snapshot(),expedition:{stars:[999]}})'));
 const re=boot(null,{},f.storage);
 assert(run(re,'trip.stars[0]===7&&trip.recent.length===2'));
+for(const bad of [{route:[[1,1,1]]},{parcel:{from:0,done:0}},{nectar:999},{crystals:4},{rare:256},{pad:{x:0,y:69,z:20,dir:0}}]){
+ assert.throws(()=>R('validateSave({...snapshot(),expedition:'+JSON.stringify(bad)+'})'))
+}
+const broken=JSON.stringify({...JSON.parse(f.storage['nisekura-flat-v1']),integrity:undefined,expedition:{stars:[0]}});
+const locked=boot(null,{},{query:'?flat=1','nisekura-flat-v1':broken});
+assert(run(locked,'storageBlocked&&!save()')&&locked.storage['nisekura-flat-v1']===broken);
 const trail=boot(null,{},{query:'?regions=6'}),T=c=>run(trail,c);
 T('items.coin=0;visitVillage(0);paused=true');
 assert(T('parcelAction()&&!parcelAction()&&trip.parcel.from===0'));
@@ -20,6 +26,9 @@ N('visitVillage(0);paused=true');
 assert(!N('parcelAction()'));
 N('Object.assign(player,{x:20,y:65,z:20});traceCave(65);player.y=62;traceCave(65);player.x=23;traceCave(65)');
 assert(N('caveWaypoint().y===62&&save()'));
+assert(run(boot(null,{},next.storage),'caveWaypoint().y===62&&trip.parcel.done===1'));
+N('paused=false;updateCompass()');
+assert.match(next.nodes.compassCaveText.textContent,/戻る/);
 assert.throws(()=>N('validateSave({...snapshot(),expedition:{route:[[0,1,0],[12,1,0]]}})'));
 N('player.x=20;traceCave(65)');
 assert(N('caveWaypoint().y===65'));

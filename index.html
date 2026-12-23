@@ -9201,7 +9201,7 @@ function updateCompass(){
  if((caveAimT-=1)<=0){caveAimT=10;caveAim=nearestMouth()}
  const back=caveWaypoint(),aim=back||caveAim;
  const cv=$('compassCave'),under=caveUnder,cd=aim?Math.hypot(aim.x-player.x,aim.z-player.z):1e9,show=!!back||cd<(under?1e9:200);
- if(show){const b=compassBearing(aim.x-player.x,aim.z-player.z),d=Math.round(cd);$('compassCaveArrow').style.transform='rotate('+(cd<(back?.45:2)?0:compassDelta(b,heading))+'deg)';
+ if(show){const b=compassBearing(aim.x-player.x,aim.z-player.z),d=Math.round(cd);$('compassCaveArrow').style.transform='rotate('+(cd<(back ? .45 : 2)?0:compassDelta(b,heading))+'deg)';
   const label=(back?'戻る'+(back.y>player.y+.5?'↑':back.y<player.y-1?'↓':' '):under?'⛰ 出口 ':'🕳 洞窟 ')+d+'m';if($('compassCaveText').textContent!==label)$('compassCaveText').textContent=label}
  if(cv.classList.contains('hidden')===show)cv.classList.toggle('hidden',!show);
  const edgeDistances=[player.z,W-1-player.x,W-1-player.z,player.x];

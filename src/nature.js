@@ -27,11 +27,22 @@ function placeSite(k){
  const p={x:Math.floor(player.x)+dx*(b+3),y:Math.floor(player.y+.02),z:Math.floor(player.z)+dz*(b+3),dir};
  if(!siteClear(k,p))return '正面に幅'+(2*a+1)+'×奥行'+(2*b+1)+'マスの平らな空き地が必要です';
  if(!claimTrip(k,p))return '保存できませんでした';
- if(k==='museum')for(const v of residents.values())if(v.outing?.museum)endOuting(v);
+ if(k==='museum')for(const v of residents.values()){
+  if(v.outing?.museum)endOuting(v);
+  if(v.destination?.museum)v.destination=null
+ }
  yaw=dir*Math.PI/2;pitch=k==='museum'?0:-.2;play();toast(name+'を建てたよ！');return ''
 }
+// Recheck terrain on edits, not on every rendered frame or visitor tick.
+const siteChecks=new WeakMap();
+function standingSite(k,p){
+ const cached=siteChecks.get(p);
+ if(cached?.stamp===worldStamp)return cached.clear;
+ const clear=siteClear(k,p);
+ siteChecks.set(p,{stamp:worldStamp,clear});return clear
+}
 function siteReady(k){
- const p=trip[k];return creative&&p&&parkDistance(p)<=14&&siteClear(k,p)
+ const p=trip[k];return creative&&p&&parkDistance(p)<=14&&standingSite(k,p)
 }
 const mineralNames=['石炭','鉄','金','ダイヤ','水晶','伝説の卵'];
 const mineralColors=['#505362','#d7e1e6','#ffbd31','#48f3e2','#ce9fff','#ff7198'];
@@ -51,7 +62,7 @@ function museumDoor(x,y,z){
  return Math.abs(x-p.x+dx*3)+Math.abs(z-p.z+dz*3)<=1
 }
 function visitMuseum(v){
- if(!siteReady('museum')||!trip.display?.length||!outingWeather()||!townRoom(v)||time<(v.nextTrip||0))return;
+ if(!siteReady('museum')||!museumDoor(Math.floor(v.px),v.py,Math.floor(v.pz))||!outingWeather()||!townRoom(v)||time<(v.nextTrip||0))return;
  if(!Number.isSafeInteger(items.coin+1))return;
  v.outing={museum:true,remaining:12};v.activity='博物館を見学中';
  items.coin++;items.found|=FOUND_BIT.coin;dirty=true;
@@ -93,9 +104,9 @@ function drawMuseum(box){
 const seasonalFish=['サクラマス','アカハタ','サンマ','ワカサギ'];
 const seasonalBugs=['ギフチョウ','タマムシ','アキアカネ','ユキムシ'];
 const seasonalPlaces=[0,1,2,1];
-function seasonalCatch(){
+function seasonalCatch(random=Math.random){
  const s=currentSeason(),bit=1<<s;
- if(SKYLAND||trip.rare&bit||Math.random()>(currentWeather()===0?.15:.4))return '';
+ if(SKYLAND||trip.rare&bit||random()> (currentWeather()===0 ? .15 : .4))return '';
  trip.rare=(trip.rare||0)|bit;
  return '　★ 季節の魚 '+seasonalFish[s]+'も発見！'
 }
@@ -116,7 +127,7 @@ function beeTick(dt){
  beeClock+=dt;
  if(beeClock<1)return;
  beeClock=0;
- if(!siteClear('hive',trip.hive))return;
+ if(!standingSite('hive',trip.hive))return;
  trip.nectar=(trip.nectar||0)+1;dirty=true;
  if(trip.nectar>=beeTime())toast('🍯 ハチミツができたよ！')
 }
@@ -138,7 +149,7 @@ function drawHive(box){
 function drawSites(w){
  if(!creative)return;
  for(const k of Object.keys(siteSpecs)){
-  const p=trip[k];if(!p||parkDistance(p)>52)continue;
+  const p=trip[k];if(!p||parkDistance(p)>52||!standingSite(k,p))continue;
   const box=roadBoxes(w,p.x+.5,p.y,p.z+.5,p.dir*Math.PI/2);
   if(k==='museum')drawMuseum(box);
   if(k==='hive')drawHive(box);

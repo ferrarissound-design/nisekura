@@ -1,0 +1,48 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {serveGame}=require('./tests/assets.cjs');
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']});
+ try{
+  const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+  await serveGame(p,__dirname+'/index.html','?flat=1&quality=low');
+  const tap=s=>p.locator(s).tap(),tab=i=>p.locator('.field-nav button').nth(i).tap();
+  await tap('#play');await tap('#craftBtn');
+  assert.equal(await p.locator('.field-nav button').count(),8);
+  await tab(1);await tap('#blockFinder summary');
+  await p.locator('#blockQuery').fill('がらす');
+  await tap('#blockResults button[aria-label="ガラスのお気に入り"]');
+  await tap('[data-filter="stars"]');await tap('#blockResults button:first-child');
+  assert(await p.evaluate(()=>slots[selected]===9&&!paused));
+  await tap('#craftBtn');await tab(3);await tap('#volcanoPanel summary');await tap('#lavaOpen');
+  for(const [width,height] of [[390,844],[640,360],[820,1040],[1280,720]]){
+   await p.setViewportSize({width,height});
+   assert(await p.evaluate(()=>['lavaMap','lavaClose','lavaPad'].every(id=>{
+    const b=$(id).getBoundingClientRect();return b.left>=0&&b.top>=0&&b.right<=innerWidth&&b.bottom<=innerHeight
+   })))
+  }
+  await tap('#lavaPad button:first-child');await p.keyboard.press('Escape');
+  assert(await p.evaluate(()=>paused&& !$('caldera').open&&!$('craft').classList.contains('hidden')));
+  await p.setViewportSize({width:390,height:844});
+  await tab(4);await tap('#farm summary');await p.evaluate(()=>{climate.season=0;climate.weather=0});
+  await tap('#bugOpen');await tap('#seasonBug');await tap('#bugTargets .spot2');await tap('#bugClose');
+  assert(await p.evaluate(()=>trip.rare===16&&Insects.has(insectBook,2)));
+  await p.evaluate(()=>{Object.assign(player,{x:1024.5,y:69,z:1024.5});yaw=0});
+  await tap('#museumTitle');await tap('#museumBuild');
+  await tap('#craftBtn');await tab(4);await tap('#gallery button:nth-child(3)');
+  assert(await p.evaluate(()=>trip.display[0]===2));
+  await p.evaluate(()=>{yaw=Math.PI});
+  await tab(6);await tap('#padPanel summary');await tap('#padBuild');
+  await tap('#craftBtn');await tab(6);await tap('#takeOff');
+  assert(await p.evaluate(()=>cart?.kind==='heli'&&!paused));
+  await tap('#fly');assert(await p.evaluate(()=>!cart));
+  await p.evaluate(()=>{Object.assign(player,{x:1045,y:69,z:1024});yaw=0});
+  await tap('#craftBtn');await tab(2);await tap('#autoBuild summary');await tap('#makehouse');
+  assert(await p.evaluate(()=>!paused&&isDoor(get(1045,70,1027))&&save()));
+  await p.reload();
+  assert(await p.evaluate(()=>!storageBlocked&&trip.stars[0]===9&&trip.display[0]===2&&trip.pad&&trip.rare===16));
+  assert.deepEqual(errors,[]);
+  console.log('PASS: guide tabs, item search, volcano controls, seasonal catches, museum, helicopter, building and reload');
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

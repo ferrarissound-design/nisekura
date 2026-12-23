@@ -8,7 +8,9 @@ const Caldera=(()=>{
    const r=Math.max(Math.abs(x-12),Math.abs(y-12));
    if(r===8&&![7,17].includes(x)&&![7,17].includes(y))continue;
    if(r===4&&x!==12&&y!==12)continue;
-   if((r===6||r===10)&&(r===10?(x===2||x===22?y:x)%5!==2:x%5!==2&&y%5!==2))lava.add(i);
+   // Leave a safe crossing every five cells along each lava ring.
+   const along=Math.abs(x-12)===r?y:x;
+   if((r===6||r===10)&&along%5!==2)lava.add(i);
    floor.add(i)
   }
   return {floor,lava,ore:new Set([52,322,562]),pos:587,hp:8,boss:6,turn:0,danger:new Set(),phase:'mine',msg:'水色の火晶石を3つ集めて北の門へ。溶岩は ♥−1'}
@@ -29,9 +31,10 @@ const Caldera=(()=>{
    }
   }else{
    g.pos=p;
-   if(!step&&!--g.boss){g.phase='won';g.msg='炎冠の巨人を倒した！';return}
+   if(!step)g.boss--;
+   if(!g.boss){g.phase='won';g.msg='炎冠の巨人を倒した！';return}
    if(g.danger.size){
-    if(g.danger.has(p))g.hp-=2;
+    if(g.danger.has(p))g.hp-=4;
     g.danger.clear();g.msg='すきができた！ 撃とう'
    }else{
     const row=g.turn++%2===0;
