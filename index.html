@@ -5508,7 +5508,29 @@ function startView(){if(startPos)return startPos;const top=(x,z)=>{let y=H-3;whi
   if(Math.abs(y-y0)>2||t===5||(t>=13&&t<=16)||t===4||collides({x:x+.5,y:y+.02,z:z+.5}))continue;
   for(const o of[0,-.17,.17,-.35,.35]){const sc=viewBlocked(x+.5,y+1.64,z+.5,vista.yaw+o,-.08)+Math.abs(o)*.3+r*.01;if(!best||sc<best.sc)best={x,z,y,yaw:vista.yaw+o,sc};if(sc<r*.01+.02)break}}
  return startPos=best||{x:vista.x,z:vista.z,y:y0,yaw:vista.yaw}}
-function spawn(){stopRace();if(cart)leaveCart();if(riding)endRide();const v=vista?startView():null,sx=v?v.x:ORIGIN,sz=v?v.z:ORIGIN;player.x=sx+.5;player.z=sz+.5;let y=H-3;while(y>0&&!solid(sx,y-1,sz))y--;player.y=y+.02;vy=0;if(SKYLAND){yaw=0;pitch=-.09}else if(v){yaw=v.yaw;pitch=-.08}}
+// A tall build can leave too little headroom at the original surface.
+// Check lower floors, then neighboring columns, without changing any blocks.
+function safeLanding(sx,sz){
+ const minY=SKYLAND?83:1;
+ for(let r=0;r<W;r++){
+  for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz+=Math.abs(dx)===r?1:2*r){
+   const x=sx+dx,z=sz+dz;
+   if(!inside(x,0,z))continue;
+   for(let y=H-2;y>=minY;y--){
+    const floor=get(x,y-1,z);
+    if(!floor||floor===10&&get(x,y,z)===10)continue;
+    const p={x:x+.5,y:y+.02,z:z+.5};
+    if(!collides(p))return p
+   }
+  }
+ }
+}
+function spawn(){
+ stopRace();if(cart)leaveCart();if(riding)endRide();
+ const v=vista?startView():null;
+ Object.assign(player,safeLanding(v?v.x:ORIGIN,v?v.z:ORIGIN));vy=0;
+ if(SKYLAND){yaw=0;pitch=-.09}else if(v){yaw=v.yaw;pitch=-.08}
+}
 spawn();if(saved?.player&&['x','y','z'].every(k=>Number.isFinite(saved.player[k]))){Object.assign(player,saved.player);yaw=Number.isFinite(saved.yaw)?saved.yaw:0;pitch=Number.isFinite(saved.pitch)?Math.max(-1.5,Math.min(1.5,saved.pitch)):0}
 const faces=[{n:[1,0,0],v:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]],l:.79},{n:[-1,0,0],v:[[0,0,1],[0,1,1],[0,1,0],[0,0,0]],l:.68},{n:[0,1,0],v:[[0,1,0],[0,1,1],[1,1,1],[1,1,0]],l:1},{n:[0,-1,0],v:[[0,0,1],[0,0,0],[1,0,0],[1,0,1]],l:.48},{n:[0,0,1],v:[[1,0,1],[1,1,1],[0,1,1],[0,0,1]],l:.85},{n:[0,0,-1],v:[[0,0,0],[0,1,0],[1,1,0],[1,0,0]],l:.73}];
 function rgb(hex){return[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)}
@@ -7070,10 +7092,13 @@ function wonderView(s){const f=s.f,C=[];
  let best=null;
  for(const c of C){const p=standNear(c[0],c[1],6),opts=[];if(p)opts.push({x:p.x,y:p.y,z:p.z,fly:false,pen:0});
   // a canyon is best seen from the air just above its rim, clear of the rim forest; elsewhere hovering is the fallback
-  if(hover){const up=s.kind==='canyon'?20:5;opts.push({x:p?p.x:c[0],z:p?p.z:c[1],y:(p?p.y:Math.max(SEA+1,terrainH(Math.floor(c[0]),Math.floor(c[1]))+1))+up,fly:true,pen:s.kind==='canyon'?0:4})}
+  if(hover&&gameMode!=='survival'){const up=s.kind==='canyon'?20:5;opts.push({x:p?p.x:c[0],z:p?p.z:c[1],y:(p?p.y:Math.max(SEA+1,terrainH(Math.floor(c[0]),Math.floor(c[1]))+1))+up,fly:true,pen:s.kind==='canyon'?0:4})}
   for(const o of opts){const cost=o.pen+10*sightCost(o.x,o.y+1.62,o.z,c[2],c[3],c[4]);if(!best||cost<best.cost)best={x:o.x,y:o.y,z:o.z,tx:c[2],ty:c[3],tz:c[4],fly:o.fly,cost}}
   if(best&&best.cost===0)break}
- if(best)return best;const c=C[0];return{x:c[0],z:c[1],y:Math.max(SEA+3,terrainH(Math.floor(c[0]),Math.floor(c[1]))+4),tx:c[2],ty:c[3],tz:c[4],fly:true}}
+ if(best)return best;
+ const c=C[0];
+ if(gameMode==='survival')return{...safeLanding(Math.floor(c[0]),Math.floor(c[1])),tx:c[2],ty:c[3],tz:c[4],fly:false};
+ return{x:c[0],z:c[1],y:Math.max(SEA+3,terrainH(Math.floor(c[0]),Math.floor(c[1]))+4),tx:c[2],ty:c[3],tz:c[4],fly:true}}
 function visitWonder(s){stopRace();leaveCart();endRide();const v=wonderView(s);flying=v.fly;player.x=v.x;player.y=v.y;player.z=v.z;vy=0;yaw=Math.atan2(v.tx-v.x,v.tz-v.z);
  pitch=Math.max(-.7,Math.min(.6,Math.atan2(v.ty-(v.y+1.62),Math.hypot(v.tx-v.x,v.tz-v.z)+.01)));streamChunks(true);dirty=true;play()}
 // Finding one on foot: the first time the player comes near a wonder (under water for the sea-floor ones) a short note names it.
@@ -7347,13 +7372,19 @@ function lifeSwim(c,dt,dx,dy,dz,dist){const sp=c.sp,X=Math.floor(c.x),Y=Math.flo
  if(!wet){// Out of water (the water was removed): flop, fall, and leave if stranded.
   c.pitch=0;c.roll=Math.sin(c.t*14)*.9;lifeGravity(c,dt);c.stranded=(c.stranded||0)+dt;if(c.stranded>5&&!c.manual)c.vanish=0;return}
  c.stranded=0;c.roll*=.9;
- const bed=groundAt(c.x,c.z,c.y,40),lo=(bed<-1e7?c.y-2:bed)+.5,hi=SEA+.35;
+ // Placed swimmers can live in tanks above or below sea level.
+ let surfaceY=SEA;
+ if(c.manual){
+  surfaceY=Y;
+  while(surfaceY+1<H&&peek(X,surfaceY+1,Z)===10)surfaceY++
+ }
+ const bed=groundAt(c.x,c.z,c.y,40),lo=(bed<-1e7?c.y-2:bed)+.5,hi=surfaceY+.35;
  let fast=false;if(sp.flee&&dist<sp.flee&&Math.abs(dy)<4&&c.mode!=='flee'){c.mode='flee';c.timer=1.6;const a=Math.atan2(-dx,-dz);c.tx=c.x+Math.sin(a)*8;c.tz=c.z+Math.cos(a)*8;c.ty=c.y}
  const L=sp.school&&c.leader&&life.includes(c.leader)?c.leader:null;
  if(c.mode==='flee'){fast=true;if(c.timer<=0)c.mode='swim'}
  else if(L){const cy=Math.cos(L.yaw),sy=Math.sin(L.yaw);c.tx=L.x+cy*c.ox+sy*c.oz;c.tz=L.z-sy*c.ox+cy*c.oz;c.ty=L.y+c.oy*.5}
  else if(c.timer<=0||Math.hypot(c.tx-c.x,c.tz-c.z)<1){const a=c.yaw+(Math.random()-.5)*2.4,d=5+Math.random()*10;c.tx=c.x+Math.sin(a)*d;c.tz=c.z+Math.cos(a)*d;
-  c.ty=sp.id==='dolphin'?SEA-.6-Math.random()*2:sp.id==='squid'?lo+Math.random()*Math.max(.5,(hi-lo)*.5):sp.id==='turtle'&&Math.random()<.3?SEA:lo+Math.random()*(hi-lo);c.timer=4+Math.random()*5}
+  c.ty=sp.id==='dolphin'?surfaceY-.6-Math.random()*2:sp.id==='squid'?lo+Math.random()*Math.max(.5,(hi-lo)*.5):sp.id==='turtle'&&Math.random()<.3?surfaceY:lo+Math.random()*(hi-lo);c.timer=4+Math.random()*5}
  const tx=c.tx-c.x,tz=c.tz-c.z,ty=Math.max(lo,Math.min(hi-.2,c.ty))-c.y,hd=Math.hypot(tx,tz);
  c.want=Math.atan2(tx,tz);c.yaw+=angTo(c.yaw,c.want)*Math.min(1,dt*(fast?5:2));
  let spd=(fast?sp.run:L?Math.min(sp.run,sp.sp*(.6+hd*.35)):sp.sp)*(sp.id==='squid'?.25+1.2*Math.max(0,Math.sin(c.t*2.2)):1);c.speed+=(spd-c.speed)*Math.min(1,dt*3);
@@ -7363,7 +7394,7 @@ function lifeSwim(c,dt,dx,dy,dz,dist){const sp=c.sp,X=Math.floor(c.x),Y=Math.flo
  if(peek(Math.floor(nx),Math.floor(ny),Math.floor(nz))===10&&peek(fx,Math.floor(ny),fz)===10){c.x=nx;c.z=nz;c.y=Math.max(ny,Math.min(c.y,lo))}
  else{c.speed*=.3;c.timer=0;c.yaw+=(Math.random()<.5?-1:1)*1.2;c.ty=c.y}
  // Dolphins break the surface now and then in a leap.
- if(sp.leap&&!c.leap&&c.y>SEA-2.8&&c.speed>sp.sp*.8&&Math.random()<dt*.06){const ax=Math.floor(c.x+Math.sin(c.yaw)*7),az=Math.floor(c.z+Math.cos(c.yaw)*7);
+ if(sp.leap&&!c.leap&&surfaceY===SEA&&c.y>SEA-2.8&&c.speed>sp.sp*.8&&Math.random()<dt*.06){const ax=Math.floor(c.x+Math.sin(c.yaw)*7),az=Math.floor(c.z+Math.cos(c.yaw)*7);
   if(peek(ax,SEA,az)===10&&peek(ax,SEA-3,az)===10){c.leap=true;c.vy=6.8;c.vx=Math.sin(c.yaw)*Math.max(c.speed,4);c.vz=Math.cos(c.yaw)*Math.max(c.speed,4);burst(c.x,SEA+1,c.z,'#dff4ff');lifeVoice(c,'splash',.5)}}}
 function perchSpot(x,z,r){for(let k=0;k<6;k++){const a=Math.random()*6.283,d=r*(.4+Math.random()*.6),X=Math.floor(x+Math.sin(a)*d),Z=Math.floor(z+Math.cos(a)*d);
   for(let y=Math.min(H-2,terrainH(X,Z)+26);y>1;y--){const t=peek(X,y,Z);if(t<0)break;if(!t)continue;if(t===10)break;if(peek(X,y+1,Z)===0&&peek(X,y+2,Z)===0)return{x:X+.5,y:y+1,z:Z+.5};break}}return null}
@@ -7641,11 +7672,15 @@ function pickLife(d,maxD){const o=[player.x,player.y+1.62,player.z];let best=nul
 function placeEgg(dir){if(eggSp<0||gameMode==='survival')return;const sp=LIFE_SPECIES[eggSp],d=dir||[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];
  if(life.filter(c=>c.manual).length>=MANUAL_MAX){toast(`置ける生き物は${MANUAL_MAX}匹まで。🐾メニューで帰せるよ`);return}
  const h=ray(d,24),o=[player.x,player.y+1.62,player.z],end=h?h.dist:16;let pos=null;
- if(sp.cat==='water'){for(let t=.5;t<=end+.01&&!pos;t+=.25){const x=o[0]+d[0]*t,y=o[1]+d[1]*t,z=o[2]+d[2]*t;if(peek(Math.floor(x),Math.floor(y),Math.floor(z))===10)pos=[x,Math.min(y,SEA+.2),z]}
+ if(sp.cat==='water'){for(let t=.5;t<=end+.01&&!pos;t+=.25){const x=o[0]+d[0]*t,y=o[1]+d[1]*t,z=o[2]+d[2]*t;if(peek(Math.floor(x),Math.floor(y),Math.floor(z))===10)pos=[x,Math.floor(y)+.5,z]}
   if(!pos){toast(`${sp.name}は水の中に置いてね`);return}}
  else if(h){const [x,y,z]=h.prev;let g=groundAt(x+.5,z+.5,y+.5,6);if(g<-1e7)g=y;if(peek(x,g,z)===10&&sp.cat!=='bird'){toast(`${sp.name}は陸に置いてね`);return}pos=[x+.5,sp.move==='float'?g+1.4:g,z+.5]}
  else if(sp.cat==='bird'){pos=[o[0]+d[0]*8,o[1]+d[1]*8,o[2]+d[2]*8]}
  else{toast('地面をタップしてね');return}
+ // The save stores positions to two decimals. Rounding must not cross the far edge.
+ if(!inside(...pos)||!inside(...pos.map(v=>+v.toFixed(2)))){
+  toast('ワールドの内側を狙ってね');return
+ }
  const c=lifeNew(sp,pos[0],pos[1],pos[2],true);c.yaw=c.want=Math.atan2(player.x-pos[0],player.z-pos[2]);c.hx=pos[0];c.hz=pos[2];
  if(sp.cat==='bird'){c.air=!h;c.mode=c.air?(sp.soar?'soar':'glide'):'perch';c.alt=sp.soar?24:8;c.timer=c.air?4:3+Math.random()*4}if(sp.cat==='water')c.mode='swim';
  for(let k=0;k<2;k++)burst(pos[0],pos[1]+.4,pos[2],k?'#fff4d6':sp.main);clickSound();dirty=true;lifeVoice(c,sp.voice||'chirp',.8);toast(`${sp.name}を置いた`)}
@@ -7915,7 +7950,11 @@ function hurtPlayer(n,src){if(gameMode!=='survival'||dead||paused||photoMode||be
  sfx('hurt');survivalUI();if(health<=0)die();return true}
 function die(){endRide();dead=true;paused=true;clearInput();rememberPlaying(false);document.exitPointerLock?.();kbx=kbz=0;arrows.length=0;
  $('craft').classList.add('hidden');$('eggs').classList.add('hidden');$('death').classList.remove('hidden');sfx('down');save()}
-function respawn(){dead=false;health=MAX_HP;invulT=0;protectT=5;sinceHurt=99;hurtGlow=0;arrows.length=0;flying=false;if(!wakeAtBed())spawn();
+function revivePlayer(){
+ dead=false;health=MAX_HP;invulT=0;protectT=5;sinceHurt=99;hurtGlow=0;arrows.length=0;flying=false;
+ if(!wakeAtBed())spawn()
+}
+function respawn(){revivePlayer();
  for(let i=life.length-1;i>=0;i--){const c=life[i];if(!c.sp.hostile)continue;if(!c.manual&&Math.hypot(c.x-player.x,c.z-player.z)<20)lifeRemove(c,true);else{c.aggro=0;if(HOSTILE_MODES.has(c.mode))c.mode='idle'}}
  $('death').classList.add('hidden');streamChunks(true);dirty=true;save();play();sfx('revive');toast('復活した！ しばらく守られているよ ✨')}
 function eat(){if(paused||photoMode||dead||gameMode!=='survival')return false;if(items.apple<=0){toast('りんごがないよ。葉っぱ4つでクラフトできる');return false}
@@ -8814,8 +8853,8 @@ function sfx(kind,src){if(!sound||sound.state!=='running')return;try{let vol=1;i
  const noise=(dur,g,type,fq,dl=0)=>{if(!lifeNoise){lifeNoise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=lifeNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   const t=t0+dl,s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=lifeNoise;f.type=type;f.frequency.value=fq;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(out);s.start(t,Math.random()*.5);s.stop(t+dur+.02)};
  playEffect(kind,tone,noise)}catch(e){}}
-// A world saved on the respawn screen comes back at the start point with full hearts.
-if(gameMode==='survival'&&health<=0){health=MAX_HP;spawn();protectT=5}
+// Reloading the death screen uses the same bed and safe fallback as the respawn button.
+if(gameMode==='survival'&&health<=0)revivePlayer();
 // Clouds are blocky like the rest of the world but have real volume: each is a small voxel body (towering cumulus with a flat base,
 // thin stratus sheets, little puffs) built from the exposed faces only. The mesh is static and drifts by offset; the shader lights
 // the faces from the sun and the vertex colour carries (height in the cloud, tint, depth inside the cloud).
