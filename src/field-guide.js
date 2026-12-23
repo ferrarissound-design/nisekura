@@ -4,7 +4,7 @@ function installFieldGuide(){
  const panel=document.querySelector('.craft-panel'),top=panel.querySelector('.craft-top');
  const groups=[
   ['all','','すべて',''],
-  ['bag','🎒','持ち物','gearRow matRow craftReadyBox craftSurvival'],
+  ['bag','🎒','持ち物','blockFinder gearRow matRow craftReadyBox craftSurvival'],
   ['build','🔨','建築','autoBuild builder interiors circuits craftParts'],
   ['quest','⚔','冒険','huntPanel racePanel starPanel dragonFold recordFold'],
   ['life','🐟','生き物','farm exhibitPanel'],

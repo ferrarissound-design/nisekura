@@ -855,3 +855,9 @@ body[data-pad=large] .actions{grid-template-columns:68px 68px}
 #craft .trip p{margin:6px 0;color:#c4e2d4}
 #craft .trip [role=status]{color:var(--gold)}
 #craft .trip button:disabled{opacity:.6}
+#craft #blockQuery{box-sizing:border-box;width:100%;background:#092622;border:1px solid #71998e;border-radius:8px;color:var(--paper);font-size:16px}
+#craft #blockQuery::placeholder{color:#b4cfc2}
+#blockFilters{display:flex;gap:4px;flex-wrap:wrap}
+#craft .trip [aria-pressed=true]{color:var(--pine);background:var(--gold)}
+#blockResults{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:0 6px;max-height:42vh;overflow:auto}
+#blockResults>div{display:grid;grid-template-columns:1fr 44px;gap:2px}
