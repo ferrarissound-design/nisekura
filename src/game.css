@@ -895,3 +895,4 @@ body.airborne #fly{pointer-events:auto;background:#226f5e;color:white}
 @media(max-height:450px) and (min-width:520px){
  #craft #blockTools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:6px}
 }
+#routeMap{width:100%;height:auto;border-radius:8px;margin:6px 0}

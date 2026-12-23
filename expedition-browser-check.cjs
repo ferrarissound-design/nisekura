@@ -45,6 +45,24 @@ const {serveGame}=require('./tests/assets.cjs');
   assert(await p.evaluate(()=>!paused&&isDoor(get(1045,70,1027))&&save()));
   await p.reload();
   assert(await p.evaluate(()=>!storageBlocked&&trip.stars[0]===9&&trip.display[0]===2&&trip.pad&&trip.rare===16));
+  await p.goto('https://jocraft.test/nisekura/?regions=6&quality=low');
+  await tap('#play');await p.evaluate(()=>{items.coin=0;visitVillage(0)});
+  await tap('#craftBtn');await tab(3);await tap('#parcel summary');await tap('#parcelGo');
+  assert(await p.evaluate(()=>trip.parcel.from===0&&$('parcelGo').disabled));
+  await p.reload();await p.evaluate(()=>{play();visitVillage(1)});
+  await tap('#craftBtn');await tab(3);await tap('#parcel summary');await tap('#parcelGo');
+  assert(await p.evaluate(()=>trip.parcel.done===1&&items.coin===3));
+  await tap('#closeCraft');
+  await p.evaluate(()=>{
+   const y=Math.floor(player.y);traceCave(y);player.y-=2;traceCave(y);
+   player.z+=2;traceCave(y);player.x+=2;traceCave(y);updateCompass()
+  });
+  await tap('#craftBtn');await tab(7);await tap('#route summary');
+  await p.waitForFunction(()=>$('routeNote').textContent.includes('高さ'));
+  assert(await p.evaluate(()=>{
+   const el=$('routeMap');
+   return Math.abs(el.clientWidth/el.clientHeight-el.width/el.height)<.03
+  }),'cave map keeps its aspect ratio');
   assert.deepEqual(errors,[]);
   console.log('PASS: guide tabs, item search, volcano controls, seasonal catches, museum, helicopter, building and reload');
  }finally{await b.close()}
