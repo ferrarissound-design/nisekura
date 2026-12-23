@@ -16,6 +16,7 @@ const { serveGame } = require('./tests/assets.cjs');
     page.setDefaultTimeout(90000);
     await serveGame(page, __dirname+'/index.html', '?quality=low');
     await page.evaluate(()=>setQuality('low'));
+    await page.locator('.journey:has(#regionSwitch) > summary').tap();
     await Promise.all([page.waitForURL('**/?regions=1'),page.locator('#regionSwitch').tap()]);
     await page.waitForLoadState();
     assert.deepEqual(await page.evaluate(()=>[terrainVersion,W,storageBlocked]),[13,4096,false]);

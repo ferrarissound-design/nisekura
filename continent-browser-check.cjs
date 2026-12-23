@@ -17,6 +17,7 @@ const { serveGame } = require('./tests/assets.cjs');
     await serveGame(page, __dirname+'/index.html', '?quality=low');
     await page.evaluate(()=>{edit(1234,189,1234,7);setQuality('low')});
     const change=async url=>{
+      await page.locator('.journey:has(#wideSwitch) > summary').tap();
       await Promise.all([page.waitForURL(url),page.locator('#wideSwitch').tap()]);
       await page.waitForLoadState();
     };
@@ -27,6 +28,7 @@ const { serveGame } = require('./tests/assets.cjs');
       frame(performance.now());
       return [W,terrainVersion,KEY,storageBlocked,gl.getError()];
     }),[4096,12,'nisekura-wide-v1',false,0]);
+    await page.locator('.journey:has(#spots) > summary').tap();
     await page.locator('#spots').tap();
     await page.waitForFunction(()=>!spotBusy&&!!spotList);
     assert(await page.evaluate(()=>{
