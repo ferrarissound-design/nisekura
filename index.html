@@ -163,6 +163,10 @@
 <label><input type="checkbox" id="loopPick"> 繰り返す</label>
 <button id="concertPlay">▶ 音楽と花火を試す</button></details>
 <div id="travel"><button id="rideHorse">🐴 馬に乗る</button><button id="launchBoat">🛶 ボートに乗る</button><div id="travelNote" role="status"></div></div><div id="climatePanel"><label>季節 <select id="seasonPick"><option value="-1">自動</option><option value="0">春</option><option value="1">夏</option><option value="2">秋</option><option value="3">冬</option></select></label> <label>天候 <select id="weatherPick"><option value="-1">自動</option><option value="0">晴れ</option><option value="1">雨</option><option value="2">雷雨</option><option value="3">雪</option></select></label><div id="forecast"></div></div><div id="starPanel"><button id="starSwitch">✦ 星渡りの空へ</button><button id="starReward">星灯石を選ぶ</button><button id="starReplay">もう一度挑戦</button><div id="starGuide"></div></div><div id="worldPick"><button id="flatSwitch"></button><small>別々に自動保存</small></div>
+<details class="trip" id="autoBuild"><summary>🏗 自動建築</summary>
+<p>正面の平らな空き地に建てます。「範囲建築」で元に戻せます。</p>
+<div class="builderGrid"><button id="makehouse">🏡 家 9×9</button><button id="makehotel">🏨 ホテル 11×9</button><button id="makeschool">🏫 学校 13×9</button><button id="makecastle">🏰 お城 15×13</button></div>
+<p id="autoNote" role="status"></p></details>
 <details id="builder"><summary>📐 範囲建築・コピー</summary>
 <p class="craft-empty">対角の2点をタップ・右クリックで指定。建物のコピーは「ブロック」、床の上に作るなら「隣の空間」。</p>
 <div class="builderGrid"><button id="bulkBlock">ブロックを選択</button><button id="bulkSpace">隣の空間を選択</button></div>
@@ -172,6 +176,8 @@
 <div class="builderGrid"><button id="bulkfill">一括設置</button><button id="bulkshell">外側だけ設置</button>
 <button id="bulkcopy">コピー</button><button id="bulkPaste">貼り付け</button>
 <button id="bulkundo">↶ 元に戻す</button><button id="bulkredo">↷ やり直す</button></div>
+<div class="builderGrid"><button id="planTurn">↻ 90° 回転</button><button id="planFlip">⇆ 左右反転</button></div>
+<label>連続設置 <select id="planCount"><option value="1">1個ずつ</option><option value="2">東に2個</option><option value="3">東に3個</option></select></label>
 <details id="planShelf"><summary id="planTitle">📚 設計図</summary>
 <p>同じブラウザの全ワールドで共有。看板と音程は残り、写真は絵の枠だけになります。</p>
 <div id="planCopy"></div><button id="planUse" class="hidden">このコピーを貼り付け</button>
@@ -277,6 +283,7 @@
 <script src="src/bus.js"></script>
 <script src="src/atlas.js"></script>
 <script src="src/album.js"></script>
+<script src="src/construction.js"></script>
 <script src="src/blueprints.js"></script>
 <script src="src/save-codec.js"></script>
 <script src="src/input.js"></script>
@@ -8099,7 +8106,7 @@ function applyBulk(list,roads,op){
  }
  clickSound();return ''
 }
-function runBulk(op,material=7,anchor=null){
+function runBulk(op,material=7,anchor=null,plan=blueprint){
  if(!creative||cart||riding)return 'クリエイティブで乗り物を降りて使ってね';
  const undo=op==='undo',redo=op==='redo',paste=op==='paste';
  if(undo||redo){
@@ -8111,15 +8118,15 @@ function runBulk(op,material=7,anchor=null){
   (undo?bulkRedo:bulkUndo).push(from.pop());
   return undo?'元に戻しました':'やり直しました'
  }
- if(paste&&(!blueprint||!anchor))return '先にコピーしてね';
- const area=paste?{start:anchor,size:blueprint.size}:buildArea;
+ if(paste&&(!plan||!anchor))return '先にコピーしてね';
+ const area=paste?{start:anchor,size:plan.size}:buildArea;
  if(!area)return '先に2点を選んでね';
  const why=areaWhy(area);if(why)return why;
  if(op==='copy')return copyArea(area);
  if(!['fill','shell','level','clear','paste'].includes(op)||!buildMaterials.includes(material))return '建材を選んでね';
  const list=[];
  if(paste){
-  for(const [i,j,k,t,note] of blueprint.cells){
+  for(const [i,j,k,t,note] of plan.cells){
    const x=anchor[0]+i,y=anchor[1]+j,z=anchor[2]+k,old=get(x,y,z);
    if(old!==0&&old!==10)return '貼り付け先にブロックがあります';
    if(old!==t)list.push([x,y,z,t,old,note??undefined])
@@ -8136,10 +8143,11 @@ function runBulk(op,material=7,anchor=null){
  return list.length+'個のブロックを変更しました'
 }
 function buildPoint(h){return buildMode==='block'?[h.x,h.y,h.z]:h.prev.slice()}
+function pastePlan(preview=false){return repeatPlan(blueprint,Number($('planCount').value)||1,preview)}
 function markBuild(h){
  if(!h){toast('ブロックを狙ってね');return}
  const p=buildPoint(h);
- if(buildMode==='paste'&&blueprint){toast(runBulk('paste',7,p));return}
+ if(buildMode==='paste'&&blueprint){const plan=pastePlan();toast(plan?runBulk('paste',7,p,plan):'大きすぎます。連続設置の数を減らしてね');return}
  if(!firstCorner){firstCorner=p;buildArea=null;toast('始点を設定。反対側の角を選んでね');return}
  const area=areaBetween(firstCorner,p),why=areaWhy(area);
  if(why){toast(why);return}
@@ -8148,7 +8156,7 @@ function markBuild(h){
 }
 function buildOutline(h){
  const p=buildPoint(h);
- if(buildMode==='paste'&&blueprint)return {start:p,size:blueprint.size};
+ if(buildMode==='paste'&&blueprint)return {start:p,size:pastePlan(true)?.size||[1,1,1]};
  return firstCorner?areaBetween(firstCorner,p):buildArea||areaBetween(p,p)
 }
 const library=createBlueprintLibrary({
@@ -8235,6 +8243,8 @@ $('planFile').onchange=async e=>{
 };
 function buildUI(message=''){
  $('builder').classList.toggle('hidden',!creative);
+ $('autoBuild').classList.toggle('hidden',!creative);
+ $('planTurn').disabled=$('planFlip').disabled=!blueprint;
  if($('planShelf').open)renderPlans();
  $('flatSwitch').textContent=FLAT?'通常ワールドに戻る':'平坦ワールドへ';
  $('buildSize').textContent=buildArea?'選択中　'+buildArea.size.join(' × ')+'（'+buildArea.size.reduce((a,b)=>a*b)+'マス）':firstCorner?'始点 '+firstCorner.join(', ')+'　反対側の角を指定':'範囲を指定してください';
@@ -8257,6 +8267,16 @@ function useWand(mode){
 $('bulkBlock').onclick=()=>useWand('block');
 $('bulkSpace').onclick=()=>useWand('space');
 $('bulkPaste').onclick=()=>useWand('paste');
+for(const id of ['planTurn','planFlip'])$(id).onclick=()=>{
+ if(!creative||!blueprint)return;
+ blueprint=transformPlan(blueprint,id==='planFlip');
+ buildUI((id==='planFlip'?'左右反転':'90° 回転')+'　'+blueprint.size.join('×'))
+};
+for(const kind of ['house','school','hotel','castle'])$('make'+kind).onclick=()=>{
+ const msg=buildAhead(buildingPlan(kind));
+ $('autoNote').textContent=msg;
+ if(/^\d+個/.test(msg)){buildUI();play();toast(msg)}
+};
 $('bulkHeight').onclick=()=>{
  if(!buildArea)return;
  const next={start:buildArea.start,size:buildArea.size.slice()};next.size[1]=Number($('bulkH').value);

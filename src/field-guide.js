@@ -5,7 +5,7 @@ function installFieldGuide(){
  const groups=[
   ['all','','すべて',''],
   ['bag','🎒','持ち物','gearRow matRow craftReadyBox craftSurvival'],
-  ['build','🔨','建築','builder interiors circuits craftParts'],
+  ['build','🔨','建築','autoBuild builder interiors circuits craftParts'],
   ['quest','⚔','冒険','huntPanel racePanel starPanel dragonFold recordFold'],
   ['life','🐟','生き物','farm exhibitPanel'],
   ['town','🏡','街づくり','market village parkPanel festival diner'],

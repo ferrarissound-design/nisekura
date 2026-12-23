@@ -847,3 +847,11 @@ body[data-pad=large] .actions{grid-template-columns:68px 68px}
  #craft .field-nav button{padding:4px 0;font-size:clamp(10px,2.9vw,13px);white-space:normal}
  #craft .craft-panel{scroll-padding-top:172px}
 }
+
+/* Additional field guide entries inherit the current theme and navigation. */
+#craft .trip{padding:10px 12px;margin:8px 0;border:1px solid #71998e66;border-radius:12px;font-size:14px;line-height:1.55}
+#craft .trip summary{cursor:pointer;font-size:15px;font-weight:700;min-height:24px}
+#craft .trip button,#craft .trip input,#builder #planCount{margin:3px 0;padding:7px;min-height:44px;font-size:14px;min-width:0;max-width:100%;touch-action:manipulation}
+#craft .trip p{margin:6px 0;color:#c4e2d4}
+#craft .trip [role=status]{color:var(--gold)}
+#craft .trip button:disabled{opacity:.6}
