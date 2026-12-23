@@ -779,6 +779,8 @@ body.saddled #fly{pointer-events:auto;background:#994725;color:white;font-size:1
 .motto{display:block;font-size:clamp(11px,2vmin,14px);font-weight:700;line-height:1.8;text-shadow:0 1px 3px #001911,0 0 6px #001911}
 #menu .title-button,.journey>summary{display:grid;place-items:center;border:1px solid #d6ebde52;border-radius:10px;background:#102e2bf2;box-shadow:0 2px 5px #001d1938;text-shadow:none;color:#fffdf1;font-weight:650;cursor:pointer}
 #menu #play{background:#ffda88;color:#163730;border-color:#ffefbe;font-weight:850}
+.journey:has(> #regionChoices.hidden):has(> #wideSwitch.hidden),
+.journey:has(> #regionChoices.hidden)>p{display:none}
 .journey>summary{position:relative;min-height:44px;list-style:none;font-size:14px;touch-action:manipulation}
 .journey>summary::-webkit-details-marker{display:none}
 .journey>summary::after{content:'＋';position:absolute;right:14px;color:#ffdc93}
