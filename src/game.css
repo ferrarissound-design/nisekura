@@ -893,6 +893,5 @@ body.airborne #fly{pointer-events:auto;background:#226f5e;color:white}
 #craft #blockFilters{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:4px}
 #craft #blockFilters button{padding-inline:2px;font-size:13px}
 @media(max-height:450px) and (min-width:520px){
- #craft #blockFinder[open]{display:grid;grid-template-columns:2fr 3fr;column-gap:6px}
- #craft #blockFinder summary,#craft #blockResults{grid-column:1/-1}
+ #craft #blockTools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:6px}
 }
