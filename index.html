@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#172b26"><title>JOCRAFT2 — 遠くまで続く、ブロックの大地</title><link rel="stylesheet" href="src/game.css"><div id="raceHUD"></div><div id="starStatus"></div><div id="bossHUD" class="hidden" aria-label="古代の石の守護者の体力"><b>古代の石の守護者</b><div id="bossTrack"><div id="bossFill"></div></div><span id="bossTell"></span></div><canvas id="world"></canvas><div class="top"><div><div class="brand">JOCRAFT2<small>HOME BUILDER · v20.5</small></div><div id="stats"><span id="statsSummary"></span><span id="statsDetails"></span></div></div><div class="hud-tools"><button id="eat" aria-label="りんごを食べる" title="りんごを食べる (R)">🍎<b>0</b></button><button id="lifeBtn" aria-label="生き物" title="生き物 (G)">🐾</button><button id="photoBtn" aria-label="スクショモード" title="スクショモード (P)">▧</button><button id="menuBtn" aria-label="メニュー">☰</button></div></div><div id="compass" class="hidden" aria-label="探索コンパス">
  <div id="compassTrack"></div>
  <div id="compassInfo"><span id="compassHeading" aria-label="現在の方角"></span><span id="compassHome"><span id="compassHomeArrow" aria-hidden="true">▲</span><span id="compassHomeText">⌂ 出発地点</span></span><span id="compassCave" class="hidden"><span id="compassCaveArrow" aria-hidden="true">▲</span><span id="compassCaveText"></span></span><span id="compassRuin" class="hidden"><span id="compassRuinArrow">▲</span><span id="compassRuinText"></span></span><span id="huntCompass"></span><span id="compassWarning" class="hidden"></span></div>
-</div><div id="cross">+</div><div id="target"></div><div id="hint">木を集めて、自分の家を建てよう</div><div id="stick"><div id="knob"></div></div><div class="actions"><button id="attack" aria-label="攻撃">⚔ 攻撃<small>素手</small></button><button id="mine">⛏ 壊す</button><button id="place">▣ 置く</button><button id="craftBtn">クラフト</button><button id="fly">✦ 飛ぶ</button><button id="down" disabled>↓ 下降</button><button id="jump">↑ ジャンプ</button></div><div id="bar"></div><div id="survHud" aria-label="体力"><div id="hearts"></div><span id="armorIco"></span><span id="kills"></span></div><div id="hurtFx"></div><div id="guide" class="hidden" role="status"></div><div id="find" class="hidden" role="status"></div><div id="loot" class="hidden" role="status"></div><button id="openChest" class="hidden" aria-label="宝箱を開ける">🎁 開ける</button><button id="dragonAct" class="hidden" aria-label="ドラゴン"></button><button id="eggChip" class="hidden" aria-label="選んだ生き物を変える"></button><div id="cameraTools" class="hidden"><div id="shotBounds"></div><div id="shotControls">
+</div><div id="cross">+</div><div id="target"></div><div id="hint">木を集めて、自分の家を建てよう</div><div id="stick"><div id="knob"></div></div><div class="actions"><button id="attack" aria-label="攻撃">⚔ 攻撃<small>素手</small></button><button id="mine">⛏ 壊す</button><button id="place">▣ 置く</button><button id="craftBtn">⚒ クラフト</button><button id="fly">✦ 飛ぶ</button><button id="down" disabled>↓ 下降</button><button id="jump">↑ ジャンプ</button></div><div id="bar"></div><div id="survHud" aria-label="体力"><div id="hearts"></div><span id="armorIco"></span><span id="kills"></span></div><div id="hurtFx"></div><div id="guide" class="hidden" role="status"></div><div id="find" class="hidden" role="status"></div><div id="loot" class="hidden" role="status"></div><button id="openChest" class="hidden" aria-label="宝箱を開ける">🎁 開ける</button><button id="dragonAct" class="hidden" aria-label="ドラゴン"></button><button id="eggChip" class="hidden" aria-label="選んだ生き物を変える"></button><div id="cameraTools" class="hidden"><div id="shotBounds"></div><div id="shotControls">
 <button id="shutter">● 撮影</button><button id="openAlbum">アルバム</button></div><div id="shotStatus" role="status"></div></div><button id="photoExit" aria-label="スクショモードを終了">↩ 戻る</button><div id="menu" class="overlay title-screen" role="dialog" aria-label="JOCRAFT2 タイトル画面">
 <div class="title-stage">
  <div class="title-logo"><span class="edition">FIELD NOTES　 /　 02</span><h1>JOCRAFT2</h1><span class="motto">村をめぐり、釣った魚で水族館をつくろう。</span></div>
@@ -15,6 +15,11 @@
   <details class="journey" name="journey"><summary>遊び方・画質・便利機能</summary>
 <p>クリエイティブで「クラフト」→「農業・牧場・釣り」を開こう。釣った魚は「水族館」で泳ぐよ。</p>
   <div class="title-pair"><button id="mode" class="title-button">モード：素材集め</button><button id="quality" class="title-button">画質：標準</button></div>
+  <fieldset class="pad-prefs"><legend>スマホ操作</legend>
+   <label>位置<select id="handLayout"><option value="right">右側</option><option value="left">左側</option><option value="high">右上寄り</option></select></label>
+   <label>大きさ<select id="handSize"><option value="normal">標準</option><option value="large">大</option><option value="compact">小</option></select></label>
+   <button id="padReset">標準に戻す</button>
+  </fieldset>
   <div class="title-pair"><button id="spots" class="title-button">絶景スポットへ</button><button id="caves" class="title-button">洞窟探検へ</button></div>
   <div class="title-pair"><button id="home" class="title-button">出発地点へ戻る</button></div>
   <div class="title-pair"><button id="reset" class="title-button">新しい世界</button><button id="hudMode" class="title-button" aria-pressed="false">HUD：通常</button></div>
@@ -278,6 +283,7 @@
 <script src="src/effects.js"></script>
 <script src="src/chunks.js"></script>
 <script src="src/waterpark.js"></script>
+<script src="src/field-guide.js"></script>
 <script src="src/exhibits.js"></script>
 <script>
 'use strict';
@@ -9235,5 +9241,6 @@ function finishBench(){const f=bench.frames.slice().sort((a,b)=>a-b),n=f.length|
 if(BENCH)startBench();
 requestAnimationFrame(frame);
 window.Nisekura={get performanceProfile(){return perfEnabled?JSON.parse(JSON.stringify(perfStats)):null},get,collides,ray,player,inventory,blocks,save,spawn,edit,defs,get cows(){return life.filter(c=>c.sp===COW)},life,LIFE_SPECIES,animateWorld,vertexSource,fragmentSource,waterFragmentSource,lodVertexSource,lodFragmentSource,skyVertexSource,skyFragmentSource,toggleFlight,streamChunks,vista,lodTiles,setQuality,sphereVisible,makeFrustum,height:GRAND?height4:height,get wonders(){return WLIST},wonderData:()=>({WF,WA})};
+installFieldGuide();
 </script></html>
 
