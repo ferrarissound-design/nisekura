@@ -40,7 +40,10 @@
 <input id="blockQuery" type="search" aria-label="持ち物の名前" placeholder="名前を入力　例：がらす">
 <div id="blockFilters"><button data-filter="all">すべて</button><button data-filter="stars">★ お気に入り</button><button data-filter="recent">最近</button></div>
 <div id="blockResults"></div></details>
-<div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="atlasPanel"><summary id="atlasTitle">🗺 世界地図</summary>
+<div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details class="trip" id="route"><summary>🧭 洞窟の帰り道</summary>
+<canvas id="routeMap" width="480" height="220" style="width:100%" aria-label="洞窟の経路"></canvas><p id="routeNote"></p></details>
+<details class="trip" id="parcel"><summary id="parcelTitle">📦 村の宅配</summary><p id="parcelNote" role="status"></p><button id="parcelGo"></button></details>
+<details id="atlasPanel"><summary id="atlasTitle">🗺 世界地図</summary>
 <div class="atlasGrid"><div>
 <canvas id="atlasMap" width="512" height="512" aria-label="北が上の地図。区画をタップして選択"></canvas>
 <div class="atlasKey">↑ 北　🔺 現在地　⌂ 出発地点　★ 登録地</div></div>
@@ -9082,7 +9085,8 @@ function cavePoll(){const ex=player.x,ey=player.y+1.62,ez=player.z,sh=surfaceAt(
   for(let s=0;s<20;s++){x+=dx*2.5;y+=dy*2.5;z+=dz*2.5;const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);if(Y>=H-1){esc+=wt;break}const t=peek(X,Y,Z);if(t<0)break;if(t>0&&t!==10)break;const hs=surfaceAt(X,Z);if(hs>=0&&Y>hs+1){esc+=wt;break}}}
  return(1-smooth(.05,.55,esc/tot))*smooth(3,16,depth)}
 function updateCave(dt,title){if(!CAVES)return;
- if((caveT-=dt)<=0){caveT=.2;caveRaw=title||paused&&!photoMode?0:cavePoll()}
+ if((caveT-=dt)<=0){caveT=.2;caveRaw=title||paused&&!photoMode?0:cavePoll();
+  if(!title&&!paused&&!photoMode)traceCave(surfaceAt(Math.floor(player.x),Math.floor(player.z)))}
  caveF+=(caveRaw-caveF)*Math.min(1,dt*3.5);if(caveF<.002&&caveRaw===0)caveF=0;
  const u=caveUnder?caveF>.45:caveF>.85;if(u!==caveUnder){caveUnder=u;streamDirty=true}}
 function render(cam,titleOpen,w,h){
@@ -9167,9 +9171,10 @@ function updateCompass(){
  compassHomeText.textContent=(hudMinimal?'⌂ ':'⌂ 出発地点 ')+Math.round(homeDistance)+'m';
  // v16 exploring aid: underground, the way back out (nearest cave mouth); above ground, the nearest cave entrance within 200 m.
  if((caveAimT-=1)<=0){caveAimT=10;caveAim=nearestMouth()}
- const cv=$('compassCave'),under=caveUnder,cd=caveAim?Math.hypot(caveAim.x-player.x,caveAim.z-player.z):1e9,show=cd<(under?1e9:200);
- if(show){const b=compassBearing(caveAim.x-player.x,caveAim.z-player.z),d=Math.round(cd);$('compassCaveArrow').style.transform='rotate('+(d<2?0:compassDelta(b,heading))+'deg)';
-  const label=(under?'⛰ 出口 ':'🕳 洞窟 ')+d+'m';if($('compassCaveText').textContent!==label)$('compassCaveText').textContent=label}
+ const back=caveWaypoint(),aim=back||caveAim;
+ const cv=$('compassCave'),under=caveUnder,cd=aim?Math.hypot(aim.x-player.x,aim.z-player.z):1e9,show=!!back||cd<(under?1e9:200);
+ if(show){const b=compassBearing(aim.x-player.x,aim.z-player.z),d=Math.round(cd);$('compassCaveArrow').style.transform='rotate('+(cd<(back?.45:2)?0:compassDelta(b,heading))+'deg)';
+  const label=(back?'戻る'+(back.y>player.y+.5?'↑':back.y<player.y-1?'↓':' '):under?'⛰ 出口 ':'🕳 洞窟 ')+d+'m';if($('compassCaveText').textContent!==label)$('compassCaveText').textContent=label}
  if(cv.classList.contains('hidden')===show)cv.classList.toggle('hidden',!show);
  const edgeDistances=[player.z,W-1-player.x,W-1-player.z,player.x];
  const edgeNames=['北','東','南','西'];

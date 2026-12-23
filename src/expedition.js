@@ -13,6 +13,14 @@ function validTrip(t,d,slots,w,h,trail){
    case 'stars':case 'recent':
     if(!ids(v,key==='recent'?12:slots.length,id=>id!==STAR_TILE&&slots.includes(id)))return false;
     break;
+   case 'parcel':
+    if(!trail||!object(v)||!int(v.done,4095)||!(v.from===-1||int(v.from,11)&&!(v.done&(1<<v.from))))return false;
+    break;
+   case 'route':
+    if(d.terrainVersion<7||!Array.isArray(v)||!v.length||v.length>512||!v.every((q,i)=>
+     Array.isArray(q)&&q.length===3&&int(q[0],w-1)&&int(q[1],h-1)&&int(q[2],w-1)&&
+     (!i||Math.hypot(...q.map((n,j)=>n-v[i-1][j]))<=9)))return false;
+    break;
    default:return false
   }
  }
@@ -60,8 +68,100 @@ function installBlockFinder(){
 function installExpedition(){
  if(!document.querySelector)return;
  const render=installBlockFinder();
+ $('parcel').classList.toggle('hidden',!TRAIL);
+ $('route').classList.toggle('hidden',!CAVES);
+ $('parcelGo').onclick=()=>parcelUI(parcelAction()?trip.parcel.from<0?'お届け完了！ ＋3コイン　':'受け取りました。':'保存できませんでした。');
+ $('route').ontoggle=()=>{if($('route').open)caveChart()};
  $('craftBtn').addEventListener('click',()=>{
   if($('craft').classList.contains('hidden'))return;
+  parcelUI();
+  if($('route').open)caveChart();
   if($('blockFinder').open)render()
  })
+}
+
+// Save a reward together with its claim flag. Failed writes leave both retryable.
+function claimTrip(key,next,coins=0){
+ if(storageBlocked||benchLock||dead||!Number.isSafeInteger(items.coin+coins))return false;
+ const prev=trip[key],found=items.found;
+ trip[key]=next;items.coin+=coins;
+ if(coins)items.found|=FOUND_BIT.coin;
+ dirty=true;
+ if(save())return true;
+ if(prev===undefined)delete trip[key];else trip[key]=prev;
+ items.coin-=coins;items.found=found;return false
+}
+function parcelInfo(){
+ const local=localTrader(),{from,done}=trip.parcel||{from:-1,done:0};
+ const sending=from<0,source=sending?local?.i:from;
+ const dest=source===undefined?null:regions.villages[(source+1)%12];
+ const can=sending?local&&!(done&(1<<source)):local===dest;
+ return {local,from,done,sending,source,dest,can}
+}
+function parcelAction(){
+ if(!TRAIL||!paused)return;
+ const {sending,source,done,can}=parcelInfo();
+ if(!can)return;
+ const next=sending?{from:source,done}:{from:-1,done:done|(1<<source)};
+ return claimTrip('parcel',next,sending?0:3)
+}
+function parcelUI(note=''){
+ if(!TRAIL)return;
+ const {sending,source,done,can,dest}=parcelInfo();
+ const count=regions.villages.filter(v=>done&(1<<v.i)).length;
+ $('parcelTitle').textContent='📦 村の宅配　'+count+' / 12';
+ $('parcelNote').textContent=note+(count===12?'全村へのお届け完了！':source===undefined?'村の露店に近づいてね。':
+  sending&&!can?'この村の依頼は完了。次の村の露店へ！':
+  regions.villages[source].name+'の'+regions.villages[source].animal+'の置物 → '+dest.name+'の露店　報酬 3コイン');
+ $('parcelGo').disabled=!can;$('parcelGo').textContent=sending?'荷物を受け取る':'届ける'
+}
+
+// Sample only loaded columns. A warp must never create a route through rock.
+let lastSurface=null;
+function traceCave(surface){
+ if(surface<0)return;
+ const p=[Math.floor(player.x),Math.floor(player.y),Math.floor(player.z)];
+ if(!inside(...p))return;
+ const dist=q=>Math.hypot(...q.map((v,i)=>v-p[i]));
+ const route=trip.route;
+ if(p[1]>=surface-1){
+  lastSurface=p;
+  if(route){delete trip.route;dirty=true}
+  return
+ }
+ if(!route||dist(route.at(-1))>9){
+  if(lastSurface&&dist(lastSurface)<=9){trip.route=[lastSurface,p];dirty=true}
+  else if(route){delete trip.route;dirty=true}
+  lastSurface=null;return
+ }
+ if(!dist(route.at(-1)))return;
+ const i=route.findIndex(q=>dist(q)<=1);
+ if(i>=0&&i<route.length-1)route.length=i+1;
+ else if(route.length<512)route.push(p);
+ else return;
+ dirty=true
+}
+function caveWaypoint(){
+ const route=trip.route;
+ if(!route?.length)return null;
+ const [x,y,z]=route[Math.max(0,route.length-2)];
+ return {x:x+.5,y,z:z+.5}
+}
+function caveChart(){
+ const route=trip.route||[],p=caveWaypoint(),ctx=$('routeMap').getContext('2d');
+ ctx.fillStyle='#0b2426';ctx.fillRect(0,0,480,220);
+ ctx.fillStyle='#bddad0';ctx.font='16px sans-serif';ctx.fillText('↑ 北',10,22);
+ $('routeNote').textContent=p?'金色が入口、水色が現在地。コンパスの「戻る」をたどろう。次の高さ '+p.y+'　現在 '+Math.floor(player.y):
+  '地上から洞窟へ入ると足取りを記録します。道の記録がない時はコンパスで近くの洞窟を探そう。';
+ if(!p)return;
+ const xs=route.map(q=>q[0]),zs=route.map(q=>q[2]);
+ const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...zs),b=Math.max(...zs);
+ const scale=Math.min(410/(r-l||1),160/(b-t||1),20);
+ const point=([x,,z])=>[240+scale*(x-(l+r)/2),110+scale*(z-(t+b)/2)];
+ ctx.strokeStyle='#c8edce';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();
+ for(const q of route)ctx.lineTo(...point(q));
+ ctx.stroke();
+ for(const [q,c] of [[route[0],'#ffd268'],[route.at(-1),'#56ddff']]){
+  ctx.beginPath();ctx.arc(...point(q),7,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()
+ }
 }
