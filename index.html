@@ -36,7 +36,14 @@
  </div>
 </div>
 <div class="title-footer"><span>JOCRAFT2 · GRAND VISTA</span><span id="saveInfo">オリジナル・ブロック建築ゲーム / v20.5</span></div>
-</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details id="atlasPanel"><summary id="atlasTitle">🗺 世界地図</summary>
+</div><div id="craft" class="overlay hidden"><div class="panel craft-panel"><div class="craft-top"><div><div class="eyebrow">WORKBENCH</div><h2>クラフト・持ち物</h2></div><button id="closeCraft" class="primary">戻る</button></div><details class="trip" id="blockFinder"><summary>🔎 持ち物を探す</summary>
+<div id="blockTools"><input id="blockQuery" type="search" aria-label="持ち物の名前" placeholder="名前を入力　例：がらす">
+<div id="blockFilters"><button data-filter="all">すべて</button><button data-filter="stars">★ お気に入り</button><button data-filter="recent">最近</button></div></div>
+<div id="blockResults"></div></details>
+<div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details class="trip" id="route"><summary>🧭 洞窟の帰り道</summary>
+<canvas id="routeMap" width="480" height="220" aria-label="洞窟の経路"></canvas><p id="routeNote"></p></details>
+<details class="trip" id="parcel"><summary id="parcelTitle">📦 村の宅配</summary><p id="parcelNote" role="status"></p><button id="parcelGo"></button></details>
+<details id="atlasPanel"><summary id="atlasTitle">🗺 世界地図</summary>
 <div class="atlasGrid"><div>
 <canvas id="atlasMap" width="512" height="512" aria-label="北が上の地図。区画をタップして選択"></canvas>
 <div class="atlasKey">↑ 北　🔺 現在地　⌂ 出発地点　★ 登録地</div></div>
@@ -73,6 +80,7 @@
 <div id="busMsg" role="status"></div><div class="roadButtons" id="busDest"></div>
 空き地でお試し路線を作るか、直線道路にバス停を2つ以上置こう。交差点で曲がれます。自動運転で各停留所から1人ずつ乗車（定員8人）。終点で1人につき🪙1枚。ジャンプで途中下車（運賃なし）。
 </details>
+<details class="trip" id="padPanel"><summary>🚁 ヘリコプター</summary><button id="padBuild"></button><p id="padStatus" role="status"></p><p>スティック・WASDで移動、上昇・下降はSpace・Q。地面の近くで着陸（F）。</p><button id="takeOff">離陸する</button></details>
 <details id="roadPanel"><summary id="roadTitle">🚗 自動車と道路</summary>
 <div id="roadInfo"></div>
 <div class="roadButtons"><button id="carDrive">運転する</button><button id="carPaint">車の色</button></div>
@@ -107,7 +115,10 @@
 <button id="tubeLaunch">海・池で浮き輪に乗る</button>
 <div id="parkMsg" role="status"></div>
 14マス以内の遊具に乗れます。ジャンプで降車。マットは飛行を切って乗ると弾みます。
-<div id="parkList"></div></details><details id="huntPanel"><summary id="huntTitle">🗺 宝探し</summary>
+<div id="parkList"></div></details><details id="volcanoPanel" class="trip"><summary>🌋 巨大火山ダンジョン</summary>
+<p>25×25の火口で火晶石を集め、炎冠の巨人を倒そう。勝つと鉱石を持ち帰れます。途中で戻ると入口から再開します。</p>
+<button id="lavaOpen">火口に入る</button> <span id="lavaStock"></span></details>
+<details id="huntPanel"><summary id="huntTitle">🗺 宝探し</summary>
 <div id="huntStats"></div><div id="huntMsg" role="status"></div>
 <div id="huntNew">地図を手に入れ、宝箱を探そう。3箱目には不思議な結晶も！
 <button id="huntStart"></button>
@@ -163,6 +174,10 @@
 <label><input type="checkbox" id="loopPick"> 繰り返す</label>
 <button id="concertPlay">▶ 音楽と花火を試す</button></details>
 <div id="travel"><button id="rideHorse">🐴 馬に乗る</button><button id="launchBoat">🛶 ボートに乗る</button><div id="travelNote" role="status"></div></div><div id="climatePanel"><label>季節 <select id="seasonPick"><option value="-1">自動</option><option value="0">春</option><option value="1">夏</option><option value="2">秋</option><option value="3">冬</option></select></label> <label>天候 <select id="weatherPick"><option value="-1">自動</option><option value="0">晴れ</option><option value="1">雨</option><option value="2">雷雨</option><option value="3">雪</option></select></label><div id="forecast"></div></div><div id="starPanel"><button id="starSwitch">✦ 星渡りの空へ</button><button id="starReward">星灯石を選ぶ</button><button id="starReplay">もう一度挑戦</button><div id="starGuide"></div></div><div id="worldPick"><button id="flatSwitch"></button><small>別々に自動保存</small></div>
+<details class="trip" id="autoBuild"><summary>🏗 自動建築</summary>
+<p>正面の平らな空き地に建てます。「範囲建築」で元に戻せます。</p>
+<div class="builderGrid"><button id="makehouse">🏡 家 9×9</button><button id="makehotel">🏨 ホテル 11×9</button><button id="makeschool">🏫 学校 13×9</button><button id="makecastle">🏰 お城 15×13</button></div>
+<p id="autoNote" role="status"></p></details>
 <details id="builder"><summary>📐 範囲建築・コピー</summary>
 <p class="craft-empty">対角の2点をタップ・右クリックで指定。建物のコピーは「ブロック」、床の上に作るなら「隣の空間」。</p>
 <div class="builderGrid"><button id="bulkBlock">ブロックを選択</button><button id="bulkSpace">隣の空間を選択</button></div>
@@ -172,6 +187,8 @@
 <div class="builderGrid"><button id="bulkfill">一括設置</button><button id="bulkshell">外側だけ設置</button>
 <button id="bulkcopy">コピー</button><button id="bulkPaste">貼り付け</button>
 <button id="bulkundo">↶ 元に戻す</button><button id="bulkredo">↷ やり直す</button></div>
+<div class="builderGrid"><button id="planTurn">↻ 90° 回転</button><button id="planFlip">⇆ 左右反転</button></div>
+<label>連続設置 <select id="planCount"><option value="1">1個ずつ</option><option value="2">東に2個</option><option value="3">東に3個</option></select></label>
 <details id="planShelf"><summary id="planTitle">📚 設計図</summary>
 <p>同じブラウザの全ワールドで共有。看板と音程は残り、写真は絵の枠だけになります。</p>
 <div id="planCopy"></div><button id="planUse" class="hidden">このコピーを貼り付け</button>
@@ -184,6 +201,12 @@
 <div class="builderGrid"><button id="bulklevel">最下段に整地</button><button id="bulkclear">範囲内を消去</button></div>
 <p class="craft-empty">整地は最下段を選択した建材で埋め、範囲内の上の段を消去します。最大4096マス・各辺32まで。貼り付けは選んだ面から東・上・南に広がります。履歴はこのパネルで行った直近12回分。未保存のコピーと履歴は再読み込みで消えます。</p>
 </details>
+<details class="trip" id="museumPanel"><summary id="museumTitle">🏛 自然博物館</summary>
+<p>発見した虫・魚・宝物をタップして展示。住宅の近くに建てると散歩中の住民が訪れ、入場料がもらえるよ。全30点で金のトロフィー！</p>
+<button id="museumBuild"></button><p id="museumStatus" role="status"></p><div id="gallery"></div></details>
+<details class="trip" id="hivePanel"><summary>🐝 養蜂場</summary><button id="hiveBuild"></button><p id="hiveStatus" role="status"></p>
+<p id="hiveHint"></p><div id="honeyStock"></div><button id="honey">収穫する</button> <button id="honeySell">1個売る 🪙 1</button></details>
+<details class="trip" id="seasonPanel"><summary>🍁 季節の生き物</summary><p id="seasonNow"></p><div id="seasonList"></div></details>
 <details id="farm"><summary>🌱 農業・牧場・釣り</summary>
 <div id="anglerActions"><button id="anglerOpen">魚図鑑・釣り大会</button><button id="tankOpen">水族館</button></div>
 <button id="bugOpen">昆虫採集・虫図鑑</button>
@@ -203,7 +226,7 @@
 <section id="bugHunt">
 <div id="bugPlaces"><button data-place="0">花畑</button><button data-place="1">雑木林</button><button data-place="2">夜の水辺</button></div>
 <div id="bugField"><canvas id="bugScenery" width="320" height="144"></canvas><div id="bugTargets"></div></div>
-<p id="bugTip" role="status"></p></section>
+<button hidden id="seasonBug"></button><p id="bugTip" role="status"></p></section>
 <section id="bugRoom" class="hidden"><p id="cageInfo" role="status"></p><div id="bugCage"></div><div id="bugList"></div></section>
 </dialog>
 <dialog id="tankDialog" aria-labelledby="tankHeading">
@@ -239,6 +262,12 @@
 </section>
 <section id="guideAwards"><p id="badgeInfo" role="status"></p><div id="badgeList"></div></section>
 </dialog>
+<dialog id="caldera" aria-label="巨大火山ダンジョン">
+<header><strong>🌋 火晶の火口</strong><button id="lavaClose">戻る</button></header>
+<div id="lavaGame"><canvas id="lavaMap" width="400" height="400" aria-label="火口の地図"></canvas>
+<div id="lavaControls"><div id="lavaHp"></div><p id="lavaMsg" role="status"></p>
+<div id="lavaPad"><button data-index="0" aria-label="上">↑</button><button data-index="3" aria-label="左">←</button><button id="lavaFire" data-index="4">撃つ</button><button data-index="1" aria-label="右">→</button><button data-index="2" aria-label="下">↓</button></div>
+<button id="lavaRetry">もう一度</button><small>移動　矢印・WASD　攻撃　Space</small></div></div></dialog>
 <dialog id="vault" aria-labelledby="vaultTitle">
 <header><strong id="vaultTitle">十二地方の試練</strong><button id="vaultExit">地図へ戻る</button></header>
 <section id="vaultSelect"><p id="vaultIntro"></p><button id="citadel"><canvas width="96" height="60" id="skyIcon"></canvas><span><strong id="skyTitle"></strong><small id="skyGems"></small></span></button><button class="hidden" id="legendOpen">伝説の装備と守護者4連戦</button><div id="vaultCards"></div></section>
@@ -277,12 +306,17 @@
 <script src="src/bus.js"></script>
 <script src="src/atlas.js"></script>
 <script src="src/album.js"></script>
+<script src="src/construction.js"></script>
 <script src="src/blueprints.js"></script>
 <script src="src/save-codec.js"></script>
 <script src="src/input.js"></script>
 <script src="src/effects.js"></script>
 <script src="src/chunks.js"></script>
 <script src="src/waterpark.js"></script>
+<script src="src/volcano.js"></script>
+<script src="src/helicopter.js"></script>
+<script src="src/nature.js"></script>
+<script src="src/expedition.js"></script>
 <script src="src/field-guide.js"></script>
 <script src="src/exhibits.js"></script>
 <script>
@@ -698,10 +732,10 @@ function travelTick(dt){
  $('fly').textContent=Math.round(Math.abs(c.speed)*3.6)+' km/h'
 }
 function travelCamera(){
- const tx=player.x,ty=player.y+(cart.kind==='saddle'?cart.spec.seat+.6:cart.kind==='bus'?1.5:cart.horse?1.55:.76),tz=player.z;
+ const tx=player.x,ty=player.y+(cart.kind==='saddle'?cart.spec.seat+.6:cart.kind==='bus'||cart.kind==='heli'?1.5:cart.horse?1.55:.76),tz=player.z;
  const p=Math.max(-1.15,Math.min(.08,pitch)),cp=Math.cos(p);
  const dx=Math.sin(yaw)*cp,dy=Math.sin(p),dz=Math.cos(yaw)*cp;
- let d=cart.kind==='bus'?7:innerWidth<innerHeight?6.2:4.7;
+ let d=cart.kind==='bus'||cart.kind==='heli'?7:innerWidth<innerHeight?6.2:4.7;
  for(let t=.25;t<=d;t+=.2){
   const b=peek(tx-dx*t,ty-dy*t,tz-dz*t);
   if(b!==0&&b!==10){d=Math.max(.1,t-.22);break}
@@ -761,6 +795,7 @@ function boardCart(x,y,z){
 }
 function leaveCart(message){
  if(!cart)return;
+ if(cart.kind==='heli')document.body.classList.remove('airborne');
  if(cart.kind==='saddle'){
   document.body.classList.remove('saddled');$('raceHUD').textContent='';trailRecall=0
  }
@@ -782,6 +817,7 @@ function leaveCart(message){
  document.body.classList.remove('on-track');flying=cart.park?cart.flying:creative;cart=null;vy=0;refresh();if(message)toast(message)
 }
 function cartTick(dt){
+ if(cart.kind==='heli')return heliTick(dt);
  if(cart.kind==='saddle')return saddleTick(dt);
  if(cart.kind==='bus')return busTick(dt);
  if(cart.kind==='car')return carTick(dt);
@@ -819,6 +855,7 @@ function cartCamera(){
  return {x:player.x-a*.22,y:player.y+1.15,z:player.z-b*.22,yaw,pitch}
 }
 function drawCart(w){
+ if(cart.kind==='heli')return helicopterBody(roadBoxes(w,player.x,player.y,player.z,yaw),time*18);
  if(cart.kind==='saddle')return drawSaddle(w);
  if(cart.kind==='bus')return drawBus(w);
  if(cart.kind==='car')return Roads.car(roadBoxes(w,player.x,player.y,player.z,cart.heading),Roads.colors[streets.color],cart.brake,cart.spin,cart.steer);
@@ -1039,6 +1076,7 @@ let storageBlocked=false,expectedRaw=null,saving=false,lastPayload='',saveQueued
 const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,WIDE,REGIONS,SIX,NINE,TWELVE,QUEST,TRAIL,Atlas,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,isPainting,PhotoAlbum,Roads,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
 
 try{expectedRaw=localStorage.getItem(KEY);if(expectedRaw!==null){saved=decodeSave(expectedRaw);if(Number.isFinite(saved.dayTime))dayTime=((saved.dayTime%1)+1)%1;seed=saved.seed;creative=!!saved.creative;flying=!!saved.flying;Object.assign(inventory,saved.inventory)}}catch(e){saved=null;storageBlocked=true;$('saveInfo').textContent='セーブを読み込めません。元データを保護中。「保存データを復旧」を選んでください。'}
+const trip=saved?.expedition?JSON.parse(JSON.stringify(saved.expedition)):{};
 // Climate lives in the world save. Automatic weather changes every two play minutes.
 // A sixteen-beat score belongs to the world. Playback and sky effects are temporary.
 const melody=saved?.melody||{notes:[0,2,4,7,6,4,2,-1,1,3,5,4,2,1,0,-1],lights:0x4445,bpm:120,loop:false};
@@ -1668,7 +1706,7 @@ function insectHeading(){
  $('bugBookTab').textContent='図鑑・飼育　'+insectCount()+' / 12'
 }
 function showInsectField(place,message=''){
- insectPlace=place;insectHeading();insectPage(false);
+ insectPlace=place;seasonalTarget(place);insectHeading();insectPage(false);
  drawHabitat($('bugScenery'),place);
  const layer=$('bugTargets'),rare=place*4+3;
  layer.textContent='';
@@ -1849,7 +1887,7 @@ function castLine(dir){
   const hook=floatHook,caught=hook.biting;floatHook=null;
   if(!caught)return 'まだ早い！ もう一度投げよう';
   const water=hook.y===SEA+1?fishWater(Math.floor(hook.x),Math.floor(hook.z)):null;
-  const msg=Angling.record(catchBook,Angling.pick(water));
+  const msg=Angling.record(catchBook,Angling.pick(water))+seasonalCatch();
   items.catchFish++;dirty=true;clickSound();queueSave();return msg+'　魚 ＋1'
  }
  const end=ray(dir,14)?.dist??14;
@@ -2321,7 +2359,7 @@ function residentPlan(v,period,probe=false){
   if(!returning&&!isDoor(get(x,y,z))){
    if(outing&&!indoors(p)){
     v.destination=outingDestination(x,y,z,rail);
-    if(v.destination){goal=p;v.activity=v.destination.park?'遊園地へ移動中':'駅へ移動中';break}
+    if(v.destination){goal=p;v.activity=v.destination.museum?'博物館へ移動中':v.destination.park?'遊園地へ移動中':'駅へ移動中';break}
    }
    if(period==='仕事'&&!indoors(p)){
     for(const [dx,dz] of DIR4){
@@ -2416,6 +2454,7 @@ function freeRail(){
  return true
 }
 function outingDestination(x,y,z,rail){
+ if(museumDoor(x,y,z))return {museum:true};
  for(const p of park){
   if(p.type>1||p.y!==y)continue;
   const [dx,dz]=DIR4[p.dir],u=x-p.x,w=z-p.z;
@@ -2433,6 +2472,7 @@ function boardOuting(v){
  const dest=v.destination;v.destination=null;
  v.activity='散歩中';
  if(!dest||!outingWeather())return;
+ if(dest.museum)return visitMuseum(v);
  if(dest.park){
   if(!startParkVisit(v,dest.park))v.nextTrip=time+15
  }else if(freeRail()){
@@ -2445,6 +2485,7 @@ function boardOuting(v){
 function outingTick(v,dt){
  const o=v.outing;
  if(!outingWeather()||(o.remaining-=dt)<=0||!townRoom(v))return endOuting(v);
+ if(o.museum){if(!siteReady('museum'))endOuting(v);return}
  if(o.park){
   if(!park.includes(o.park)||o.stamp!==worldStamp&&!parkClear(o.park))return endOuting(v);
   o.stamp=worldStamp;return
@@ -2471,6 +2512,7 @@ function outingTick(v,dt){
  o.pos=pt;o.heading=Math.atan2(o.sign*pt.dx,o.sign*pt.dz)
 }
 function drawOuting(w,v){
+ if(v.outing.museum)return drawMuseumVisitor(w,v);
  const o=v.outing,p=o.park,a=p?parkAngle(p)+o.offset:0;
  const point=p?parkSeat(p,a):o.pos;
  if(!point||Math.hypot(player.x-point.x,player.y-point.y,player.z-point.z)>48)return;
@@ -3836,7 +3878,7 @@ function overlapsPark(p,q){
  return p.y<q.y+parkSizes[q.type][2]&&q.y<p.y+4&&Math.abs(q.x-p.x)<=3+u&&Math.abs(q.z-p.z)<=3+v
 }
 function canBuildRoad(p,read=get){
- if(p.y<2||!inside(p.x-3,p.y-1,p.z-3)||!inside(p.x+3,p.y+3,p.z+3)||park.some(q=>overlapsPark(p,q)))return false;
+ if(p.y<2||!inside(p.x-3,p.y-1,p.z-3)||!inside(p.x+3,p.y+3,p.z+3)||touchesSite(p,[3,3,4])||park.some(q=>overlapsPark(p,q)))return false;
  for(let x=p.x-3;x<=p.x+3;x++)for(let z=p.z-3;z<=p.z+3;z++){
   if(!roadFloor(x,p.y-1,z,read))return false;
   for(let y=p.y;y<p.y+4;y++)if(read(x,y,z))return false;
@@ -4124,7 +4166,7 @@ function parkBuild(type){
  const dir=facing4(),[dx,dz]=DIR4[dir],[a,b,h,d]=parkSizes[type];
  const p={type,dir,x:Math.floor(player.x)+dx*d,y:Math.floor(player.y+.01),z:Math.floor(player.z)+dz*d};
  const [rx,rz]=parkExtent(p);
- if(park.some(q=>{
+ if(touchesSite(p,[rx,rz,h])||park.some(q=>{
   const [sx,sz]=parkExtent(q);
   return Math.abs(q.x-p.x)<=rx+sx&&Math.abs(q.z-p.z)<=rz+sz&&p.y<q.y+parkSizes[q.type][2]&&q.y<p.y+h
  }))return report('ほかの遊具と重なるよ。向きか場所を変えてね');
@@ -6626,7 +6668,9 @@ const hotbarButtons=[];
 // Survival and peaceful show only the slots that hold something (plus the selected one); creative shows every block.
 function slotShown(i){return creative||(inventory[slots[i]]||0)>0||i===selected}
 function shownSlots(){const r=[];for(let i=0;i<slots.length;i++)if(slotShown(i))r.push(i);return r}
-function refresh(){const bar=$('bar');slots.forEach((t,i)=>{let b=hotbarButtons[i];if(!b){b=document.createElement('button');hotbarButtons[i]=b;b.onclick=()=>{selected=i;eggSp=-1;refresh()};bar.appendChild(b)}b.className=i===selected&&eggSp<0?'selected':'';b.classList.toggle('empty',!slotShown(i));const markup=`<i class="block-icon block-${t}${isSlab(t)?' slab-icon':''}" style="--block:${defs[t][1]}"></i>${defs[t][0]}<b>${creative?'∞':inventory[t]||0}</b>`;if(b.innerHTML!==markup)b.innerHTML=markup});if(typeof eggChip==='function')eggChip();$('mode').textContent='モード：'+MODE_LABEL[gameMode];if(typeof lifeModeText==='function')$('lifeMenu').textContent=$('lifeMode').textContent=lifeModeText();survivalUI();if(typeof craftUI==='function')craftUI();$('quality').textContent='画質：'+Q.label;$('fly').textContent=cart?.kind==='saddle'?'降りる':flying?'✦ 飛行中':'✦ 飛ぶ';$('jump').textContent=cart?.kind==='saddle'?'↑ ジャンプ':cart?'↓ 降りる':flying||riding?'↑ 上昇':'↑ ジャンプ';$('down').disabled=!flying&&!riding&&!cart;$('down').textContent=cart?'ブレーキ':'↓ 下降';$('fly').classList.toggle('active',flying)}
+function refresh(){const bar=$('bar');slots.forEach((t,i)=>{let b=hotbarButtons[i];if(!b){b=document.createElement('button');hotbarButtons[i]=b;b.onclick=()=>{rememberBlock(t);selected=i;eggSp=-1;refresh()};bar.appendChild(b)}b.className=i===selected&&eggSp<0?'selected':'';b.classList.toggle('empty',!slotShown(i));const markup=`<i class="block-icon block-${t}${isSlab(t)?' slab-icon':''}" style="--block:${defs[t][1]}"></i>${defs[t][0]}<b>${creative?'∞':inventory[t]||0}</b>`;if(b.innerHTML!==markup)b.innerHTML=markup});if(typeof eggChip==='function')eggChip();$('mode').textContent='モード：'+MODE_LABEL[gameMode];if(typeof lifeModeText==='function')$('lifeMenu').textContent=$('lifeMode').textContent=lifeModeText();survivalUI();if(typeof craftUI==='function')craftUI();$('quality').textContent='画質：'+Q.label;$('fly').textContent=cart?.kind==='saddle'?'降りる':flying?'✦ 飛行中':'✦ 飛ぶ';$('jump').textContent=cart?.kind==='saddle'?'↑ ジャンプ':cart?'↓ 降りる':flying||riding?'↑ 上昇':'↑ ジャンプ';$('down').disabled=!flying&&!riding&&!cart;$('down').textContent=cart?'ブレーキ':'↓ 下降';$('fly').classList.toggle('active',flying);
+ if(cart?.kind==='heli'){$('fly').textContent='着陸';$('jump').textContent='↑ 上昇';$('down').textContent='↓ 下降'}
+}
 let sound;function clickSound(){try{sound??=new(window.AudioContext||window.webkitAudioContext)();sound.resume();const o=sound.createOscillator(),g=sound.createGain();o.type='triangle';o.frequency.setValueAtTime(180,sound.currentTime);o.frequency.exponentialRampToValueAtTime(50,sound.currentTime+.08);g.gain.setValueAtTime(.06,sound.currentTime);g.gain.exponentialRampToValueAtTime(.001,sound.currentTime+.1);o.connect(g);g.connect(sound.destination);o.start();o.stop(sound.currentTime+.1)}catch(e){}}
 // v17 sealed doors (block 39). The main stone door opens with the stepping stone (adventure gate), the hidden-passage door with its chest
 // (adventure secret). While the matching flag is unset, survival cannot dig the door: both mine() and breakBlock() ask doorBlocked().
@@ -6929,9 +6973,9 @@ function partPreview(){const t=slots[selected];if(!hit||hit.t===MARKET||hit.t===
  const up=PART[t]===1&&aimUp(hit),d=decorFacing(t,hit),key=((idx(x,y,z)*4+d)*256+t)*2+(up?1:0);if(key!==previewKey||worldStamp!==previewStamp){previewKey=key;previewStamp=worldStamp;preview=partCells(t,x,y,z,up,d)}
  const why=preview.why||partWhy(t,preview.cells);if(!why)return preview;
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
-function jump(){if(cart?.kind==='saddle'&&!paused)return saddleJump();if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7*(1+.1*activeTalent(0));ground=false}}
-function toggleFlight(){if(cart?.kind==='saddle'&&!paused)return leaveCart(cart.rally?'レースを中止しました':'降りたよ');if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
-function snapshot(){return{version:1,...(rallyBest.some(Boolean)?{rallyBest:rallyBest.slice()}:{}),...journalSave(),...(souvenirs.size?{souvenirs:[...souvenirs.values()].map(p=>({...p}))}:{}),...(royalFinds?{royalFinds}:{}),...(regionStamps?{regionStamps}:{}),...(insectBook.found?{insects:Insects.copy(insectBook)}:{}),...(aquarium.ids.length||aquarium.night||aquarium.care.some(Boolean)?{aquarium:Aquarium.copy(aquarium)}:{}),...(catchBook.round||catchBook.sizes.some(Boolean)?{angling:Angling.copy(catchBook)}:{}),...(guildCharms.owned?{guildCharms:{...guildCharms}}:{}),...(guild.taken?{guild:{...guild}}:{}),...(chosenTitle?{guardianTitle:chosenTitle}:{}),...(relicMask?{relics:{mask:relicMask,gear:relicGear}}:{}),...(skyCrowned?{skyCrowned:true}:{}),...(clearedVaults?{clearedVaults}:{}),...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
+function jump(){if(cart?.kind==='heli')return;if(cart?.kind==='saddle'&&!paused)return saddleJump();if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7*(1+.1*activeTalent(0));ground=false}}
+function toggleFlight(){if(cart?.kind==='heli')return landHeli();if(cart?.kind==='saddle'&&!paused)return leaveCart(cart.rally?'レースを中止しました':'降りたよ');if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
+function snapshot(){return{version:1,...tripSnapshot(),...(rallyBest.some(Boolean)?{rallyBest:rallyBest.slice()}:{}),...journalSave(),...(souvenirs.size?{souvenirs:[...souvenirs.values()].map(p=>({...p}))}:{}),...(royalFinds?{royalFinds}:{}),...(regionStamps?{regionStamps}:{}),...(insectBook.found?{insects:Insects.copy(insectBook)}:{}),...(aquarium.ids.length||aquarium.night||aquarium.care.some(Boolean)?{aquarium:Aquarium.copy(aquarium)}:{}),...(catchBook.round||catchBook.sizes.some(Boolean)?{angling:Angling.copy(catchBook)}:{}),...(guildCharms.owned?{guildCharms:{...guildCharms}}:{}),...(guild.taken?{guild:{...guild}}:{}),...(chosenTitle?{guardianTitle:chosenTitle}:{}),...(relicMask?{relics:{mask:relicMask,gear:relicGear}}:{}),...(skyCrowned?{skyCrowned:true}:{}),...(clearedVaults?{clearedVaults}:{}),...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
 function save(){if(resettingWorld||benchLock||storageBlocked||saving)return false;saving=true;
@@ -7193,12 +7237,12 @@ function drawTorchHalos(){if(!torchSpots.size){thN=0;return}
  const k=Math.max(smooth(.1,-.04,sunFromTime(dayTime)[1]),caveF),rx=Math.cos(yaw),rz=-Math.sin(yaw);if(k<.05)return;
  for(let i=0;i<thN;i++){const f=.86+.08*Math.sin(time*11+i*2.1)+.06*Math.sin(time*23.7+i*.7),h=.75*f*k;
   TH_C[0]=f;TH_C[1]=.62*f;TH_C[2]=.24*f;ffQuad(ffGlow,thX[i]-rx*h,thY[i]-h,thZ[i]-rz*h,rx*h*2,0,rz*h*2,0,h*2,0,TH_C,30.25)}}
-function animateWorld(dt){festivalTick(dt);climateTick(dt);starTick(dt);swing=Math.max(0,swing-dt*3.5);const moving=Math.hypot(joy.x,joy.y)> .1||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD;if(moving&&ground)walkPhase+=dt*9;
+function animateWorld(dt){beeTick(dt);festivalTick(dt);climateTick(dt);starTick(dt);swing=Math.max(0,swing-dt*3.5);const moving=Math.hypot(joy.x,joy.y)> .1||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD;if(moving&&ground)walkPhase+=dt*9;
 for(const p of particles){p.life-=dt;p.vy-=dt*8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
 farmTick(dt);dinerTick(dt);buddyTick(dt);if(TRAIL)trailFriendTick(dt);villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
 }
 function drawWorldDetails(weatherCam){const a=dyn;a.n=0;doorGlass.n=0;ffGlow.n=0;
-drawRoads(a);drawRace(a);drawFestival();drawSigns(a);drawPhotos(a);drawStarRealm(a);drawFarm(a);drawVillage(a);drawPark(a);if(cart?.kind==='tube')drawTube(a);else if(cart&&!cart.park)drawCart(a);
+drawRoads(a);drawRace(a);drawFestival();drawSigns(a);drawPhotos(a);drawStarRealm(a);drawFarm(a);drawVillage(a);drawPark(a);drawSites(a);if(cart?.kind==='tube')drawTube(a);else if(cart&&!cart.park)drawCart(a);
 for(const p of particles)cuboid(a,p.x,p.y,p.z,.09,.09,.09,p.color);
 if(weatherCam)drawWeather(weatherCam);
 drawFireflies(a);
@@ -8099,7 +8143,7 @@ function applyBulk(list,roads,op){
  }
  clickSound();return ''
 }
-function runBulk(op,material=7,anchor=null){
+function runBulk(op,material=7,anchor=null,plan=blueprint){
  if(!creative||cart||riding)return 'クリエイティブで乗り物を降りて使ってね';
  const undo=op==='undo',redo=op==='redo',paste=op==='paste';
  if(undo||redo){
@@ -8111,15 +8155,15 @@ function runBulk(op,material=7,anchor=null){
   (undo?bulkRedo:bulkUndo).push(from.pop());
   return undo?'元に戻しました':'やり直しました'
  }
- if(paste&&(!blueprint||!anchor))return '先にコピーしてね';
- const area=paste?{start:anchor,size:blueprint.size}:buildArea;
+ if(paste&&(!plan||!anchor))return '先にコピーしてね';
+ const area=paste?{start:anchor,size:plan.size}:buildArea;
  if(!area)return '先に2点を選んでね';
  const why=areaWhy(area);if(why)return why;
  if(op==='copy')return copyArea(area);
  if(!['fill','shell','level','clear','paste'].includes(op)||!buildMaterials.includes(material))return '建材を選んでね';
  const list=[];
  if(paste){
-  for(const [i,j,k,t,note] of blueprint.cells){
+  for(const [i,j,k,t,note] of plan.cells){
    const x=anchor[0]+i,y=anchor[1]+j,z=anchor[2]+k,old=get(x,y,z);
    if(old!==0&&old!==10)return '貼り付け先にブロックがあります';
    if(old!==t)list.push([x,y,z,t,old,note??undefined])
@@ -8136,10 +8180,11 @@ function runBulk(op,material=7,anchor=null){
  return list.length+'個のブロックを変更しました'
 }
 function buildPoint(h){return buildMode==='block'?[h.x,h.y,h.z]:h.prev.slice()}
+function pastePlan(preview=false){return repeatPlan(blueprint,Number($('planCount').value)||1,preview)}
 function markBuild(h){
  if(!h){toast('ブロックを狙ってね');return}
  const p=buildPoint(h);
- if(buildMode==='paste'&&blueprint){toast(runBulk('paste',7,p));return}
+ if(buildMode==='paste'&&blueprint){const plan=pastePlan();toast(plan?runBulk('paste',7,p,plan):'大きすぎます。連続設置の数を減らしてね');return}
  if(!firstCorner){firstCorner=p;buildArea=null;toast('始点を設定。反対側の角を選んでね');return}
  const area=areaBetween(firstCorner,p),why=areaWhy(area);
  if(why){toast(why);return}
@@ -8148,7 +8193,7 @@ function markBuild(h){
 }
 function buildOutline(h){
  const p=buildPoint(h);
- if(buildMode==='paste'&&blueprint)return {start:p,size:blueprint.size};
+ if(buildMode==='paste'&&blueprint)return {start:p,size:pastePlan(true)?.size||[1,1,1]};
  return firstCorner?areaBetween(firstCorner,p):buildArea||areaBetween(p,p)
 }
 const library=createBlueprintLibrary({
@@ -8235,6 +8280,8 @@ $('planFile').onchange=async e=>{
 };
 function buildUI(message=''){
  $('builder').classList.toggle('hidden',!creative);
+ $('autoBuild').classList.toggle('hidden',!creative);
+ $('planTurn').disabled=$('planFlip').disabled=!blueprint;
  if($('planShelf').open)renderPlans();
  $('flatSwitch').textContent=FLAT?'通常ワールドに戻る':'平坦ワールドへ';
  $('buildSize').textContent=buildArea?'選択中　'+buildArea.size.join(' × ')+'（'+buildArea.size.reduce((a,b)=>a*b)+'マス）':firstCorner?'始点 '+firstCorner.join(', ')+'　反対側の角を指定':'範囲を指定してください';
@@ -8257,6 +8304,16 @@ function useWand(mode){
 $('bulkBlock').onclick=()=>useWand('block');
 $('bulkSpace').onclick=()=>useWand('space');
 $('bulkPaste').onclick=()=>useWand('paste');
+for(const id of ['planTurn','planFlip'])$(id).onclick=()=>{
+ if(!creative||!blueprint)return;
+ blueprint=transformPlan(blueprint,id==='planFlip');
+ buildUI((id==='planFlip'?'左右反転':'90° 回転')+'　'+blueprint.size.join('×'))
+};
+for(const kind of ['house','school','hotel','castle'])$('make'+kind).onclick=()=>{
+ const msg=buildAhead(buildingPlan(kind));
+ $('autoNote').textContent=msg;
+ if(/^\d+個/.test(msg)){buildUI();play();toast(msg)}
+};
 $('bulkHeight').onclick=()=>{
  if(!buildArea)return;
  const next={start:buildArea.start,size:buildArea.size.slice()};next.size[1]=Number($('bulkH').value);
@@ -8384,7 +8441,7 @@ function revealSelectedSlot(){
 }
 function showSlot(t){
  const i=slots.indexOf(t);if(i<0)return;
- selected=i;eggSp=-1;refresh();revealSelectedSlot()
+ rememberBlock(t);selected=i;eggSp=-1;refresh();revealSelectedSlot()
 }
 function craftPart(k){const r=PARTS[k],name=defs[r.id][0];
  if(creative){showSlot(r.id);toast(`クリエイティブでは材料なしで置けるよ。ホットバーの「${name}」を選んだよ`);return true}
@@ -9056,7 +9113,8 @@ function cavePoll(){const ex=player.x,ey=player.y+1.62,ez=player.z,sh=surfaceAt(
   for(let s=0;s<20;s++){x+=dx*2.5;y+=dy*2.5;z+=dz*2.5;const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);if(Y>=H-1){esc+=wt;break}const t=peek(X,Y,Z);if(t<0)break;if(t>0&&t!==10)break;const hs=surfaceAt(X,Z);if(hs>=0&&Y>hs+1){esc+=wt;break}}}
  return(1-smooth(.05,.55,esc/tot))*smooth(3,16,depth)}
 function updateCave(dt,title){if(!CAVES)return;
- if((caveT-=dt)<=0){caveT=.2;caveRaw=title||paused&&!photoMode?0:cavePoll()}
+ if((caveT-=dt)<=0){caveT=.2;caveRaw=title||paused&&!photoMode?0:cavePoll();
+  if(!title&&!paused&&!photoMode)traceCave(surfaceAt(Math.floor(player.x),Math.floor(player.z)))}
  caveF+=(caveRaw-caveF)*Math.min(1,dt*3.5);if(caveF<.002&&caveRaw===0)caveF=0;
  const u=caveUnder?caveF>.45:caveF>.85;if(u!==caveUnder){caveUnder=u;streamDirty=true}}
 function render(cam,titleOpen,w,h){
@@ -9141,9 +9199,10 @@ function updateCompass(){
  compassHomeText.textContent=(hudMinimal?'⌂ ':'⌂ 出発地点 ')+Math.round(homeDistance)+'m';
  // v16 exploring aid: underground, the way back out (nearest cave mouth); above ground, the nearest cave entrance within 200 m.
  if((caveAimT-=1)<=0){caveAimT=10;caveAim=nearestMouth()}
- const cv=$('compassCave'),under=caveUnder,cd=caveAim?Math.hypot(caveAim.x-player.x,caveAim.z-player.z):1e9,show=cd<(under?1e9:200);
- if(show){const b=compassBearing(caveAim.x-player.x,caveAim.z-player.z),d=Math.round(cd);$('compassCaveArrow').style.transform='rotate('+(d<2?0:compassDelta(b,heading))+'deg)';
-  const label=(under?'⛰ 出口 ':'🕳 洞窟 ')+d+'m';if($('compassCaveText').textContent!==label)$('compassCaveText').textContent=label}
+ const back=caveWaypoint(),aim=back||caveAim;
+ const cv=$('compassCave'),under=caveUnder,cd=aim?Math.hypot(aim.x-player.x,aim.z-player.z):1e9,show=!!back||cd<(under?1e9:200);
+ if(show){const b=compassBearing(aim.x-player.x,aim.z-player.z),d=Math.round(cd);$('compassCaveArrow').style.transform='rotate('+(cd<(back ? .45 : 2)?0:compassDelta(b,heading))+'deg)';
+  const label=(back?'戻る'+(back.y>player.y+.5?'↑':back.y<player.y-1?'↓':' '):under?'⛰ 出口 ':'🕳 洞窟 ')+d+'m';if($('compassCaveText').textContent!==label)$('compassCaveText').textContent=label}
  if(cv.classList.contains('hidden')===show)cv.classList.toggle('hidden',!show);
  const edgeDistances=[player.z,W-1-player.x,W-1-player.z,player.x];
  const edgeNames=['北','東','南','西'];
@@ -9242,5 +9301,6 @@ if(BENCH)startBench();
 requestAnimationFrame(frame);
 window.Nisekura={get performanceProfile(){return perfEnabled?JSON.parse(JSON.stringify(perfStats)):null},get,collides,ray,player,inventory,blocks,save,spawn,edit,defs,get cows(){return life.filter(c=>c.sp===COW)},life,LIFE_SPECIES,animateWorld,vertexSource,fragmentSource,waterFragmentSource,lodVertexSource,lodFragmentSource,skyVertexSource,skyFragmentSource,toggleFlight,streamChunks,vista,lodTiles,setQuality,sphereVisible,makeFrustum,height:GRAND?height4:height,get wonders(){return WLIST},wonderData:()=>({WF,WA})};
 installFieldGuide();
+installExpedition();
 </script></html>
 

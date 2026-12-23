@@ -847,3 +847,52 @@ body[data-pad=large] .actions{grid-template-columns:68px 68px}
  #craft .field-nav button{padding:4px 0;font-size:clamp(10px,2.9vw,13px);white-space:normal}
  #craft .craft-panel{scroll-padding-top:172px}
 }
+
+/* Additional field guide entries inherit the current theme and navigation. */
+#craft .trip{padding:10px 12px;margin:8px 0;border:1px solid #71998e66;border-radius:12px;font-size:14px;line-height:1.55}
+#craft .trip summary{cursor:pointer;font-size:15px;font-weight:700;min-height:24px}
+#craft .trip button,#craft .trip input,#builder #planCount{margin:3px 0;padding:7px;min-height:44px;font-size:14px;min-width:0;max-width:100%;touch-action:manipulation}
+#craft .trip p{margin:6px 0;color:#c4e2d4}
+#craft .trip [role=status]{color:var(--gold)}
+#craft .trip button:disabled{opacity:.6}
+#craft #blockQuery{box-sizing:border-box;width:100%;background:#092622;border:1px solid #71998e;border-radius:8px;color:var(--paper);font-size:16px}
+#craft #blockQuery::placeholder{color:#b4cfc2}
+#craft .trip [aria-pressed=true]{color:var(--pine);background:var(--gold)}
+#blockResults{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:0 6px;max-height:42vh;overflow:auto}
+#blockResults>div{display:grid;grid-template-columns:1fr 44px;gap:2px}
+#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:4px}
+#craft #gallery button{padding:4px;font-size:12px;overflow-wrap:anywhere}
+#craft #gallery button.donated{background:#2b5948;color:var(--gold);opacity:1}
+#gallery canvas{width:31px;height:24px;display:block;margin:0 auto;image-rendering:pixelated}
+#seasonList{white-space:pre-line}
+#bugDialog #seasonBug{background:#794c1d;color:#ffed98;width:100%}
+body.airborne #fly{pointer-events:auto;background:#226f5e;color:white}
+#caldera{max-width:94vw;max-height:94dvh;box-sizing:border-box;padding:10px 14px;overflow:auto;border-radius:16px;border:2px solid #e68558;color:#ffe9c9;background:#381f34}
+#caldera::backdrop{background:#0b0816e6}
+#caldera header,#lavaGame{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#caldera header{margin-bottom:6px}
+#caldera button{min-height:44px;min-width:44px;font-size:15px;padding:6px 9px;margin:0;background:#70405a;touch-action:manipulation}
+#caldera button:disabled{opacity:.5}
+#caldera #lavaFire{background:#ffb35d;color:#312034}
+#lavaMap{width:min(46vw,70dvh,440px);height:auto;image-rendering:pixelated}
+#lavaControls{max-width:260px;text-align:center;font-size:14px}
+#lavaPad{display:grid;grid-template-columns:repeat(3,53px);gap:4px;justify-content:center;margin:4px}
+#lavaPad button:first-child,#lavaPad button:last-child{grid-column:2}
+#lavaPad button:nth-child(2){grid-column:1}
+#lavaMsg{margin:6px 0;min-height:3em;color:#ffda84}
+#lavaControls small{display:block}
+@media(max-aspect-ratio:1/1){
+ #lavaGame{flex-direction:column;gap:6px}
+ #lavaMap{width:min(80vw,46dvh,440px)}
+}
+@media(max-height:420px){
+ #lavaControls small{display:none}
+ #lavaControls{font-size:12px}
+ #lavaMsg{min-height:2.8em;margin:2px}
+}
+#craft #blockFilters{display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:4px}
+#craft #blockFilters button{padding-inline:2px;font-size:13px}
+@media(max-height:450px) and (min-width:520px){
+ #craft #blockTools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:6px}
+}
+#routeMap{width:100%;height:auto;border-radius:8px;margin:6px 0}

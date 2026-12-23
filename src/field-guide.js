@@ -4,13 +4,13 @@ function installFieldGuide(){
  const panel=document.querySelector('.craft-panel'),top=panel.querySelector('.craft-top');
  const groups=[
   ['all','','すべて',''],
-  ['bag','🎒','持ち物','gearRow matRow craftReadyBox craftSurvival'],
-  ['build','🔨','建築','builder interiors circuits craftParts'],
-  ['quest','⚔','冒険','huntPanel racePanel starPanel dragonFold recordFold'],
-  ['life','🐟','生き物','farm exhibitPanel'],
+  ['bag','🎒','持ち物','blockFinder gearRow matRow craftReadyBox craftSurvival'],
+  ['build','🔨','建築','autoBuild builder interiors circuits craftParts'],
+  ['quest','⚔','冒険','parcel volcanoPanel huntPanel racePanel starPanel dragonFold recordFold'],
+  ['life','🐟','生き物','farm exhibitPanel museumPanel hivePanel seasonPanel'],
   ['town','🏡','街づくり','market village parkPanel festival diner'],
-  ['ride','🚗','乗り物','busPanel roadPanel travel railway'],
-  ['map','🗺','地図','atlasPanel climatePanel worldPick albumPanel']
+  ['ride','🚗','乗り物','padPanel busPanel roadPanel travel railway'],
+  ['map','🗺','地図','route atlasPanel climatePanel worldPick albumPanel']
  ];
  const sections=Array.from(panel.children).filter(el=>el!==top);
  function groupOf(el){
