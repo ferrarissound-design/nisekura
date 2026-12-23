@@ -21,6 +21,20 @@ function validTrip(t,d,slots,w,h,trail){
      Array.isArray(q)&&q.length===3&&int(q[0],w-1)&&int(q[1],h-1)&&int(q[2],w-1)&&
      (!i||Math.hypot(...q.map((n,j)=>n-v[i-1][j]))<=9)))return false;
     break;
+   case 'museum':case 'hive':case 'pad':{
+    if(!object(v)||!int(v.dir,3))return false;
+    const [a,b,j]=siteExtent(key,v);
+    if(!int(v.x,w-1-a)||v.x<a||!int(v.z,w-1-b)||v.z<b||!int(v.y,h-j)||v.y<2)return false;
+    if(Object.keys(siteSpecs).some(k=>k!==key&&t[k]&&siteOverlap(v,[a,b,j],t[k],siteExtent(k,t[k]))))return false;
+    break
+   }
+   case 'rare':if(!int(v,255)||d.star)return false;break;
+   case 'display':
+    if(!t.museum||!ids(v,30,i=>int(i,29)&&discovered(i,d.insects,d.angling,d.items?.found)))return false;
+    break;
+   case 'honey':case 'nectar':
+    if(!t.hive||!(d.insects?.found&4)||!int(v,key==='nectar'?60:Number.MAX_SAFE_INTEGER))return false;
+    break;
    default:return false
   }
  }
@@ -67,6 +81,7 @@ function installBlockFinder(){
 }
 function installExpedition(){
  if(!document.querySelector)return;
+ installNature();
  const render=installBlockFinder();
  $('parcel').classList.toggle('hidden',!TRAIL);
  $('route').classList.toggle('hidden',!CAVES);
@@ -74,7 +89,7 @@ function installExpedition(){
  $('route').ontoggle=()=>{if($('route').open)caveChart()};
  $('craftBtn').addEventListener('click',()=>{
   if($('craft').classList.contains('hidden'))return;
-  parcelUI();
+  natureUI();parcelUI();
   if($('route').open)caveChart();
   if($('blockFinder').open)render()
  })

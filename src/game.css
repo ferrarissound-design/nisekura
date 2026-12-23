@@ -861,3 +861,10 @@ body[data-pad=large] .actions{grid-template-columns:68px 68px}
 #craft .trip [aria-pressed=true]{color:var(--pine);background:var(--gold)}
 #blockResults{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:0 6px;max-height:42vh;overflow:auto}
 #blockResults>div{display:grid;grid-template-columns:1fr 44px;gap:2px}
+#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:4px}
+#craft #gallery button{padding:4px;font-size:12px;overflow-wrap:anywhere}
+#craft #gallery button.donated{background:#2b5948;color:var(--gold);opacity:1}
+#gallery canvas{width:31px;height:24px;display:block;margin:0 auto;image-rendering:pixelated}
+#seasonList{white-space:pre-line}
+#bugDialog #seasonBug{background:#794c1d;color:#ffed98;width:100%}
+body.airborne #fly{pointer-events:auto;background:#226f5e;color:white}

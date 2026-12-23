@@ -80,6 +80,7 @@
 <div id="busMsg" role="status"></div><div class="roadButtons" id="busDest"></div>
 空き地でお試し路線を作るか、直線道路にバス停を2つ以上置こう。交差点で曲がれます。自動運転で各停留所から1人ずつ乗車（定員8人）。終点で1人につき🪙1枚。ジャンプで途中下車（運賃なし）。
 </details>
+<details class="trip" id="padPanel"><summary>🚁 ヘリコプター</summary><button id="padBuild"></button><p id="padStatus" role="status"></p><p>スティック・WASDで移動、上昇・下降はSpace・Q。地面の近くで着陸（F）。</p><button id="takeOff">離陸する</button></details>
 <details id="roadPanel"><summary id="roadTitle">🚗 自動車と道路</summary>
 <div id="roadInfo"></div>
 <div class="roadButtons"><button id="carDrive">運転する</button><button id="carPaint">車の色</button></div>
@@ -197,6 +198,12 @@
 <div class="builderGrid"><button id="bulklevel">最下段に整地</button><button id="bulkclear">範囲内を消去</button></div>
 <p class="craft-empty">整地は最下段を選択した建材で埋め、範囲内の上の段を消去します。最大4096マス・各辺32まで。貼り付けは選んだ面から東・上・南に広がります。履歴はこのパネルで行った直近12回分。未保存のコピーと履歴は再読み込みで消えます。</p>
 </details>
+<details class="trip" id="museumPanel"><summary id="museumTitle">🏛 自然博物館</summary>
+<p>発見した虫・魚・宝物をタップして展示。住宅の近くに建てると散歩中の住民が訪れ、入場料がもらえるよ。全30点で金のトロフィー！</p>
+<button id="museumBuild"></button><p id="museumStatus" role="status"></p><div id="gallery"></div></details>
+<details class="trip" id="hivePanel"><summary>🐝 養蜂場</summary><button id="hiveBuild"></button><p id="hiveStatus" role="status"></p>
+<p id="hiveHint"></p><div id="honeyStock"></div><button id="honey">収穫する</button> <button id="honeySell">1個売る 🪙 1</button></details>
+<details class="trip" id="seasonPanel"><summary>🍁 季節の生き物</summary><p id="seasonNow"></p><div id="seasonList"></div></details>
 <details id="farm"><summary>🌱 農業・牧場・釣り</summary>
 <div id="anglerActions"><button id="anglerOpen">魚図鑑・釣り大会</button><button id="tankOpen">水族館</button></div>
 <button id="bugOpen">昆虫採集・虫図鑑</button>
@@ -216,7 +223,7 @@
 <section id="bugHunt">
 <div id="bugPlaces"><button data-place="0">花畑</button><button data-place="1">雑木林</button><button data-place="2">夜の水辺</button></div>
 <div id="bugField"><canvas id="bugScenery" width="320" height="144"></canvas><div id="bugTargets"></div></div>
-<p id="bugTip" role="status"></p></section>
+<button hidden id="seasonBug"></button><p id="bugTip" role="status"></p></section>
 <section id="bugRoom" class="hidden"><p id="cageInfo" role="status"></p><div id="bugCage"></div><div id="bugList"></div></section>
 </dialog>
 <dialog id="tankDialog" aria-labelledby="tankHeading">
@@ -297,6 +304,8 @@
 <script src="src/effects.js"></script>
 <script src="src/chunks.js"></script>
 <script src="src/waterpark.js"></script>
+<script src="src/helicopter.js"></script>
+<script src="src/nature.js"></script>
 <script src="src/expedition.js"></script>
 <script src="src/field-guide.js"></script>
 <script src="src/exhibits.js"></script>
@@ -713,10 +722,10 @@ function travelTick(dt){
  $('fly').textContent=Math.round(Math.abs(c.speed)*3.6)+' km/h'
 }
 function travelCamera(){
- const tx=player.x,ty=player.y+(cart.kind==='saddle'?cart.spec.seat+.6:cart.kind==='bus'?1.5:cart.horse?1.55:.76),tz=player.z;
+ const tx=player.x,ty=player.y+(cart.kind==='saddle'?cart.spec.seat+.6:cart.kind==='bus'||cart.kind==='heli'?1.5:cart.horse?1.55:.76),tz=player.z;
  const p=Math.max(-1.15,Math.min(.08,pitch)),cp=Math.cos(p);
  const dx=Math.sin(yaw)*cp,dy=Math.sin(p),dz=Math.cos(yaw)*cp;
- let d=cart.kind==='bus'?7:innerWidth<innerHeight?6.2:4.7;
+ let d=cart.kind==='bus'||cart.kind==='heli'?7:innerWidth<innerHeight?6.2:4.7;
  for(let t=.25;t<=d;t+=.2){
   const b=peek(tx-dx*t,ty-dy*t,tz-dz*t);
   if(b!==0&&b!==10){d=Math.max(.1,t-.22);break}
@@ -776,6 +785,7 @@ function boardCart(x,y,z){
 }
 function leaveCart(message){
  if(!cart)return;
+ if(cart.kind==='heli')document.body.classList.remove('airborne');
  if(cart.kind==='saddle'){
   document.body.classList.remove('saddled');$('raceHUD').textContent='';trailRecall=0
  }
@@ -797,6 +807,7 @@ function leaveCart(message){
  document.body.classList.remove('on-track');flying=cart.park?cart.flying:creative;cart=null;vy=0;refresh();if(message)toast(message)
 }
 function cartTick(dt){
+ if(cart.kind==='heli')return heliTick(dt);
  if(cart.kind==='saddle')return saddleTick(dt);
  if(cart.kind==='bus')return busTick(dt);
  if(cart.kind==='car')return carTick(dt);
@@ -834,6 +845,7 @@ function cartCamera(){
  return {x:player.x-a*.22,y:player.y+1.15,z:player.z-b*.22,yaw,pitch}
 }
 function drawCart(w){
+ if(cart.kind==='heli')return helicopterBody(roadBoxes(w,player.x,player.y,player.z,yaw),time*18);
  if(cart.kind==='saddle')return drawSaddle(w);
  if(cart.kind==='bus')return drawBus(w);
  if(cart.kind==='car')return Roads.car(roadBoxes(w,player.x,player.y,player.z,cart.heading),Roads.colors[streets.color],cart.brake,cart.spin,cart.steer);
@@ -1684,7 +1696,7 @@ function insectHeading(){
  $('bugBookTab').textContent='図鑑・飼育　'+insectCount()+' / 12'
 }
 function showInsectField(place,message=''){
- insectPlace=place;insectHeading();insectPage(false);
+ insectPlace=place;seasonalTarget(place);insectHeading();insectPage(false);
  drawHabitat($('bugScenery'),place);
  const layer=$('bugTargets'),rare=place*4+3;
  layer.textContent='';
@@ -1865,7 +1877,7 @@ function castLine(dir){
   const hook=floatHook,caught=hook.biting;floatHook=null;
   if(!caught)return 'まだ早い！ もう一度投げよう';
   const water=hook.y===SEA+1?fishWater(Math.floor(hook.x),Math.floor(hook.z)):null;
-  const msg=Angling.record(catchBook,Angling.pick(water));
+  const msg=Angling.record(catchBook,Angling.pick(water))+seasonalCatch();
   items.catchFish++;dirty=true;clickSound();queueSave();return msg+'　魚 ＋1'
  }
  const end=ray(dir,14)?.dist??14;
@@ -2337,7 +2349,7 @@ function residentPlan(v,period,probe=false){
   if(!returning&&!isDoor(get(x,y,z))){
    if(outing&&!indoors(p)){
     v.destination=outingDestination(x,y,z,rail);
-    if(v.destination){goal=p;v.activity=v.destination.park?'遊園地へ移動中':'駅へ移動中';break}
+    if(v.destination){goal=p;v.activity=v.destination.museum?'博物館へ移動中':v.destination.park?'遊園地へ移動中':'駅へ移動中';break}
    }
    if(period==='仕事'&&!indoors(p)){
     for(const [dx,dz] of DIR4){
@@ -2432,6 +2444,7 @@ function freeRail(){
  return true
 }
 function outingDestination(x,y,z,rail){
+ if(museumDoor(x,y,z))return {museum:true};
  for(const p of park){
   if(p.type>1||p.y!==y)continue;
   const [dx,dz]=DIR4[p.dir],u=x-p.x,w=z-p.z;
@@ -2449,6 +2462,7 @@ function boardOuting(v){
  const dest=v.destination;v.destination=null;
  v.activity='散歩中';
  if(!dest||!outingWeather())return;
+ if(dest.museum)return visitMuseum(v);
  if(dest.park){
   if(!startParkVisit(v,dest.park))v.nextTrip=time+15
  }else if(freeRail()){
@@ -2461,6 +2475,7 @@ function boardOuting(v){
 function outingTick(v,dt){
  const o=v.outing;
  if(!outingWeather()||(o.remaining-=dt)<=0||!townRoom(v))return endOuting(v);
+ if(o.museum){if(!siteReady('museum'))endOuting(v);return}
  if(o.park){
   if(!park.includes(o.park)||o.stamp!==worldStamp&&!parkClear(o.park))return endOuting(v);
   o.stamp=worldStamp;return
@@ -2487,6 +2502,7 @@ function outingTick(v,dt){
  o.pos=pt;o.heading=Math.atan2(o.sign*pt.dx,o.sign*pt.dz)
 }
 function drawOuting(w,v){
+ if(v.outing.museum)return drawMuseumVisitor(w,v);
  const o=v.outing,p=o.park,a=p?parkAngle(p)+o.offset:0;
  const point=p?parkSeat(p,a):o.pos;
  if(!point||Math.hypot(player.x-point.x,player.y-point.y,player.z-point.z)>48)return;
@@ -3852,7 +3868,7 @@ function overlapsPark(p,q){
  return p.y<q.y+parkSizes[q.type][2]&&q.y<p.y+4&&Math.abs(q.x-p.x)<=3+u&&Math.abs(q.z-p.z)<=3+v
 }
 function canBuildRoad(p,read=get){
- if(p.y<2||!inside(p.x-3,p.y-1,p.z-3)||!inside(p.x+3,p.y+3,p.z+3)||park.some(q=>overlapsPark(p,q)))return false;
+ if(p.y<2||!inside(p.x-3,p.y-1,p.z-3)||!inside(p.x+3,p.y+3,p.z+3)||touchesSite(p,[3,3,4])||park.some(q=>overlapsPark(p,q)))return false;
  for(let x=p.x-3;x<=p.x+3;x++)for(let z=p.z-3;z<=p.z+3;z++){
   if(!roadFloor(x,p.y-1,z,read))return false;
   for(let y=p.y;y<p.y+4;y++)if(read(x,y,z))return false;
@@ -4140,7 +4156,7 @@ function parkBuild(type){
  const dir=facing4(),[dx,dz]=DIR4[dir],[a,b,h,d]=parkSizes[type];
  const p={type,dir,x:Math.floor(player.x)+dx*d,y:Math.floor(player.y+.01),z:Math.floor(player.z)+dz*d};
  const [rx,rz]=parkExtent(p);
- if(park.some(q=>{
+ if(touchesSite(p,[rx,rz,h])||park.some(q=>{
   const [sx,sz]=parkExtent(q);
   return Math.abs(q.x-p.x)<=rx+sx&&Math.abs(q.z-p.z)<=rz+sz&&p.y<q.y+parkSizes[q.type][2]&&q.y<p.y+h
  }))return report('ほかの遊具と重なるよ。向きか場所を変えてね');
@@ -6642,7 +6658,9 @@ const hotbarButtons=[];
 // Survival and peaceful show only the slots that hold something (plus the selected one); creative shows every block.
 function slotShown(i){return creative||(inventory[slots[i]]||0)>0||i===selected}
 function shownSlots(){const r=[];for(let i=0;i<slots.length;i++)if(slotShown(i))r.push(i);return r}
-function refresh(){const bar=$('bar');slots.forEach((t,i)=>{let b=hotbarButtons[i];if(!b){b=document.createElement('button');hotbarButtons[i]=b;b.onclick=()=>{rememberBlock(t);selected=i;eggSp=-1;refresh()};bar.appendChild(b)}b.className=i===selected&&eggSp<0?'selected':'';b.classList.toggle('empty',!slotShown(i));const markup=`<i class="block-icon block-${t}${isSlab(t)?' slab-icon':''}" style="--block:${defs[t][1]}"></i>${defs[t][0]}<b>${creative?'∞':inventory[t]||0}</b>`;if(b.innerHTML!==markup)b.innerHTML=markup});if(typeof eggChip==='function')eggChip();$('mode').textContent='モード：'+MODE_LABEL[gameMode];if(typeof lifeModeText==='function')$('lifeMenu').textContent=$('lifeMode').textContent=lifeModeText();survivalUI();if(typeof craftUI==='function')craftUI();$('quality').textContent='画質：'+Q.label;$('fly').textContent=cart?.kind==='saddle'?'降りる':flying?'✦ 飛行中':'✦ 飛ぶ';$('jump').textContent=cart?.kind==='saddle'?'↑ ジャンプ':cart?'↓ 降りる':flying||riding?'↑ 上昇':'↑ ジャンプ';$('down').disabled=!flying&&!riding&&!cart;$('down').textContent=cart?'ブレーキ':'↓ 下降';$('fly').classList.toggle('active',flying)}
+function refresh(){const bar=$('bar');slots.forEach((t,i)=>{let b=hotbarButtons[i];if(!b){b=document.createElement('button');hotbarButtons[i]=b;b.onclick=()=>{rememberBlock(t);selected=i;eggSp=-1;refresh()};bar.appendChild(b)}b.className=i===selected&&eggSp<0?'selected':'';b.classList.toggle('empty',!slotShown(i));const markup=`<i class="block-icon block-${t}${isSlab(t)?' slab-icon':''}" style="--block:${defs[t][1]}"></i>${defs[t][0]}<b>${creative?'∞':inventory[t]||0}</b>`;if(b.innerHTML!==markup)b.innerHTML=markup});if(typeof eggChip==='function')eggChip();$('mode').textContent='モード：'+MODE_LABEL[gameMode];if(typeof lifeModeText==='function')$('lifeMenu').textContent=$('lifeMode').textContent=lifeModeText();survivalUI();if(typeof craftUI==='function')craftUI();$('quality').textContent='画質：'+Q.label;$('fly').textContent=cart?.kind==='saddle'?'降りる':flying?'✦ 飛行中':'✦ 飛ぶ';$('jump').textContent=cart?.kind==='saddle'?'↑ ジャンプ':cart?'↓ 降りる':flying||riding?'↑ 上昇':'↑ ジャンプ';$('down').disabled=!flying&&!riding&&!cart;$('down').textContent=cart?'ブレーキ':'↓ 下降';$('fly').classList.toggle('active',flying);
+ if(cart?.kind==='heli'){$('fly').textContent='着陸';$('jump').textContent='↑ 上昇';$('down').textContent='↓ 下降'}
+}
 let sound;function clickSound(){try{sound??=new(window.AudioContext||window.webkitAudioContext)();sound.resume();const o=sound.createOscillator(),g=sound.createGain();o.type='triangle';o.frequency.setValueAtTime(180,sound.currentTime);o.frequency.exponentialRampToValueAtTime(50,sound.currentTime+.08);g.gain.setValueAtTime(.06,sound.currentTime);g.gain.exponentialRampToValueAtTime(.001,sound.currentTime+.1);o.connect(g);g.connect(sound.destination);o.start();o.stop(sound.currentTime+.1)}catch(e){}}
 // v17 sealed doors (block 39). The main stone door opens with the stepping stone (adventure gate), the hidden-passage door with its chest
 // (adventure secret). While the matching flag is unset, survival cannot dig the door: both mine() and breakBlock() ask doorBlocked().
@@ -6945,8 +6963,8 @@ function partPreview(){const t=slots[selected];if(!hit||hit.t===MARKET||hit.t===
  const up=PART[t]===1&&aimUp(hit),d=decorFacing(t,hit),key=((idx(x,y,z)*4+d)*256+t)*2+(up?1:0);if(key!==previewKey||worldStamp!==previewStamp){previewKey=key;previewStamp=worldStamp;preview=partCells(t,x,y,z,up,d)}
  const why=preview.why||partWhy(t,preview.cells);if(!why)return preview;
  if(!previewBad||previewBad.cells!==preview.cells||previewBad.why!==why)previewBad={cells:preview.cells,why};return previewBad}
-function jump(){if(cart?.kind==='saddle'&&!paused)return saddleJump();if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7*(1+.1*activeTalent(0));ground=false}}
-function toggleFlight(){if(cart?.kind==='saddle'&&!paused)return leaveCart(cart.rally?'レースを中止しました':'降りたよ');if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
+function jump(){if(cart?.kind==='heli')return;if(cart?.kind==='saddle'&&!paused)return saddleJump();if(cart&&!paused)return leaveCart('降車したよ');if(flying||photoMode||riding)return;if(!paused&&(ground||get(Math.floor(player.x),Math.floor(player.y+.8),Math.floor(player.z))===10)){vy=7*(1+.1*activeTalent(0));ground=false}}
+function toggleFlight(){if(cart?.kind==='heli')return landHeli();if(cart?.kind==='saddle'&&!paused)return leaveCart(cart.rally?'レースを中止しました':'降りたよ');if(cart)return;if(paused||suspended||photoMode)return;if(riding){toast('🐉 ドラゴンに乗っている間は、↑↓で高さを変えよう');return}if(gameMode==='survival'){toast('サバイバルでは飛べないよ（ピースフル・クリエイティブで飛べる）');return}flying=!flying;vy=0;ground=false;riseHeld=descendHeld=false;refresh();save();toast(flying?'飛行：↑で上昇・↓で下降 / PC：Space・Q':'飛行を終了した')}
 function snapshot(){return{version:1,...tripSnapshot(),...(rallyBest.some(Boolean)?{rallyBest:rallyBest.slice()}:{}),...journalSave(),...(souvenirs.size?{souvenirs:[...souvenirs.values()].map(p=>({...p}))}:{}),...(royalFinds?{royalFinds}:{}),...(regionStamps?{regionStamps}:{}),...(insectBook.found?{insects:Insects.copy(insectBook)}:{}),...(aquarium.ids.length||aquarium.night||aquarium.care.some(Boolean)?{aquarium:Aquarium.copy(aquarium)}:{}),...(catchBook.round||catchBook.sizes.some(Boolean)?{angling:Angling.copy(catchBook)}:{}),...(guildCharms.owned?{guildCharms:{...guildCharms}}:{}),...(guild.taken?{guild:{...guild}}:{}),...(chosenTitle?{guardianTitle:chosenTitle}:{}),...(relicMask?{relics:{mask:relicMask,gear:relicGear}}:{}),...(skyCrowned?{skyCrowned:true}:{}),...(clearedVaults?{clearedVaults}:{}),...atlasSnapshot(),...streetSnapshot(),...albumSnapshot(),...(zooStamps?{zooStamps}:{}),park:park.map(p=>({...p})),hunt:{...hunt,spot:hunt.spot?{...hunt.spot}:null},civic:{...civic,done:civic.done.slice()},diner:{...diner,plate:diner.plate?{...diner.plate}:null},...(course.gates.length?{course:{...course,gates:course.gates.map(({x,y,z})=>({x,y,z}))}}:{}),...(!SKYLAND?{climate:{...climate}}:{}),...(SKYLAND?{star:{...star}}:{}),...(FLAT?{flat:true}:{}),worldWidth:W,worldHeight:H,terrainVersion,seed,inventory,creative,flying:cart?.park?cart.flying:!!cart||flying,changes:[...changes],melody:{...melody,notes:[...melody.notes]},tuned:[...tuned],...(signNotes.size?{signNotes:[...signNotes]}:{}),restSpot,waterFlow:[...flowOwner],plots:Array.from(plots.values(),p=>[p.x,p.y,p.z,p.kind,p.age]),village:Array.from(residents.values(),v=>[v.bed,v.job,v.id]),signalDoors:[...controlled],player:{...(cart?.park?cart.home:player)},yaw:cart?.park?cart.yaw:yaw,pitch:cart?.park?cart.pitch:pitch,dayTime,life:lifeSave(),...(buddies.length?{buddies:buddySave()}:{}),settings:{qualityName,hudMinimal,hudDetails,lifeVoices,selected:selected<8?selected:0,hotbar:slots[selected]===STAR_TILE?0:selected,eggSp},gameMode,health,items:{...saved?.items,...items},defeated,...(RUINS?{adventure}: {}),...(dragon.stage!=='none'||dragon.warmth>0?{dragon:dragonSave()}:{})}}
 function saveFailure(e){$('saveInfo').textContent='保存失敗：'+e.message+'。元の保存は保護されています。ファイルへのバックアップを試してください';toast('保存できません。メニューの保存状況を確認してください')}
 function checkCurrent(){if(localStorage.getItem(KEY)!==expectedRaw)throw Error('別タブで保存が変更されました。再読み込みしてください')}
@@ -7209,12 +7227,12 @@ function drawTorchHalos(){if(!torchSpots.size){thN=0;return}
  const k=Math.max(smooth(.1,-.04,sunFromTime(dayTime)[1]),caveF),rx=Math.cos(yaw),rz=-Math.sin(yaw);if(k<.05)return;
  for(let i=0;i<thN;i++){const f=.86+.08*Math.sin(time*11+i*2.1)+.06*Math.sin(time*23.7+i*.7),h=.75*f*k;
   TH_C[0]=f;TH_C[1]=.62*f;TH_C[2]=.24*f;ffQuad(ffGlow,thX[i]-rx*h,thY[i]-h,thZ[i]-rz*h,rx*h*2,0,rz*h*2,0,h*2,0,TH_C,30.25)}}
-function animateWorld(dt){festivalTick(dt);climateTick(dt);starTick(dt);swing=Math.max(0,swing-dt*3.5);const moving=Math.hypot(joy.x,joy.y)> .1||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD;if(moving&&ground)walkPhase+=dt*9;
+function animateWorld(dt){beeTick(dt);festivalTick(dt);climateTick(dt);starTick(dt);swing=Math.max(0,swing-dt*3.5);const moving=Math.hypot(joy.x,joy.y)> .1||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD;if(moving&&ground)walkPhase+=dt*9;
 for(const p of particles){p.life-=dt;p.vy-=dt*8;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}for(let i=particles.length-1;i>=0;i--)if(particles[i].life<=0)particles.splice(i,1);
 farmTick(dt);dinerTick(dt);buddyTick(dt);if(TRAIL)trailFriendTick(dt);villageTick(dt);fireflyTick();updateLife(dt,player);updateSurvival(dt);dragonTick(dt);if(doorAnims.length)doorTick(dt);
 }
 function drawWorldDetails(weatherCam){const a=dyn;a.n=0;doorGlass.n=0;ffGlow.n=0;
-drawRoads(a);drawRace(a);drawFestival();drawSigns(a);drawPhotos(a);drawStarRealm(a);drawFarm(a);drawVillage(a);drawPark(a);if(cart?.kind==='tube')drawTube(a);else if(cart&&!cart.park)drawCart(a);
+drawRoads(a);drawRace(a);drawFestival();drawSigns(a);drawPhotos(a);drawStarRealm(a);drawFarm(a);drawVillage(a);drawPark(a);drawSites(a);if(cart?.kind==='tube')drawTube(a);else if(cart&&!cart.park)drawCart(a);
 for(const p of particles)cuboid(a,p.x,p.y,p.z,.09,.09,.09,p.color);
 if(weatherCam)drawWeather(weatherCam);
 drawFireflies(a);
