@@ -7,6 +7,27 @@ R('bonds.fill(3);friendId=0;paused=false;time=1;dayTime=.4;climate.weather=0');
 assert(R('talentLevel(0)===1&&!snapshot().trailFriends.training'));
 R('trainFriend(0);items.carrot=5;trainFriend(1)');
 assert(R('talentLevel(0)===1&&items.carrot===5'));
+// Exercise the actual journal button with exactly enough wheat for both upgrades.
+{
+ const camel=boot(null,{},{query}),C=code=>run(camel,code);
+ C('bonds[1]=3;friendId=1;items.wheat=0;journalUI()');
+ const train=camel.nodes.talentTrain;
+ assert(train.disabled);
+ C('items.wheat=4;journalUI()');
+ for(const [level,wheat] of [[2,3],[3,0]]){
+  assert(!train.disabled&&!train.classList.contains('hidden'));
+  train.onclick();
+  assert.equal(C('talentLevel(1)'),level);
+  assert.equal(C('items.wheat'),wheat);
+  assert.equal(train.classList.contains('hidden'),level===3);
+ }
+ C('items.wheat=4');train.onclick();
+ assert(C('talentLevel(1)===3&&items.wheat===4'));
+ C('bonds[0]=3;friendId=0;journalUI()');
+ assert(!train.classList.contains('hidden'));
+ C('friendId=1;journalUI()');
+ assert(train.classList.contains('hidden'));
+}
 for(let i=0;i<12;i++){
  R('friendId='+i+';items[produce[talents[friendId][1]][0]]=5;trainFriend(friendId)');
  assert(R('talentLevel(friendId)===2&&items[produce[talents[friendId][1]][0]]===4'));
