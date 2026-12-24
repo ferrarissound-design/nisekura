@@ -7001,7 +7001,7 @@ $('importFile').onchange=async e=>{const file=e.target.files?.[0];try{if(!file)r
 $('recoverWorld').onclick=recoverWorld;
 $('restoreProtected').onclick=()=>{try{const raw=localStorage.getItem(ARCHIVE_KEY);if(raw===null)throw Error('退避データがありません');importWorld(raw)}catch(e){saveFailure(e)}};
 $('exportProtected').onclick=()=>{try{const raw=localStorage.getItem(ARCHIVE_KEY);if(raw===null)throw Error('退避データがありません');downloadSave(raw,'JOCRAFT2-protected-'+Date.now()+'.json')}catch(e){saveFailure(e)}};
-function clearInput(){for(const k in keys)delete keys[k];joy.x=joy.y=0;$('knob').style.transform='';mineHeld=placeHeld=riseHeld=descendHeld=attackHeld=false;mouseMine=false;tapId=lookId=stickId=null;holds.reset()}
+function clearInput(){for(const k in keys)delete keys[k];resetStick();mineHeld=placeHeld=riseHeld=descendHeld=attackHeld=false;mouseMine=false;tapId=lookId=null;holds.reset()}
 function applyHUD(){
  document.body.classList.toggle('hud-minimal',hudMinimal);document.body.classList.toggle('hud-details',hudDetails);
  $('hudMode').textContent='HUD：'+(hudMinimal?'最小':'通常');$('hudMode').setAttribute('aria-pressed',String(hudMinimal));
@@ -7052,7 +7052,50 @@ holds.bind($('place'),place,on=>placeHeld=on);
 holds.bind($('jump'),jump,on=>riseHeld=on);
 holds.bind($('down'),()=>{},on=>descendHeld=on);
 $('fly').onclick=toggleFlight;
-$('stick').onpointerdown=e=>{if(paused||photoMode||stickId!==null)return;stickId=e.pointerId;$('stick').setPointerCapture(e.pointerId);moveStick(e)};function moveStick(e){if(e.pointerId!==stickId)return;const r=$('stick').getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/40,y=(e.clientY-r.top-r.height/2)/40,n=Math.max(1,Math.hypot(x,y));joy.x=x/n;joy.y=y/n;$('knob').style.transform=`translate(${joy.x*30}px,${joy.y*30}px)`}$('stick').onpointermove=moveStick;for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('stick').addEventListener(ev,e=>{if(e&&stickId!==e.pointerId)return;stickId=null;joy.x=joy.y=0;$('knob').style.transform='' });
+const stick=$('stick');
+let stickIsTouch=false,stickTouchId=null;
+function resetStick(){
+ stickId=stickTouchId=null;stickIsTouch=false;
+ joy.x=joy.y=0;$('knob').style.transform=''
+}
+stick.onpointerdown=e=>{
+ if(paused||suspended||photoMode)return;
+ // A new primary touch means the previous touch sequence has already ended.
+ if(stickId!==null&&!(stickIsTouch&&e.pointerType==='touch'&&e.isPrimary))return;
+ resetStick();
+ try{stick.setPointerCapture(e.pointerId)}
+ catch(err){if(err.name==='NotFoundError')return;throw err}
+ stickId=e.pointerId;stickIsTouch=e.pointerType==='touch';
+ moveStick(e)
+};
+function moveStick(e){
+ if(e.pointerId!==stickId)return;
+ const r=stick.getBoundingClientRect();
+ const x=(e.clientX-r.left-r.width/2)/40,y=(e.clientY-r.top-r.height/2)/40,n=Math.max(1,Math.hypot(x,y));
+ joy.x=x/n;joy.y=y/n;
+ $('knob').style.transform=`translate(${joy.x*30}px,${joy.y*30}px)`
+}
+stick.onpointermove=moveStick;
+function releaseStick(e){
+ if(stickId!==null&&(!e||e.pointerId===stickId))resetStick()
+}
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,releaseStick);
+for(const ev of ['pointerup','pointercancel'])window.addEventListener(ev,releaseStick,true);
+
+// Check the live contacts too, in case a pointer release never reaches the stick.
+// Touch.identifier and PointerEvent.pointerId are different ID spaces.
+stick.addEventListener('touchstart',e=>{
+ if(stickIsTouch&&stickTouchId===null)stickTouchId=e.changedTouches[0].identifier
+},{passive:true});
+function checkStickContact(e){
+ if(!stickIsTouch)return;
+ for(let i=0;i<e.touches.length;i++){
+  const t=e.touches[i];
+  if(stickTouchId===null ? t.target===stick : t.identifier===stickTouchId)return
+ }
+ resetStick()
+}
+for(const ev of ['touchstart','touchmove','touchend','touchcancel'])window.addEventListener(ev,checkStickContact,{capture:true,passive:true});
 let tapX=0,tapY=0,tapT=0,tapId=null;
 canvas.onpointerdown=e=>{if(paused)return;if(!photoMode&&e.pointerType==='mouse'&&document.pointerLockElement===canvas){if(e.button===0){mouseMine=true;actionClock=.3;mine()}if(e.button===2)place();return}if(lookId!==null)return;lookId=e.pointerId;lx=tapX=e.clientX;ly=tapY=e.clientY;tapT=performance.now();tapId=e.pointerId;canvas.setPointerCapture(e.pointerId)};
 // With a spawn egg in hand, a quick tap (not a look-around drag) places the creature where the finger touched.

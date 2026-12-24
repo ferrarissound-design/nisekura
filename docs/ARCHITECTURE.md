@@ -47,6 +47,12 @@
 
 src/field-guide.js は起動後に既存のクラフト項目を分類し、開くたびに現在の記録から目標を表示する。操作設定だけを jocraft.controls.v1 に保存し、セーブの形式は変えない。node field-guide-browser-check.cjs で分類、目標リンク、左右配置、設定復元を確認する。
 
+### 移動スティック
+
+スティックの操作は最初に押したポインターに割り当てる。ボタンの外で離した場合に備えて window でも pointerup と pointercancel を受け取る。タッチでは Touch.identifier と pointerId を別々に記録し、終了通知が欠けても接触中の一覧に操作中の指がなければ resetStick で移動量とつまみを戻す。視点や長押しボタンの指には影響させない。静止したまま押し続けても移動できるよう、時間切れは設けない。
+
+`node input-check.cjs` で複数の指、スティック外での解放、再操作を検証する。`node stick-browser-check.cjs` は Chromium でスティックのポインター終了通知を意図的に遮り、タッチ終了・キャンセル後の座標と視点操作を検証する。
+
 ## 検証手順
 
 Node 24 でリポジトリ直下から実行する。VM は WebGL とストレージを模擬する。check.cjs の先頭を多くの個別テストが利用するため、区切りコメントと boot の変更には全件実行が必要。
