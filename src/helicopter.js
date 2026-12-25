@@ -36,11 +36,18 @@ function launchHelicopter(){
  stepEye=vy=0;ground=flying=false;dig=null;eggSp=-1;clearInput();refresh();play();
  toast('🚁 上昇・下降で高さを調整。着陸は地面の近くで！');return true
 }
+// Require continuous support under the cabin and both skids, including corners.
+function heliFloor({x,z},y){
+ for(let i=Math.floor(x-1);i<=Math.floor(x+1);i++)
+  for(let k=Math.floor(z-1);k<=Math.floor(z+1);k++)
+   if(!roadFloor(i,y,k,peek))return false;
+ return true
+}
 function landHeli(){
  if(paused||cart?.kind!=='heli')return;
  const y=Math.floor(player.y+.05);
  for(let i=y-1;i>=y-2;i--){
-  if(i<1||!roadFloor(Math.floor(player.x),i,Math.floor(player.z)))continue;
+  if(i<1||!heliFloor(player,i))continue;
   const target={...player,y:i+1};
   if(!collides(target)&&heliClear(target)){
    player.y=i+1;leaveCart('着陸しました');flying=false;clearInput();refresh();dirty=true;return true
@@ -50,9 +57,12 @@ function landHeli(){
 }
 function heliClear({x,y,z}){
  if(x<2||z<2||y<1||y>H-3||x>W-2||z>W-2)return false;
- for(let i=Math.floor(x-1.35);i<=Math.floor(x+1.35);i++)
-  for(let k=Math.floor(z-1.35);k<=Math.floor(z+1.35);k++)
-   for(let j=Math.floor(y);j<=Math.floor(y+2.12);j++)if(peek(i,j,k)!==0)return false;
+ const x0=Math.floor(x-1.35),x1=Math.floor(x+1.35),z0=Math.floor(z-1.35),z1=Math.floor(z+1.35);
+ const low=Math.floor(y),high=Math.floor(y+2.12);
+ const center={x:(x0+x1)/2,y:low,z:(z0+z1)/2};
+ if(touchesFacility(center,[(x1-x0)/2,(z1-z0)/2,high-low+1],'pad'))return false;
+ for(let i=x0;i<=x1;i++)for(let k=z0;k<=z1;k++)
+  for(let j=low;j<=high;j++)if(peek(i,j,k)!==0)return false;
  return true
 }
 function heliTick(dt){

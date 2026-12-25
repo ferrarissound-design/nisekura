@@ -8152,6 +8152,7 @@ function copyArea(area){
 function applyBulk(list,roads,op){
  if(!list.length)return '変更するブロックがありません';
  const after=new Map(),removed=new Set();
+ const facilities=park.length||trip.museum||trip.pad||trip.hive;
  let frames=photoFrames.size;
  for(const [x,y,z,t,old,note,oldNote] of list){
   if(isPainting(old)&&oldNote)frames--;
@@ -8165,6 +8166,7 @@ function applyBulk(list,roads,op){
   if(isHead(old)||isPiston(old)&&old>=PISTON+8||flowOwner.has(key))return '水を回収し、ピストンを縮めてから編集してね';
   if(old===11||old===B_CHEST||old===B_CHEST_OPEN||plots.has(key)||plots.has(idx(x,y-1,z))||residents.has(key)||restSpot&&idx(...restSpot)===key)return '畑・住民のベッド・復活地点・宝箱・岩盤は保護されています';
   if(t&&t!==10&&!isTorch(t)&&!isRail(t)&&Math.abs(x+.5-player.x)<.79&&Math.abs(z+.5-player.z)<.79&&y+1>player.y+.001&&y<player.y+1.79)return '自分の位置と重なります。少し離れてね';
+  if(facilities&&t&&touchesFacility({x,y,z},[0,0,1]))return '施設と重ならない場所を選んでね';
   const street=roadRemovedBy(x,y,z,t);
   if(street)removed.add(street);
   after.set(key,t)

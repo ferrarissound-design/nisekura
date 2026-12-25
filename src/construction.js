@@ -85,7 +85,7 @@ function buildAhead(plan){
  if(why)return why;
  const [x,y,z]=start;
  const center={x:x+(w>>1),y,z:z+(d>>1)},size=[w>>1,d>>1,h];
- if(touchesSite(center,size)||park.some(q=>siteOverlap(center,size,q,[...parkExtent(q),parkSizes[q.type][2]])))return '施設と重ならない場所を選んでね';
+ if(touchesFacility(center,size))return '施設と重ならない場所を選んでね';
  for(let i=x;i<x+w;i++)for(let k=z;k<z+d;k++){
   if(!roadFloor(i,y-1,k)||roadTiles.length&&Roads.at(roadTiles,i+.5,y,k+.5))return '平らな空き地で試してね';
   for(let j=y;j<y+h;j++)if(get(i,j,k))return '正面に '+w+'×'+d+' マスの空き地が必要です'
