@@ -25,7 +25,39 @@ function repeatPlan(plan,n,preview=false){
  for(let i=0;i<n;i++)for(const [x,y,z,t,note] of plan.cells)cells.push([x+w*i,y,z,t,note]);
  return {size:[w*n,h,d],cells}
 }
+// A glasshouse and a walk-through stable share a framed, pitched roof.
+function farmBuilding(stable){
+ const w=stable?11:7,d=stable?13:11,mid=w>>1;
+ const cells=[],put=(...cell)=>cells.push(cell);
+ for(let x=0;x<w;x++)for(let z=0;z<d;z++){
+  const side=x===0||x===w-1,end=z===0||z===d-1;
+  const span=Math.abs(mid-x),peak=4+mid-span;
+  const rib=end||z%(stable?4:5)===0;
+  put(x,0,z,stable?7:span===mid?8:13);
+  if(side||end)for(let y=1;y<peak;y++){
+   if(end&&span<=(stable?1:0)&&y<=(stable?3:2)){
+    if(!stable)put(x,y,z,B_DOOR+y-1+(z?8:0));
+    continue
+   }
+   const frame=side&&rib||end&&(span===(stable?2:1)&&y<=4||y===4);
+   const panel=stable?(y===2&&!end||end&&span===0&&y===6?9:PAINT+5):9;
+   put(x,y,z,frame?stable?PAINT:4:panel)
+  }
+  put(x,peak,z,stable?PAINT+2:rib||!span?PAINT+10:9)
+ }
+ if(stable){
+  for(const x of [3,7])for(const z of [2,3,6,9,10])put(x,1,z,FENCE+1);
+  for(const x of [1,2,8,9])put(x,1,6,FENCE);
+  for(const x of [1,9])for(const z of [2,10])put(x,1,z,PAINT+7)
+ }else{
+  for(const x of [1,5])for(let z=2;z<=8;z++){
+   put(x,1,z,8);put(x,2,z,z%2?16:POT)
+  }
+ }
+ return {size:[w,5+mid,d],cells}
+}
 function buildingPlan(kind){
+ if(kind==='stable'||kind==='glasshouse')return farmBuilding(kind==='stable');
  const hotel=kind==='hotel',school=kind==='school',castle=kind==='castle';
  const w=castle?15:school?13:hotel?11:9,d=castle?13:9,mid=w>>1;
  const floors=hotel?3:school||castle?2:1,roof=4*floors;
@@ -76,19 +108,32 @@ function buildingPlan(kind){
  return {size:[w,roof+(castle?4:school?3:hotel?2:mid+1),d],cells:[...cells.values()]}
 }
 // Preserve the clipboard and reject obstructions even inside rooms.
-function buildAhead(plan){
+function buildingSite(plan){
  const dir=facing4(),[dx,dz]=DIR4[dir];
  for(let i=0;i<dir;i++)plan=transformPlan(plan);
  const [w,h,d]=plan.size;
  const start=[Math.floor(player.x)-(w>>1)+dx*((w>>1)+3),Math.floor(player.y+.05),Math.floor(player.z)-(d>>1)+dz*((d>>1)+3)];
  const why=areaWhy({start,size:plan.size});
- if(why)return why;
+ if(why)return {error:why};
  const [x,y,z]=start;
  const center={x:x+(w>>1),y,z:z+(d>>1)},size=[w>>1,d>>1,h];
- if(touchesFacility(center,size))return '施設と重ならない場所を選んでね';
+ if(touchesFacility(center,size))return {error:'施設と重ならない場所を選んでね'};
  for(let i=x;i<x+w;i++)for(let k=z;k<z+d;k++){
-  if(!roadFloor(i,y-1,k)||roadTiles.length&&Roads.at(roadTiles,i+.5,y,k+.5))return '平らな空き地で試してね';
-  for(let j=y;j<y+h;j++)if(get(i,j,k))return '正面に '+w+'×'+d+' マスの空き地が必要です'
+  if(!roadFloor(i,y-1,k)||roadTiles.length&&Roads.at(roadTiles,i+.5,y,k+.5))return {error:'平らな空き地で試してね'};
+  for(let j=y;j<y+h;j++)if(get(i,j,k))return {error:'正面に '+w+'×'+d+' マスの空き地が必要です'}
  }
- return runBulk('paste',7,start,plan)
+ return {start,plan}
+}
+function buildAhead(plan){
+ const site=buildingSite(plan);
+ return site.error||runBulk('paste',7,site.start,site.plan)
+}
+const buildingNames={house:'家',hotel:'ホテル',school:'学校',castle:'お城',glasshouse:'花の温室',stable:'馬小屋'};
+function surveyBuildings(){
+ if(!creative||cart||riding)return 'クリエイティブで乗り物を降りて使ってね';
+ const fits=[];
+ for(const [kind,name] of Object.entries(buildingNames)){
+  if(!buildingSite(buildingPlan(kind)).error)fits.push(name)
+ }
+ return fits.length?'空き地に収まる建物　'+fits.join('・'):'正面の地面と障害物を確認してね'
 }

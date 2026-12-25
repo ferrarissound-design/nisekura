@@ -12,7 +12,18 @@ for(const name of ['house','hotel','school','castle']){
  R('runBulk("undo");runBulk("redo");runBulk("undo")');
  assert.equal(R('get(50,70,53)'),0)
 }
-R('editMany([[50,71,56,3]])');
+assert.match(R('surveyBuildings()'),/家.*花の温室.*馬小屋/);
+assert.equal(R('bulkUndo.length'),0);
+for(const kind of ['stable','glasshouse'])for(let i=0;i<4;i++){
+ R('yaw='+i+'*Math.PI/2;window.newPlan=buildingPlan("'+kind+'");library.capture("test",newPlan)');
+ assert.match(R('buildAhead(newPlan)'),/個のブロック/);
+ assert.doesNotMatch(R('surveyBuildings()'),/温室|馬小屋/);
+ R('$("autoundo").onclick()');
+ assert(R('bulkUndo.length===0&&!$("autoredo").disabled'));
+ R('$("autoredo").onclick();$("autoundo").onclick()');
+ assert.equal(R('bulkUndo.length'),0)
+}
+R('yaw=0;editMany([[50,71,56,3]])');
 assert.match(R('buildAhead(plan)'),/空き地/);
 assert.equal(R('get(50,70,53)'),0);
 R('blueprint={size:[4,2,2],cells:[[0,0,0,BED],[0,0,1,PILLOW],[1,0,0,B_DOOR],[1,1,0,B_DOOR+1],[2,0,0,SIGN,"家"],[3,0,0,83]]}');

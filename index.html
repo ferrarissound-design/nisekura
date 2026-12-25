@@ -178,8 +178,12 @@
 <button id="concertPlay">▶ 音楽と花火を試す</button></details>
 <div id="travel"><button id="rideHorse">🐴 馬に乗る</button><button id="launchBoat">🛶 ボートに乗る</button><div id="travelNote" role="status"></div></div><div id="climatePanel"><label>季節 <select id="seasonPick"><option value="-1">自動</option><option value="0">春</option><option value="1">夏</option><option value="2">秋</option><option value="3">冬</option></select></label> <label>天候 <select id="weatherPick"><option value="-1">自動</option><option value="0">晴れ</option><option value="1">雨</option><option value="2">雷雨</option><option value="3">雪</option></select></label><div id="forecast"></div></div><div id="starPanel"><button id="starSwitch">✦ 星渡りの空へ</button><button id="starReward">星灯石を選ぶ</button><button id="starReplay">もう一度挑戦</button><div id="starGuide"></div></div><div id="worldPick"><button id="meadowLink">大草原の大陸へ</button><button id="flatSwitch"></button><small>別々に自動保存</small></div>
 <details class="trip" id="autoBuild"><summary>🏗 自動建築</summary>
-<p>正面の平らな空き地に建てます。「範囲建築」で元に戻せます。</p>
-<div class="builderGrid"><button id="makehouse">🏡 家 9×9</button><button id="makehotel">🏨 ホテル 11×9</button><button id="makeschool">🏫 学校 13×9</button><button id="makecastle">🏰 お城 15×13</button></div>
+<p>正面3マス先から建てます。地面に降りて、建てたい方向を向いてね。</p>
+<div class="builderGrid"><button id="makehouse">🏡 家 9×9</button><button id="makehotel">🏨 ホテル 11×9</button><button id="makeschool">🏫 学校 13×9</button><button id="makecastle">🏰 お城 15×13</button>
+<button id="makeglasshouse">🌷 花の温室 7×11</button><button id="makestable">🐴 馬小屋 11×13</button></div>
+<button id="surveyBuild">正面の空き地を調べる</button>
+<p>履歴は範囲建築と共通です。</p>
+<div class="builderGrid"><button id="autoundo">↶ 元に戻す</button><button id="autoredo">↷ やり直す</button></div>
 <p id="autoNote" role="status"></p></details>
 <details id="builder"><summary>📐 範囲建築・コピー</summary>
 <p class="craft-empty">対角の2点をタップ・右クリックで指定。建物のコピーは「ブロック」、床の上に作るなら「隣の空間」。</p>
@@ -8356,7 +8360,9 @@ function buildUI(message=''){
  $('buildSize').textContent=buildArea?'選択中　'+buildArea.size.join(' × ')+'（'+buildArea.size.reduce((a,b)=>a*b)+'マス）':firstCorner?'始点 '+firstCorner.join(', ')+'　反対側の角を指定':'範囲を指定してください';
  $('buildNote').textContent=message;
  for(const id of ['fill','shell','level','clear','copy'])$('bulk'+id).disabled=!buildArea;
- $('bulkundo').disabled=!bulkUndo.length;$('bulkredo').disabled=!bulkRedo.length;
+ $('bulkundo').disabled=$('autoundo').disabled=!bulkUndo.length;
+ $('bulkredo').disabled=$('autoredo').disabled=!bulkRedo.length;
+ $('autoNote').textContent='';
  $('bulkPaste').disabled=!blueprint;
  $('bulkPaste').textContent=blueprint?'貼り付け '+blueprint.size.join('×'):'貼り付け'
 }
@@ -8378,10 +8384,14 @@ for(const id of ['planTurn','planFlip'])$(id).onclick=()=>{
  blueprint=transformPlan(blueprint,id==='planFlip');
  buildUI((id==='planFlip'?'左右反転':'90° 回転')+'　'+blueprint.size.join('×'))
 };
-for(const kind of ['house','school','hotel','castle'])$('make'+kind).onclick=()=>{
- const msg=buildAhead(buildingPlan(kind));
- $('autoNote').textContent=msg;
- if(/^\d+個/.test(msg)){buildUI();play();toast(msg)}
+$('surveyBuild').onclick=()=>{$('autoNote').textContent=surveyBuildings()};
+for(const op of ['undo','redo'])$('auto'+op).onclick=()=>{
+ const msg=runBulk(op);buildUI(msg);$('autoNote').textContent=msg
+};
+for(const kind of Object.keys(buildingNames))$('make'+kind).onclick=()=>{
+ const last=bulkUndo[bulkUndo.length-1],msg=buildAhead(buildingPlan(kind));
+ if(bulkUndo[bulkUndo.length-1]!==last){buildUI();play();toast(buildingNames[kind]+'を建てました')}
+ else $('autoNote').textContent=msg
 };
 $('bulkHeight').onclick=()=>{
  if(!buildArea)return;
