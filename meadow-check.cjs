@@ -21,6 +21,9 @@ for(let i=0;i<3;i++){
  assert.equal(blocked,undefined);
  assert.match(R('buildAhead(buildingPlan("castle"))'),/個のブロック/);
 }
+R('trip.museum={x:1600,y:69,z:2352,dir:0};paused=true;$("plot0").onclick()');
+assert(R('player.x===3904.5'),"do not warp into a museum");
+R('delete trip.museum');
 R('edit(1600,69,2352,7);paused=true;$("plot0").onclick()');
 assert(R('player.x===3904.5&&paused'));
 R('edit(1600,69,2352,0);setGameMode("survival");$("plot0").onclick()');

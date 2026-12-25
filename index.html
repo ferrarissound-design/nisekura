@@ -182,9 +182,10 @@
 <div class="builderGrid"><button id="makehouse">🏡 家 9×9</button><button id="makehotel">🏨 ホテル 11×9</button><button id="makeschool">🏫 学校 13×9</button><button id="makecastle">🏰 お城 15×13</button>
 <button id="makeglasshouse">🌷 花の温室 7×11</button><button id="makestable">🐴 馬小屋 11×13</button></div>
 <button id="surveyBuild">正面の空き地を調べる</button>
+<p id="autoNote" role="status"></p>
 <p>履歴は範囲建築と共通です。</p>
 <div class="builderGrid"><button id="autoundo">↶ 元に戻す</button><button id="autoredo">↷ やり直す</button></div>
-<p id="autoNote" role="status"></p></details>
+</details>
 <details id="builder"><summary>📐 範囲建築・コピー</summary>
 <p class="craft-empty">対角の2点をタップ・右クリックで指定。建物のコピーは「ブロック」、床の上に作るなら「隣の空間」。</p>
 <div class="builderGrid"><button id="bulkBlock">ブロックを選択</button><button id="bulkSpace">隣の空間を選択</button></div>
@@ -3817,7 +3818,9 @@ function atlasWarp(p){
 function visitPlot(p){
  if(!MEADOW||!atlasCanWarp())return;
  const target={name:p.name,x:p.x+.5,y:SEA+7.02,z:p.z+.5};
- if(atlasBlocked(target)||!roadFloor(p.x,SEA+6,p.z))return atlasUI('建築地の中心に安全な足場がありません');
+ if(atlasBlocked(target)||!roadFloor(p.x,SEA+6,p.z)||touchesFacility({x:p.x,y:SEA+7,z:p.z},[0,0,2])){
+  return atlasUI('建築地の中心に安全な足場がありません')
+ }
  yaw=p.yaw;pitch=-.12;atlasWarp(target);atlasVisit()
 }
 if(MEADOW){
@@ -8384,14 +8387,18 @@ for(const id of ['planTurn','planFlip'])$(id).onclick=()=>{
  blueprint=transformPlan(blueprint,id==='planFlip');
  buildUI((id==='planFlip'?'左右反転':'90° 回転')+'　'+blueprint.size.join('×'))
 };
-$('surveyBuild').onclick=()=>{$('autoNote').textContent=surveyBuildings()};
+function autoFeedback(msg){
+ const note=$('autoNote');note.textContent=msg;
+ note.scrollIntoView?.({block:'nearest'})
+}
+$('surveyBuild').onclick=()=>autoFeedback(surveyBuildings());
 for(const op of ['undo','redo'])$('auto'+op).onclick=()=>{
- const msg=runBulk(op);buildUI(msg);$('autoNote').textContent=msg
+ const msg=runBulk(op);buildUI(msg);autoFeedback(msg)
 };
 for(const kind of Object.keys(buildingNames))$('make'+kind).onclick=()=>{
  const last=bulkUndo[bulkUndo.length-1],msg=buildAhead(buildingPlan(kind));
  if(bulkUndo[bulkUndo.length-1]!==last){buildUI();play();toast(buildingNames[kind]+'を建てました')}
- else $('autoNote').textContent=msg
+ else autoFeedback(msg)
 };
 $('bulkHeight').onclick=()=>{
  if(!buildArea)return;

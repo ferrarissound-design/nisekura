@@ -32,6 +32,7 @@ const { serveGame } = require('./tests/assets.cjs');
     await page.locator('#autoBuild summary').tap();
     await page.locator('#surveyBuild').tap();
     assert.match(await page.locator('#autoNote').innerText(),/花の温室.*馬小屋/);
+    assert(await page.locator("#autoNote").evaluate(el=>el.getBoundingClientRect().bottom<=el.closest(".craft-panel").getBoundingClientRect().bottom),"landscape survey status");
     await page.locator('#makeglasshouse').tap();
     await page.locator('#craftBtn').tap();
     await page.locator('.field-nav button').filter({hasText:'建築'}).tap();

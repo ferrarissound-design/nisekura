@@ -856,6 +856,7 @@ body[data-pad=large] .actions{grid-template-columns:68px 68px}
 #craft .trip p{margin:6px 0;color:#c4e2d4}
 #craft .trip [role=status]{color:var(--gold)}
 #craft .trip button:disabled{opacity:.6}
+#craft #autoBuild .builderGrid button{padding:6px 2px;font-size:clamp(12px,3.4vw,14px)}
 #craft #blockQuery{box-sizing:border-box;width:100%;background:#092622;border:1px solid #71998e;border-radius:8px;color:var(--paper);font-size:16px}
 #craft #blockQuery::placeholder{color:#b4cfc2}
 #craft .trip [aria-pressed=true]{color:var(--pine);background:var(--gold)}
