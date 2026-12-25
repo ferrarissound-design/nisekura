@@ -1,7 +1,7 @@
 'use strict';
 
 // Shared verbatim with the terrain worker. All distances are in world blocks.
-function createRegions(pn,smooth,six=false,nine=false,twelve=false,quest=false,trail=false){
+function createRegions(pn,smooth,six=false,nine=false,twelve=false,quest=false,trail=false,meadow=false){
  const sites=[
   {name:'桜の里',x:1320,z:2060,r:333,color:'#f9a3c1',view:31},
   {name:'大砂漠',x:820,z:3180,r:490,color:'#f7c679',view:64},
@@ -22,6 +22,8 @@ function createRegions(pn,smooth,six=false,nine=false,twelve=false,quest=false,t
   {name:'水晶の洞窟',x:2020,z:1480,r:248,color:'#9c8afa',view:24,eye:77,pitch:-.07},
   {name:'天空の浮遊島',x:3480,z:730,r:250,color:'#89d9f5',view:64,eye:147,pitch:-.22}
  );
+ // In the grassland world, keep the populated cores and shorten the outer slopes.
+ if(meadow)for(const p of sites)p.r=Math.max(280,p.r*.8);
  // Settlement floors sit west of the landmarks. The sky village has a floating foundation.
  const villages=trail?[
   ['花見村',74,143,7,'桜ウサギ'],['砂丘村',76,134,6,'砂ラクダ'],['白銀村',100,139,12,'雪ペンギン'],

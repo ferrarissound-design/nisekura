@@ -8,7 +8,8 @@
  <div class="title-menu">
   <button id="play" class="title-button">シングルプレイ</button>
   <details class="journey" name="journey"><summary>大陸を選ぶ</summary>
-<p>城を探すなら「冒険」、動物と旅するなら「村めぐり」。</p>
+<p>村や川のそばに街を建てるなら「大草原」、どこまでも平らな土地なら「平坦」。世界ごとに別セーブです。</p>
+  <div class="title-pair"><button id="meadowSwitch" class="title-button">🌾 大草原の大陸へ</button><button id="flatTitle" class="title-button">平坦ワールドへ</button></div>
   <div id="regionChoices" class="title-pair hidden"><button id="regionSwitch" class="title-button">三地方の大陸へ</button><button id="sixSwitch" class="title-button">六地方の大陸へ</button><button id="nineSwitch" class="title-button">九地方の大陸へ</button><button id="twelveSwitch" class="title-button">十二地方の大陸へ</button><button id="questSwitch" class="title-button">🏰 冒険の大陸へ</button><button id="trailSwitch" class="title-button">🏡 村めぐりの大陸へ</button></div>
   <button id="wideSwitch" class="title-button hidden"></button>
   </details>
@@ -44,6 +45,8 @@
 <canvas id="routeMap" width="480" height="220" aria-label="洞窟の経路"></canvas><p id="routeNote"></p></details>
 <details class="trip" id="parcel"><summary id="parcelTitle">📦 村の宅配</summary><p id="parcelNote" role="status"></p><button id="parcelGo"></button></details>
 <details id="atlasPanel"><summary id="atlasTitle">🗺 世界地図</summary>
+<div id="meadowRoutes" class="hidden">大草原の建築地　各65×65マス
+<div><button id="plot0"></button><button id="plot1"></button><button id="plot2"></button></div></div>
 <div class="atlasGrid"><div>
 <canvas id="atlasMap" width="512" height="512" aria-label="北が上の地図。区画をタップして選択"></canvas>
 <div class="atlasKey">↑ 北　🔺 現在地　⌂ 出発地点　★ 登録地</div></div>
@@ -173,7 +176,7 @@
 <label>テンポ <select id="tempoPick"><option>80</option><option>120</option><option>160</option></select> BPM</label>
 <label><input type="checkbox" id="loopPick"> 繰り返す</label>
 <button id="concertPlay">▶ 音楽と花火を試す</button></details>
-<div id="travel"><button id="rideHorse">🐴 馬に乗る</button><button id="launchBoat">🛶 ボートに乗る</button><div id="travelNote" role="status"></div></div><div id="climatePanel"><label>季節 <select id="seasonPick"><option value="-1">自動</option><option value="0">春</option><option value="1">夏</option><option value="2">秋</option><option value="3">冬</option></select></label> <label>天候 <select id="weatherPick"><option value="-1">自動</option><option value="0">晴れ</option><option value="1">雨</option><option value="2">雷雨</option><option value="3">雪</option></select></label><div id="forecast"></div></div><div id="starPanel"><button id="starSwitch">✦ 星渡りの空へ</button><button id="starReward">星灯石を選ぶ</button><button id="starReplay">もう一度挑戦</button><div id="starGuide"></div></div><div id="worldPick"><button id="flatSwitch"></button><small>別々に自動保存</small></div>
+<div id="travel"><button id="rideHorse">🐴 馬に乗る</button><button id="launchBoat">🛶 ボートに乗る</button><div id="travelNote" role="status"></div></div><div id="climatePanel"><label>季節 <select id="seasonPick"><option value="-1">自動</option><option value="0">春</option><option value="1">夏</option><option value="2">秋</option><option value="3">冬</option></select></label> <label>天候 <select id="weatherPick"><option value="-1">自動</option><option value="0">晴れ</option><option value="1">雨</option><option value="2">雷雨</option><option value="3">雪</option></select></label><div id="forecast"></div></div><div id="starPanel"><button id="starSwitch">✦ 星渡りの空へ</button><button id="starReward">星灯石を選ぶ</button><button id="starReplay">もう一度挑戦</button><div id="starGuide"></div></div><div id="worldPick"><button id="meadowLink">大草原の大陸へ</button><button id="flatSwitch"></button><small>別々に自動保存</small></div>
 <details class="trip" id="autoBuild"><summary>🏗 自動建築</summary>
 <p>正面の平らな空き地に建てます。「範囲建築」で元に戻せます。</p>
 <div class="builderGrid"><button id="makehouse">🏡 家 9×9</button><button id="makehotel">🏨 ホテル 11×9</button><button id="makeschool">🏫 学校 13×9</button><button id="makecastle">🏰 お城 15×13</button></div>
@@ -300,6 +303,7 @@
 <script src="src/guardian-book.js"></script>
 <script src="src/shaders.js"></script>
 <script src="src/regions.js"></script>
+<script src="src/meadows.js"></script>
 <script src="src/terrain-noise.js"></script>
 <script src="src/collision.js"></script>
 <script src="src/roads.js"></script>
@@ -340,25 +344,27 @@ const SKYLAND=/(?:^|[?&])realm=star(?:&|$)/.test(location.search||'');
 const skyHomeFlat=/(?:^|[?&])home=flat(?:&|$)/.test(location.search||'');
 const skyHomeWide=!skyHomeFlat&&/(?:^|[?&])home=wide(?:&|$)/.test(location.search||'');
 const skyHomeRegions=!skyHomeFlat&&!skyHomeWide&&/(?:^|[?&])home=regions(?:&|$)/.test(location.search||'');
+const skyHomeMeadow=/(?:^|[?&])home=meadow(?:&|$)/.test(location.search||'');
 const skyHomeTrail=/(?:^|[?&])home=trail(?:&|$)/.test(location.search||'');
 const skyHomeQuest=/(?:^|[?&])home=quest(?:&|$)/.test(location.search||'');
 const skyHomeTwelve=/(?:^|[?&])home=twelve(?:&|$)/.test(location.search||'');
 const skyHomeNine=/(?:^|[?&])home=nine(?:&|$)/.test(location.search||'');
 const skyHomeSix=/(?:^|[?&])home=six(?:&|$)/.test(location.search||'');
-const skyQuery='?realm=star'+(skyHomeFlat?'&home=flat':skyHomeWide?'&home=wide':skyHomeRegions?'&home=regions':skyHomeTrail?'&home=trail':skyHomeQuest?'&home=quest':skyHomeTwelve?'&home=twelve':skyHomeNine?'&home=nine':skyHomeSix?'&home=six':'');
+const skyQuery='?realm=star'+(skyHomeFlat?'&home=flat':skyHomeWide?'&home=wide':skyHomeRegions?'&home=regions':skyHomeMeadow?'&home=meadow':skyHomeTrail?'&home=trail':skyHomeQuest?'&home=quest':skyHomeTwelve?'&home=twelve':skyHomeNine?'&home=nine':skyHomeSix?'&home=six':'');
 const FLAT=!SKYLAND&&/(?:^|[?&])flat=1(?:&|$)/.test(location.search||'');
-const TRAIL=!SKYLAND&&!FLAT&&/(?:^|[?&])regions=6(?:&|$)/.test(location.search||'');
+const MEADOW=!SKYLAND&&!FLAT&&/(?:^|[?&])regions=7(?:&|$)/.test(location.search||'');
+const TRAIL=MEADOW||!SKYLAND&&!FLAT&&/(?:^|[?&])regions=6(?:&|$)/.test(location.search||'');
 const QUEST=TRAIL||!SKYLAND&&!FLAT&&/(?:^|[?&])regions=5(?:&|$)/.test(location.search||'');
 const TWELVE=QUEST||!SKYLAND&&!FLAT&&/(?:^|[?&])regions=4(?:&|$)/.test(location.search||'');
 const NINE=TWELVE||!SKYLAND&&!FLAT&&/(?:^|[?&])regions=3(?:&|$)/.test(location.search||'');
 const SIX=NINE||!SKYLAND&&!FLAT&&/(?:^|[?&])regions=2(?:&|$)/.test(location.search||'');
 const REGIONS=SIX||!SKYLAND&&!FLAT&&/(?:^|[?&])regions=1(?:&|$)/.test(location.search||'');
 const WIDE=REGIONS||!SKYLAND&&!FLAT&&/(?:^|[?&])wide=1(?:&|$)/.test(location.search||'');
-const worldQuery=SKYLAND?skyQuery:FLAT?'?flat=1':TRAIL?'?regions=6':QUEST?'?regions=5':TWELVE?'?regions=4':NINE?'?regions=3':SIX?'?regions=2':REGIONS?'?regions=1':WIDE?'?wide=1':'';
+const worldQuery=SKYLAND?skyQuery:FLAT?'?flat=1':MEADOW?'?regions=7':TRAIL?'?regions=6':QUEST?'?regions=5':TWELVE?'?regions=4':NINE?'?regions=3':SIX?'?regions=2':REGIONS?'?regions=1':WIDE?'?wide=1':'';
 const worldPath=()=>location.pathname+worldQuery;
 const worldOption=name=>worldPath()+(worldQuery?'&':'?')+name;
-const playFlag=SKYLAND?'nisekura-star-playing':FLAT?'nisekura-flat-playing':TRAIL?'nisekura-trail-playing':QUEST?'nisekura-quest-playing':TWELVE?'nisekura-twelve-playing':NINE?'nisekura-nine-playing':SIX?'nisekura-six-playing':REGIONS?'nisekura-regions-playing':WIDE?'nisekura-wide-playing':'nisekura-playing';
-const W=WIDE?4096:2048,CHUNK=16,CHUNKS=W/CHUNK,ORIGIN=W/2,KEY=SKYLAND?'nisekura-star-v1':FLAT?'nisekura-flat-v1':TRAIL?'nisekura-trail-v1':QUEST?'nisekura-quest-v1':TWELVE?'nisekura-twelve-v1':NINE?'nisekura-nine-v1':SIX?'nisekura-six-v1':REGIONS?'nisekura-regions-v1':WIDE?'nisekura-wide-v1':'nisekura-v1',QUALITY_KEY='jocraft2-quality';
+const playFlag=SKYLAND?'nisekura-star-playing':FLAT?'nisekura-flat-playing':MEADOW?'nisekura-meadow-playing':TRAIL?'nisekura-trail-playing':QUEST?'nisekura-quest-playing':TWELVE?'nisekura-twelve-playing':NINE?'nisekura-nine-playing':SIX?'nisekura-six-playing':REGIONS?'nisekura-regions-playing':WIDE?'nisekura-wide-playing':'nisekura-playing';
+const W=WIDE?4096:2048,CHUNK=16,CHUNKS=W/CHUNK,ORIGIN=W/2,KEY=SKYLAND?'nisekura-star-v1':FLAT?'nisekura-flat-v1':MEADOW?'nisekura-meadow-v1':TRAIL?'nisekura-trail-v1':QUEST?'nisekura-quest-v1':TWELVE?'nisekura-twelve-v1':NINE?'nisekura-nine-v1':SIX?'nisekura-six-v1':REGIONS?'nisekura-regions-v1':WIDE?'nisekura-wide-v1':'nisekura-v1',QUALITY_KEY='jocraft2-quality';
 const blocks=new Map(),changes=new Map(),changeIndex=new Map(),chunks=new Map(),columns=new Map();
 const defs=[null,['草','#72a542'],['土','#916444'],['石','#89918e'],['原木','#86613c'],['葉','#438449'],['砂','#d9c78d'],['木材','#b78d55'],['レンガ','#b66d54'],['ガラス','#afdce0'],['水','#417dc0'],['岩盤','#424c50'],['雪','#eef3f6'],['白樺','#e3ddcc'],['白樺の葉','#9cc95a'],['針葉','#2d5a40'],['低木の葉','#6aa341'],null,null,null,null,null,null,null,null,null,['青い結晶','#4d8cff'],['紫の結晶','#b45cff'],['翠の結晶','#38f09a'],['光ゴケ','#3fbf9a'],['石炭鉱石','#2f3133'],['鉄鉱石','#d39a6e'],['金鉱石','#f2c93a'],['ダイヤモンド鉱石','#5ee8e4'],['宝箱','#a8742f'],['開いた宝箱','#7e5626'],['古代の石材','#8b9984'],['苔むした石材','#5c8261'],['古代の灯石','#70d9e0'],['封印の石扉','#537c88'],['光る踏み石','#84dbcc']];
 // ---- v19 BUILDING PARTS: doors, stairs and windows. Every orientation and state is its own block id, so the voxel bytes, the saved
@@ -1073,7 +1079,7 @@ const player={x:32.5,y:25,z:32.5},keys={},joy={x:0,y:0};let saved=null;
 // Keep the v1 payload readable by older releases. Never replace unreadable input automatically.
 const BACKUP_KEY=KEY+'-backup',ARCHIVE_KEY=KEY+'-protected',MAX_SAVE_CHARS=12*1024*1024;
 let storageBlocked=false,expectedRaw=null,saving=false,lastPayload='',saveQueued=false;
-const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,WIDE,REGIONS,SIX,NINE,TWELVE,QUEST,TRAIL,Atlas,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,isPainting,PhotoAlbum,Roads,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
+const {validateSave,decodeSave,encodeSave,encodePayload}=createSaveCodec({SKYLAND,FLAT,WIDE,REGIONS,SIX,NINE,TWELVE,QUEST,TRAIL,MEADOW,Atlas,MAX_SAVE_CHARS,defs,slots,NOTE,isSign,isPainting,PhotoAlbum,Roads,MAX_SPRINGS,FLOW_LIMIT,MAX_PLOTS,COUNTER,meals,BED,PILLOW});
 
 try{expectedRaw=localStorage.getItem(KEY);if(expectedRaw!==null){saved=decodeSave(expectedRaw);if(Number.isFinite(saved.dayTime))dayTime=((saved.dayTime%1)+1)%1;seed=saved.seed;creative=!!saved.creative;flying=!!saved.flying;Object.assign(inventory,saved.inventory)}}catch(e){saved=null;storageBlocked=true;$('saveInfo').textContent='セーブを読み込めません。元データを保護中。「保存データを復旧」を選んでください。'}
 const trip=saved?.expedition?JSON.parse(JSON.stringify(saved.expedition)):{};
@@ -1468,10 +1474,10 @@ if(saved?.items)for(const k in items)if(Number.isSafeInteger(saved.items[k]))ite
 let health=Number.isFinite(saved?.health)?Math.max(0,Math.min(MAX_HP,saved.health)):MAX_HP,defeated=Number.isSafeInteger(saved?.defeated)?saved.defeated:0;
 let dead=false,atkCD=0,invulT=0,protectT=0,camKick=0,hurtGlow=0,kbx=0,kbz=0,sinceHurt=99,regenT=0,darkT=0,hostileT=2,duskWarned=false,nightWarned=false,attackHeld=false;
 const {rand,noise,smooth,pn,fbm}=createTerrainNoise({seed});
-const terrainVersion=SKYLAND||FLAT?4:saved?.version===1?(saved.terrainVersion||1):TRAIL?18:QUEST?17:TWELVE?16:NINE?15:SIX?14:REGIONS?13:WIDE?12:11,GRAND=terrainVersion>=4,VEG=terrainVersion>=5,SCENIC=terrainVersion>=6,CAVES=terrainVersion>=7;
+const terrainVersion=SKYLAND||FLAT?4:saved?.version===1?(saved.terrainVersion||1):MEADOW?19:TRAIL?18:QUEST?17:TWELVE?16:NINE?15:SIX?14:REGIONS?13:WIDE?12:11,GRAND=terrainVersion>=4,VEG=terrainVersion>=5,SCENIC=terrainVersion>=6,CAVES=terrainVersion>=7;
 // v10 adds ores (coal, iron, gold, diamond) in the rock and treasure chests in caves; v9 worlds keep their exact terrain.
 // v11 adds ruins only to new worlds; all older generators stay unchanged.
-const regions=REGIONS?createRegions(pn,smooth,SIX,NINE,TWELVE,QUEST,TRAIL):null;
+const regions=REGIONS?createRegions(pn,smooth,SIX,NINE,TWELVE,QUEST,TRAIL,MEADOW):null;
 const ORES=terrainVersion>=10;
 // Underwater life (v7 worlds): water plants and coral are mesh-only, fish are runtime-only, so nothing is added to saves.
 const AQUA=CAVES;
@@ -1506,7 +1512,7 @@ if(SKYLAND&&!star.hp)unlockStar();
 function changeRealm(){
  if(!save()){toast('保存できなかったので移動を中止しました');return false}
  rememberPlaying(false);
- location.href=location.pathname+(SKYLAND?(skyHomeFlat?'?flat=1':skyHomeWide?'?wide=1':skyHomeRegions?'?regions=1':skyHomeTrail?'?regions=6':skyHomeQuest?'?regions=5':skyHomeTwelve?'?regions=4':skyHomeNine?'?regions=3':skyHomeSix?'?regions=2':''):'?realm=star'+(FLAT?'&home=flat':TRAIL?'&home=trail':QUEST?'&home=quest':TWELVE?'&home=twelve':NINE?'&home=nine':SIX?'&home=six':REGIONS?'&home=regions':WIDE?'&home=wide':''));
+ location.href=location.pathname+(SKYLAND?(skyHomeFlat?'?flat=1':skyHomeWide?'?wide=1':skyHomeRegions?'?regions=1':skyHomeMeadow?'?regions=7':skyHomeTrail?'?regions=6':skyHomeQuest?'?regions=5':skyHomeTwelve?'?regions=4':skyHomeNine?'?regions=3':skyHomeSix?'?regions=2':''):'?realm=star'+(FLAT?'&home=flat':MEADOW?'&home=meadow':TRAIL?'&home=trail':QUEST?'&home=quest':TWELVE?'&home=twelve':NINE?'&home=nine':SIX?'&home=six':REGIONS?'&home=regions':WIDE?'&home=wide':''));
  return true
 }
 function starCount(){return stars.filter((_,i)=>star.mask&(1<<i)).length}
@@ -3790,7 +3796,7 @@ function atlasTerrain(p){
  const q=regions&&regions.zone(p.x,p.z);
  if(q&&q.f>=.5)return regions.sites[q.i].name;
  const h=terrainH(Math.floor(p.x),Math.floor(p.z))-SEA;
- return FLAT?'平坦':h<0?'海域':h<4?'水辺':h<20?'低地':h<50?'丘陵':'山岳'
+ return FLAT?'平坦':MEADOW&&h===6?'大草原':h<0?'海域':h<4?'水辺':h<20?'低地':h<50?'丘陵':'山岳'
 }
 function atlasWarp(p){
  if(!atlasCanWarp()||!p)return;
@@ -3804,6 +3810,18 @@ function atlasWarp(p){
  Object.assign(player,target);stepEye=vy=0;ground=false;flying=true;dig=null;hit=null;
  dirty=true;clearInput();play();queueSave();toast((p.name||Atlas.label(atlasChoice))+' に移動しました')
 }
+function visitPlot(p){
+ if(!MEADOW||!atlasCanWarp())return;
+ const target={name:p.name,x:p.x+.5,y:SEA+7.02,z:p.z+.5};
+ if(atlasBlocked(target)||!roadFloor(p.x,SEA+6,p.z))return atlasUI('建築地の中心に安全な足場がありません');
+ yaw=p.yaw;pitch=-.12;atlasWarp(target);atlasVisit()
+}
+if(MEADOW){
+ $('meadowRoutes').classList.remove('hidden');
+ meadowPlots.forEach((p,i)=>{
+  const b=$('plot'+i);b.textContent=p.name;b.onclick=()=>visitPlot(p)
+ })
+}
 function atlasUI(message=''){
  const panel=$('atlasPanel');
  panel.classList.toggle('hidden',SKYLAND);
@@ -3811,6 +3829,7 @@ function atlasUI(message=''){
  $('atlasTitle').textContent='🗺 世界地図　'+atlasAreas.size+' / 64';
  if(!panel.open)return;
  passportUI();
+ if(MEADOW)meadowPlots.forEach((p,i)=>$('plot'+i).disabled=!atlasCanWarp());
  $('regionRoutes').classList.toggle('hidden',!regions);
  if(regions)regions.sites.forEach((p,i)=>$('region'+i).disabled=!atlasCanWarp());
  const p=atlasAreas.get(atlasChoice),here=Atlas.area(player.x,player.z,W);
@@ -4535,6 +4554,7 @@ function skyChunk(data,x0,z0){
 function height4(x,z){
  if(SKYLAND){gLand=1;gOpen=1;return skyDepth(x,z)?104:55}
  if(FLAT){gLand=1;gOpen=1;return SEA+6}
+ if(terrainVersion===19)return meadowHeight(x,z);
  const wx=x+62*fbm(x/530+11.3,z/530+4.1,3),wz=z+62*fbm(x/530+71.9,z/530+23.7,3);
  // A long eastern coastline with bays and capes; the world rim is always ocean.
  const coastX=ORIGIN+190+125*fbm(wz/720+3.3,.5,3)+38*pn(wz/150+9.1,1.7);
@@ -4671,7 +4691,8 @@ function vegEnv(x,z,h,slope,sunny,L,hum,open=0){
  E.shrub=alt<2?0:Math.min(.55,(edge*.30+dens*.085+(1-dens)*(.012+.08*dry)+scrub)*(slope>4?.4:1)*(alt>76?smooth(96,76,alt):1));
  const meadow=clamp01(1.25-dens*2.1),beach=smooth(1,3.5,alt),alpine=smooth(40,50,alt)*smooth(100,88,alt)*.38,suit=Math.max(meadow*beach,alpine)*(1-smooth(4,7,slope));
  if(suit>.02){flowerPatches(x,z);E.fc=Math.max(FP.cov*suit,suit*.014);E.fp=FP.cov>0?palettePick(FP.h,wet,alt):6}else{E.fc=0;E.fp=6}
- if(regions)regions.plants(regions.zone(x,z),E,h)
+ if(regions)regions.plants(regions.zone(x,z),E,h);
+ if(terrainVersion===19&&open===1)E.shrub=E.dens=E.bare=0
 }
 // Species: 1 oak, 3 birch, 4 spruce. Conifers take over with altitude; birch groves follow a separate noise.
 function pickSpecies(alt,birch,u,u2){if(u2<smooth(24,52,alt))return 4;return u<smooth(0,.32,birch)*.85?3:1}
@@ -4991,6 +5012,7 @@ function buildWonders(){if(!WONDER)return;
  const grad=(x,z,e)=>[(bh(x+e,z)-bh(x-e,z))/(2*e),(bh(x,z+e)-bh(x,z-e))/(2*e)];
  // Spacing: features keep apart from each other; canyon courses are reserved too, except for the falls and the bridge that belong to them.
  const taken=regions?regions.sites.map(p=>[p.x,p.z,130]):[],cres=[],free=(x,z,r,own=false)=>taken.every(o=>Math.hypot(o[0]-x,o[1]-z)>o[2]+r)&&(own||cres.every(o=>Math.hypot(o[0]-x,o[1]-z)>o[2]+r)),take=(x,z,r)=>{taken.push([x,z,r])};
+ if(MEADOW)for(const p of meadowPlots)take(p.x,p.z,140);
  const fix=v=>Math.round(v*100)/100,canyons=[],sea=[],falls=[],rocks=[],alc=[],list=[];
  // 1. Canyons: from high ground, trace a winding course down toward the east coast; the deepest courses win.
  const cand=[];
@@ -5113,7 +5135,7 @@ function wonderDist(s,x,z){const f=s.f;
  return Math.hypot(x-s.x,z-s.z)}
 function wonderReach(s){return s.kind==='falls'?40+s.size*.5:s.kind==='canyon'?36:s.kind==='arch'||s.kind==='bridge'?30+s.f.span*.6:s.kind==='hoodoo'?36:s.uw?26:40}
 buildWonders();
-const vista=GRAND&&!FLAT&&!SKYLAND?findVista():null;
+const vista=MEADOW?{...meadowPlots[0],eye:77}:GRAND&&!FLAT&&!SKYLAND?findVista():null;
 // ---- Caves (terrainVersion >= 7). A cave system is a pure function of (seed, cell): each 256x256 cell holds a few chambers (halls, lakes,
 // crystal caves), tunnels that wander down from hillside mouths, pockets, shafts, bridges and a skylight chimney. Chunks ask their cell for the
 // primitives that touch them and carve those out of the solid rock, so generation never needs a neighbouring chunk and the world stays the same
@@ -5423,6 +5445,7 @@ function buildRuins(){if(!RUINS)return[];const out=[],R=treeRng(417,923,1700);
  for(let k=0;k<2400*scale&&out.length<12*scale;k++){
   const x=160+Math.floor(R()*(W-320)),z=160+Math.floor(R()*(W-320)),h=height4(x,z),land=gLand,mount=gMount,wl=gWL;
   if(regions&&regions.sites.some(p=>Math.hypot(x-p.x,z-p.z)<165))continue;
+  if(MEADOW&&meadowPlots.some(p=>Math.hypot(x-p.x,z-p.z)<165))continue;
   if(h<SEA+2||h>SEA+42||mount>.28||wl>h||Math.hypot(x-vista.x,z-vista.z)<180||out.some(r=>Math.hypot(x-r.x,z-r.z)<235))continue;
   const coast=h<=SEA+7&&land<.65,kind=coast?'coast':out.filter(r=>r.kind==='city').length<3*scale&&k%3===0?'city':'forest';
   if(out.filter(r=>r.kind===kind).length>=5*scale)continue;
@@ -6588,13 +6611,14 @@ function lodWorkerSource(){
  const k=v=>JSON.stringify(v);
  return `'use strict';const SKYLAND=${SKYLAND},FLAT=${FLAT},W=${W},H=${H},SEA=${SEA},ORIGIN=${ORIGIN},GRAND=${GRAND},VEG=${VEG},SCENIC=${SCENIC},terrainVersion=${terrainVersion},seed=${k(seed)},LOD_N=${LOD_N},VOID=${VOID};
 const {rand,noise,smooth,pn,fbm}=(${createTerrainNoise})({seed});
-const regions=terrainVersion>=13?(${createRegions})(pn,smooth,terrainVersion>=14,terrainVersion>=15,terrainVersion>=16,terrainVersion>=17,terrainVersion===18):null;
+const regions=terrainVersion>=13?(${createRegions})(pn,smooth,terrainVersion>=14,terrainVersion>=15,terrainVersion>=16,terrainVersion>=17,terrainVersion>=18,terrainVersion===19):null;
+const meadowPlots=${k(meadowPlots)};
 const defsRGB=${k(defsRGB)},CANOPY=${k(CANOPY)},STONE=${k(STONE)},DIRT=${k(DIRT)},SAND=${k(SAND)},SNOW=${k(SNOW)},WATER_DEEP=${k(WATER_DEEP)};
 const mix3=${mix3},clamp01=${clamp01},f01=${f01},VEGK=${k(VEGK)},E=${k(E)},FP=${k(FP)};let gLand=0,gMount=0,gOpen=0;const PKC=new Float64Array(8*8*5).fill(NaN);
 const RUINS=${RUINS},ruins=${k(ruins)},ruinPlans=new Map();
 let WON=${WON},gWL=SEA,gSheet=0,gSurf=0,gWF=0,snI=-1,snT=0,snD=0,NT=null;const CHUNK=${CHUNK},WB=${WB},WBN=${WBN},WF=${k(WF)},WA=${k(WA)},WBK=${k(WBK)},FALLS_COL=${k(FALLS_COL)},ROCK_TOP=${k(ROCK_TOP)},rockLod=new Map();
 const lw={buf:new ArrayBuffer(1<<20),n:0};lw.i16=new Int16Array(lw.buf);lw.u8=new Uint8Array(lw.buf);
-${[skyDepth,height,rvf,peakBoost,height4,humidity,birchiness,surface4,treeKind,grassColor,leafColor,lgrow,lvert,tileMesh,
+${[skyDepth,height,rvf,peakBoost,meadowHeight,height4,humidity,birchiness,surface4,treeKind,grassColor,leafColor,lgrow,lvert,tileMesh,
  fieldClump,fieldGlade,fieldTone,fieldTall,fieldBare,forestDensity,grassColor5,leafColor5,flowerPatches,palettePick,vegEnv,pickSpecies,treeRng,treeAge,
  wonderH,canyonH,seaFloorH,fallsH,segNear,chainQ,rockIn,vn3,lodFalls,lodRock,ruinWorld,ruinPlan,lodBox,lodRuins].join('\n')}
 onmessage=e=>{const{id,step,x0,z0,measure}=e.data,start=measure?performance.now():0,it=tileMesh(step,x0,z0);let r;while(!(r=it.next()).done);const bytes=lw.u8.slice(0,lw.n*12);postMessage({id,bytes,r:r.value,ms:measure?performance.now()-start:0},[bytes.buffer])};`}
@@ -6995,7 +7019,7 @@ function switchWorld(raw){if(resettingWorld||benchLock)return false;decodeSave(r
 function importWorld(raw){try{const d=decodeSave(raw);if(!confirm('バックアップの世界（シード '+d.seed+' / 地形 v'+(d.terrainVersion??1)+' / 変更 '+d.changes.length+'件）に切り替えますか？現在の世界を退避してから復元します。'))return false;return switchWorld(raw)}catch(e){saveFailure(e);return false}}
 function recoverWorld(){try{const raw=localStorage.getItem(BACKUP_KEY);if(raw===null)throw Error('直前の正常セーブがありません。ファイルから復元できます');return importWorld(raw)}catch(e){saveFailure(e);return false}}
 function downloadSave(raw,name){const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.textContent='バックアップを保存';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
-function exportWorld(){try{const raw=storageBlocked?expectedRaw:encodeSave(snapshot());if(raw===null)throw Error('書き出せるデータがありません');downloadSave(raw,(TRAIL?'JOCRAFT2-trail-':QUEST?'JOCRAFT2-quest-':TWELVE?'JOCRAFT2-twelve-':NINE?'JOCRAFT2-nine-':SIX?'JOCRAFT2-six-':REGIONS?'JOCRAFT2-regions-':WIDE?'JOCRAFT2-wide-':'JOCRAFT2-')+seed+'-'+Date.now()+'.json');toast('ファイルの保存先を確認してください')}catch(e){saveFailure(e)}}
+function exportWorld(){try{const raw=storageBlocked?expectedRaw:encodeSave(snapshot());if(raw===null)throw Error('書き出せるデータがありません');downloadSave(raw,(MEADOW?'JOCRAFT2-meadow-':TRAIL?'JOCRAFT2-trail-':QUEST?'JOCRAFT2-quest-':TWELVE?'JOCRAFT2-twelve-':NINE?'JOCRAFT2-nine-':SIX?'JOCRAFT2-six-':REGIONS?'JOCRAFT2-regions-':WIDE?'JOCRAFT2-wide-':'JOCRAFT2-')+seed+'-'+Date.now()+'.json');toast('ファイルの保存先を確認してください')}catch(e){saveFailure(e)}}
 $('exportWorld').onclick=exportWorld;$('importWorld').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{const file=e.target.files?.[0];try{if(!file)return;if(file.size>MAX_SAVE_CHARS)throw Error('ファイルが大きすぎます');importWorld(await file.text())}catch(err){saveFailure(err)}finally{e.target.value=''}};
 $('recoverWorld').onclick=recoverWorld;
@@ -7208,7 +7232,7 @@ function visitWonder(s){stopRace();leaveCart();endRide();const v=wonderView(s);f
  pitch=Math.max(-.7,Math.min(.6,Math.atan2(v.ty-(v.y+1.62),Math.hypot(v.tx-v.x,v.tz-v.z)+.01)));streamChunks(true);dirty=true;play()}
 // Finding one on foot: the first time the player comes near a wonder (under water for the sea-floor ones) a short note names it.
 // Found wonders are remembered per world seed on this device (outside the save, so saves stay unchanged).
-let wonderFound=null,wonderNext=0;const WONDER_FOUND_KEY=TRAIL?'jocraft2-trail-wonders-':QUEST?'jocraft2-quest-wonders-':TWELVE?'jocraft2-twelve-wonders-':NINE?'jocraft2-nine-wonders-':SIX?'jocraft2-six-wonders-':REGIONS?'jocraft2-regions-wonders-':WIDE?'jocraft2-wide-wonders-':'jocraft2-wonders-';
+let wonderFound=null,wonderNext=0;const WONDER_FOUND_KEY=MEADOW?'jocraft2-meadow-wonders-':TRAIL?'jocraft2-trail-wonders-':QUEST?'jocraft2-quest-wonders-':TWELVE?'jocraft2-twelve-wonders-':NINE?'jocraft2-nine-wonders-':SIX?'jocraft2-six-wonders-':REGIONS?'jocraft2-regions-wonders-':WIDE?'jocraft2-wide-wonders-':'jocraft2-wonders-';
 function wonderTick(now){if(!WON||!WLIST.length||now<wonderNext)return;wonderNext=now+700;
  if(!wonderFound){wonderFound=new Set();try{const a=JSON.parse(localStorage.getItem(WONDER_FOUND_KEY+seed)||'[]');if(Array.isArray(a))for(const i of a)if(Number.isInteger(i))wonderFound.add(i)}catch(e){}}
  for(const s of WLIST){if(wonderFound.has(s.id)||(s.uw&&player.y>SEA+1))continue;if(wonderDist(s,player.x,player.z)>wonderReach(s))continue;
@@ -8366,7 +8390,8 @@ $('benchLink').href=worldOption('bench');
 $('worldSize').textContent=W+'×'+W;
 $('wideSwitch').classList.toggle('hidden',SKYLAND||FLAT);
 $('wideSwitch').textContent=WIDE?'通常ワールドに戻る　｜　別セーブ':'大陸ワールドへ　｜　広さ4倍・別セーブ';
-if(WIDE)$('play').textContent=TRAIL?'村めぐりの大陸で遊ぶ':QUEST?'冒険の大陸で遊ぶ':TWELVE?'十二地方の大陸で遊ぶ':NINE?'九地方の大陸で遊ぶ':SIX?'六地方の大陸で遊ぶ':REGIONS?'三地方の大陸で遊ぶ':'大陸ワールドで遊ぶ';
+if(FLAT)$('play').textContent='平坦ワールドで遊ぶ';
+if(WIDE)$('play').textContent=MEADOW?'大草原の大陸で遊ぶ':TRAIL?'村めぐりの大陸で遊ぶ':QUEST?'冒険の大陸で遊ぶ':TWELVE?'十二地方の大陸で遊ぶ':NINE?'九地方の大陸で遊ぶ':SIX?'六地方の大陸で遊ぶ':REGIONS?'三地方の大陸で遊ぶ':'大陸ワールドで遊ぶ';
 $('regionChoices').classList.toggle('hidden',SKYLAND||FLAT||TRAIL);
 $('questSwitch').classList.toggle('hidden',QUEST);
 $('twelveSwitch').classList.toggle('hidden',TWELVE);
@@ -8389,7 +8414,14 @@ $('wideSwitch').onclick=()=>{
  if(!save()){toast('保存できなかったので切り替えを中止しました');return}
  rememberPlaying(false);location.href=location.pathname+(WIDE?'':'?wide=1')
 };
-$('flatSwitch').onclick=()=>{
+$('meadowSwitch').classList.toggle('hidden',MEADOW);
+$('meadowLink').classList.toggle('hidden',SKYLAND||MEADOW);
+$('meadowSwitch').onclick=$('meadowLink').onclick=()=>{
+ if(SKYLAND||MEADOW)return;
+ if(!save()){toast('保存できなかったので切り替えを中止しました');return}
+ rememberPlaying(false);location.href=location.pathname+'?regions=7'
+};
+$('flatTitle').onclick=$('flatSwitch').onclick=()=>{
  if(!save()){toast('保存できなかったので切り替えを中止しました');return}
  rememberPlaying(false);location.href=location.pathname+(FLAT?'':'?flat=1')
 };
@@ -8412,7 +8444,7 @@ function craftUI(){
  $('travel').classList.toggle('hidden',!creative||!!cart||riding||starActive);
  $('travelNote').textContent='陸で馬を呼ぶか、近くのウマを狙って乗ろう。ボートは水面を狙ってね。';
  climateUI();
- $('starSwitch').textContent=SKYLAND?(skyHomeFlat?'平坦ワールドに帰る':skyHomeWide?'大陸ワールドに帰る':skyHomeRegions?'三地方の大陸に帰る':skyHomeTrail?'村めぐりの大陸に帰る':skyHomeQuest?'冒険の大陸に帰る':skyHomeTwelve?'十二地方の大陸に帰る':skyHomeNine?'九地方の大陸に帰る':skyHomeSix?'六地方の大陸に帰る':'通常ワールドに帰る'):'✦ 星渡りの空へ';
+ $('starSwitch').textContent=SKYLAND?(skyHomeFlat?'平坦ワールドに帰る':skyHomeWide?'大陸ワールドに帰る':skyHomeRegions?'三地方の大陸に帰る':skyHomeMeadow?'大草原の大陸に帰る':skyHomeTrail?'村めぐりの大陸に帰る':skyHomeQuest?'冒険の大陸に帰る':skyHomeTwelve?'十二地方の大陸に帰る':skyHomeNine?'九地方の大陸に帰る':skyHomeSix?'六地方の大陸に帰る':'通常ワールドに帰る'):'✦ 星渡りの空へ';
  $('starReward').classList.toggle('hidden',!starPrize||!creative);
  $('starReplay').classList.toggle('hidden',!SKYLAND||!!star.hp);
  $('flatSwitch').classList.toggle('hidden',SKYLAND);

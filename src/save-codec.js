@@ -10,6 +10,7 @@ function createSaveCodec({
   TWELVE = false,
   QUEST = false,
   TRAIL = false,
+  MEADOW = false,
   Atlas,
   MAX_SAVE_CHARS,
   defs,
@@ -81,7 +82,7 @@ function createSaveCodec({
     if (
       !Number.isInteger(tv) ||
       tv < 1 ||
-      (WIDE ? tv !== (TRAIL ? 18 : QUEST ? 17 : TWELVE ? 16 : NINE ? 15 : SIX ? 14 : REGIONS ? 13 : 12) || w !== width || h !== 192 : tv > 11) ||
+      (WIDE ? tv !== (MEADOW ? 19 : TRAIL ? 18 : QUEST ? 17 : TWELVE ? 16 : NINE ? 15 : SIX ? 14 : REGIONS ? 13 : 12) || w !== width || h !== 192 : tv > 11) ||
       !Number.isInteger(w) ||
       w < 1 ||
       w > width ||
