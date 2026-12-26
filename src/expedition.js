@@ -90,6 +90,8 @@ function installExpedition(){
  $('parcel').classList.toggle('hidden',!TRAIL);
  $('route').classList.toggle('hidden',!CAVES);
  $('parcelGo').onclick=()=>parcelUI(parcelAction()?trip.parcel.from<0?'お届け完了！ ＋3コイン　':'受け取りました。':'保存できませんでした。');
+ $('routeNearby').onclick=()=>caveChart(true);
+ $('routeFull').onclick=()=>caveChart(false);
  $('route').ontoggle=()=>{if($('route').open)caveChart()};
  // Shortcuts also open the guide directly, without dispatching a click.
  return ()=>{
@@ -191,21 +193,84 @@ function caveWaypoint(){
  const [x,y,z]=route[Math.max(0,route.length-2)];
  return {x:x+.5,y,z:z+.5}
 }
-function caveChart(){
- const route=trip.route||[],p=caveWaypoint(),ctx=$('routeMap').getContext('2d');
- ctx.fillStyle='#0b2426';ctx.fillRect(0,0,480,220);
- ctx.fillStyle='#bddad0';ctx.font='16px sans-serif';ctx.fillText('↑ 北',10,22);
- $('routeNote').textContent=p?'金色が入口、水色が現在地。コンパスの「戻る」をたどろう。次の高さ '+p.y+'　現在 '+Math.floor(player.y):
-  '地上から洞窟へ入ると足取りを記録します。道の記録がない時はコンパスで近くの洞窟を探そう。';
- if(!p)return;
- const xs=route.map(q=>q[0]),zs=route.map(q=>q[2]);
- const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...zs),b=Math.max(...zs);
- const scale=Math.min(410/(r-l||1),160/(b-t||1),20);
- const point=([x,,z])=>[240+scale*(x-(l+r)/2),110+scale*(z-(t+b)/2)];
- ctx.strokeStyle='#c8edce';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();
- for(const q of route)ctx.lineTo(...point(q));
- ctx.stroke();
- for(const [q,c] of [[route[0],'#ffd268'],[route.at(-1),'#56ddff']]){
-  ctx.beginPath();ctx.arc(...point(q),7,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()
+// A north-up slice at foot height. Only inspect resident voxels, never generate terrain.
+const caveTiles={
+ floor:['床','#83b69e'],wall:['壁','#40535c'],water:['水','#278ad2'],
+ up:['＋1段','#c3d995'],down:['−1段','#478679'],drop:['深い段差','#251b34'],unknown:['範囲外・未読込','#101d22']
+};
+function caveTile(x,y,z,read){
+ if(!inside(x,y,z)||y<1||y+1>=H)return 'unknown';
+ const foot=read(x,y,z);
+ if(foot<0)return 'unknown';
+ const clear=t=>!t||isTorch(t)||isRail(t);
+ const head=read(x,y+1,z);
+ if(foot===10||head===10)return 'water';
+ if(!clear(head))return 'wall';
+ if(!clear(foot))return !PART[foot]&&y+2<H&&clear(read(x,y+2,z))?'up':'wall';
+ const below=read(x,y-1,z);
+ if(below===10)return 'water';
+ if(!clear(below))return 'floor';
+ const lower=read(x,y-2,z);
+ return lower===10?'water':clear(lower)?'drop':'down'
+}
+function drawCaveTiles(ctx,x,y,z){
+ pkX=1e9;
+ const used=new Set();
+ for(let j=-6;j<=6;j++)for(let i=-11;i<=11;i++){
+  const type=caveTile(x+i,y,z+j,peek),u=(11+i)*24,v=(6+j)*24;
+  used.add(type);
+  ctx.fillStyle=caveTiles[type][1];ctx.fillRect(u,v,24,24);
+  ctx.fillStyle='#0002';ctx.fillRect(u,v+22,24,2);
+  if(type==='up'||type==='down'){
+   ctx.fillStyle=type==='up'?'#334d34':'#d3f3d7';
+   ctx.fillRect(u+6,v+10,12,3);
+   if(type==='up')ctx.fillRect(u+10,v+6,3,12)
+  }else if(type==='water'&&(i+j)%2===0){
+   ctx.fillStyle='#b4ebff99';ctx.fillRect(u+3,v+7,12,2);ctx.fillRect(u+13,v+14,8,2)
+  }else if(type==='drop'){
+   ctx.fillStyle='#b99fc288';ctx.fillRect(u+6,v+6,3,3);ctx.fillRect(u+15,v+15,3,3)
+  }
  }
+ const key=$('routeKey');
+ for(const [type,[name,color]] of Object.entries(caveTiles))if(used.has(type)){
+  const item=document.createElement('span');item.textContent=name;item.style.setProperty('--key',color);key.append(item)
+ }
+}
+function caveChart(nearby=$('routeNearby').getAttribute('aria-pressed')==='true'){
+ const route=activeCaveRoute(),p=caveWaypoint(),map=$('routeMap'),ctx=map.getContext('2d');
+ const x=Math.floor(player.x),y=Math.floor(player.y),z=Math.floor(player.z);
+ if(!route)nearby=true;
+ $('routeFull').disabled=!route;
+ $('routeNearby').setAttribute('aria-pressed',String(nearby));
+ $('routeFull').setAttribute('aria-pressed',String(!nearby));
+ $('routeKey').replaceChildren();
+ ctx.fillStyle='#0b2426';ctx.fillRect(0,0,map.width,map.height);
+ let cx=x,cz=z,scale=24;
+ if(nearby)drawCaveTiles(ctx,x,y,z);
+ else{
+  const xs=[x,...route.map(q=>q[0])],zs=[z,...route.map(q=>q[2])];
+  const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...zs),b=Math.max(...zs);
+  cx=(l+r)/2;cz=(t+b)/2;
+  scale=Math.min((map.width-84)/(r-l||1),(map.height-112)/(b-t||1),36)
+ }
+ const point=(a,b)=>[map.width/2+scale*(a-cx),map.height/2+scale*(b-cz)];
+ if(route){
+  ctx.beginPath();
+  for(const [a,,b] of route)ctx.lineTo(...point(a,b));
+  ctx.lineTo(...point(x,z));
+  ctx.lineJoin='round';ctx.strokeStyle='#142b32';ctx.lineWidth=11;ctx.stroke();
+  ctx.strokeStyle='#ffda76';ctx.lineWidth=6;ctx.stroke();
+  const [a,,b]=route[0];
+  ctx.beginPath();ctx.arc(...point(a,b),12,0,Math.PI*2);ctx.fillStyle='#ffda76';ctx.fill();
+  ctx.strokeStyle='#142b32';ctx.lineWidth=4;ctx.stroke()
+ }
+ ctx.save();ctx.translate(...point(x,z));ctx.rotate(Math.PI-yaw);
+ ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(14,14);ctx.lineTo(0,9);ctx.lineTo(-14,14);ctx.closePath();
+ ctx.strokeStyle='#09242d';ctx.lineWidth=7;ctx.stroke();ctx.fillStyle='#66f2ff';ctx.fill();ctx.restore();
+ ctx.fillStyle='#091f26e6';ctx.fillRect(0,0,72,42);
+ ctx.fillStyle='#e3f5e9';ctx.font='bold 24px sans-serif';ctx.fillText('↑ 北',10,30);
+ const direction=['南','南東','東','北東','北','北西','西','南西'][Math.round(compassNormalize(yaw*180/Math.PI)/45)%8];
+ const position='現在の高さ '+y+' ・ '+direction+'向き';
+ $('routeNote').textContent=position+(p?'　次の高さ '+p.y+'。金色の線を入口まで戻ろう。':
+  '。地上から歩いて入ると帰り道を記録します。')
 }

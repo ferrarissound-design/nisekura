@@ -43,7 +43,13 @@
 <div id="blockFilters"><button data-filter="all">すべて</button><button data-filter="stars">★ お気に入り</button><button data-filter="recent">最近</button></div></div>
 <div id="blockResults"></div></details>
 <div id="gearRow" class="gear-row"></div><div id="matRow" class="mat-row"></div><details class="trip" id="route"><summary>🧭 洞窟の帰り道</summary>
-<canvas id="routeMap" width="480" height="220" aria-label="洞窟の経路"></canvas><p id="routeNote"></p></details>
+<div class="route-content">
+<div class="route-views" role="group" aria-label="洞窟の地図">
+<button id="routeNearby" aria-pressed="true">周辺の地図</button>
+<button id="routeFull" aria-pressed="false">帰り道の全体</button>
+</div>
+<canvas id="routeMap" width="552" height="312" aria-label="洞窟の地図" aria-describedby="routeNote"></canvas>
+<div id="routeKey"></div><p id="routeNote" aria-live="polite"></p></div></details>
 <details class="trip" id="parcel"><summary id="parcelTitle">📦 村の宅配</summary><p id="parcelNote" role="status"></p><button id="parcelGo"></button></details>
 <details id="atlasPanel"><summary id="atlasTitle">🗺 世界地図</summary>
 <div id="meadowRoutes" class="hidden">大草原の建築地　各65×65マス

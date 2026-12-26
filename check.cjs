@@ -33,6 +33,24 @@ const ordinaryWheel=zoomEvent({ctrlKey:false});a.events.wheel(ordinaryWheel);
 assert(!ordinaryWheel.defaultPrevented,'ordinary wheel gestures must remain available');
 console.log('PASS: iOS pinch/double-tap and trackpad zoom prevented; normal gestures preserved');
 
+// Cave map reads a local column from bottom to top, including head clearance.
+{
+ const tile=column=>run(a,`caveTile(40,62,40,(x,y,z)=>${JSON.stringify(column)}[y-60])`);
+ assert.equal(tile([3,3,0,0,0]),'floor');
+ assert.equal(tile([3,3,0,3,0]),'wall');
+ assert.equal(tile([3,3,3,0,0]),'up');
+ assert.equal(tile([3,3,3,0,3]),'wall');
+ assert.equal(tile([3,0,0,0,0]),'down');
+ assert.equal(tile([0,0,0,0,0]),'drop');
+ assert.equal(tile([3,10,0,0,0]),'water');
+ assert.equal(tile([3,3,10,0,0]),'water');
+ assert.equal(tile([3,3,109,0,0]),'floor','a torch is not a wall');
+ assert.equal(tile([3,3,188,0,0]),'floor','rails do not block a passage');
+ assert.equal(tile([-1,-1,-1,-1,-1]),'unknown');
+ assert.equal(run(a,'caveTile(-1,10,0,()=>{throw Error("outside world")})'),'unknown');
+ console.log('PASS: cave map floor, steps, headroom, water, drops and unloaded terrain');
+}
+
 // ---- Compass headings, route home, title/menu state and world-edge warnings.
 assert.equal(run(a,'compassBearing(0,-10)'),0,'-Z is north');
 assert.equal(run(a,'compassBearing(10,0)'),90,'+X is east');

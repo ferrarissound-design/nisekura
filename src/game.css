@@ -897,4 +897,17 @@ body.airborne #fly{pointer-events:auto;background:#226f5e;color:white}
 @media(max-height:450px) and (min-width:520px){
  #craft #blockTools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:6px}
 }
-#routeMap{width:100%;height:auto;border-radius:8px;margin:6px 0}
+#routeMap{width:100%;height:auto;border-radius:8px;margin:6px auto 10px}
+#route .route-views{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+#route .route-views button{width:100%;line-height:1.3}
+#routeKey{display:flex;gap:4px 12px;flex-wrap:wrap;color:var(--paper);font-size:13px}
+#routeKey span{display:inline-flex;gap:4px;align-items:center}
+#routeKey span::before{content:"";background:var(--key);width:12px;height:12px;border:1px solid #ffffff55;border-radius:3px}
+@media(max-height:480px) and (min-width:560px){
+ #route .route-content{display:grid;grid-template-columns:minmax(0,1fr) 218px;column-gap:12px;align-items:center}
+ #routeMap{grid-column:1;grid-row:1/4;max-width:calc((100dvh - 164px) * 1.75)}
+ #route .route-views{margin:0}
+ #route .route-views button{font-size:13px;padding:3px}
+ #routeKey{gap:2px 8px}
+ #craft #routeNote{font-size:13px}
+}
