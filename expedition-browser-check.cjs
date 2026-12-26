@@ -10,6 +10,7 @@ const {serveGame}=require('./tests/assets.cjs');
   const tap=s=>p.locator(s).tap(),tab=i=>p.locator('.field-nav button').nth(i).tap();
   await tap('#play');await tap('#craftBtn');
   assert.equal(await p.locator('.field-nav button').count(),8);
+  await tab(7);assert(!await p.locator('#route').isVisible(),'no caves on flat terrain');
   await tab(1);await tap('#blockFinder summary');
   await p.setViewportSize({width:640,height:360});
   assert(await p.evaluate(()=>$('blockResults').clientWidth>=$('blockFinder').clientWidth*.85),'landscape results use the full panel');
@@ -63,6 +64,37 @@ const {serveGame}=require('./tests/assets.cjs');
    const el=$('routeMap');
    return Math.abs(el.clientWidth/el.clientHeight-el.width/el.height)<.03
   }),'cave map keeps its aspect ratio');
+  assert(await p.evaluate(()=>$('routeNearby').getAttribute('aria-pressed')==='true'&&$('routeKey').childElementCount>0));
+  assert.match(await p.locator('#routeNote').textContent(),/西へ約2マス.*点線/s);
+  await tap('#routeFull');
+  assert.match(await p.locator('#routeNote').textContent(),/入口/);
+  assert(await p.evaluate(()=>$('routeFull').getAttribute('aria-pressed')==='true'&&!$('routeKey').childElementCount));
+  await tap('#routeNearby');
+  for(const [width,height] of [[393,852],[852,393],[1180,820],[1280,720]]){
+   await p.setViewportSize({width,height});
+   assert(await p.evaluate(()=>{
+    const panel=document.querySelector('.craft-panel'),map=$('routeMap');
+    map.scrollIntoView({block:'center'});
+    const r=map.getBoundingClientRect(),nav=document.querySelector('.field-nav').getBoundingClientRect();
+    return panel.scrollWidth<=panel.clientWidth&&r.top>=nav.bottom&&r.bottom<=panel.getBoundingClientRect().bottom&&
+     Math.abs(r.width/r.height-map.width/map.height)<.01
+   }),'whole cave map visible at '+width);
+  }
+  // Warp before the next route sample, far from loaded terrain. Never generate a chunk for a map.
+  await tap('#routeFull');
+  await tap('#route summary');
+  await p.waitForFunction(()=>!$('route').open);
+  const count=await p.evaluate(()=>{
+   Object.assign(player,{x:1,y:62,z:1});yaw=Math.PI/2;
+   return blocks.size
+  });
+  await tap('#route summary');
+  await p.waitForFunction(()=>$('routeFull').disabled);
+  assert.equal(await p.evaluate(()=>blocks.size),count);
+  assert.match(await p.locator('#routeKey').textContent(),/未読込/);
+  assert.match(await p.locator('#routeNote').textContent(),/東向き.*地上/s);
+  assert.equal(await p.locator('#routeNearby').getAttribute('aria-pressed'),'true');
+  console.log('PASS: cave map modes, landscape, rotation, empty trail and no chunk generation');
   assert.deepEqual(errors,[]);
   console.log('PASS: guide tabs, item search, volcano controls, seasonal catches, museum, helicopter, building and reload');
  }finally{await b.close()}
