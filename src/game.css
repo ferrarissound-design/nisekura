@@ -315,7 +315,7 @@ body:has(#craft:not(.hidden)) #hint{visibility:hidden}
 #kitchen{grid-template-columns:2fr 1fr}#farm button{font-size:13px;padding:6px;min-height:40px}
 #farm i{display:inline-block;width:12px;height:12px;margin-right:5px;border-radius:4px}
 #pantry,#foodNote{font-size:14px;color:#ffe4ad;line-height:1.7}
-#worldPick{display:flex;align-items:center;gap:10px;color:#c0e8db}
+#worldPick{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:#c0e8db}
 #builder{background:#18333a;padding:12px;border:1px solid #538078;border-radius:10px;margin:8px 0}
 #builder summary{cursor:pointer;font-weight:bold;color:#95eee6}
 .builderGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;margin:7px 0}
@@ -419,7 +419,9 @@ body.star-world:not(.photo-mode):has(#menu.hidden):has(#craft.hidden):has(#eggs.
 .atlasPair{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:6px;margin-top:6px}
 @media(max-width:570px){.atlasGrid{grid-template-columns:1fr}}
 #atlasPanel{scroll-margin-top:74px}#atlasPlace{color:#ffdf94}
-#regionRoutes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0}
+#meadowRoutes{margin:8px 0;color:#ffe4ab}
+#meadowRoutes>div,#regionRoutes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0}
+#atlasPanel #meadowRoutes button{background:#25604f;font-size:13px}
 #atlasPanel #regionRoutes button{font-size:12px;padding:5px 1px;line-height:1.4}
 #atlasPanel #region0{background:#80445a}
 #atlasPanel #region1{background:#845527}
@@ -779,8 +781,7 @@ body.saddled #fly{pointer-events:auto;background:#994725;color:white;font-size:1
 .motto{display:block;font-size:clamp(11px,2vmin,14px);font-weight:700;line-height:1.8;text-shadow:0 1px 3px #001911,0 0 6px #001911}
 #menu .title-button,.journey>summary{display:grid;place-items:center;border:1px solid #d6ebde52;border-radius:10px;background:#102e2bf2;box-shadow:0 2px 5px #001d1938;text-shadow:none;color:#fffdf1;font-weight:650;cursor:pointer}
 #menu #play{background:#ffda88;color:#163730;border-color:#ffefbe;font-weight:850}
-.journey:has(> #regionChoices.hidden):has(> #wideSwitch.hidden),
-.journey:has(> #regionChoices.hidden)>p{display:none}
+.journey:has(> #regionChoices.hidden):has(> #wideSwitch.hidden){display:none}
 .journey>summary{position:relative;min-height:44px;list-style:none;font-size:14px;touch-action:manipulation}
 .journey>summary::-webkit-details-marker{display:none}
 .journey>summary::after{content:'＋';position:absolute;right:14px;color:#ffdc93}
@@ -855,6 +856,7 @@ body[data-pad=large] .actions{grid-template-columns:68px 68px}
 #craft .trip p{margin:6px 0;color:#c4e2d4}
 #craft .trip [role=status]{color:var(--gold)}
 #craft .trip button:disabled{opacity:.6}
+#craft #autoBuild .builderGrid button{padding:6px 2px;font-size:clamp(12px,3.4vw,14px)}
 #craft #blockQuery{box-sizing:border-box;width:100%;background:#092622;border:1px solid #71998e;border-radius:8px;color:var(--paper);font-size:16px}
 #craft #blockQuery::placeholder{color:#b4cfc2}
 #craft .trip [aria-pressed=true]{color:var(--pine);background:var(--gold)}

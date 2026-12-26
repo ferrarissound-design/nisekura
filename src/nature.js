@@ -10,10 +10,13 @@ function siteOverlap(a,[x,z,h],b,[u,v,j]){
 function touchesSite(p,size,except){
  return Object.keys(siteSpecs).some(k=>k!==except&&trip[k]&&siteOverlap(p,size,trip[k],siteExtent(k,trip[k])))
 }
+function touchesFacility(p,size,except){
+ return touchesSite(p,size,except)||park.some(q=>siteOverlap(p,size,q,[...parkExtent(q),parkSizes[q.type][2]]))
+}
 function siteClear(k,p){
  const size=siteExtent(k,p),[a,b,h]=size;
  if(!inside(p.x-a,p.y-1,p.z-b)||!inside(p.x+a,p.y+h-1,p.z+b)||p.y<2||
-  touchesSite(p,size,k)||park.some(q=>siteOverlap(p,size,q,[...parkExtent(q),parkSizes[q.type][2]]))||
+  touchesFacility(p,size,k)||
   roadTiles.some(q=>siteOverlap(p,size,q,[3,3,4])))return false;
  for(let x=p.x-a;x<=p.x+a;x++)for(let z=p.z-b;z<=p.z+b;z++){
   if(!roadFloor(x,p.y-1,z))return false;

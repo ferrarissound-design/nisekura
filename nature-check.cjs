@@ -35,6 +35,16 @@ R('window.testPad=trip.pad;edit(testPad.x,69,testPad.z,7)');
 assert(!R('launchHelicopter()'));
 R('edit(testPad.x,69,testPad.z,0)');
 assert(R('siteReady("pad")'));
+// Flight and bulk editing must not pass through a non-voxel building.
+R('window.hall=trip.museum;window.center={x:hall.x+.5,y:hall.y,z:hall.z+.5}');
+assert(!R('heliClear(center)'), 'museum walls must block flight');
+assert.match(R('runBulk("paste",7,[hall.x,hall.y,hall.z],{size:[1,1,1],cells:[[0,0,0,7]]})'),/施設/);
+assert(R('get(hall.x,hall.y,hall.z)===0'));
+R('paused=true;launchHelicopter();player.y=70;edit(testPad.x,69,testPad.z,7)');
+assert(!R('landHeli()'),'a single pole cannot support the landing gear');
+assert(R('cart?.kind==="heli"'));
+R('edit(testPad.x,69,testPad.z,0)');
+assert(R('landHeli()&&!cart'));
 const re=boot(null,{},f.storage);
 assert(run(re,'trip.honey===1&&trip.display.length===30&&trip.rare===34&&!storageBlocked'));
 assert.throws(()=>R('validateSave({...snapshot(),expedition:{display:[3]}})'));
