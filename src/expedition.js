@@ -1,6 +1,8 @@
 // Optional records are scoped to the active world. Only save populated pages.
 function tripSnapshot(){
- return Object.keys(trip).length?{expedition:JSON.parse(JSON.stringify(trip))}:{}
+ const copy={...trip};
+ if(!activeCaveRoute())delete copy.route;
+ return Object.keys(copy).length?{expedition:JSON.parse(JSON.stringify(copy))}:{}
 }
 function validTrip(t,d,slots,w,h,trail){
  const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
@@ -134,6 +136,26 @@ function parcelUI(note=''){
 }
 
 // Sample only loaded columns. A warp must never create a route through rock.
+// A teleport may be saved or displayed before the next 0.2 s sample.
+function activeCaveRoute(){
+ const route=trip.route;
+ if(!route?.length)return null;
+ const [x,y,z]=route.at(-1);
+ return Math.hypot(x-Math.floor(player.x),y-Math.floor(player.y),z-Math.floor(player.z))<=9?route:null
+}
+// Remove only a point strictly inside a straight segment that is safe to save.
+function shortenCorridor(route){
+ for(let i=1;i<route.length-1;i++){
+  const a=route[i-1],b=route[i],c=route[i+1];
+  const dx=c[0]-a[0],dy=c[1]-a[1],dz=c[2]-a[2],len=dx*dx+dy*dy+dz*dz;
+  if(!len||len>81)continue;
+  const u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2],dot=u*dx+v*dy+w*dz;
+  if(dot>0&&dot<len&&dot*dot===len*(u*u+v*v+w*w)){
+   route.splice(i,1);return true
+  }
+ }
+ return false
+}
 let lastSurface=null;
 function traceCave(surface){
  if(surface<0)return;
@@ -152,15 +174,20 @@ function traceCave(surface){
   lastSurface=null;return
  }
  if(!dist(route.at(-1)))return;
- const i=route.findIndex(q=>dist(q)<=1);
- if(i>=0&&i<route.length-1)route.length=i+1;
- else if(route.length<512)route.push(p);
- else return;
+ // Match the actual turn first. A nearby point can be on the previous leg.
+ const i=route.findIndex(q=>q[0]===p[0]&&q[1]===p[1]&&q[2]===p[2]);
+ if(i>=0)route.length=i+1;
+ else{
+  const near=route.findIndex(q=>dist(q)<=1);
+  if(near>=0)route.length=near+1;
+  if(route.length===512&&!shortenCorridor(route))return;
+  route.push(p)
+ }
  dirty=true
 }
 function caveWaypoint(){
- const route=trip.route;
- if(!route?.length)return null;
+ const route=activeCaveRoute();
+ if(!route)return null;
  const [x,y,z]=route[Math.max(0,route.length-2)];
  return {x:x+.5,y,z:z+.5}
 }

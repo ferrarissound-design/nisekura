@@ -33,6 +33,19 @@ assert.throws(()=>N('validateSave({...snapshot(),expedition:{route:[[0,1,0],[12,
 N('player.x=20;traceCave(65)');
 assert(N('caveWaypoint().y===65'));
 N('player.x=100;traceCave(65)');assert(!N('caveWaypoint()'));
+// Retrace a right-angle bend. The last sample and the next turn must be different.
+N('for(const [x,y,z] of [[20,65,20],[20,62,20],[21,62,20],[22,62,20],[22,62,21],[22,62,22],[22,62,21]]){Object.assign(player,{x,y,z});traceCave(65)}');
+assert.equal(N('String(trip.route.at(-1))'),'22,62,21','keep the actual position at the bend');
+assert(N('caveWaypoint().x===22.5&&caveWaypoint().z===20.5'),'point to the bend before the next corridor');
+// Pass the 512-sample limit without losing the entrance, the turn or the current position.
+N('for(let z=22;z<=560;z++){player.z=z;traceCave(65)}');
+assert(N('trip.route?.length<=512&&String(trip.route[0])==="20,65,20"&&String(trip.route.at(-1))==="22,62,560"'));
+assert(N('trip.route.some(p=>String(p)==="22,62,20")&&caveWaypoint().z===559.5'));
+N('validateSave(snapshot())');
+N('player.z=100;updateCompass()');
+assert(N('!caveWaypoint()&&!snapshot().expedition.route&&snapshot().expedition.parcel.done===1'),'warp before next trace');
+assert(next.nodes.compassCave.classList.contains('hidden')||!next.nodes.compassCaveText.textContent.includes('戻る'));
+console.log('PASS: cave corner and long straight corridor');
 console.log('PASS: parcel handoff, reload, cave route and warp');
 console.log('PASS: item search preferences and recent selection');
 `;
