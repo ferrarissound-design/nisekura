@@ -88,3 +88,30 @@ b.nodes.stick.setPointerCapture = () => { throw Object.assign(Error(), { name: '
 beginStick(16);
 assert(neutral());
 console.log('PASS: stale touch recovery and capture failure');
+
+// Simulate missing pointerup/cancel/lostcapture, while Touch Events still arrive.
+function contact(id, pointerId, identifier) {
+  const el = b.nodes[id], e = {...finger(pointerId), pointerType:'touch'};
+  if (el.onpointerdown) el.onpointerdown(e);
+  else for (const fn of el.listeners.pointerdown) fn(e);
+  const t = {target:el,identifier};
+  for (const fn of el.listeners.touchstart || []) fn({changedTouches:[t]});
+  return t;
+}
+run(b,'clearInput();flying=true');
+const look=contact('world',30,0), up=contact('jump',31,5);
+assert(run(b,'riseHeld&&lookId===30'));
+b.windowEvents.touchend({touches:[look]});
+assert(run(b,'!riseHeld&&lookId===30'),'lifting jump must not stop looking');
+const down=contact('down',32,6);
+b.windowEvents.touchcancel({touches:[down]});
+assert(run(b,'descendHeld&&lookId===null&&tapId===null'));
+b.windowEvents.touchend({touches:[]});
+assert(run(b,'!descendHeld'));
+for (const [id,flag] of [['place','placeHeld'],['mine','mineHeld'],['attack','attackHeld']]) {
+  contact(id,33,8);
+  assert(run(b,flag));
+  b.windowEvents.touchmove({touches:[{identifier:9,target:b.nodes[id]}]});
+  assert(!run(b,flag));
+}
+console.log('PASS: missing releases clear only the lifted action or look pointer');

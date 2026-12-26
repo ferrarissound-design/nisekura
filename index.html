@@ -22,6 +22,7 @@
    <button id="padReset">標準に戻す</button>
   </fieldset>
   <div class="title-pair"><button id="spots" class="title-button">絶景スポットへ</button><button id="caves" class="title-button">洞窟探検へ</button></div>
+  <span id="caveNotice" role="status"></span>
   <div class="title-pair"><button id="home" class="title-button">出発地点へ戻る</button></div>
   <div class="title-pair"><button id="reset" class="title-button">新しい世界</button><button id="hudMode" class="title-button" aria-pressed="false">HUD：通常</button></div>
   <div class="title-pair"><button id="hudDetails" class="title-button" aria-pressed="false">詳細情報：OFF</button><button id="lifeMenu" class="title-button">生き物：すべて</button></div>
@@ -46,7 +47,8 @@
 <details class="trip" id="parcel"><summary id="parcelTitle">📦 村の宅配</summary><p id="parcelNote" role="status"></p><button id="parcelGo"></button></details>
 <details id="atlasPanel"><summary id="atlasTitle">🗺 世界地図</summary>
 <div id="meadowRoutes" class="hidden">大草原の建築地　各65×65マス
-<div><button id="plot0"></button><button id="plot1"></button><button id="plot2"></button></div></div>
+<div><button id="plot0"></button><button id="plot1"></button><button id="plot2"></button></div>
+<span id="plotMsg" role="status"></span></div>
 <div class="atlasGrid"><div>
 <canvas id="atlasMap" width="512" height="512" aria-label="北が上の地図。区画をタップして選択"></canvas>
 <div class="atlasKey">↑ 北　🔺 現在地　⌂ 出発地点　★ 登録地</div></div>
@@ -1659,7 +1661,7 @@ const plots=new Map();
 let floatHook=null,farmElapsed=0;
 function makePlot(x,y,z,kind,age=0){
  const plot={x,y,z,kind,age,wet:false,stamp:-1};
- plots.set(idx(x,y,z),plot);return plot
+ plots.set(idx(x,y,z),plot);worldStamp++;return plot
 }
 for(const row of saved?.plots||[])makePlot(...row);
 function plantPlot(h,kind){
@@ -1673,6 +1675,7 @@ function plantPlot(h,kind){
   items[key]+=amount;p.age=0;dirty=true;burst(x+.5,y+1.35,z+.5,color,6);clickSound();
   return name+' ＋'+amount+'　植え直したよ'
  }
+ if(touchesFacility({x,y:y+1,z},[0,0,1]))return '施設や遊具の外に植えてね';
  if(plots.size>=MAX_PLOTS)return '畑は128マスまでだよ';
  makePlot(x,y,z,kind);dirty=true;clickSound();return produce[kind][1]+'を植えたよ'
 }
@@ -1939,7 +1942,7 @@ function farmTick(dt){
  for(const [key,p] of plots){
   const {x,y,z}=p;
   if(p.stamp!==worldStamp&&Math.hypot(x-player.x,z-player.z)<36){
-   if(![1,2].includes(get(x,y,z))||get(x,y+1,z)!==0){plots.delete(key);dirty=true;continue}
+   if(![1,2].includes(get(x,y,z))||get(x,y+1,z)!==0){plots.delete(key);worldStamp++;dirty=true;continue}
    p.wet=DIR4.some(([a,b])=>get(x+a,y,z+b)===10);p.stamp=worldStamp
   }
   if(p.age<30){const w=currentWeather(),watered=p.wet||((w===1||w===2)&&rainSurface(x,z)===y+1);p.age=Math.min(30,p.age+span*(watered?2:1)*(1+.2*activeTalent(7)));dirty=true}
@@ -3819,7 +3822,8 @@ function visitPlot(p){
  if(!MEADOW||!atlasCanWarp())return;
  const target={name:p.name,x:p.x+.5,y:SEA+7.02,z:p.z+.5};
  if(atlasBlocked(target)||!roadFloor(p.x,SEA+6,p.z)||touchesFacility({x:p.x,y:SEA+7,z:p.z},[0,0,2])){
-  return atlasUI('建築地の中心に安全な足場がありません')
+  $('plotMsg').textContent='建築地の中心に安全な足場がありません';
+  $('plotMsg').scrollIntoView?.({block:'nearest'});return
  }
  yaw=p.yaw;pitch=-.12;atlasWarp(target);atlasVisit()
 }
@@ -3836,7 +3840,10 @@ function atlasUI(message=''){
  $('atlasTitle').textContent='🗺 世界地図　'+atlasAreas.size+' / 64';
  if(!panel.open)return;
  passportUI();
- if(MEADOW)meadowPlots.forEach((p,i)=>$('plot'+i).disabled=!atlasCanWarp());
+ if(MEADOW){
+  $('plotMsg').textContent='';
+  meadowPlots.forEach((p,i)=>$('plot'+i).disabled=!atlasCanWarp())
+ }
  $('regionRoutes').classList.toggle('hidden',!regions);
  if(regions)regions.sites.forEach((p,i)=>$('region'+i).disabled=!atlasCanWarp());
  const p=atlasAreas.get(atlasChoice),here=Atlas.area(player.x,player.z,W);
@@ -5418,14 +5425,14 @@ const CAVE_SPOT_KINDS={entrance:'洞窟の入口',hall:'巨大空洞',lake:'地�
 // A place to stand near (x,y,z): the exact spot first, then the 7x7 columns around it, using the real collision test. Returns {x,y,z} or null.
 const CAVE_OFFS=(()=>{const l=[[0,0]];for(let r=1;r<=3;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)if(Math.max(Math.abs(a),Math.abs(b))===r)l.push([a,b]);return l})();
 function caveStand(x,y,z){for(const [ox,oz] of CAVE_OFFS){const px=ox||oz?Math.floor(x)+ox+.5:x,pz=ox||oz?Math.floor(z)+oz+.5:z,X=Math.floor(px),Z=Math.floor(pz);
-  for(let yy=Math.floor(y)+2;yy>Math.max(2,Math.floor(y)-14);yy--){const f=get(X,yy-1,Z);if(f>0&&f!==10&&get(X,yy,Z)===0&&!collides({x:px,y:yy+.02,z:pz}))return{x:px,y:yy,z:pz}}}
+  for(let yy=Math.floor(y)+2;yy>Math.max(2,Math.floor(y)-14);yy--){const f=get(X,yy-1,Z);if(f>0&&f!==10&&!PART[f]&&get(X,yy,Z)===0&&get(X,yy+1,Z)!==10&&!collides({x:px,y:yy+.02,z:pz}))return{x:px,y:yy,z:pz}}}
  return null}
 function* scanCaveSpots(out){const spots=[];
  for(let ci=0;ci<W/CAVE_CELL;ci++)for(let cj=0;cj<W/CAVE_CELL;cj++){const cell=caveCell(ci,cj);if(!cell){yield;continue}
-  for(const e of cell.entrances){const x=Math.round(e.x-e.dx*8),z=Math.round(e.z-e.dz*8);spots.push({kind:'entrance',x:x+.5,y:height4(x,z)+1,z:z+.5,yaw:Math.atan2(e.dx,e.dz),score:e.y*.1,air:1})}
+  for(const e of cell.entrances){const x=Math.round(e.x-e.dx*8),z=Math.round(e.z-e.dz*8);spots.push({kind:'entrance',x:x+.5,y:height4(x,z)+1,z:z+.5,yaw:Math.atan2(e.dx,e.dz),score:e.y*.1})}
   // y is approximate here (the tunnel floor); the exact footing is found when the player is sent there.
   for(const ch of cell.chambers){if(!ch.view||ch.kind==='pocket')continue;
-   spots.push({kind:ch.kind==='lake'?'lake':ch.kind==='crystal'?'crystal':'hall',x:ch.view.x,y:ch.view.y-1.5,z:ch.view.z,yaw:ch.view.yaw,score:ch.rx*ch.ry*(ch.kind==='crystal'?4:ch.kind==='lake'?1.6:1),air:1})}
+   spots.push({kind:ch.kind==='lake'?'lake':ch.kind==='crystal'?'crystal':'hall',x:ch.view.x,y:ch.view.y-1.5,z:ch.view.z,yaw:ch.view.yaw,score:ch.rx*ch.ry*(ch.kind==='crystal'?4:ch.kind==='lake'?1.6:1)})}
   yield}
  const res=[];for(const kind of Object.keys(CAVE_SPOT_KINDS)){const l=spots.filter(p=>p.kind===kind).sort((a,b)=>b.score-a.score),keep=[];for(const p of l){if(keep.length>=(kind==='entrance'?4:5))break;if(keep.every(k=>Math.hypot(k.x-p.x,k.z-p.z)>200))keep.push(p)}res.push(...keep)}
  out.spots=res;out.done=true}
@@ -7032,7 +7039,7 @@ $('importFile').onchange=async e=>{const file=e.target.files?.[0];try{if(!file)r
 $('recoverWorld').onclick=recoverWorld;
 $('restoreProtected').onclick=()=>{try{const raw=localStorage.getItem(ARCHIVE_KEY);if(raw===null)throw Error('退避データがありません');importWorld(raw)}catch(e){saveFailure(e)}};
 $('exportProtected').onclick=()=>{try{const raw=localStorage.getItem(ARCHIVE_KEY);if(raw===null)throw Error('退避データがありません');downloadSave(raw,'JOCRAFT2-protected-'+Date.now()+'.json')}catch(e){saveFailure(e)}};
-function clearInput(){for(const k in keys)delete keys[k];resetStick();mineHeld=placeHeld=riseHeld=descendHeld=attackHeld=false;mouseMine=false;tapId=lookId=null;holds.reset()}
+function clearInput(){for(const k in keys)delete keys[k];resetStick();mineHeld=placeHeld=riseHeld=descendHeld=attackHeld=false;mouseMine=false;tapId=lookId=null;holds.reset();contacts.reset()}
 function applyHUD(){
  document.body.classList.toggle('hud-minimal',hudMinimal);document.body.classList.toggle('hud-details',hudDetails);
  $('hudMode').textContent='HUD：'+(hudMinimal?'最小':'通常');$('hudMode').setAttribute('aria-pressed',String(hudMinimal));
@@ -7059,7 +7066,10 @@ $('hudMode').onclick=toggleHUD;$('hudDetails').onclick=toggleDetails;
 $('photoBtn').onclick=$('photoMenu').onclick=()=>setPhotoMode(true);$('benchMenu').onclick=()=>openBench();$('photoExit').onclick=()=>setPhotoMode(false);
 applyHUD();
 // Leaving the untouched title must not commit the default mode as a player choice.
-function saveOnLeave(){if(modeChosen||!paused||dirty)save()}
+function saveOnLeave(){
+ if(modeChosen||!paused||dirty)return save();
+ return !storageBlocked&&!resettingWorld&&!benchLock&&!saving
+}
 function pause(){
  paused=true;setPhotoMode(false);rememberPlaying(false);clearInput();document.exitPointerLock?.();
  for(const id of ['eggs','craft','modePick'])$(id).classList.add('hidden');
@@ -7074,9 +7084,10 @@ $('play').onclick=()=>{if(!modeChosen&&!storageBlocked)openModePick();else play(
  try{sessionStorage.removeItem(playFlag)}catch(e){}location.href=worldOption('seed=')+Math.floor(Math.random()*1000000)
  }catch(e){resettingWorld=false;saveFailure(e)}
 };
-$('craftBtn').onclick=()=>{if(cart||photoMode)return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();craftUI();$('craft').classList.remove('hidden');if($('atlasPanel').open)atlasOpen()};$('closeCraft').onclick=play;const recipes={plank:[4,1,7,4],brick:[3,3,8,4],glass:[6,2,9,2]};function craftBlock(k,b){const[a,n,c,m]=recipes[k];if(!creative&&(inventory[a]||0)<n){toast('材料が足りないよ');if(b)b.textContent='材料不足 — '+defs[a][0]+' '+n+' 必要';return false}if(!creative)inventory[a]-=n;inventory[c]=(inventory[c]||0)+m;dirty=true;refresh();toast(defs[c][0]+'を'+m+'個つくった');if(b)b.textContent=defs[a][0]+' '+n+' → '+defs[c][0]+' '+m+' ✓';return true}document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>craftBlock(b.dataset.recipe,b));
+$('craftBtn').onclick=()=>{if(cart||photoMode)return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();craftUI();$('craft').classList.remove('hidden');refreshExpedition?.();if($('atlasPanel').open)atlasOpen()};$('closeCraft').onclick=play;const recipes={plank:[4,1,7,4],brick:[3,3,8,4],glass:[6,2,9,2]};function craftBlock(k,b){const[a,n,c,m]=recipes[k];if(!creative&&(inventory[a]||0)<n){toast('材料が足りないよ');if(b)b.textContent='材料不足 — '+defs[a][0]+' '+n+' 必要';return false}if(!creative)inventory[a]-=n;inventory[c]=(inventory[c]||0)+m;dirty=true;refresh();toast(defs[c][0]+'を'+m+'個つくった');if(b)b.textContent=defs[a][0]+' '+n+' → '+defs[c][0]+' '+m+' ✓';return true}document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>craftBlock(b.dataset.recipe,b));
 let mineHeld=false,placeHeld=false,actionClock=0,lookId=null,stickId=null,lx=0,ly=0;
-const holds=createHoldControls({enabled:()=>!paused&&!photoMode,onAction:()=>{actionClock=.3}});
+const contacts=createTouchRecovery();
+const holds=createHoldControls({contacts,enabled:()=>!paused&&!photoMode,onAction:()=>{actionClock=.3}});
 holds.bind($('attack'),()=>strike(true),on=>attackHeld=on);
 holds.bind($('mine'),mine,on=>mineHeld=on);
 holds.bind($('place'),place,on=>placeHeld=on);
@@ -7084,19 +7095,18 @@ holds.bind($('jump'),jump,on=>riseHeld=on);
 holds.bind($('down'),()=>{},on=>descendHeld=on);
 $('fly').onclick=toggleFlight;
 const stick=$('stick');
-let stickIsTouch=false,stickTouchId=null;
+const stickTouch=contacts.watch(stick,resetStick);
 function resetStick(){
- stickId=stickTouchId=null;stickIsTouch=false;
+ stickId=null;stickTouch.end();
  joy.x=joy.y=0;$('knob').style.transform=''
 }
 stick.onpointerdown=e=>{
  if(paused||suspended||photoMode)return;
  // A new primary touch means the previous touch sequence has already ended.
- if(stickId!==null&&!(stickIsTouch&&e.pointerType==='touch'&&e.isPrimary))return;
+ if(stickId!==null&&!stickTouch.replaces(e))return;
  resetStick();
- try{stick.setPointerCapture(e.pointerId)}
- catch(err){if(err.name==='NotFoundError')return;throw err}
- stickId=e.pointerId;stickIsTouch=e.pointerType==='touch';
+ if(!captureControl(stick,e))return;
+ stickId=e.pointerId;stickTouch.begin(e);
  moveStick(e)
 };
 function moveStick(e){
@@ -7113,22 +7123,14 @@ function releaseStick(e){
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,releaseStick);
 for(const ev of ['pointerup','pointercancel'])window.addEventListener(ev,releaseStick,true);
 
-// Check the live contacts too, in case a pointer release never reaches the stick.
-// Touch.identifier and PointerEvent.pointerId are different ID spaces.
-stick.addEventListener('touchstart',e=>{
- if(stickIsTouch&&stickTouchId===null)stickTouchId=e.changedTouches[0].identifier
-},{passive:true});
-function checkStickContact(e){
- if(!stickIsTouch)return;
- for(let i=0;i<e.touches.length;i++){
-  const t=e.touches[i];
-  if(stickTouchId===null ? t.target===stick : t.identifier===stickTouchId)return
- }
- resetStick()
+for(const ev of ['touchstart','touchmove','touchend','touchcancel'])window.addEventListener(ev,contacts.check,{capture:true,passive:true});
+const lookTouch=contacts.watch(canvas,releaseLook);
+function releaseLook(e){
+ if(e&&lookId!==e.pointerId)return;
+ lookId=tapId=null;lookTouch.end()
 }
-for(const ev of ['touchstart','touchmove','touchend','touchcancel'])window.addEventListener(ev,checkStickContact,{capture:true,passive:true});
 let tapX=0,tapY=0,tapT=0,tapId=null;
-canvas.onpointerdown=e=>{if(paused)return;if(!photoMode&&e.pointerType==='mouse'&&document.pointerLockElement===canvas){if(e.button===0){mouseMine=true;actionClock=.3;mine()}if(e.button===2)place();return}if(lookId!==null)return;lookId=e.pointerId;lx=tapX=e.clientX;ly=tapY=e.clientY;tapT=performance.now();tapId=e.pointerId;canvas.setPointerCapture(e.pointerId)};
+canvas.onpointerdown=e=>{if(paused)return;if(!photoMode&&e.pointerType==='mouse'&&document.pointerLockElement===canvas){if(e.button===0){mouseMine=true;actionClock=.3;mine()}if(e.button===2)place();return}if(lookTouch.replaces(e))releaseLook();if(lookId!==null||!captureControl(canvas,e))return;lookTouch.begin(e);lookId=e.pointerId;lx=tapX=e.clientX;ly=tapY=e.clientY;tapT=performance.now();tapId=e.pointerId};
 // With a spawn egg in hand, a quick tap (not a look-around drag) places the creature where the finger touched.
 canvas.addEventListener('pointerup',e=>{if(e.pointerId!==tapId)return;tapId=null;const tap=!paused&&!photoMode&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<12&&performance.now()-tapT<400;
  if(cart)return;
@@ -7137,13 +7139,13 @@ canvas.addEventListener('pointerup',e=>{if(e.pointerId!==tapId)return;tapId=null
  // v19: a quick tap on a door opens or closes it (破壊は「壊す」だけ)
  else if(tap&&!riding&&!dead){const dir=screenDir(e.clientX,e.clientY);if(holdingWand()){markBuild(ray(dir));return}if(bucketUse(dir,false)||farmUse(dir,false))return;const local=residents.size&&townAim(dir,ray(dir));if(local){talkTo(local);return}if(useDecoration(ray(dir)))return;const h=tapDoor(dir);if(h){swing=1;if(isRail(h.t))boardCart(h.x,h.y,h.z);else if(isBed(h.t))rest(h);else if((h.t&~1)===SWITCH)flipSwitch(h);else toggleDoor(h.x,h.y,h.z)}}
 });
-canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>{if(e.pointerId===lookId)lookId=tapId=null});document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{
+canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-lx)*.005;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-ly)*.005));lx=e.clientX;ly=e.clientY};for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,releaseLook);document.addEventListener('pointerup',e=>{if(e.button===0)mouseMine=false});document.onmousemove=e=>{if(!paused&&document.pointerLockElement===canvas){yaw+=e.movementX*.0025;pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*.0025))}};document.oncontextmenu=e=>e.preventDefault();document.onkeydown=e=>{
  if(paused&&e.code==='Space'&&['SUMMARY','BUTTON'].includes(e.target?.tagName))return;
  if(e.target?.tagName==='INPUT'||e.target?.tagName==='SELECT')return;if(e.code==='KeyP'&&!e.repeat&&!paused){e.preventDefault();setPhotoMode(!photoMode);return}if(photoMode){if(e.code==='Escape'){e.preventDefault();setPhotoMode(false)}return}if(dead)return;if(e.code==='KeyM'&&!e.repeat&&!cart&&!SKYLAND){
  if(!paused){$('craftBtn').onclick();$('atlasPanel').open=true;$('atlasPanel').scrollIntoView?.({block:'start'})}
  else if(!$('craft').classList.contains('hidden')&&$('atlasPanel').open)play();
  return
-}if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){showSlot(slots[v[n]])}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>{keys[e.code]=false};// Transient browser focus changes must NEVER open the title/menu.
+}if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(!paused&&/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){showSlot(slots[v[n]])}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>{keys[e.code]=false};// Transient browser focus changes must NEVER open the title/menu.
 // Suspend simulation on actual backgrounding, then resume the same play state.
 window.onblur=()=>{clearInput();saveOnLeave()};
 window.onfocus=()=>{clearInput();last=performance.now()};
@@ -7256,8 +7258,14 @@ function nextCave(){
    setTimeout(step,0)};step();return}
  if(!caveList.length){toast('この世界には洞窟が見つかりませんでした');return}
  caveIdx=(caveIdx+1)%caveList.length;const p=caveList[caveIdx];
- if(p.air){const f=caveStand(p.x,p.y+(p.kind==='entrance'?.5:1.5),p.z);if(f){p.x=f.x;p.y=f.y;p.z=f.z}p.air=0}
- stopRace();leaveCart();endRide();flying=false;player.x=p.x;player.z=p.z;player.y=p.y+.02;vy=0;yaw=p.yaw;pitch=p.kind==='entrance'?-.05:-.12;streamChunks(true);caveRaw=caveF=p.kind==='entrance'?0:1;caveT=.3;dirty=true;play();
+ // Keep the original tour anchor. Construction can change the landing on every visit.
+ const target=caveStand(p.x,p.y+(p.kind==='entrance'?.5:1.5),p.z);
+ if(!target){
+  $('caveNotice').textContent='安全な足場がありません。もう一度押すと次の洞窟を探します。';
+  return
+ }
+ $('caveNotice').textContent='';
+ stopRace();leaveCart();endRide();flying=false;player.x=target.x;player.z=target.z;player.y=target.y+.02;vy=0;yaw=p.yaw;pitch=p.kind==='entrance'?-.05:-.12;streamChunks(true);caveRaw=caveF=p.kind==='entrance'?0:1;caveT=.3;dirty=true;play();
  toast(`洞窟 ${caveIdx+1}/${caveList.length}：${CAVE_SPOT_KINDS[p.kind]}`)}
 function surface(x,z,from=H-3){for(let y=Math.min(H-3,Math.floor(from));y>=1;y--)if(solid(Math.floor(x),y,Math.floor(z)))return y+1;return 1}
 function cowFits(x,y,z){for(let dx of [-.44,.44])for(let dz of [-.44,.44])for(let dy of [.05,1,1.7])if(solid(Math.floor(x+dx),Math.floor(y+dy),Math.floor(z+dz)))return false;return true}
@@ -8417,10 +8425,13 @@ $('twelveSwitch').classList.toggle('hidden',TWELVE);
 $('nineSwitch').classList.toggle('hidden',NINE);
 $('sixSwitch').classList.toggle('hidden',SIX);
 $('regionSwitch').classList.toggle('hidden',REGIONS);
+function switchWorldPath(query){
+ if(!saveOnLeave()){toast('保存できなかったので切り替えを中止しました');return}
+ rememberPlaying(false);location.href=location.pathname+query
+}
 function switchRegions(version){
  if(SKYLAND||FLAT||TRAIL||QUEST&&version===5||TWELVE&&version===4||NINE&&version===3||SIX&&version===2||REGIONS&&version===1)return;
- if(!save()){toast('保存できなかったので切り替えを中止しました');return}
- rememberPlaying(false);location.href=location.pathname+'?regions='+version
+ switchWorldPath('?regions='+version)
 }
 $('regionSwitch').onclick=()=>switchRegions(1);
 $('trailSwitch').onclick=()=>switchRegions(6);
@@ -8430,19 +8441,16 @@ $('nineSwitch').onclick=()=>switchRegions(3);
 $('sixSwitch').onclick=()=>switchRegions(2);
 $('wideSwitch').onclick=()=>{
  if(SKYLAND||FLAT)return;
- if(!save()){toast('保存できなかったので切り替えを中止しました');return}
- rememberPlaying(false);location.href=location.pathname+(WIDE?'':'?wide=1')
+ switchWorldPath((WIDE?'':'?wide=1'))
 };
 $('meadowSwitch').classList.toggle('hidden',MEADOW);
 $('meadowLink').classList.toggle('hidden',SKYLAND||MEADOW);
 $('meadowSwitch').onclick=$('meadowLink').onclick=()=>{
  if(SKYLAND||MEADOW)return;
- if(!save()){toast('保存できなかったので切り替えを中止しました');return}
- rememberPlaying(false);location.href=location.pathname+'?regions=7'
+ switchWorldPath('?regions=7')
 };
 $('flatTitle').onclick=$('flatSwitch').onclick=()=>{
- if(!save()){toast('保存できなかったので切り替えを中止しました');return}
- rememberPlaying(false);location.href=location.pathname+(FLAT?'':'?flat=1')
+ switchWorldPath((FLAT?'':'?flat=1'))
 };
 $('secretDoor').onclick=buildSecret;
 let devicesBuilt=false;
@@ -9395,6 +9403,6 @@ if(BENCH)startBench();
 requestAnimationFrame(frame);
 window.Nisekura={get performanceProfile(){return perfEnabled?JSON.parse(JSON.stringify(perfStats)):null},get,collides,ray,player,inventory,blocks,save,spawn,edit,defs,get cows(){return life.filter(c=>c.sp===COW)},life,LIFE_SPECIES,animateWorld,vertexSource,fragmentSource,waterFragmentSource,lodVertexSource,lodFragmentSource,skyVertexSource,skyFragmentSource,toggleFlight,streamChunks,vista,lodTiles,setQuality,sphereVisible,makeFrustum,height:GRAND?height4:height,get wonders(){return WLIST},wonderData:()=>({WF,WA})};
 installFieldGuide();
-installExpedition();
+const refreshExpedition=installExpedition();
 </script></html>
 

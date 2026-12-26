@@ -19,7 +19,9 @@ function siteClear(k,p){
   touchesFacility(p,size,k)||
   roadTiles.some(q=>siteOverlap(p,size,q,[3,3,4])))return false;
  for(let x=p.x-a;x<=p.x+a;x++)for(let z=p.z-b;z<=p.z+b;z++){
-  if(!roadFloor(x,p.y-1,z))return false;
+  // A crop under an existing facility in an older save must not hide it.
+  // New sites and moves still require bare ground.
+  if(!roadFloor(x,p.y-1,z)&&!(trip[k]===p&&plots.has(idx(x,p.y-1,z))&&[1,2].includes(get(x,p.y-1,z))))return false;
   for(let y=p.y;y<p.y+h;y++)if(get(x,y,z))return false
  }
  return true
