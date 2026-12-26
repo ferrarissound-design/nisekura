@@ -22,6 +22,7 @@
    <button id="padReset">標準に戻す</button>
   </fieldset>
   <div class="title-pair"><button id="spots" class="title-button">絶景スポットへ</button><button id="caves" class="title-button">洞窟探検へ</button></div>
+  <span id="caveNotice" role="status"></span>
   <div class="title-pair"><button id="home" class="title-button">出発地点へ戻る</button></div>
   <div class="title-pair"><button id="reset" class="title-button">新しい世界</button><button id="hudMode" class="title-button" aria-pressed="false">HUD：通常</button></div>
   <div class="title-pair"><button id="hudDetails" class="title-button" aria-pressed="false">詳細情報：OFF</button><button id="lifeMenu" class="title-button">生き物：すべて</button></div>
@@ -5418,14 +5419,14 @@ const CAVE_SPOT_KINDS={entrance:'洞窟の入口',hall:'巨大空洞',lake:'地�
 // A place to stand near (x,y,z): the exact spot first, then the 7x7 columns around it, using the real collision test. Returns {x,y,z} or null.
 const CAVE_OFFS=(()=>{const l=[[0,0]];for(let r=1;r<=3;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)if(Math.max(Math.abs(a),Math.abs(b))===r)l.push([a,b]);return l})();
 function caveStand(x,y,z){for(const [ox,oz] of CAVE_OFFS){const px=ox||oz?Math.floor(x)+ox+.5:x,pz=ox||oz?Math.floor(z)+oz+.5:z,X=Math.floor(px),Z=Math.floor(pz);
-  for(let yy=Math.floor(y)+2;yy>Math.max(2,Math.floor(y)-14);yy--){const f=get(X,yy-1,Z);if(f>0&&f!==10&&get(X,yy,Z)===0&&!collides({x:px,y:yy+.02,z:pz}))return{x:px,y:yy,z:pz}}}
+  for(let yy=Math.floor(y)+2;yy>Math.max(2,Math.floor(y)-14);yy--){const f=get(X,yy-1,Z);if(f>0&&f!==10&&!PART[f]&&get(X,yy,Z)===0&&get(X,yy+1,Z)!==10&&!collides({x:px,y:yy+.02,z:pz}))return{x:px,y:yy,z:pz}}}
  return null}
 function* scanCaveSpots(out){const spots=[];
  for(let ci=0;ci<W/CAVE_CELL;ci++)for(let cj=0;cj<W/CAVE_CELL;cj++){const cell=caveCell(ci,cj);if(!cell){yield;continue}
-  for(const e of cell.entrances){const x=Math.round(e.x-e.dx*8),z=Math.round(e.z-e.dz*8);spots.push({kind:'entrance',x:x+.5,y:height4(x,z)+1,z:z+.5,yaw:Math.atan2(e.dx,e.dz),score:e.y*.1,air:1})}
+  for(const e of cell.entrances){const x=Math.round(e.x-e.dx*8),z=Math.round(e.z-e.dz*8);spots.push({kind:'entrance',x:x+.5,y:height4(x,z)+1,z:z+.5,yaw:Math.atan2(e.dx,e.dz),score:e.y*.1})}
   // y is approximate here (the tunnel floor); the exact footing is found when the player is sent there.
   for(const ch of cell.chambers){if(!ch.view||ch.kind==='pocket')continue;
-   spots.push({kind:ch.kind==='lake'?'lake':ch.kind==='crystal'?'crystal':'hall',x:ch.view.x,y:ch.view.y-1.5,z:ch.view.z,yaw:ch.view.yaw,score:ch.rx*ch.ry*(ch.kind==='crystal'?4:ch.kind==='lake'?1.6:1),air:1})}
+   spots.push({kind:ch.kind==='lake'?'lake':ch.kind==='crystal'?'crystal':'hall',x:ch.view.x,y:ch.view.y-1.5,z:ch.view.z,yaw:ch.view.yaw,score:ch.rx*ch.ry*(ch.kind==='crystal'?4:ch.kind==='lake'?1.6:1)})}
   yield}
  const res=[];for(const kind of Object.keys(CAVE_SPOT_KINDS)){const l=spots.filter(p=>p.kind===kind).sort((a,b)=>b.score-a.score),keep=[];for(const p of l){if(keep.length>=(kind==='entrance'?4:5))break;if(keep.every(k=>Math.hypot(k.x-p.x,k.z-p.z)>200))keep.push(p)}res.push(...keep)}
  out.spots=res;out.done=true}
@@ -7256,8 +7257,14 @@ function nextCave(){
    setTimeout(step,0)};step();return}
  if(!caveList.length){toast('この世界には洞窟が見つかりませんでした');return}
  caveIdx=(caveIdx+1)%caveList.length;const p=caveList[caveIdx];
- if(p.air){const f=caveStand(p.x,p.y+(p.kind==='entrance'?.5:1.5),p.z);if(f){p.x=f.x;p.y=f.y;p.z=f.z}p.air=0}
- stopRace();leaveCart();endRide();flying=false;player.x=p.x;player.z=p.z;player.y=p.y+.02;vy=0;yaw=p.yaw;pitch=p.kind==='entrance'?-.05:-.12;streamChunks(true);caveRaw=caveF=p.kind==='entrance'?0:1;caveT=.3;dirty=true;play();
+ // Keep the original tour anchor. Construction can change the landing on every visit.
+ const target=caveStand(p.x,p.y+(p.kind==='entrance'?.5:1.5),p.z);
+ if(!target){
+  $('caveNotice').textContent='安全な足場がありません。もう一度押すと次の洞窟を探します。';
+  return
+ }
+ $('caveNotice').textContent='';
+ stopRace();leaveCart();endRide();flying=false;player.x=target.x;player.z=target.z;player.y=target.y+.02;vy=0;yaw=p.yaw;pitch=p.kind==='entrance'?-.05:-.12;streamChunks(true);caveRaw=caveF=p.kind==='entrance'?0:1;caveT=.3;dirty=true;play();
  toast(`洞窟 ${caveIdx+1}/${caveList.length}：${CAVE_SPOT_KINDS[p.kind]}`)}
 function surface(x,z,from=H-3){for(let y=Math.min(H-3,Math.floor(from));y>=1;y--)if(solid(Math.floor(x),y,Math.floor(z)))return y+1;return 1}
 function cowFits(x,y,z){for(let dx of [-.44,.44])for(let dz of [-.44,.44])for(let dy of [.05,1,1.7])if(solid(Math.floor(x+dx),Math.floor(y+dy),Math.floor(z+dz)))return false;return true}
