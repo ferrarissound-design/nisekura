@@ -45,6 +45,20 @@ assert(!R('landHeli()'),'a single pole cannot support the landing gear');
 assert(R('cart?.kind==="heli"'));
 R('edit(testPad.x,69,testPad.z,0)');
 assert(R('landHeli()&&!cart'));
+for(const kind of ['museum','hive','pad']){
+ const s=boot(null,{},{flat:true}),Q=c=>run(s,c);
+ Q('Object.assign(player,{x:64.5,y:69,z:64.5});yaw=0;window.k="'+kind+'"');
+ assert.equal(Q('placeSite(k)'),'');
+ assert(Q('siteReady(k)'));
+ Q('showSlot(SEED0);pitch=-Math.atan(1.62/3);farmUse(viewDir(),false)');
+ assert(Q('plots.size===0&&siteReady(k)'),kind+' must keep its floor clear');
+ assert.match(Q('plantPlot({x:70,y:68,z:67,t:1},0)'),/植えた/);
+ assert(Q('save()'));
+ assert(run(boot(null,{},s.storage),'plots.size===1&&siteReady("'+kind+'")'));
+ // A pre-fix save can already have a crop on this floor. Preserve both records.
+ assert(Q('makePlot(64,68,67,0);save()'));
+ assert(run(boot(null,{},s.storage),'plots.size===2&&siteReady("'+kind+'")'))
+}
 const re=boot(null,{},f.storage);
 assert(run(re,'trip.honey===1&&trip.display.length===30&&trip.rare===34&&!storageBlocked'));
 assert.throws(()=>R('validateSave({...snapshot(),expedition:{display:[3]}})'));

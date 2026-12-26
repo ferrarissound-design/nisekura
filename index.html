@@ -1660,7 +1660,7 @@ const plots=new Map();
 let floatHook=null,farmElapsed=0;
 function makePlot(x,y,z,kind,age=0){
  const plot={x,y,z,kind,age,wet:false,stamp:-1};
- plots.set(idx(x,y,z),plot);return plot
+ plots.set(idx(x,y,z),plot);worldStamp++;return plot
 }
 for(const row of saved?.plots||[])makePlot(...row);
 function plantPlot(h,kind){
@@ -1674,6 +1674,7 @@ function plantPlot(h,kind){
   items[key]+=amount;p.age=0;dirty=true;burst(x+.5,y+1.35,z+.5,color,6);clickSound();
   return name+' ＋'+amount+'　植え直したよ'
  }
+ if(touchesFacility({x,y:y+1,z},[0,0,1]))return '施設や遊具の外に植えてね';
  if(plots.size>=MAX_PLOTS)return '畑は128マスまでだよ';
  makePlot(x,y,z,kind);dirty=true;clickSound();return produce[kind][1]+'を植えたよ'
 }
@@ -1940,7 +1941,7 @@ function farmTick(dt){
  for(const [key,p] of plots){
   const {x,y,z}=p;
   if(p.stamp!==worldStamp&&Math.hypot(x-player.x,z-player.z)<36){
-   if(![1,2].includes(get(x,y,z))||get(x,y+1,z)!==0){plots.delete(key);dirty=true;continue}
+   if(![1,2].includes(get(x,y,z))||get(x,y+1,z)!==0){plots.delete(key);worldStamp++;dirty=true;continue}
    p.wet=DIR4.some(([a,b])=>get(x+a,y,z+b)===10);p.stamp=worldStamp
   }
   if(p.age<30){const w=currentWeather(),watered=p.wet||((w===1||w===2)&&rainSurface(x,z)===y+1);p.age=Math.min(30,p.age+span*(watered?2:1)*(1+.2*activeTalent(7)));dirty=true}
