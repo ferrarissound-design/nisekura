@@ -47,7 +47,8 @@
 <details class="trip" id="parcel"><summary id="parcelTitle">📦 村の宅配</summary><p id="parcelNote" role="status"></p><button id="parcelGo"></button></details>
 <details id="atlasPanel"><summary id="atlasTitle">🗺 世界地図</summary>
 <div id="meadowRoutes" class="hidden">大草原の建築地　各65×65マス
-<div><button id="plot0"></button><button id="plot1"></button><button id="plot2"></button></div></div>
+<div><button id="plot0"></button><button id="plot1"></button><button id="plot2"></button></div>
+<span id="plotMsg" role="status"></span></div>
 <div class="atlasGrid"><div>
 <canvas id="atlasMap" width="512" height="512" aria-label="北が上の地図。区画をタップして選択"></canvas>
 <div class="atlasKey">↑ 北　🔺 現在地　⌂ 出発地点　★ 登録地</div></div>
@@ -3821,7 +3822,8 @@ function visitPlot(p){
  if(!MEADOW||!atlasCanWarp())return;
  const target={name:p.name,x:p.x+.5,y:SEA+7.02,z:p.z+.5};
  if(atlasBlocked(target)||!roadFloor(p.x,SEA+6,p.z)||touchesFacility({x:p.x,y:SEA+7,z:p.z},[0,0,2])){
-  return atlasUI('建築地の中心に安全な足場がありません')
+  $('plotMsg').textContent='建築地の中心に安全な足場がありません';
+  $('plotMsg').scrollIntoView?.({block:'nearest'});return
  }
  yaw=p.yaw;pitch=-.12;atlasWarp(target);atlasVisit()
 }
@@ -3838,7 +3840,10 @@ function atlasUI(message=''){
  $('atlasTitle').textContent='🗺 世界地図　'+atlasAreas.size+' / 64';
  if(!panel.open)return;
  passportUI();
- if(MEADOW)meadowPlots.forEach((p,i)=>$('plot'+i).disabled=!atlasCanWarp());
+ if(MEADOW){
+  $('plotMsg').textContent='';
+  meadowPlots.forEach((p,i)=>$('plot'+i).disabled=!atlasCanWarp())
+ }
  $('regionRoutes').classList.toggle('hidden',!regions);
  if(regions)regions.sites.forEach((p,i)=>$('region'+i).disabled=!atlasCanWarp());
  const p=atlasAreas.get(atlasChoice),here=Atlas.area(player.x,player.z,W);
@@ -7079,7 +7084,7 @@ $('play').onclick=()=>{if(!modeChosen&&!storageBlocked)openModePick();else play(
  try{sessionStorage.removeItem(playFlag)}catch(e){}location.href=worldOption('seed=')+Math.floor(Math.random()*1000000)
  }catch(e){resettingWorld=false;saveFailure(e)}
 };
-$('craftBtn').onclick=()=>{if(cart||photoMode)return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();craftUI();$('craft').classList.remove('hidden');if($('atlasPanel').open)atlasOpen()};$('closeCraft').onclick=play;const recipes={plank:[4,1,7,4],brick:[3,3,8,4],glass:[6,2,9,2]};function craftBlock(k,b){const[a,n,c,m]=recipes[k];if(!creative&&(inventory[a]||0)<n){toast('材料が足りないよ');if(b)b.textContent='材料不足 — '+defs[a][0]+' '+n+' 必要';return false}if(!creative)inventory[a]-=n;inventory[c]=(inventory[c]||0)+m;dirty=true;refresh();toast(defs[c][0]+'を'+m+'個つくった');if(b)b.textContent=defs[a][0]+' '+n+' → '+defs[c][0]+' '+m+' ✓';return true}document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>craftBlock(b.dataset.recipe,b));
+$('craftBtn').onclick=()=>{if(cart||photoMode)return;paused=true;rememberPlaying(false);clearInput();document.exitPointerLock?.();craftUI();$('craft').classList.remove('hidden');refreshExpedition?.();if($('atlasPanel').open)atlasOpen()};$('closeCraft').onclick=play;const recipes={plank:[4,1,7,4],brick:[3,3,8,4],glass:[6,2,9,2]};function craftBlock(k,b){const[a,n,c,m]=recipes[k];if(!creative&&(inventory[a]||0)<n){toast('材料が足りないよ');if(b)b.textContent='材料不足 — '+defs[a][0]+' '+n+' 必要';return false}if(!creative)inventory[a]-=n;inventory[c]=(inventory[c]||0)+m;dirty=true;refresh();toast(defs[c][0]+'を'+m+'個つくった');if(b)b.textContent=defs[a][0]+' '+n+' → '+defs[c][0]+' '+m+' ✓';return true}document.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>craftBlock(b.dataset.recipe,b));
 let mineHeld=false,placeHeld=false,actionClock=0,lookId=null,stickId=null,lx=0,ly=0;
 const contacts=createTouchRecovery();
 const holds=createHoldControls({contacts,enabled:()=>!paused&&!photoMode,onAction:()=>{actionClock=.3}});
@@ -9398,6 +9403,6 @@ if(BENCH)startBench();
 requestAnimationFrame(frame);
 window.Nisekura={get performanceProfile(){return perfEnabled?JSON.parse(JSON.stringify(perfStats)):null},get,collides,ray,player,inventory,blocks,save,spawn,edit,defs,get cows(){return life.filter(c=>c.sp===COW)},life,LIFE_SPECIES,animateWorld,vertexSource,fragmentSource,waterFragmentSource,lodVertexSource,lodFragmentSource,skyVertexSource,skyFragmentSource,toggleFlight,streamChunks,vista,lodTiles,setQuality,sphereVisible,makeFrustum,height:GRAND?height4:height,get wonders(){return WLIST},wonderData:()=>({WF,WA})};
 installFieldGuide();
-installExpedition();
+const refreshExpedition=installExpedition();
 </script></html>
 

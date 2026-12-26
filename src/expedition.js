@@ -89,12 +89,12 @@ function installExpedition(){
  $('route').classList.toggle('hidden',!CAVES);
  $('parcelGo').onclick=()=>parcelUI(parcelAction()?trip.parcel.from<0?'お届け完了！ ＋3コイン　':'受け取りました。':'保存できませんでした。');
  $('route').ontoggle=()=>{if($('route').open)caveChart()};
- $('craftBtn').addEventListener('click',()=>{
-  if($('craft').classList.contains('hidden'))return;
+ // Shortcuts also open the guide directly, without dispatching a click.
+ return ()=>{
   natureUI();parcelUI();
   if($('route').open)caveChart();
   if($('blockFinder').open)render()
- })
+ }
 }
 
 // Save a reward together with its claim flag. Failed writes leave both retryable.
