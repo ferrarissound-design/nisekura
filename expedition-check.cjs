@@ -42,6 +42,8 @@ N('for(let z=22;z<=560;z++){player.z=z;traceCave(65)}');
 assert(N('trip.route?.length<=512&&String(trip.route[0])==="20,65,20"&&String(trip.route.at(-1))==="22,62,560"'));
 assert(N('trip.route.some(p=>String(p)==="22,62,20")&&caveWaypoint().z===559.5'));
 N('validateSave(snapshot())');
+// Check each step of the return leg, including points omitted when saving straight runs.
+assert(N('(()=>{for(let z=559;z>20;z--){player.z=z;traceCave(65);if(caveWaypoint().z>=z)return false}return true})()'),'always point back towards the turn');
 N('player.z=100;updateCompass()');
 assert(N('!caveWaypoint()&&!snapshot().expedition.route&&snapshot().expedition.parcel.done===1'),'warp before next trace');
 assert(next.nodes.compassCave.classList.contains('hidden')||!next.nodes.compassCaveText.textContent.includes('戻る'));

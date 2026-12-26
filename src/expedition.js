@@ -145,14 +145,17 @@ function activeCaveRoute(){
  const [x,y,z]=route.at(-1);
  return Math.hypot(x-Math.floor(player.x),y-Math.floor(player.y),z-Math.floor(player.z))<=9?route:null
 }
-// Remove only a point strictly inside a straight segment that is safe to save.
+// Integer coordinates: b lies strictly between a and c when its projection
+// is inside the segment and its entire length is along that segment.
+function onCaveSegment(a,b,c){
+ const dx=c[0]-a[0],dy=c[1]-a[1],dz=c[2]-a[2],len=dx*dx+dy*dy+dz*dz;
+ if(len<=1||len>81)return false;
+ const u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2],dot=u*dx+v*dy+w*dz;
+ return dot>0&&dot<len&&dot*dot===len*(u*u+v*v+w*w)
+}
 function shortenCorridor(route){
  for(let i=1;i<route.length-1;i++){
-  const a=route[i-1],b=route[i],c=route[i+1];
-  const dx=c[0]-a[0],dy=c[1]-a[1],dz=c[2]-a[2],len=dx*dx+dy*dy+dz*dz;
-  if(!len||len>81)continue;
-  const u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2],dot=u*dx+v*dy+w*dz;
-  if(dot>0&&dot<len&&dot*dot===len*(u*u+v*v+w*w)){
+  if(onCaveSegment(route[i-1],route[i],route[i+1])){
    route.splice(i,1);return true
   }
  }
@@ -180,8 +183,10 @@ function traceCave(surface){
  const i=route.findIndex(q=>q[0]===p[0]&&q[1]===p[1]&&q[2]===p[2]);
  if(i>=0)route.length=i+1;
  else{
-  const near=route.findIndex(q=>dist(q)<=1);
-  if(near>=0)route.length=near+1;
+  // A point omitted on the way in still belongs to the same corridor on the way out.
+  const segment=route.findIndex((q,j)=>j+1<route.length&&onCaveSegment(q,p,route[j+1]));
+  const back=segment>=0?segment:route.findIndex(q=>dist(q)<=1);
+  if(back>=0)route.length=back+1;
   if(route.length===512&&!shortenCorridor(route))return;
   route.push(p)
  }
