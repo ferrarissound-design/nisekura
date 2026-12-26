@@ -18,7 +18,7 @@ const { serveGame } = require('./tests/assets.cjs');
       // Leave the native Touch Events intact but simulate missing pointer releases.
       for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
         window.addEventListener(name, e => {
-          if (e.target.id === 'stick') e.stopImmediatePropagation();
+          if (['stick','jump','mine','world'].includes(e.target.id)) e.stopImmediatePropagation();
         }, true);
       }
     });
@@ -69,6 +69,21 @@ const { serveGame } = require('./tests/assets.cjs');
     await touch('touchMove', [{ ...look, x: look.x + 60 }]);
     assert(await page.evaluate(() => yaw) > before);
     await touch('touchEnd', []);
+    await page.waitForFunction(()=>lookId===null);
+    await page.evaluate(()=>{ if(!flying)toggleFlight(); pitch=-1.5 });
+    for(const id of ['jump','mine']){
+      const box=await page.locator('#'+id).boundingBox();
+      const press={id:1,x:box.x+box.width/2,y:box.y+box.height/2};
+      await touch('touchStart',[press]);
+      assert(await page.evaluate(id=>id==='jump'?riseHeld:mineHeld,id));
+      await touch('touchEnd',[]);
+      await page.waitForFunction(()=>!riseHeld&&!mineHeld,undefined,{timeout:1000});
+      assert(await page.evaluate(()=>{
+        const y=player.y,size=changes.size;
+        for(let i=0;i<60;i++)update(1/60);
+        return y===player.y&&changes.size===size
+      }))
+    }
     assert.deepEqual(errors, []);
     console.log('PASS: touch release and cancellation stop walking without pointer events');
   } finally {
