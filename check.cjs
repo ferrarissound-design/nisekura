@@ -1855,6 +1855,7 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
  U('inventory[7]=4;refresh()');assert.equal(empties()[J('slots.indexOf(7)')],false,'planks appear once held');
  U('selected=1;inventory[2]=0;refresh()');assert.equal(empties()[1],false,'the selected slot stays while it is empty');assert.equal(J('slots[selected]'),2,'and stays selected');
  U('selected=0;refresh()');assert.equal(empties()[1],true,'it hides once another slot is chosen');
+ U('paused=false');
  // Number keys pick the n-th shown slot; numbers past the end do nothing.
  u.c.document.onkeydown({code:'Digit2',preventDefault(){}});assert.equal(J('slots[selected]'),7,'2 selects the second shown slot (planks)');
  u.c.document.onkeydown({code:'Digit8',preventDefault(){}});assert.equal(J('slots[selected]'),7,'8 with two shown slots keeps the selection');

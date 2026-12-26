@@ -7061,7 +7061,10 @@ $('hudMode').onclick=toggleHUD;$('hudDetails').onclick=toggleDetails;
 $('photoBtn').onclick=$('photoMenu').onclick=()=>setPhotoMode(true);$('benchMenu').onclick=()=>openBench();$('photoExit').onclick=()=>setPhotoMode(false);
 applyHUD();
 // Leaving the untouched title must not commit the default mode as a player choice.
-function saveOnLeave(){if(modeChosen||!paused||dirty)save()}
+function saveOnLeave(){
+ if(modeChosen||!paused||dirty)return save();
+ return !storageBlocked&&!resettingWorld&&!benchLock&&!saving
+}
 function pause(){
  paused=true;setPhotoMode(false);rememberPlaying(false);clearInput();document.exitPointerLock?.();
  for(const id of ['eggs','craft','modePick'])$(id).classList.add('hidden');
@@ -7137,7 +7140,7 @@ canvas.onpointermove=e=>{if(paused||e.pointerId!==lookId)return;yaw+=(e.clientX-
  if(!paused){$('craftBtn').onclick();$('atlasPanel').open=true;$('atlasPanel').scrollIntoView?.({block:'start'})}
  else if(!$('craft').classList.contains('hidden')&&$('atlasPanel').open)play();
  return
-}if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){showSlot(slots[v[n]])}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>{keys[e.code]=false};// Transient browser focus changes must NEVER open the title/menu.
+}if(e.code==='KeyR'&&!e.repeat&&!paused)eat();if(e.code==='KeyT'&&!e.repeat&&!paused&&nearChest)openChest(...nearChest);if(e.code==='KeyV'&&!e.repeat&&!paused)dragonAct();if(e.code==='KeyH'&&!e.repeat){toggleHUD();return}if(e.code==='F3'){e.preventDefault();if(!e.repeat)toggleDetails();return}if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='Space'&&!e.repeat)jump();if(e.code==='KeyF'&&!e.repeat)toggleFlight();if(e.code==='Escape')pause();if(e.code==='KeyE'&&!paused)$('craftBtn').click();if(!paused&&/^Digit[1-8]$/.test(e.code)){const v=shownSlots(),n=+e.code.slice(-1)-1;if(n<v.length){showSlot(slots[v[n]])}}if(e.code==='KeyG'&&!e.repeat&&!paused)openEggs();};document.onkeyup=e=>{keys[e.code]=false};// Transient browser focus changes must NEVER open the title/menu.
 // Suspend simulation on actual backgrounding, then resume the same play state.
 window.onblur=()=>{clearInput();saveOnLeave()};
 window.onfocus=()=>{clearInput();last=performance.now()};
@@ -8417,10 +8420,13 @@ $('twelveSwitch').classList.toggle('hidden',TWELVE);
 $('nineSwitch').classList.toggle('hidden',NINE);
 $('sixSwitch').classList.toggle('hidden',SIX);
 $('regionSwitch').classList.toggle('hidden',REGIONS);
+function switchWorldPath(query){
+ if(!saveOnLeave()){toast('保存できなかったので切り替えを中止しました');return}
+ rememberPlaying(false);location.href=location.pathname+query
+}
 function switchRegions(version){
  if(SKYLAND||FLAT||TRAIL||QUEST&&version===5||TWELVE&&version===4||NINE&&version===3||SIX&&version===2||REGIONS&&version===1)return;
- if(!save()){toast('保存できなかったので切り替えを中止しました');return}
- rememberPlaying(false);location.href=location.pathname+'?regions='+version
+ switchWorldPath('?regions='+version)
 }
 $('regionSwitch').onclick=()=>switchRegions(1);
 $('trailSwitch').onclick=()=>switchRegions(6);
@@ -8430,19 +8436,16 @@ $('nineSwitch').onclick=()=>switchRegions(3);
 $('sixSwitch').onclick=()=>switchRegions(2);
 $('wideSwitch').onclick=()=>{
  if(SKYLAND||FLAT)return;
- if(!save()){toast('保存できなかったので切り替えを中止しました');return}
- rememberPlaying(false);location.href=location.pathname+(WIDE?'':'?wide=1')
+ switchWorldPath((WIDE?'':'?wide=1'))
 };
 $('meadowSwitch').classList.toggle('hidden',MEADOW);
 $('meadowLink').classList.toggle('hidden',SKYLAND||MEADOW);
 $('meadowSwitch').onclick=$('meadowLink').onclick=()=>{
  if(SKYLAND||MEADOW)return;
- if(!save()){toast('保存できなかったので切り替えを中止しました');return}
- rememberPlaying(false);location.href=location.pathname+'?regions=7'
+ switchWorldPath('?regions=7')
 };
 $('flatTitle').onclick=$('flatSwitch').onclick=()=>{
- if(!save()){toast('保存できなかったので切り替えを中止しました');return}
- rememberPlaying(false);location.href=location.pathname+(FLAT?'':'?flat=1')
+ switchWorldPath((FLAT?'':'?flat=1'))
 };
 $('secretDoor').onclick=buildSecret;
 let devicesBuilt=false;
