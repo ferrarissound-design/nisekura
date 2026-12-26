@@ -259,14 +259,26 @@ function caveChart(nearby=$('routeNearby').getAttribute('aria-pressed')==='true'
   scale=Math.min((map.width-84)/(r-l||1),(map.height-112)/(b-t||1),36)
  }
  const point=(a,b)=>[map.width/2+scale*(a-cx),map.height/2+scale*(b-cz)];
+ const levels=nearby&&route?.some(q=>q[1]!==y);
  if(route){
-  ctx.beginPath();
-  for(const [a,,b] of route)ctx.lineTo(...point(a,b));
-  ctx.lineTo(...point(x,z));
-  ctx.lineJoin='round';ctx.strokeStyle='#142b32';ctx.lineWidth=11;ctx.stroke();
-  ctx.strokeStyle='#ffda76';ctx.lineWidth=6;ctx.stroke();
+  // The local slice is a single height. Dashes show where the path leaves it.
+  const points=[...route,[x,y,z]];
+  ctx.lineJoin='round';
+  for(const dashed of levels?[true,false]:[false]){
+   ctx.beginPath();
+   ctx.moveTo(...point(points[0][0],points[0][2]));
+   for(let i=1;i<points.length;i++){
+    const [a,h,b]=points[i];
+    const otherHeight=nearby&&(points[i-1][1]!==y||h!==y);
+    if(otherHeight===dashed)ctx.lineTo(...point(a,b));
+    else ctx.moveTo(...point(a,b))
+   }
+   ctx.setLineDash(dashed?[14,9]:[]);
+   ctx.strokeStyle='#142b32';ctx.lineWidth=11;ctx.stroke();
+   ctx.strokeStyle='#ffda76';ctx.lineWidth=6;ctx.stroke()
+  }
   const [a,,b]=route[0];
-  ctx.beginPath();ctx.arc(...point(a,b),12,0,Math.PI*2);ctx.fillStyle='#ffda76';ctx.fill();
+  ctx.beginPath();ctx.arc(...point(a,b),a===x&&b===z?24:12,0,Math.PI*2);ctx.fillStyle='#ffda76';ctx.fill();
   ctx.strokeStyle='#142b32';ctx.lineWidth=4;ctx.stroke()
  }
  ctx.save();ctx.translate(...point(x,z));ctx.rotate(Math.PI-yaw);
@@ -274,8 +286,16 @@ function caveChart(nearby=$('routeNearby').getAttribute('aria-pressed')==='true'
  ctx.strokeStyle='#09242d';ctx.lineWidth=7;ctx.stroke();ctx.fillStyle='#66f2ff';ctx.fill();ctx.restore();
  ctx.fillStyle='#091f26e6';ctx.fillRect(0,0,72,42);
  ctx.fillStyle='#e3f5e9';ctx.font='bold 24px sans-serif';ctx.fillText('↑ 北',10,30);
- const direction=['南','南東','東','北東','北','北西','西','南西'][Math.round(compassNormalize(yaw*180/Math.PI)/45)%8];
- const position='現在の高さ '+y+' ・ '+direction+'向き';
- $('routeNote').textContent=position+(p?'　次の高さ '+p.y+'。金色の線を入口まで戻ろう。':
-  '。地上から歩いて入ると帰り道を記録します。')
+ const direction=degrees=>['北','北東','東','南東','南','南西','西','北西'][Math.round(compassNormalize(degrees)/45)%8];
+ const position='高さ '+y+' ・ '+direction(180-yaw*180/Math.PI)+'向き';
+ let hint='地上から歩いて入ると帰り道を記録します。';
+ if(p){
+  const dx=Math.floor(p.x)-x,dz=Math.floor(p.z)-z,dy=p.y-y;
+  const way=dx||dz?direction(compassBearing(dx,dz))+'へ約'+Math.round(Math.hypot(dx,dz))+'マス':'';
+  const step=dy?Math.abs(dy)+'段'+(dy>0?'上':'下'):'';
+  hint='戻る　'+([way,step].filter(Boolean).join('・')||'入口付近');
+  if(levels)hint+='\n点線は高さが違う道です。';
+  if(!nearby)hint+='\n金色の丸は入口（高さ '+route[0][1]+'）'
+ }
+ $('routeNote').textContent=position+'\n'+hint
 }

@@ -65,7 +65,9 @@ const {serveGame}=require('./tests/assets.cjs');
    return Math.abs(el.clientWidth/el.clientHeight-el.width/el.height)<.03
   }),'cave map keeps its aspect ratio');
   assert(await p.evaluate(()=>$('routeNearby').getAttribute('aria-pressed')==='true'&&$('routeKey').childElementCount>0));
+  assert.match(await p.locator('#routeNote').textContent(),/西へ約2マス.*点線/s);
   await tap('#routeFull');
+  assert.match(await p.locator('#routeNote').textContent(),/入口/);
   assert(await p.evaluate(()=>$('routeFull').getAttribute('aria-pressed')==='true'&&!$('routeKey').childElementCount));
   await tap('#routeNearby');
   for(const [width,height] of [[393,852],[852,393],[1180,820],[1280,720]]){
@@ -90,7 +92,7 @@ const {serveGame}=require('./tests/assets.cjs');
   await p.waitForFunction(()=>$('routeFull').disabled);
   assert.equal(await p.evaluate(()=>blocks.size),count);
   assert.match(await p.locator('#routeKey').textContent(),/未読込/);
-  assert.match(await p.locator('#routeNote').textContent(),/東向き.*地上/);
+  assert.match(await p.locator('#routeNote').textContent(),/東向き.*地上/s);
   assert.equal(await p.locator('#routeNearby').getAttribute('aria-pressed'),'true');
   console.log('PASS: cave map modes, landscape, rotation, empty trail and no chunk generation');
   assert.deepEqual(errors,[]);
