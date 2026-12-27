@@ -338,6 +338,7 @@
 </dialog>
 <script src="src/dungeons.js"></script>
 <script src="src/angling.js"></script>
+<script src="src/fish.js"></script>
 <script src="src/aquarium.js"></script>
 <script src="src/insectarium.js"></script>
 <script src="src/guild.js"></script>
@@ -6045,6 +6046,7 @@ const FISH_SPECIES=[
   ['body',-.64,.35,2.1,.1,.55,.55,'#f8f0e0','eye',1],['body',-.68,.48,2.2,.08,.3,.3,'#0a0a0a','flat',1],['body',0,.9,1,.2,3.4,.5,'#ffd84a','flat'],['body',0,3.9,1.1,.22,.6,.4,'#ff6a3c','flat'],
   ['body',0,.9,-1.1,.2,.8,2,'#ff7a46','flat'],['body',0,-1.4,-1,.2,.6,2.2,'#ff7a46','flat'],['body',-.65,-.9,1,.6,.2,.8,'#f6f2ec','flat',1],
   ['tail',0,-.6,-3.1,.2,1.6,1.2,'#e83a2c','flat'],['tail',0,-.6,-3.75,.22,1.7,.2,'#1a1a1a','flat']]}];
+FISH_SPECIES.push(...makeLakeFish(Angling.cave));
 const FISH_BY_ID={};FISH_SPECIES.forEach((s,i)=>{s.i=i;FISH_BY_ID[s.id]=s});
 // Every species is stored FISH_BATCH times with bone indices 2k (body) and 2k+1 (tail), so one draw call moves up to eight fish.
 function buildFishModels(){const w=writer(1<<16);
@@ -7650,7 +7652,7 @@ function updateLife(dt,focus){
   if(sp.move==='swim')lifeSwim(c,sdt,dx,dy,dz,dist);else if(sp.move==='fly')lifeFly(c,sdt,dx,dy,dz,dist);else if(sp.move==='float')lifeFloat(c,sdt,dx,dy,dz,dist);else lifeLand(c,sdt,dx,dy,dz,dist,looked);
   if(sp.move!=='fly'&&sp.move!=='swim')lifeLook(c,sdt,dx,dy,dz,dist);else if(sp.move==='swim')c.hy=0;
   if(sp.voice&&(c.voiceT-=sdt)<=0){c.voiceT=(sp.cat==='monster'?7:10)+Math.random()*(sp.flock?8:22);if(dist<26)lifeVoice(c,sp.voice)}}if(perfEnabled)perfSample('lifeAI',performance.now()-stamp)
- updateFish(dt,focus)}
+ updateFish(dt,focus,night)}
 // ---- Animation: per-bone rotations (x pitch, y yaw, z roll), offsets (px) and per-axis scale, then 3x4 matrices for the shader.
 // The bone helpers write into the creature being posed (module-level, so posing allocates nothing per frame).
 let pB=null,pR=null,pO=null,pS=null;
@@ -7774,17 +7776,55 @@ function fishWet(x,y,z,sp){if(y>SEA+.55)return false;return peek(Math.floor(x),M
 function fishTarget(s){const sp=s.sp,roam=sp.roam||(sp.zone==='bottom'?7:sp.herd[1]>3?12:16);
  for(let a=0;a<5;a++){const back=Math.hypot(s.x-s.hx,s.z-s.hz)>roam,ang=back?Math.atan2(s.hx-s.x,s.hz-s.z)+(Math.random()-.5)*1.2:s.yaw+(Math.random()-.5)*(sp.zone==='bottom'?3:2.2),
    d=Math.min(roam*.7,(sp.zone==='bottom'?2:4)+Math.random()*(sp.zone==='bottom'?5:9)),X=Math.floor(s.x+Math.sin(ang)*d),Z=Math.floor(s.z+Math.cos(ang)*d);
+  if(sp.cave&&!isCaveLake(X,Z))continue;
   const g=groundAt(X+.5,Z+.5,SEA,40);if(g<-1e7||g>SEA)continue;if(SEA+.35-g<sp.minD*.5)continue;const y=fishZoneY(sp,g,Math.random());
   if(!fishWet(X+.5,y,Z+.5,sp))continue;s.tx=X+.5;s.tz=Z+.5;s.ty=y;s.bed=g;s.timer=4+Math.random()*6;return true}
  s.tx=s.hx;s.tz=s.hz;s.timer=2;return false}
-function updateFish(dt,focus){if(!AQUA)return;const stamp=perfEnabled?performance.now():0;
+// Each loaded lake has a small ring of schools. Use one slot per tick, sharing
+// the existing fish pool, draw calls and quality limits with surface schools.
+function updateLakeSchools(focus,fq,cap){
+ const x=Math.floor(focus.x),z=Math.floor(focus.z);
+ let lake=null;
+ if(Math.abs(focus.y-CAVE_LAKE_Y)<22&&surfaceAt(x,z)>focus.y+3){
+  const cell=caveCell(x>>8,z>>8);
+  if(cell)for(const ch of cell.chambers){
+   if(ch.kind==='lake'&&Math.hypot(ch.x-x,ch.z-z)<Math.max(ch.rx,ch.rz)+14){lake=ch;break}
+  }
+ }
+ const count=qualityName==='low'?2:qualityName==='standard'?4:5;
+ // The identity is coordinate-based so evicting and rebuilding a cave cell is harmless.
+ const key=lake?Math.floor(lake.x)+W*Math.floor(lake.z):-1;
+ for(let i=fishSchools.length-1;i>=0;i--){
+  const s=fishSchools[i];
+  if(s.sp.cave&&(s.key!==key||s.slot>=count||!isCaveLake(Math.floor(s.hx),Math.floor(s.hz))))fishDrop(s)
+ }
+ if(!lake)return false;
+ const first=key%Angling.cave.length;
+ for(let slot=0;slot<count;slot++){
+  if(fishSchools.some(s=>s.sp.cave&&s.slot===slot))continue;
+  const a=slot*2.4,X=Math.floor(lake.x+Math.cos(a)*lake.rx*.36),Z=Math.floor(lake.z+Math.sin(a)*lake.rz*.36);
+  if(!isCaveLake(X,Z)||peek(X,CAVE_LAKE_Y-1,Z)!==10)continue;
+  const sp=FISH_BY_ID[Angling.cave[(first+slot)%Angling.cave.length].id],n=sp.herd[0];
+  if(fishCount+n>cap||fishSchools.length>=fq.schools){
+   const surfaceSchool=fishSchools.find(s=>!s.sp.cave);
+   if(surfaceSchool){fishCells.delete(surfaceSchool.key);fishDrop(surfaceSchool)}
+   break
+  }
+  const school=fishSpawn({sp,X,Z,w:{bed:CAVE_LAKE_Y-1},n},key);
+  school.slot=slot;
+  break
+ }
+ return true
+}
+function updateFish(dt,focus,night=isNight()){if(!AQUA)return;const stamp=perfEnabled?performance.now():0;
  if(!fishOn()){if(fishSchools.length){while(fishSchools.length)fishDrop(fishSchools[0]);fishCells.clear()}return}
  const fq=FISH_Q[qualityName],R=Math.min(fq.r,Math.max(24,readyR*CHUNK)),cap=fq.fish*lifeScale;
  if((fishT-=dt)<=0&&readyR>=1){fishT=.3;pkX=1e9;
   // Forget cells (and their schools) out of range or unloaded, then visit a few new cells near the focus.
   for(const [key,s] of fishCells){const ci=(key&0xffffff)>>12,cj=key&4095,cx=(ci+.5)*FISH_CELL,cz=(cj+.5)*FISH_CELL;
    if(Math.hypot(cx-focus.x,cz-focus.z)>R+FISH_CELL+20||(s&&peek(Math.floor(s.x),1,Math.floor(s.z))<0)){if(s)fishDrop(s);fishCells.delete(key)}}
-  let budget=caveUnder?0:6;const c0=Math.floor((focus.x-R)/FISH_CELL),c1=Math.floor((focus.x+R)/FISH_CELL),d0=Math.floor((focus.z-R)/FISH_CELL),d1=Math.floor((focus.z+R)/FISH_CELL);
+  const atLake=updateLakeSchools(focus,fq,cap);
+  let budget=caveUnder||atLake?0:6;const c0=Math.floor((focus.x-R)/FISH_CELL),c1=Math.floor((focus.x+R)/FISH_CELL),d0=Math.floor((focus.z-R)/FISH_CELL),d1=Math.floor((focus.z+R)/FISH_CELL);
   for(let cj=d0;cj<=d1&&budget>0;cj++)for(let ci=c0;ci<=c1&&budget>0;ci++)for(let ly=0;ly<2&&budget>0;ly++){if(ci<0||cj<0)continue;const key=ci*4096+cj+ly*16777216;if(fishCells.has(key))continue;
    if(ly&&!fishCells.get(ci*4096+cj))continue; // a second school only joins a cell that already has one
    if(Math.hypot((ci+.5)*FISH_CELL-focus.x,(cj+.5)*FISH_CELL-focus.z)>R)continue;
@@ -7795,10 +7835,10 @@ function updateFish(dt,focus){if(!AQUA)return;const stamp=perfEnabled?performanc
  for(let i=fishSchools.length-1;i>=0;i--){const s=fishSchools[i];s.dist=Math.hypot(s.x-focus.x,s.z-focus.z);
   // Far schools rest (no AI, not drawn); mid-range ones update less often.
   if(s.dist>fq.draw+12)continue;const iv=s.dist<24?0:s.dist<44?.05:.12;s.acc+=dt;if(s.acc<iv)continue;const sdt=Math.min(.25,s.acc);s.acc=0;
-  if(peek(Math.floor(s.x),Math.floor(s.y),Math.floor(s.z))!==10){fishDrop(s);fishCells.set(s.key,null);continue} // its water was removed
-  fishSchoolStep(s,sdt,focus)}
+  if(peek(Math.floor(s.x),Math.floor(s.y),Math.floor(s.z))!==10){fishDrop(s);if(!s.sp.cave)fishCells.set(s.key,null);continue} // its water was removed
+  fishSchoolStep(s,sdt,focus,night)}
  if(perfEnabled)perfSample('fishAI',performance.now()-stamp)}
-function fishSchoolStep(s,dt,focus){const sp=s.sp;s.t+=dt;s.timer-=dt;
+function fishSchoolStep(s,dt,focus,night){const sp=s.sp;s.t+=dt;s.timer-=dt;
  const dx=s.x-focus.x,dy=s.y-(focus.y+1),dz=s.z-focus.z,pd=Math.hypot(dx,dy,dz);
  if(sp.flee&&pd<sp.flee+sp.spread*.6&&s.flee<=0){s.flee=1.8+Math.random();const a=Math.atan2(dx,dz)+(Math.random()-.5)*.8;s.tx=s.x+Math.sin(a)*8;s.tz=s.z+Math.cos(a)*8;s.timer=3;s.rest=0}
  const fleeing=s.flee>0;if(fleeing)s.flee-=dt;
@@ -7806,6 +7846,9 @@ function fishSchoolStep(s,dt,focus){const sp=s.sp;s.t+=dt;s.timer-=dt;
  if(bottom&&s.rest>0){s.rest-=dt;if(s.rest<=0)fishTarget(s)}
  else{if(s.timer<=0||Math.hypot(s.tx-s.x,s.tz-s.z)<1.2){if(bottom)s.rest=2+Math.random()*7;fishTarget(s)}
   if(!(bottom&&s.rest>0))spd=fleeing?sp.run:sp.sp*(.8+.25*Math.sin(s.t*.7))}
+ // Surface shoals bunch up to rest after dusk. Cave fish become more active.
+ // An approaching swimmer still triggers the full escape response.
+ if(night&&!fleeing)spd*=sp.cave?1.28:.52;
  s.speed+=(spd-s.speed)*Math.min(1,dt*(fleeing?4:1.5));
  // Steering toward the target, with a look-ahead probe that turns away from banks, rocks and the floor.
  let want=Math.atan2(s.tx-s.x,s.tz-s.z);const la=.9+s.speed*.8,py=s.y+(sp.zone==='bottom'?.3:0);
@@ -7819,7 +7862,7 @@ function fishSchoolStep(s,dt,focus){const sp=s.sp;s.t+=dt;s.timer-=dt;
  if(sp.zone==='bottom'&&st>0){const g=groundAt(nx,nz,s.y+1.2,3);if(g>-1e7&&g<=SEA)ny=g+.05}
  if(fishWet(nx,ny,nz,sp)){s.x=nx;s.y=ny;s.z=nz}else{s.speed*=.3;s.timer=0}
  // Members: follow a slot in the formation (wider when scared), sway, and never step into a dry or solid cell.
- const cy=Math.cos(s.yaw),sy=Math.sin(s.yaw),sf=fleeing?1.9:1+.12*Math.sin(s.t*.4),k=Math.min(1,dt*(fleeing?3.5:1.8));
+ const cy=Math.cos(s.yaw),sy=Math.sin(s.yaw),sf=fleeing?1.9:(night&&!sp.cave?.63:1)+.12*Math.sin(s.t*.4),k=Math.min(1,dt*(fleeing?3.5:1.8));
  for(let i=0;i<s.n;i++){const m=s.m[i];m.ph+=dt*(sp.freq*(.6+Math.min(1.6,s.speed/Math.max(.2,sp.sp))*.5))*m.q;
   const wob=s.n>1?.25:0,ox=m.ox*sf+Math.sin(s.t*.9*m.q+i)*wob,oz=m.oz*sf+Math.cos(s.t*.7*m.q+i*2)*wob,
    gx=s.x+cy*ox+sy*oz,gz=s.z-sy*ox+cy*oz,gy=sp.zone==='bottom'?s.y:s.y+m.oy*sf+Math.sin(s.t*.6+i*1.7)*.12;

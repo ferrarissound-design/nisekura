@@ -29,3 +29,33 @@ assert(R('changeAquarium("toggle",'+caught+')&&changeAquarium("feed")&&save()'))
 const re=boot(d.storage['nisekura-v1']);
 assert(run(re,'!storageBlocked&&aquarium.ids[0]==='+caught+'&&aquarium.care[aquarium.ids[0]]===1&&save()'));
 console.log('PASS: five cave catches, lake-only angling, legacy book, contest and aquarium migration');
+// Load just the lake area first. Swimming and discovery must never generate new terrain.
+R('for(let x=398;x<=447;x+=8)for(let z=414;z<465;z+=8)get(x,SEA,z);readyR=2;fishT=0;caveUnder=true;lifeMode="all";paused=false');
+const chunks=R('blocks.size');
+R('qualityName="high";updateFish(.1,player)');
+assert.equal(R('fishSchools.length'),1,'at most one new school per tick');
+for(const [quality,expected] of [['high',5],['standard',4],['low',2]]){
+ R('qualityName="'+quality+'";for(let i=0;i<160;i++)updateFish(.1,player)');
+ assert.equal(R('fishSchools.length'),expected);
+ assert(R('new Set(fishSchools.map(s=>s.sp.id)).size===fishSchools.length'));
+ assert(R('fishSchools.every(s=>s.sp.cave&&s.sp.parts.some(p=>p[8]==="glow")&&s.m.slice(0,s.n).every(m=>peek(m.x,m.y,m.z)===10))'));
+ assert(R('fishCount===fishSchools.reduce((n,s)=>n+s.n,0)&&fishCount<=FISH_Q[qualityName].fish'));
+ assert.equal(R('blocks.size'),chunks);
+ assert(R('!lifeSave().eggs.length'));
+}
+assert(R('fishModel.n/36<=MAXQ&&fishModel.a.subarray(0,fishModel.n).every(Number.isFinite)'));
+// Compare otherwise identical schools, in open water and far from the player.
+R(`function testSwim(sp,night,flee){
+ const base=fishSchools[0];
+ const s={...base,sp,n:0,x:422.5,y:61.5,z:439.5,tx:422.5,ty:61.5,tz:444.5,yaw:0,pitch:0,speed:0,t:0,timer:5,flee};
+ fishSchoolStep(s,.1,{x:0,y:60,z:0},night);
+ return s.speed
+}`);
+assert(R('testSwim(FISH_BY_ID.medaka,true,0)<testSwim(FISH_BY_ID.medaka,false,0)'));
+assert(R('testSwim(FISH_BY_ID.lacy,true,0)>testSwim(FISH_BY_ID.lacy,false,0)'));
+assert(R('testSwim(FISH_BY_ID.medaka,true,1)===testSwim(FISH_BY_ID.medaka,false,1)'));
+R('player.y=130;fishT=0;updateFish(.1,player)');
+assert.equal(R('fishCount'),0,'no lake schools above ground');
+R('player.y=64;fishT=0;updateFish(.1,player);lifeMode="off";updateFish(.1,player)');
+assert.equal(R('fishCount'),0,'creatures off');
+console.log('PASS: five luminous fish models, bounded lake schools, day/night activity and escape behavior');
