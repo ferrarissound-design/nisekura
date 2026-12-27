@@ -126,6 +126,8 @@ const R=run(wide,'Q.near+1');assert(run(wide,'chunks.size')<=(2*R+1)**2);assert(
 run(wide,'pause()');assert.equal(run(wide,'paused'),true);assert(!wide.nodes.menu.classList.contains('hidden'));assert.equal(wide.session['nisekura-playing'],'0');
 console.log('PASS: focus/background resume, flight ascent/hover/descent/collision/ceiling, 2048-wide save roundtrip, bounded chunk streaming, explicit menu');
 
+assert(run(a,'Cavern.validate([["lake",1,2,3]],11,W,H)&&!Cavern.validate([["gate",1,2,3]],11,W,H)'),"river landmarks stay in the river world");
+
 // City templates and optional rail metadata.
 assert(run(a,"buildingPlan('tower').size[1]===31&&buildingPlan('station').cells.filter(c=>isRail(c[3])).length===15"));
 assert(run(a,"!validStations([{x:1,y:2,z:3,line:0,name:'駅'}],W,H,new Map())"),'stations require rails');
