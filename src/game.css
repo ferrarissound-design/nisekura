@@ -916,3 +916,37 @@ body.airborne #fly{pointer-events:auto;background:#226f5e;color:white}
 #markTitle{color:#efc8ff}
 #caveMarks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:0 6px;max-height:170px;overflow:auto;touch-action:pan-y}
 #craft #caveMarks button{width:100%;text-align:left;margin:2px 0}
+
+#templePanel button[hidden],#templeDialog button[hidden]{display:none}
+#templeDialog{max-width:96vw;max-height:96dvh;overflow:auto;touch-action:pan-y;padding:10px 14px 14px;border:2px solid #76d9c7;border-radius:16px;color:#e5fff4;background:#0e3039}
+#templeDialog::backdrop{background:#05141fe8}
+#templeDialog header,#templeGame{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#templeDialog header{margin-bottom:8px;font-size:18px;color:#ffe1a0}
+#templeDialog button{margin:0;min-height:44px;min-width:44px;touch-action:manipulation;background:#225662;border-color:#72b8be66;padding:6px 12px;font-size:16px;font-weight:bold}
+#templeDialog button:active{background:#348884}
+#templeDialog #templeLight,#templeDialog #templeRetry{background:#ffdb83;color:#183539}
+#templeDialog button:disabled{opacity:.45}
+#templeMap{width:min(47vw,66dvh,416px);height:auto;image-rendering:pixelated;border-radius:8px}
+#templeControls{width:min(42vw,254px);text-align:center;font-size:15px}
+#templeHint{color:#ffe29c;margin:6px 0;min-height:3em;line-height:1.5}
+#templePad{display:grid;grid-template-columns:repeat(3,54px);gap:5px;justify-content:center}
+#templePad button:first-child,#templePad button:last-child{grid-column:2}
+#templePad button:nth-child(2){grid-column:1}
+#templeControls small{display:block;margin-top:10px;color:#bddad9}
+@media(max-width:480px),(orientation:portrait){
+ #templeGame{flex-direction:column;gap:8px}
+ #templeMap{width:min(84vw,47dvh,416px)}
+ #templeControls{width:min(84vw,340px)}
+}
+@media(max-height:560px){
+ #templeDialog{padding:4px 10px 8px}
+ #templeDialog header{margin-bottom:4px}
+ #templeControls{font-size:13px}
+ #templeControls small{display:none}
+ #templeHint{margin:4px 0}
+}
+@media(max-height:660px) and (orientation:portrait){
+ #templeMap{width:min(82vw,41dvh)}
+ #templeControls{font-size:13px}
+ #templeControls small{display:none}
+}

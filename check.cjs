@@ -51,6 +51,8 @@ console.log('PASS: iOS pinch/double-tap and trackpad zoom prevented; normal gest
  console.log('PASS: cave map floor, steps, headroom, water, drops and unloaded terrain');
 }
 
+assert(run(a,'!templeCleared()&&RiverTemple.start().bells.size===2'),'new worlds start with both temple bells and no shield');
+
 // ---- Compass headings, route home, title/menu state and world-edge warnings.
 assert.equal(run(a,'compassBearing(0,-10)'),0,'-Z is north');
 assert.equal(run(a,'compassBearing(10,0)'),90,'+X is east');

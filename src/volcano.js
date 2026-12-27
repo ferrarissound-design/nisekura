@@ -1,7 +1,7 @@
 // A self-contained turn-based expedition. Movement never edits the overworld.
 const Caldera=(()=>{
  const width=25,gate=37,steps=[-width,1,width,-1];
- function start(){
+ function start(shield=false){
   const floor=new Set(),lava=new Set();
   for(let y=1;y<24;y++)for(let x=1;x<24;x++){
    const i=x+y*width;
@@ -13,7 +13,11 @@ const Caldera=(()=>{
    if((r===6||r===10)&&along%5!==2)lava.add(i);
    floor.add(i)
   }
-  return {floor,lava,ore:new Set([52,322,562]),pos:587,hp:8,boss:6,turn:0,danger:new Set(),phase:'mine',msg:'水色の火晶石を3つ集めて北の門へ。溶岩は ♥−1'}
+  return {floor,lava,shield,ore:new Set([52,322,562]),pos:587,hp:8,boss:6,turn:0,danger:new Set(),phase:'mine',msg:'水色の火晶石を3つ集めて北の門へ。溶岩は ♥−1'}
+ }
+ function hit(g,amount,msg){
+  if(g.shield){g.shield=false;g.msg='水鏡の盾が防いだ！'}
+  else{g.hp-=amount;g.msg=msg}
  }
  function move(g,step){
   if(!['mine','fight'].includes(g.phase)||step!==0&&!steps.includes(step))return;
@@ -22,7 +26,7 @@ const Caldera=(()=>{
   if(g.phase==='mine'){
    if(p===gate&&g.ore.size){g.msg='門を開くには火晶石があと'+g.ore.size+'個必要だよ';return}
    g.pos=p;
-   if(g.lava.has(p)&&step){g.hp--;g.msg='熱い！ 橙の溶岩をよけよう'}
+   if(g.lava.has(p)&&step)hit(g,1,'熱い！ 橙の溶岩をよけよう')
    if(g.ore.delete(p))g.msg=g.ore.size?'火晶石を発見！ あと'+g.ore.size+'個':'3個そろった！ 北の門へ';
    if(p===gate){
     g.phase='fight';g.pos=15*width+12;g.floor.clear();g.lava.clear();
@@ -34,8 +38,9 @@ const Caldera=(()=>{
    if(!step)g.boss--;
    if(!g.boss){g.phase='won';g.msg='炎冠の巨人を倒した！';return}
    if(g.danger.size){
-    if(g.danger.has(p))g.hp-=4;
-    g.danger.clear();g.msg='すきができた！ 撃とう'
+    g.msg='すきができた！ 撃とう';
+    if(g.danger.has(p))hit(g,4,g.msg);
+    g.danger.clear()
    }else{
     const row=g.turn++%2===0;
     for(const q of g.floor)if(row?Math.floor(q/width)===Math.floor(p/width):q%width===p%width)g.danger.add(q);
@@ -82,7 +87,7 @@ function installVolcano(){
  const dialog=$('caldera');
  function render(){
   Caldera.paint($('lavaMap').getContext('2d'),g);
-  $('lavaHp').textContent='♥ '+Math.max(0,g.hp)+'　◆ '+(3-g.ore.size)+'/3'+(g.phase==='mine'?'':'　炎冠の巨人 '+g.boss);
+  $('lavaHp').textContent='♥ '+Math.max(0,g.hp)+(g.shield?' 🛡':'')+'　◆ '+(3-g.ore.size)+'/3'+(g.phase==='mine'?'':'　炎冠の巨人 '+g.boss);
   $('lavaMsg').textContent=g.msg;
   $('lavaFire').disabled=g.phase!=='fight';
   const end=g.phase==='won'||g.phase==='lost';
@@ -97,11 +102,11 @@ function installVolcano(){
  }
  $('lavaOpen').onclick=()=>{
   if(!paused||dead||storageBlocked)return;
-  g=Caldera.start();render();dialog.showModal()
+  g=Caldera.start(!!trip.templeGear);render();dialog.showModal()
  };
  $('lavaClose').onclick=()=>dialog.close();
  dialog.onclose=()=>{g=null;$('lavaStock').textContent='火晶石 ×'+(trip.crystals||0)};
- $('lavaRetry').onclick=()=>{if(g.phase==='won'&&!g.claimed)volcanoPrize(g);else g=Caldera.start();render()};
+ $('lavaRetry').onclick=()=>{if(g.phase==='won'&&!g.claimed)volcanoPrize(g);else g=Caldera.start(!!trip.templeGear);render()};
  for(const b of $('lavaPad').children)b.onclick=()=>act(+b.dataset.index);
  dialog.addEventListener('keydown',e=>{
   e.stopPropagation();

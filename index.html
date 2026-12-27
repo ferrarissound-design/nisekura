@@ -134,6 +134,11 @@
 <div id="parkList"></div></details><details id="volcanoPanel" class="trip"><summary>🌋 巨大火山ダンジョン</summary>
 <p>25×25の火口で火晶石を集め、炎冠の巨人を倒そう。勝つと鉱石を持ち帰れます。途中で戻ると入口から再開します。</p>
 <button id="lavaOpen">火口に入る</button> <span id="lavaStock"></span></details>
+<details id="templePanel" class="trip"><summary>🔔 地下神殿</summary>
+<p>地下川の流れを読み、2つの鈴を鳴らそう。北の門の奥で水鏡龍ミナモが待っているよ。途中で戻ると入口からやり直しです。</p>
+<p id="templeRecord" role="status"></p>
+<p>水鏡の盾を装備すると、地下神殿と巨大火山で挑戦ごとに最初のダメージを防ぎます。</p>
+<button id="templeOpen">地下神殿に入る</button> <button id="templeGear" hidden></button></details>
 <details id="huntPanel"><summary id="huntTitle">🗺 宝探し</summary>
 <div id="huntStats"></div><div id="huntMsg" role="status"></div>
 <div id="huntNew">地図を手に入れ、宝箱を探そう。3箱目には不思議な結晶も！
@@ -283,6 +288,22 @@
 </section>
 <section id="guideAwards"><p id="badgeInfo" role="status"></p><div id="badgeList"></div></section>
 </dialog>
+<dialog id="templeDialog" aria-label="地下神殿">
+<header><strong>🔔 地下神殿</strong><button id="templeClose">戻る</button></header>
+<div id="templeGame">
+<canvas id="templeMap" width="416" height="416" aria-label="地下神殿の地図"></canvas>
+<div id="templeControls">
+<strong id="templeStats"></strong><p id="templeHint" role="status"></p>
+<div id="templePad">
+<button data-step="0" aria-label="上へ">▲</button>
+<button data-step="3" aria-label="左へ">◀</button>
+<button data-step="4" id="templeLight">光</button>
+<button data-step="1" aria-label="右へ">▶</button>
+<button data-step="2" aria-label="下へ">▼</button>
+</div>
+<button id="templeRetry" hidden>もう一度</button>
+<small>移動　矢印・WASD　攻撃　Space</small>
+</div></div></dialog>
 <dialog id="caldera" aria-label="巨大火山ダンジョン">
 <header><strong>🌋 火晶の火口</strong><button id="lavaClose">戻る</button></header>
 <div id="lavaGame"><canvas id="lavaMap" width="400" height="400" aria-label="火口の地図"></canvas>
@@ -336,6 +357,7 @@
 <script src="src/chunks.js"></script>
 <script src="src/waterpark.js"></script>
 <script src="src/volcano.js"></script>
+<script src="src/temple.js"></script>
 <script src="src/helicopter.js"></script>
 <script src="src/nature.js"></script>
 <script src="src/understream.js"></script>
