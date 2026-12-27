@@ -59,3 +59,20 @@ assert.equal(R('fishCount'),0,'no lake schools above ground');
 R('player.y=64;fishT=0;updateFish(.1,player);lifeMode="off";updateFish(.1,player)');
 assert.equal(R('fishCount'),0,'creatures off');
 console.log('PASS: five luminous fish models, bounded lake schools, day/night activity and escape behavior');
+// New eggs reuse all wild fish models but remain separate from both the catch
+// records and the school cap. World edits are not necessary to place them.
+assert(R('FishEggs.first===35&&FishEggs.ids.length===19&&LIFE_BY_ID.dragonNest.i===34&&LIFE_BY_ID.ayu.i===17'));
+assert(R('FishEggs.ids.every((id,i)=>LIFE_SPECIES[i+FishEggs.first]===LIFE_BY_ID[id])'));
+for(const i of [30,31,32,33,34,54,100]){
+ assert.throws(()=>R('validateSave({...snapshot(),settings:{...snapshot().settings,eggSp:'+i+'}})'))
+}
+assert.throws(()=>R('validateSave({...snapshot(),life:{mode:"all",eggs:[["fish-unknown",10,10,10,0,1]]}})'));
+R('eggSp=35;placeEgg([0,1,0])');
+assert.equal(R('lifeSave().eggs.length'),0,'cannot spawn swimming fish on land');
+R('for(const id of FishEggs.ids){eggSp=LIFE_BY_ID[id].i;placeEgg([0,-1,0])}');
+assert(R('lifeSave().eggs.length===19&&save()'));
+const again=boot(d.storage['nisekura-v1']),G=c=>run(again,c);
+assert(G('!storageBlocked&&eggSp===53&&lifeSave().eggs.map(e=>e[0]).join()===FishEggs.ids.join()'));
+assert(G('get(422,SEA,439);for(let i=0;i<100;i++)updateLife(.016,player);life.filter(c=>c.manual).every(c=>peek(c.x,c.y,c.z)===10)'));
+assert(G('catchBook.sizes.filter(Boolean).length===1&&save()'));
+console.log('PASS: all 19 fish eggs, placement, swimming, reserved IDs, selection and reload');

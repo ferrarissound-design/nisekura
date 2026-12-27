@@ -605,8 +605,8 @@ const SEA_=62;
  console.log('PASS: title 30Hz, unchanged physics/clock, full play resume, hidden suspension and quality hysteresis');
 }
 {
- const d=boot(legacy);let callbacks=[],icons=0;d.c.requestAnimationFrame=fn=>callbacks.push(fn);d.c.iconStub=()=>{icons++;return d.c.document.createElement('canvas')};run(d,'lifeIcon=iconStub;openEggs()');assert.equal(icons,0);assert.equal(run(d,'eggIconQueue.length'),32);assert.equal(callbacks.length,1);
- callbacks.shift()();assert.equal(icons,2);run(d,'play()');callbacks.shift()();assert.equal(icons,2,'closed UI generates no icons');run(d,'openEggs()');while(callbacks.length)callbacks.shift()();assert.equal(icons,32);run(d,'play();openEggs()');assert.equal(callbacks.length,0,'reopen uses cached panel');assert.equal(icons,32,'pet icons reused');
+ const d=boot(legacy);let callbacks=[],icons=0;d.c.requestAnimationFrame=fn=>callbacks.push(fn);d.c.iconStub=()=>{icons++;return d.c.document.createElement('canvas')};run(d,'lifeIcon=iconStub;openEggs()');assert.equal(icons,0);assert.equal(run(d,'eggIconQueue.length'),51);assert.equal(callbacks.length,1);
+ callbacks.shift()();assert.equal(icons,2);run(d,'play()');callbacks.shift()();assert.equal(icons,2,'closed UI generates no icons');run(d,'openEggs()');while(callbacks.length)callbacks.shift()();assert.equal(icons,51);run(d,'play();openEggs()');assert.equal(callbacks.length,0,'reopen uses cached panel');assert.equal(icons,51,'pet icons reused');
  const buttons=run(d,'hotbarButtons.slice()');run(d,'refresh();refresh()');assert(buttons.every((b,i)=>b===run(d,`hotbarButtons[${i}]`)),'hotbar nodes reused');
  console.log('PASS: immediate egg labels, 2 icons per callback, pause/resume, cached reopen and stable hotbar DOM');
 }
@@ -783,7 +783,8 @@ const aquaQuads=(b,cx,cz)=>JSON.parse(run(b,`(()=>{rebuild(${cx},${cz});const a=
 {// Fish: models, habitats, staying in water, flight from the player, bounded numbers and determinism.
  const d=boot(),R=c=>run(d,c),J=c=>JSON.parse(R(`JSON.stringify(${c})`));
  const sp=J('FISH_SPECIES.map(s=>({id:s.id,nq:s.nq,q0:s.q0,tail:s.parts.filter(p=>p[0]==="tail").length,fins:s.parts.length,rare:!!s.rare,zone:s.zone,dims:[s.rad.toFixed(2),s.h.toFixed(2)]}))');
- assert(sp.length>=8,'at least eight new fish');assert.equal(R('LIFE_SPECIES.length'),35,'the 30 existing creatures are unchanged (plus the two v16 cave monsters and the v18 dragon and its nest egg)');
+ assert(sp.length>=8,'at least eight new fish');assert.equal(R('LIFE_SPECIES.length'),54,'the original 35 creatures plus 19 fish eggs');
+ assert(R('LIFE_SPECIES.slice(35).every((s,i)=>s.id===FishEggs.ids[i]&&s.move==="swim")'),'egg IDs append after the dragon nest');
  assert(sp.every(s=>!R(`!!LIFE_BY_ID['${s.id}']`)),'new ids');assert(sp.every(s=>s.tail>=1&&s.fins>=8),'every fish has a tail and fins');
  assert.equal(new Set(sp.map(s=>s.dims.join())).size,sp.length,'every species has its own shape');assert(sp.some(s=>s.rare)&&sp.some(s=>s.zone==='bottom')&&sp.some(s=>s.zone==='top'));
  assert(sp.every(s=>s.q0+s.nq*8<=R('MAXQ')),'shared index buffer covers every batch');

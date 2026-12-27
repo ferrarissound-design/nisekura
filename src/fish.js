@@ -31,3 +31,26 @@ function makeLakeFish(catalog){
    zone:'top',roam:7,minD:2,wag:.47,freq:5+sp*2,spread:1.65,piv:-tip,parts}
  })
 }
+
+// Append-only picker order. Settings refer to numeric positions, whereas placed
+// animals use stable string IDs. 30–34 remain reserved for non-egg creatures.
+const FishEggs=(()=>{
+ const first=35;
+ const order=[
+  'medaka','koi','nishiki','namazu','hanadai','aobudai','kasago','hirame','ryugu',
+  'kakure','sorasuzume','chocho','nanyouhagi','hatatate','lacy','moon','pearl','prism','ribbon'
+ ];
+ const ids=order.map(id=>'fish-'+id);
+ function append(species,models){
+  order.forEach((id,i)=>{
+   const f=models[id];
+   // The same parts and tail pivot work with the existing manual swimmer rig.
+   // An empty habitat prevents these from entering the natural creature lottery.
+   species.push({id:ids[i],name:f.name,group:f.cave?'地底湖の魚':'群れの魚',
+    cat:'water',move:'swim',rig:'fish',sc:1,sp:f.sp,run:f.run,h:f.h,r:Math.min(.5,f.rad),
+    flee:f.flee,herd:[1,1],hab:{},size:f.size,parts:f.parts,
+    bones:[['body','root',0,0,0],['tail','body',0,0,f.piv]]})
+  })
+ }
+ return {first,ids,append}
+})();

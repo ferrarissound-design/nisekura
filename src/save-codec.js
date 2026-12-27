@@ -264,7 +264,7 @@ function createSaveCodec({
         if (
           !Array.isArray(e) ||
           e.length !== 6 ||
-          !ids.includes(e[0]) ||
+          (!ids.includes(e[0]) && !FishEggs.ids.includes(e[0])) ||
           !e.slice(1).every(Number.isFinite) ||
           e[1] < 0 ||
           e[1] >= width ||
@@ -288,7 +288,8 @@ function createSaveCodec({
         d.settings.selected >= 8 ||
         !Number.isInteger(d.settings.eggSp) ||
         d.settings.eggSp < -1 ||
-        d.settings.eggSp >= 30
+        (d.settings.eggSp >= 30 &&
+          (d.settings.eggSp < FishEggs.first || d.settings.eggSp >= FishEggs.first + FishEggs.ids.length))
       )
         bad();
       if (

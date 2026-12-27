@@ -5695,7 +5695,7 @@ const {PRECISION,SKY_GLSL,AQV,vertexSource,fallbackVertexSource,fragmentSource,w
 // Bones [name, parent, pivot x, y, z, rest pitch] carry the animation (names ending in l / starting l<n> get a mirrored r twin).
 // Parts [bone, centre x, bottom y, centre z, width, height, depth, colour, pattern, mirrored] are boxes; the forward axis is +z.
 const LP={fur:0,flat:1,eye:2,glow:3,scale:4,patch:5,jelly:6,shadow:7,wool:8,stripe:9,bone:10,rot:11,feather:12,shell:13,cap:14,dots:15};
-const LIFE_GROUPS=['草原','森','山','空','海・川','モンスター'];
+const LIFE_GROUPS=['草原','森','山','空','海・川','モンスター','群れの魚','地底湖の魚'];
 // move: walk / hop / swim / fly / float. sp, run = blocks/s; h, r = body height and radius in blocks; flee = distance at which it runs away.
 // hab = habitat weights for natural spawning; herd = group size; time: night-only or dark-place monsters.
 const LIFE_SPECIES=[
@@ -5954,8 +5954,6 @@ const buddyModels=[
    ['fl',-1.7,0,4,1.6,5,1.8,'#fff5ed','fur',1],['bl',-1.7,0,-4,1.7,5,2,'#fff5ed','fur',1],
    ['tail',0,7,-6,1.5,9,1.6,'#343246','fur'],['tail',0,15,-7,1.5,2,3.6,'#fff5ed','fur']]}
 ];
-buddyModels.forEach((s,i)=>Object.assign(s,{i:LIFE_SPECIES.length+i,cat:'land',move:'walk',rig:'quad',buddy:true}));
-const LIFE_BY_ID={};LIFE_SPECIES.forEach((s,i)=>{s.i=i;LIFE_BY_ID[s.id]=s});
 const lifeMirror=n=>/^[a-z]l$|^legl$/.test(n)?n.slice(0,-1)+'r':/^l\d$/.test(n)?'r'+n.slice(1):n;
 // Build all species into one static vertex array (shared by every individual). Vertex material = face + 8*pattern + 128*bone;
 // uv carries the model-space position along the face, so fur and scale patterns run on across neighbouring faces.
@@ -5975,7 +5973,6 @@ function buildLifeModels(){const w=writer(1<<15);
     vert(w,x,y,z,c[0],c[1],c[2],u[0],u[1],fi+8*pt+128*bi)}})}
   sp.nq=w.n/36-sp.q0;sp.main=parts.find(p=>p[8]!=='shadow')[7]}
  return w}
-const lifeModel=buildLifeModels();
 // ---- Fish (v7): voxel fish drawn eight at a time (two bones each in the creature shader) and moved per school.
 // zone: top (just under the surface), mid (open water), bottom (rests on the floor, darts off). hab = cell tags (see fishCellTags).
 const FISH_BATCH=8;
@@ -6060,6 +6057,10 @@ function buildFishModels(){const w=writer(1<<16);
   sp.nq=(w.n/36-sp.q0)/FISH_BATCH}
  return w}
 const fishModel=buildFishModels();
+FishEggs.append(LIFE_SPECIES,FISH_BY_ID);
+buddyModels.forEach((s,i)=>Object.assign(s,{i:LIFE_SPECIES.length+i,cat:'land',move:'walk',rig:'quad',buddy:true}));
+const LIFE_BY_ID={};LIFE_SPECIES.forEach((s,i)=>{s.i=i;LIFE_BY_ID[s.id]=s});
+const lifeModel=buildLifeModels();
 const lifeVertexSource=`
 attribute vec3 aPos; attribute vec3 aColor; attribute vec2 aUV; attribute float aMat;
 uniform vec4 B[48]; uniform float yaw; uniform float pitch; uniform float aspect; uniform vec2 proj;
