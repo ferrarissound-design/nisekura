@@ -3,6 +3,7 @@
 function createSaveCodec({
   SKYLAND,
   FLAT,
+  RIVER = false,
   WIDE = false,
   REGIONS = false,
   SIX = false,
@@ -82,7 +83,7 @@ function createSaveCodec({
     if (
       !Number.isInteger(tv) ||
       tv < 1 ||
-      (WIDE ? tv !== (MEADOW ? 19 : TRAIL ? 18 : QUEST ? 17 : TWELVE ? 16 : NINE ? 15 : SIX ? 14 : REGIONS ? 13 : 12) || w !== width || h !== 192 : tv > 11) ||
+      (RIVER ? tv !== 20 || w !== width || h !== 192 : WIDE ? tv !== (MEADOW ? 19 : TRAIL ? 18 : QUEST ? 17 : TWELVE ? 16 : NINE ? 15 : SIX ? 14 : REGIONS ? 13 : 12) || w !== width || h !== 192 : tv > 11) ||
       !Number.isInteger(w) ||
       w < 1 ||
       w > width ||
@@ -263,7 +264,7 @@ function createSaveCodec({
         if (
           !Array.isArray(e) ||
           e.length !== 6 ||
-          !ids.includes(e[0]) ||
+          (!ids.includes(e[0]) && !FishEggs.ids.includes(e[0])) ||
           !e.slice(1).every(Number.isFinite) ||
           e[1] < 0 ||
           e[1] >= width ||
@@ -287,7 +288,8 @@ function createSaveCodec({
         d.settings.selected >= 8 ||
         !Number.isInteger(d.settings.eggSp) ||
         d.settings.eggSp < -1 ||
-        d.settings.eggSp >= 30
+        (d.settings.eggSp >= 30 &&
+          (d.settings.eggSp < FishEggs.first || d.settings.eggSp >= FishEggs.first + FishEggs.ids.length))
       )
         bad();
       if (
@@ -535,7 +537,7 @@ function createSaveCodec({
         if (!Number.isSafeInteger(g[k]) || g[k] < 0) bad();
       if (g.riding && g.stage !== 'adult') bad();
     }
-    if (d.expedition !== undefined && !validTrip(d.expedition,d,slots,w,h,TRAIL)) bad();
+    if (d.expedition !== undefined && !validTrip(d.expedition,d,slots,w,h,TRAIL,blocksByIndex)) bad();
     return d;
   }
   function checksum(text) {

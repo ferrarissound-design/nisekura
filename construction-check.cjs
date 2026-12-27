@@ -23,6 +23,17 @@ for(const kind of ['stable','glasshouse'])for(let i=0;i<4;i++){
  R('$("autoredo").onclick();$("autoundo").onclick()');
  assert.equal(R('bulkUndo.length'),0)
 }
+assert.match(R('surveyBuildings()'),/病院.*駅.*商業施設.*タワーマンション/);
+for(const [kind,features] of Object.entries({hospital:'t===BED',mall:'t===MARKET',tower:'t===BED',station:'isRail(t)'})){
+ for(let i=0;i<4;i++){
+  R('yaw='+i+'*Math.PI/2;window.urban=buildingPlan("'+kind+'");library.capture("test",urban)');
+  assert.equal(R('urban.cells.filter(([x,y,z,t])=>'+features+').length'),{hospital:4,mall:3,tower:7,station:15}[kind]);
+  assert.match(R('buildAhead(urban)'),/個のブロック/);
+  assert.doesNotMatch(R('buildAhead(urban)'),/個のブロック/);
+  R('validateSave(snapshot());runBulk("undo");runBulk("redo");runBulk("undo")');
+  assert(R('!bulkUndo.length&&!townBeds.size&&!kitchens.size&&!signNotes.size'))
+ }
+}
 R('yaw=0;editMany([[50,71,56,3]])');
 assert.match(R('buildAhead(plan)'),/空き地/);
 assert.equal(R('get(50,70,53)'),0);

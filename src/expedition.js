@@ -2,9 +2,10 @@
 function tripSnapshot(){
  const copy={...trip};
  if(!activeCaveRoute())delete copy.route;
+ if(!copy.railStops?.length)delete copy.railStops;
  return Object.keys(copy).length?{expedition:JSON.parse(JSON.stringify(copy))}:{}
 }
-function validTrip(t,d,slots,w,h,trail){
+function validTrip(t,d,slots,w,h,trail,blocks){
  const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const int=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
  const ids=(a,max,ok)=>Array.isArray(a)&&a.length<=max&&new Set(a).size===a.length&&a.every(ok);
@@ -17,6 +18,12 @@ function validTrip(t,d,slots,w,h,trail){
     break;
    case 'parcel':
     if(!trail||!object(v)||!int(v.done,4095)||!(v.from===-1||int(v.from,11)&&!(v.done&(1<<v.from))))return false;
+    break;
+   case 'caveMarks':
+    if(!Cavern.validate(v,d.terrainVersion,w,h))return false;
+    break;
+   case 'railStops':
+    if(!validStations(v,w,h,blocks))return false;
     break;
    case 'route':
     if(!(d.terrainVersion>=7)||!Array.isArray(v)||!v.length||v.length>512||!v.every((q,i)=>
@@ -37,6 +44,7 @@ function validTrip(t,d,slots,w,h,trail){
    case 'honey':case 'nectar':
     if(!t.hive||!(d.insects?.found&4)||!int(v,key==='nectar'?60:Number.MAX_SAFE_INTEGER))return false;
     break;
+   case 'templeGear':if(typeof v!=='boolean')return false;break;
    case 'crystals':if(!int(v,Number.MAX_SAFE_INTEGER)||!v||v%3)return false;break;
    default:return false
   }
@@ -84,12 +92,13 @@ function installBlockFinder(){
 }
 function installExpedition(){
  if(!document.querySelector)return;
- installNature();installVolcano();
+ installNature();installVolcano();installTemple();
  $('lavaStock').textContent='火晶石 ×'+(trip.crystals||0);
  const render=installBlockFinder();
  $('parcel').classList.toggle('hidden',!TRAIL);
  $('route').classList.toggle('hidden',!CAVES);
  $('parcelGo').onclick=()=>parcelUI(parcelAction()?trip.parcel.from<0?'お届け完了！ ＋3コイン　':'受け取りました。':'保存できませんでした。');
+ $('gateTrial').onclick=()=>openTemple();
  $('routeNearby').onclick=()=>caveChart(true);
  $('routeFull').onclick=()=>caveChart(false);
  $('route').ontoggle=()=>{if($('route').open)caveChart()};
@@ -174,7 +183,7 @@ function traceCave(surface){
   return
  }
  if(!route||dist(route.at(-1))>9){
-  if(lastSurface&&dist(lastSurface)<=9){trip.route=[lastSurface,p];dirty=true}
+  if(lastSurface&&dist(lastSurface)<=9){trip.route=[lastSurface,p];dirty=true;Cavern.record('entrance',...lastSurface)}
   else if(route){delete trip.route;dirty=true}
   lastSurface=null;return
  }
@@ -281,6 +290,7 @@ function caveChart(nearby=$('routeNearby').getAttribute('aria-pressed')==='true'
   ctx.beginPath();ctx.arc(...point(a,b),a===x&&b===z?24:12,0,Math.PI*2);ctx.fillStyle='#ffda76';ctx.fill();
   ctx.strokeStyle='#142b32';ctx.lineWidth=4;ctx.stroke()
  }
+ Cavern.markers(ctx,nearby,point,x,y,z);
  ctx.save();ctx.translate(...point(x,z));ctx.rotate(Math.PI-yaw);
  ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(14,14);ctx.lineTo(0,9);ctx.lineTo(-14,14);ctx.closePath();
  ctx.strokeStyle='#09242d';ctx.lineWidth=7;ctx.stroke();ctx.fillStyle='#66f2ff';ctx.fill();ctx.restore();
@@ -288,7 +298,9 @@ function caveChart(nearby=$('routeNearby').getAttribute('aria-pressed')==='true'
  ctx.fillStyle='#e3f5e9';ctx.font='bold 24px sans-serif';ctx.fillText('↑ 北',10,30);
  const direction=degrees=>['北','北東','東','南東','南','南西','西','北西'][Math.round(compassNormalize(degrees)/45)%8];
  const position='高さ '+y+' ・ '+direction(180-yaw*180/Math.PI)+'向き';
- let hint='地上から歩いて入ると帰り道を記録します。';
+ const river=Cavern.riverAim();
+ let hint=river?'コンパスの「'+river.label+'」を目指そう。':'地上から歩いて入ると帰り道を記録します。';
+ if(river&&Math.hypot(river.x-player.x,river.z-player.z)<2)hint=river.label+'に到着しました。';
  if(p){
   const dx=Math.floor(p.x)-x,dz=Math.floor(p.z)-z,dy=p.y-y;
   const way=dx||dz?direction(compassBearing(dx,dz))+'へ約'+Math.round(Math.hypot(dx,dz))+'マス':'';

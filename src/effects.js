@@ -1,6 +1,22 @@
 'use strict';
 function playEffect(kind, tone, noise) {
   switch (kind) {
+    case 'caveDrip':
+      // One falling drop and two progressively quieter wall reflections.
+      for (const [delay, gain] of [[0, .11], [.14, .044], [.31, .018]]) {
+        tone('sine', 740, 1470, .075, gain, delay);
+        noise(.052, gain, 'bandpass', 1950, delay);
+      }
+      break;
+    case 'undergroundWater':
+      noise(.46, .09, 'bandpass', 840);
+      noise(.45, .07, 'bandpass', 620, .24);
+      noise(.49, .035, 'bandpass', 720, .58);
+      break;
+    case 'cavernAir':
+      noise(.48, .055, 'lowpass', 340);
+      noise(.47, .035, 'lowpass', 230, .36);
+      break;
     case 'whistle':
       tone('sine', 420, 1260, 0.58, 0.085);
       break;

@@ -1,7 +1,7 @@
 // Exhibit ids follow Angling.fish. Motion and food are local to an open tank.
 const Aquarium=(()=>{
  const empty=()=>({ids:[],care:Angling.fish.map(()=>0),night:false});
- const copy=s=>({ids:s.ids.slice(),care:s.care.slice(),night:s.night});
+ const copy=s=>({ids:s.ids.slice(),care:Angling.expand(s.care),night:s.night});
  function valid(s,book){
   if(!s||!book||typeof s.night!=='boolean'||!Array.isArray(s.ids)||s.ids.length>6||
      new Set(s.ids).size!==s.ids.length||!Array.isArray(s.care)||s.care.length!==book.sizes.length)return false;
@@ -28,6 +28,14 @@ function createTank(canvas){
  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
  const sprites=Angling.fish.map(f=>{
   const c=document.createElement('canvas');c.width=19;c.height=13;drawCatch(c,f,true);return c
+ });
+ // Paint the soft halo once per cave species, not once per animated pixel column.
+ const halos=Angling.fish.map(f=>{
+  if(!f.cave)return null;
+  const c=document.createElement('canvas');c.width=c.height=64;
+  const pen=c.getContext('2d'),a=pen.createRadialGradient(32,32,0,32,32,32);
+  a.addColorStop(0,f.fin+'a0');a.addColorStop(1,f.fin+'00');pen.fillStyle=a;pen.fillRect(0,0,64,64);
+  return c
  });
  const residents=new Map();
  let clock=0,food=null;
@@ -99,6 +107,7 @@ function createTank(canvas){
    ctx.save();ctx.translate(b.x,b.y);ctx.scale(b.vx>0?-1:1,1);
    ctx.rotate(-b.vy*.003);ctx.imageSmoothingEnabled=false;
    const scale=size*(.9+.1*Math.min(1,Math.abs(b.vx)/12));
+   if(night&&halos[i])ctx.drawImage(halos[i],-14*size,-9*size,28*size,18*size);
    // Adjacent pixel columns follow a wave that grows towards the tail.
    for(let col=0;col<19;col++){
     const bend=Math.sin(t*7+i-col*.46)*Math.max(0,col-6)*.33;

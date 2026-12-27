@@ -856,6 +856,17 @@ body[data-pad=large] .actions{grid-template-columns:68px 68px}
 #craft .trip p{margin:6px 0;color:#c4e2d4}
 #craft .trip [role=status]{color:var(--gold)}
 #craft .trip button:disabled{opacity:.6}
+#craft #trainDesk summary{min-height:44px;line-height:1.5;padding:10px 0}
+#trainDesk select,#trainDesk input{background:#092622;color:white;border:1px solid #86a99b;border-radius:8px;min-width:0;min-height:44px;font-size:16px;padding:6px;width:100%}
+#trainDesk [hidden]{display:none!important}
+#craft #trainDesk #demoTrain,#craft #trainDesk #registerStation{width:100%}
+#stationList strong{display:block;padding-left:8px;margin:12px 0 5px}
+#stationList>div,#stationEdit:not([hidden]){display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#stationList>div{border-top:1px solid #ffffff25;padding:3px 0}
+#stationList span{white-space:pre-line;overflow-wrap:anywhere;flex:1 1 110px;font-size:13px}
+#craft #trainDesk #removeStation{background:#803c3e}
+#craft #trainDesk button{width:auto;min-width:44px}
+#craft #trainDesk input{font-size:16px;user-select:text;-webkit-user-select:text}
 #craft #autoBuild .builderGrid button{padding:6px 2px;font-size:clamp(12px,3.4vw,14px)}
 #craft #blockQuery{box-sizing:border-box;width:100%;background:#092622;border:1px solid #71998e;border-radius:8px;color:var(--paper);font-size:16px}
 #craft #blockQuery::placeholder{color:#b4cfc2}
@@ -911,4 +922,42 @@ body.airborne #fly{pointer-events:auto;background:#226f5e;color:white}
  #route .route-views button{font-size:13px;padding:3px}
  #routeKey{gap:2px 8px}
  #craft #routeNote{font-size:13px}
+}
+#markBook{margin-top:10px;padding-top:8px;border-top:1px solid #bce7dc44}
+#markTitle{color:#efc8ff}
+#caveMarks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:0 6px;max-height:170px;overflow:auto;touch-action:pan-y}
+#craft #caveMarks button{width:100%;text-align:left;margin:2px 0}
+
+#templePanel button[hidden],#templeDialog button[hidden]{display:none}
+#templeDialog{max-width:96vw;max-height:96dvh;overflow:auto;touch-action:pan-y;padding:10px 14px 14px;border:2px solid #76d9c7;border-radius:16px;color:#e5fff4;background:#0e3039}
+#templeDialog::backdrop{background:#05141fe8}
+#templeDialog header,#templeGame{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#templeDialog header{margin-bottom:8px;font-size:18px;color:#ffe1a0}
+#templeDialog button{margin:0;min-height:44px;min-width:44px;touch-action:manipulation;background:#225662;border-color:#72b8be66;padding:6px 12px;font-size:16px;font-weight:bold}
+#templeDialog button:active{background:#348884}
+#templeDialog #templeLight,#templeDialog #templeRetry{background:#ffdb83;color:#183539}
+#templeDialog button:disabled{opacity:.45}
+#templeMap{width:min(47vw,66dvh,416px);height:auto;image-rendering:pixelated;border-radius:8px}
+#templeControls{width:min(42vw,254px);text-align:center;font-size:15px}
+#templeHint{color:#ffe29c;margin:6px 0;min-height:3em;line-height:1.5}
+#templePad{display:grid;grid-template-columns:repeat(3,54px);gap:5px;justify-content:center}
+#templePad button:first-child,#templePad button:last-child{grid-column:2}
+#templePad button:nth-child(2){grid-column:1}
+#templeControls small{display:block;margin-top:10px;color:#bddad9}
+@media(max-width:480px),(orientation:portrait){
+ #templeGame{flex-direction:column;gap:8px}
+ #templeMap{width:min(84vw,47dvh,416px)}
+ #templeControls{width:min(84vw,340px)}
+}
+@media(max-height:560px){
+ #templeDialog{padding:4px 10px 8px}
+ #templeDialog header{margin-bottom:4px}
+ #templeControls{font-size:13px}
+ #templeControls small{display:none}
+ #templeHint{margin:4px 0}
+}
+@media(max-height:660px) and (orientation:portrait){
+ #templeMap{width:min(82vw,41dvh)}
+ #templeControls{font-size:13px}
+ #templeControls small{display:none}
 }

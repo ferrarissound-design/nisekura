@@ -22,7 +22,8 @@ const { serveGame } = require('./tests/assets.cjs');
       await page.locator('#anglerOpen').tap()
     }
     await book();
-    assert.equal(await page.locator('#catchList article').count(),12);
+    assert.equal(await page.locator('#catchList article').count(),17);
+    assert.equal(await page.locator('#catchList article').filter({hasText:'地底湖'}).count(),5);
     await page.locator('#cupEnter').tap();
     assert(await page.locator('#cupEnter').isDisabled());
     await page.locator('#anglerExit').tap();
