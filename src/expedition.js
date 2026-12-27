@@ -18,6 +18,9 @@ function validTrip(t,d,slots,w,h,trail){
    case 'parcel':
     if(!trail||!object(v)||!int(v.done,4095)||!(v.from===-1||int(v.from,11)&&!(v.done&(1<<v.from))))return false;
     break;
+   case 'caveMarks':
+    if(!Cavern.validate(v,d.terrainVersion,w,h))return false;
+    break;
    case 'route':
     if(!(d.terrainVersion>=7)||!Array.isArray(v)||!v.length||v.length>512||!v.every((q,i)=>
      Array.isArray(q)&&q.length===3&&int(q[0],w-1)&&int(q[1],h-1)&&int(q[2],w-1)&&
@@ -90,6 +93,7 @@ function installExpedition(){
  $('parcel').classList.toggle('hidden',!TRAIL);
  $('route').classList.toggle('hidden',!CAVES);
  $('parcelGo').onclick=()=>parcelUI(parcelAction()?trip.parcel.from<0?'お届け完了！ ＋3コイン　':'受け取りました。':'保存できませんでした。');
+ $('gateTrial').onclick=()=>openTemple();
  $('routeNearby').onclick=()=>caveChart(true);
  $('routeFull').onclick=()=>caveChart(false);
  $('route').ontoggle=()=>{if($('route').open)caveChart()};
@@ -174,7 +178,7 @@ function traceCave(surface){
   return
  }
  if(!route||dist(route.at(-1))>9){
-  if(lastSurface&&dist(lastSurface)<=9){trip.route=[lastSurface,p];dirty=true}
+  if(lastSurface&&dist(lastSurface)<=9){trip.route=[lastSurface,p];dirty=true;Cavern.record('entrance',...lastSurface)}
   else if(route){delete trip.route;dirty=true}
   lastSurface=null;return
  }
@@ -281,6 +285,7 @@ function caveChart(nearby=$('routeNearby').getAttribute('aria-pressed')==='true'
   ctx.beginPath();ctx.arc(...point(a,b),a===x&&b===z?24:12,0,Math.PI*2);ctx.fillStyle='#ffda76';ctx.fill();
   ctx.strokeStyle='#142b32';ctx.lineWidth=4;ctx.stroke()
  }
+ Cavern.markers(ctx,nearby,point,x,y,z);
  ctx.save();ctx.translate(...point(x,z));ctx.rotate(Math.PI-yaw);
  ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(14,14);ctx.lineTo(0,9);ctx.lineTo(-14,14);ctx.closePath();
  ctx.strokeStyle='#09242d';ctx.lineWidth=7;ctx.stroke();ctx.fillStyle='#66f2ff';ctx.fill();ctx.restore();

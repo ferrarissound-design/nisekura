@@ -51,7 +51,10 @@
 <button id="routeFull" aria-pressed="false">帰り道の全体</button>
 </div>
 <canvas id="routeMap" width="552" height="312" aria-label="洞窟の地図" aria-describedby="routeNote"></canvas>
-<div id="routeKey"></div><p id="routeNote" aria-live="polite"></p></div></details>
+<div id="routeKey"></div><p id="routeNote" aria-live="polite"></p></div>
+<div id="markBook" class="hidden"><strong id="markTitle"></strong>
+<p id="riverHint" class="hidden"></p><button id="gateTrial" class="hidden"></button>
+<p id="markHint" aria-live="polite"></p><div id="caveMarks"></div></div></details>
 <details class="trip" id="parcel"><summary id="parcelTitle">📦 村の宅配</summary><p id="parcelNote" role="status"></p><button id="parcelGo"></button></details>
 <details id="atlasPanel"><summary id="atlasTitle">🗺 世界地図</summary>
 <div id="meadowRoutes" class="hidden">大草原の建築地　各65×65マス
@@ -336,6 +339,7 @@
 <script src="src/helicopter.js"></script>
 <script src="src/nature.js"></script>
 <script src="src/understream.js"></script>
+<script src="src/cavern.js"></script>
 <script src="src/expedition.js"></script>
 <script src="src/field-guide.js"></script>
 <script src="src/exhibits.js"></script>
@@ -8625,7 +8629,9 @@ function openChest(x,y,z){if(paused||photoMode||dead||get(x,y,z)!==B_CHEST||Math
  if(first){const fe=loot.find(l=>l[0]==='iron');if(fe)fe[1]=Math.max(fe[1],2);else loot.push(['iron',2])} // the first chest always helps toward iron gear
  legendEgg(loot,tier);
  if(rc){rs.discovered=true;if(rc.boss){rs.claimed=rs.cleared=true;items.ancientSword=1;items.eggClue=1}else unlockRuin(rc.r,true)}
- edit(x,y,z,B_CHEST_OPEN);items.chests++;items.found|=FOUND_BIT.chest;nearChest=null;$('openChest').classList.add('hidden');
+ edit(x,y,z,B_CHEST_OPEN);items.chests++;
+ if(CAVES&&y<surfaceAt(x,z)-1)Cavern.record('chest',x,y,z);
+ items.found|=FOUND_BIT.chest;nearChest=null;$('openChest').classList.add('hidden');
  const lines=rc?.boss?['⚔ 古代の剣（鉄と同じ攻撃力・青い光）','📜 竜の手がかり：結晶洞窟と海底の宝箱に卵が眠る']:[];let rare=false;
  if(royal>=0&&!(royalFinds&(1<<royal))){royalFinds|=1<<royal;lines.push('👑 王家の宝物');giveRare('coin',3,lines)}
  for(const [k,n] of loot){if(/^b\d+$/.test(k)){const t=+k.slice(1);inventory[t]=(inventory[t]||0)+n;lines.push(`🧱 ${defs[t][0]} ×${n}`)}
@@ -9244,7 +9250,10 @@ function cavePoll(){const ex=player.x,ey=player.y+1.62,ez=player.z,sh=surfaceAt(
  return(1-smooth(.05,.55,esc/tot))*smooth(3,16,depth)}
 function updateCave(dt,title){if(!CAVES)return;
  if((caveT-=dt)<=0){caveT=.2;caveRaw=title||paused&&!photoMode?0:cavePoll();
-  if(!title&&!paused&&!photoMode)traceCave(surfaceAt(Math.floor(player.x),Math.floor(player.z)))}
+  if(!title&&!paused&&!photoMode){
+   const x=Math.floor(player.x),y=Math.floor(player.y),z=Math.floor(player.z),surface=surfaceAt(x,z);
+   traceCave(surface);Cavern.visit(x,y,z,surface)
+  }}
  caveF+=(caveRaw-caveF)*Math.min(1,dt*3.5);if(caveF<.002&&caveRaw===0)caveF=0;
  const u=caveUnder?caveF>.45:caveF>.85;if(u!==caveUnder){caveUnder=u;streamDirty=true}}
 function render(cam,titleOpen,w,h){
