@@ -48,10 +48,11 @@ const Cavern=(()=>{
   const cell=caveCells.get((x>>8)*64+(z>>8));
   if(!cell)return;
   for(const room of cell.chambers){
-   if(!['lake','crystal','hall'].includes(room.kind))continue;
+   const kind=room.kind==='cavern'?'hall':room.kind;
+   if(!['lake','crystal','hall'].includes(kind))continue;
    for(const l of room.lobes){
     if(((x-l.x)/l.rx)**2+((y-l.y)/l.ry)**2+((z-l.z)/l.rz)**2>1.15)continue;
-    record(room.kind,Math.floor(room.x),room.kind==='lake'?CAVE_LAKE_Y+1:Math.floor(room.y),Math.floor(room.z));return
+    record(kind,Math.floor(room.x),kind==='lake'?CAVE_LAKE_Y+1:Math.floor(room.y),Math.floor(room.z));return
    }
   }
  }

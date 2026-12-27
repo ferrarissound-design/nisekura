@@ -23,6 +23,8 @@ for(const bad of [null,[[1,1,2,3]],[['gate',1,2,3]],[['lake',-1,2,3]],[['lake',1
 const n=boot(),N=c=>run(n,c);
 N('window.found={};for(const i of scanCaveSpots(found)){};caveList=found.spots.filter(c=>c.kind==="lake");nextCave();for(let k=0;k<8;k++)updateCave(.21,false)');
 assert(N('trip.caveMarks.some(m=>m[0]==="lake")&&save()'));
+N('caveCell(0,5);Cavern.visit(128,23,1342,52)');
+assert(N('trip.caveMarks.some(m=>m[0]==="hall")'),'cavern rooms share the giant hall label in the tour');
 assert(!N('Cavern.validate(trip.caveMarks,4,W,H)'));
 console.log('PASS: loaded cave visits, isolated landmarks, drip echoes, mute, bounded underwater bubbles');
 `;
