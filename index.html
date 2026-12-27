@@ -17,6 +17,7 @@
   <details class="journey" name="journey"><summary>遊び方・画質・便利機能</summary>
 <p>クリエイティブで「クラフト」→「農業・牧場・釣り」を開こう。釣った魚は「水族館」で泳ぐよ。</p>
   <div class="title-pair"><button id="mode" class="title-button">モード：素材集め</button><button id="quality" class="title-button">画質：標準</button></div>
+  <button id="powerSave" class="title-button" aria-pressed="false">省電力：OFF</button>
   <fieldset class="pad-prefs"><legend>スマホ操作</legend>
    <label>位置<select id="handLayout"><option value="right">右側</option><option value="left">左側</option><option value="high">右上寄り</option></select></label>
    <label>大きさ<select id="handSize"><option value="normal">標準</option><option value="large">大</option><option value="compact">小</option></select></label>
@@ -1505,6 +1506,7 @@ const H=GRAND?192:96,SEA=GRAND?62:10,CHUNK_SIZE=CHUNK*CHUNK*H;
 const QUALITY={low:{label:'低',near:3,far:640,split:1.8,dpr:1,budget:4,lodCap:140,plant:.4,plantNear:2,fade:40,water:0,sky:0,cloudR:520,fireflies:16},standard:{label:'標準',near:5,far:1150,split:2.4,dpr:1.5,budget:6,lodCap:220,plant:.75,plantNear:3,fade:72,water:1,sky:1,cloudR:760,fireflies:40},high:{label:'高',near:7,far:1800,split:3,dpr:2,budget:8,lodCap:320,plant:1,plantNear:5,fade:110,water:2,sky:2,cloudR:1000,fireflies:60}};
 // First run picks a preset from the device; afterwards the player's choice is remembered. ?quality= overrides one session.
 function autoQuality(){try{const mem=navigator.deviceMemory||0,cores=navigator.hardwareConcurrency||4,coarse=matchMedia('(pointer:coarse)').matches;if((mem&&mem<=2)||cores<=2)return'low';if(!coarse&&cores>=8&&(!mem||mem>=8))return'high';return'standard'}catch(e){return'standard'}}
+let powerSave=false;
 let qualityName=autoQuality(),qualityAuto=true;try{const q=localStorage.getItem(QUALITY_KEY);if(QUALITY[q]){qualityName=q;qualityAuto=false}}catch(e){}
 try{const q=new URLSearchParams(location.search).get('quality');if(QUALITY[q]){qualityName=q;qualityAuto=false}}catch(e){}
 let Q=QUALITY[qualityName];
@@ -6539,7 +6541,7 @@ function streamChunks(initial=false){
  }
  let built=0;const start=performance.now();
  if(initial){while(chunkQueue.length&&Math.max(Math.abs(chunkQueue[0][0]-cx),Math.abs(chunkQueue[0][1]-cz))<=1){rebuild(...chunkQueue.shift());built++}}
- else while(chunkQueue.length&&built<(isTitleOpen()?1:4)&&(built===0||performance.now()-start<Q.budget*loadScale)){rebuild(...chunkQueue.shift());built++}
+ else while(chunkQueue.length&&built<(isTitleOpen()||powerSave&&!bench?1:4)&&(built===0||performance.now()-start<Q.budget*loadScale)){rebuild(...chunkQueue.shift());built++}
  // Plant detail rings follow the player one chunk per frame, after any missing terrain.
  if(!built&&!initial&&relevelQueue.length){const [x,z]=relevelQueue.shift(),ch=chunks.get(x+','+z);if(ch&&((VEG&&ch.plantLvl!==plantLevel(x,z))||(AQUA&&ch.reefShafts!==(Q.water>=1))))rebuild(x,z)}
  if(built)computeReady();
@@ -6679,7 +6681,10 @@ if(lodOK)startLodWorker();
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;renderReady=false;stopLodWorker();lodJob=null;cloudGen=null});
 canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;chunks.clear();lodTiles.clear();lodDraw.length=lodRequests.length=0;lodJob=null;stopLodWorker();oceanTiles=[];cloudBuffer=null;cloudQuads=0;cloudAX=cloudAZ=1e9;cloudGen=null;activeProgram=null;attribCount=0;dynamicCaps.clear();outlineKey=-1;mainProg=waterProg=lodProg=skyProg=lifeProg=null;lifeF=null;lastData=null;pkX=1e9;
  try{initRenderer();if(lodOK)startLodWorker()}catch(e){console.error(e)}streamDirty=true;streamChunks(true);last=performance.now();titleNext=0});
-streamChunks(true);
+// A session resume will build the player's 3x3 ring after restoring quality.
+let resumeSession=false;
+try{resumeSession=!!(!BENCH&&saved&&sessionStorage.getItem(playFlag)==='1')}catch{}
+if(!resumeSession)streamChunks(true);
 const originalChunks=new Map();
 function compactEdit(x,y,z,t){
  waterEdited(x,y,z,t);
@@ -9342,6 +9347,24 @@ const DAY_SECONDS=1200;
 function advanceDay(dt){if(timeOverride!==null){dayTime=timeOverride;return}const e=sunFromTime(dayTime)[1],nt=dayTime+dt/DAY_SECONDS*(e<-.12?2.5:1);if(nt>=1){mistDay++;nextSeason()}dayTime=nt%1}
 function clockText(){const m=Math.floor(dayTime*1440);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 let loadScale=1,slowWindows=0,slowWarned=false,last=performance.now(),frames=0,fps=60,fpsTime=0,renderScale=1,perfTime=0,perfFrames=0,lastCompassUpdate=-Infinity;
+// Keep input and movement on every animation callback. Cap only the 3D scene and streaming.
+let sceneNext=0,sceneRate=0;
+try{powerSave=localStorage.getItem('jocraft.power.v1')==='1'}catch{}
+function powerUI(){
+ const button=$('powerSave');
+ button.textContent=powerSave?'省電力：ON（描画は最大30fps）':'省電力：OFF';
+ button.setAttribute?.('aria-pressed',String(powerSave))
+}
+powerUI();
+$('powerSave').onclick=()=>{
+ powerSave=!powerSave;powerUI();
+ try{localStorage.setItem('jocraft.power.v1',powerSave?'1':'0')}catch{}
+};
+function sceneDue(now,title){
+ const rate=bench||photoMode||pendingShot?0:paused&&!title?10:powerSave?(title?10:30):0;
+ if(rate&&rate===sceneRate&&now<sceneNext-.5)return false;
+ sceneRate=rate;sceneNext=rate?now+1000/rate:0;return true
+}
 let titleNext=0,wasTitle=false,perfBuildMs=0,lowStreak=0,highStreak=0,frameCloudMs=0;
 function adaptPerformance(f,buildMs){
  loadScale=f<40?.5:f>52?1:loadScale;
@@ -9368,17 +9391,24 @@ function frame(now){
  // Wind alternates between calm spells and gusty periods; grass, leaves and clouds share it.
  windStr=Math.min(1,Math.max(0,.45+.55*Math.sin(time*.07)*Math.sin(time*.031+1.7)+.25*Math.sin(time*.19)));cloudDrift+=dt*(.5+windStr*1.6);
  updateCave(dt,titleOpen);
- const buildStart=performance.now();streamChunks();const buildMs=performance.now()-buildStart;
- // Title's intentional 30 Hz cap and streaming spikes must not be mistaken for sustained GPU pressure.
- const ratio=Math.min(devicePixelRatio||1,Q.dpr)*renderScale,w=Math.max(1,Math.floor(innerWidth*ratio)),h=Math.max(1,Math.floor(innerHeight*ratio));
- if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
- gl.viewport(0,0,w,h);
- const cam=titleOpen?titleCamera():cart?cartCamera():riding&&pet?rideCamera():{x:player.x,y:player.y+1.62+stepEye,z:player.z,yaw,pitch:pitch+camKick};
- frameCloudMs=0;if(renderReady){render(cam,titleOpen,w,h);if(pendingShot)finishShot();if(perfEnabled)perfStats.renderFrames=(perfStats.renderFrames||0)+1}
- const lodStart=performance.now();lodWork(Q.budget*.6*loadScale,64);
- if(!paused){perfFrames++;perfTime+=raw;perfBuildMs+=buildMs+frameCloudMs+performance.now()-lodStart;if(perfTime>2){adaptPerformance(perfFrames/perfTime,perfBuildMs/perfFrames);perfFrames=0;perfTime=0;perfBuildMs=0}}
+ const drawScene=sceneDue(now,titleOpen);
+ let buildMs=0,lodMs=0;frameCloudMs=0;
+ if(drawScene){
+  const buildStart=performance.now();streamChunks();buildMs=performance.now()-buildStart;
+  // Title's intentional 30 Hz cap and streaming spikes must not be mistaken for sustained GPU pressure.
+  const ratio=Math.min(devicePixelRatio||1,Q.dpr)*renderScale,w=Math.max(1,Math.floor(innerWidth*ratio)),h=Math.max(1,Math.floor(innerHeight*ratio));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  gl.viewport(0,0,w,h);
+  const cam=titleOpen?titleCamera():cart?cartCamera():riding&&pet?rideCamera():{x:player.x,y:player.y+1.62+stepEye,z:player.z,yaw,pitch:pitch+camKick};
+  if(renderReady){render(cam,titleOpen,w,h);if(pendingShot)finishShot();if(perfEnabled)perfStats.renderFrames=(perfStats.renderFrames||0)+1}
+  if(caveF<.98){
+   const lodStart=performance.now();lodWork(Q.budget*.6*loadScale,64);lodMs=performance.now()-lodStart
+  }
+  frames++;
+ }
+ if(!paused){perfFrames++;perfTime+=raw;perfBuildMs+=buildMs+frameCloudMs+lodMs;if(perfTime>2){adaptPerformance(perfFrames/perfTime,perfBuildMs/perfFrames);perfFrames=0;perfTime=0;perfBuildMs=0}}
  if(!titleOpen){const local=residents.size&&!holdingWand()&&!cart&&!riding&&!photoMode&&townAim(viewDir(),hit),label=local?townJobs[local.job].name+'の'+townNames[local.id]+'（タップ・置くで話す）':hit?targetLabel(hit):'';if($('target').textContent!==label){$('target').textContent=label;$('target').classList.toggle('reading-sign',!!hit&&isSign(hit.t))}}
- frames++;fpsTime+=raw;
+ fpsTime+=raw;
  if(fpsTime>1){fps=Math.round(frames/fpsTime);frames=0;fpsTime=0;if(!paused){$('statsSummary').textContent=`${sunFromTime(dayTime)[1]>-.05?'☀':'☾'} ${clockText()}${SKYLAND?'':' '+seasons[currentSeason()]+'・'+skies[currentWeather()]} · ${riding?'🐉 騎乗':flying?'飛行':MODE_LABEL[gameMode]}${gameMode==='survival'?' · ♥'+Math.ceil(health/2)+(lifeMode==='all'?'':' · 敵なし'):''}`;$('statsDetails').textContent=`${Math.floor(player.x)}, ${Math.floor(player.y)}, ${Math.floor(player.z)} · ${fps} FPS · 画質${Q.label}${renderScale<1?' '+Math.round(renderScale*100)+'%':''} · 生き物${life.length}`}}
  if(findUntil&&now>findUntil){findUntil=0;$('find').classList.add('hidden')}else if(findUntil&&$('find').classList.contains('hidden'))$('find').classList.remove('hidden');
  if(lootUntil&&now>lootUntil){lootUntil=0;$('loot').classList.add('hidden')}
@@ -9388,7 +9418,7 @@ function frame(now){
 }
 if(saved?.settings){const q=saved.settings;qualityName=q.qualityName;Q=QUALITY[qualityName];hudMinimal=q.hudMinimal;hudDetails=q.hudDetails;lifeVoices=q.lifeVoices;selected=Number.isInteger(q.hotbar)&&q.hotbar>=0&&q.hotbar<slots.length?q.hotbar:Number.isInteger(q.selected)&&q.selected>=0&&q.selected<slots.length?q.selected:0;eggSp=q.eggSp;applyHUD();streamDirty=true}
 refresh();
-try{if(!BENCH&&saved&&sessionStorage.getItem(playFlag)==='1'){paused=false;$('menu').classList.add('hidden');revealSelectedSlot();streamChunks(true);toast('前のプレイを再開した')}}catch(e){}
+try{if(resumeSession){paused=false;$('menu').classList.add('hidden');revealSelectedSlot();streamChunks(true);toast('前のプレイを再開した')}}catch(e){}
 // ---- Benchmark (?bench): a fixed 33 s flight (orbit over the vista, then a low pass toward the coast).
 // It never writes the save, so it is safe to run on a real device with an existing world.
 let bench=null,benchLock=false,benchReport=null;
