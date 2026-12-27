@@ -56,7 +56,78 @@ function farmBuilding(stable){
  }
  return {size:[w,5+mid,d],cells}
 }
+// The rail runs straight through both ends of the platform at ground level.
+function stationPlan(){
+ const cells=[],put=(...cell)=>cells.push(cell);
+ for(let x=0;x<15;x++)for(let z=0;z<9;z++){
+  put(x,0,z,z===5?RAIL:z===4||z===6?PAINT+7:PAINT+1);
+  if((x===1||x===13)&&(z===1||z===7))for(let y=1;y<=3;y++)put(x,y,z,PAINT+3);
+  put(x,4,z,!z||z===8?PAINT+10:z===5?9:PAINT)
+ }
+ for(const x of [2,3,4,10,11,12])put(x,1,2,SOFA);
+ for(const x of [2,12])put(x,1,7,POT);
+ for(let x=5;x<=9;x++)put(x,5,0,PAINT+12);
+ put(7,6,0,PAINT+7);
+ put(7,3,0,SIGN,'駅 ・ のりば');
+ return {size:[15,7,9],cells}
+}
+function cityBuilding(kind){
+ const tower=kind==='tower',mall=kind==='mall';
+ const w=tower?11:mall?15:13,d=11,mid=w>>1,floors=tower?7:2,roof=floors*4;
+ const cells=new Map(),put=(x,y,z,t,note)=>cells.set(x+32*z+1024*y,note?[x,y,z,t,note]:[x,y,z,t]);
+ const trim=PAINT+(tower?3:mall?6:10);
+ for(let f=0;f<floors;f++){
+  const y=4*f;
+  for(let x=0;x<w;x++)for(let z=0;z<d;z++){
+   const side=x===0||x===w-1,end=z===0||z===d-1;
+   if(!(f&&x===w-2&&z>=3&&z<=5))put(x,y,z,side||end?trim:tower?7:PAINT+1);
+   if(side||end)for(let j=1;j<=3;j++){
+    const pillar=side&&end||(side?z:x)%4===0;
+    put(x,y+j,z,pillar||j===3&&!tower?PAINT:tower?STAINED+11:mall?9:j===2?STAINED+10:PAINT)
+   }
+   if(f===0)put(x,roof,z,side||end?trim:PAINT)
+  }
+  if(f+1<floors)for(let i=0;i<4;i++)put(w-2,y+1+i,2+i,B_STAIR_S);
+  if(tower){
+   put(2,y+1,7,BED);put(2,y+1,8,PILLOW);
+   put(1,y+1,2,SHELF+1);put(3,y+1,3,SOFA);put(3,y+1,4,TABLE);
+   put(7,y+1,8,POT);put(8,y+2,1,SIGN,(f+1)+'階');
+   for(let x=4;x<=6;x++)put(x,y+1,9,RUG+(f%2?10:11))
+  }else if(mall){
+   for(const x of [2,5,9]){
+    if(!f){put(x,1,3,MARKET);put(x,1,8,SHELF)}
+    else{put(x,5,3,CHAIR);put(x,5,4,TABLE);put(x,5,5,CHAIR+2)}
+   }
+   if(f){put(2,5,8,STOVE);put(4,5,8,COUNTER);put(6,5,8,COUNTER)}
+   for(let x=1;x<w-1;x++)put(x,y+3,0,x%2?PAINT:trim)
+  }else if(!f){
+   for(let x=2;x<=4;x++)put(x,1,4,TABLE);
+   put(3,2,4,SIGN,'受付');put(9,1,8,POT);
+   for(const x of [2,3,4,5])put(x,1,7,SOFA+2)
+  }else{
+   for(const x of [2,4,6,8]){
+    put(x,5,6,BED);put(x,5,7,PILLOW);put(x,5,8,SHELF)
+   }
+   put(2,5,2,POT)
+  }
+ }
+ put(mid,1,0,B_DOOR);put(mid,2,0,B_DOOR+1);
+ if(tower){
+  for(let x=3;x<=7;x++)for(let z=3;z<=7;z++)put(x,roof+1,z,PAINT+2);
+  put(mid,roof+2,5,PAINT+7)
+ }else if(mall){
+  for(let x=mid-3;x<=mid+3;x++)put(x,roof+1,0,x%2?PAINT+6:PAINT+7);
+  put(mid,3,0,SIGN,'ショップ ・ 2階 食堂')
+ }else{
+  // A turquoise cross on the hospital roof.
+  for(let x=mid-1;x<=mid+1;x++)for(let j=1;j<=3;j++)put(x,roof+j,0,j===2||x===mid?trim:PAINT);
+  put(mid,3,0,SIGN,'病院 ・ 2階 病室')
+ }
+ return {size:[w,roof+(tower?3:mall?2:4),d],cells:[...cells.values()]}
+}
 function buildingPlan(kind){
+ if(kind==='station')return stationPlan();
+ if(kind==='hospital'||kind==='mall'||kind==='tower')return cityBuilding(kind);
  if(kind==='stable'||kind==='glasshouse')return farmBuilding(kind==='stable');
  const hotel=kind==='hotel',school=kind==='school',castle=kind==='castle';
  const w=castle?15:school?13:hotel?11:9,d=castle?13:9,mid=w>>1;
@@ -128,7 +199,7 @@ function buildAhead(plan){
  const site=buildingSite(plan);
  return site.error||runBulk('paste',7,site.start,site.plan)
 }
-const buildingNames={house:'家',hotel:'ホテル',school:'学校',castle:'お城',glasshouse:'花の温室',stable:'馬小屋'};
+const buildingNames={house:'家',hotel:'ホテル',school:'学校',castle:'お城',glasshouse:'花の温室',stable:'馬小屋',hospital:'病院',station:'駅',mall:'商業施設',tower:'タワーマンション'};
 function surveyBuildings(){
  if(!creative||cart||riding)return 'クリエイティブで乗り物を降りて使ってね';
  const fits=[];
