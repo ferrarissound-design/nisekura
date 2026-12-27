@@ -29,13 +29,19 @@ function installFieldGuide(){
  guide.className='field-tasks';
  guide.innerHTML='<summary></summary><div></div>';
  top.after(nav,guide);
+ function centerCategory(button){
+  nav.scrollLeft=button===buttons.get('all')?0:button.offsetLeft-(nav.clientWidth-button.offsetWidth)/2
+ }
+ // Portrait shows a two-row grid. Rotation can move the selected category out of view.
+ window.addEventListener('resize',()=>{
+  if(nav.clientWidth)centerCategory(nav.querySelector('[aria-pressed=true]'))
+ });
  function select(key){
   for(const el of sections)el.classList.toggle('field-away',key!=='all'&&groupOf(el)!==key);
   for(const [k,b] of buttons)b.setAttribute('aria-pressed',String(k===key));
   guide.hidden=key!=='all';
   panel.scrollTop=0;
-  const b=buttons.get(key);
-  nav.scrollLeft=key==='all'?0:b.offsetLeft-(nav.clientWidth-b.offsetWidth)/2
+  centerCategory(buttons.get(key))
  }
  function missions(){
   const steps=creative?[

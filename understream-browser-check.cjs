@@ -44,6 +44,11 @@ const {serveGame}=require('./tests/assets.cjs');
   assert.match(await p.locator('#markHint').textContent(),/船着き場.*北/);
   for(const [width,height] of [[393,852],[852,393],[1180,820],[1280,720]]){
    await p.setViewportSize({width,height});
+   await p.waitForFunction(()=>{
+    const nav=document.querySelector('.field-nav'),tab=nav.querySelector('[aria-pressed=true]').getBoundingClientRect();
+    const rect=nav.getBoundingClientRect();
+    return tab.left>=rect.left-1&&tab.right<=rect.right+1
+   },null,{timeout:3500});
    assert(await p.evaluate(()=>{
     $('routeMap').scrollIntoView({block:'center'});
     const panel=document.querySelector('.craft-panel'),map=$('routeMap').getBoundingClientRect();
