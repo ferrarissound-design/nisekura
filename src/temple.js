@@ -194,7 +194,7 @@ function installTemple(){
  gear.onclick=()=>{if(templeCleared())updateGear(!claimTrip('templeGear',!trip.templeGear))};
  $('templeOpen').onclick=openTemple;
  $('templeClose').onclick=()=>dialog.close();
- dialog.onclose=()=>{templeRun=null;updateGear()};
+ dialog.onclose=()=>{templeRun=null;updateGear();if(RIVER&&$('route').open)caveChart()};
  $('templeRetry').onclick=()=>{
   if(templeRun.phase==='won'&&!templeRun.claimed)templePrize(templeRun);
   else templeRun=RiverTemple.start(!!trip.templeGear);

@@ -294,7 +294,9 @@ function caveChart(nearby=$('routeNearby').getAttribute('aria-pressed')==='true'
  ctx.fillStyle='#e3f5e9';ctx.font='bold 24px sans-serif';ctx.fillText('↑ 北',10,30);
  const direction=degrees=>['北','北東','東','南東','南','南西','西','北西'][Math.round(compassNormalize(degrees)/45)%8];
  const position='高さ '+y+' ・ '+direction(180-yaw*180/Math.PI)+'向き';
- let hint='地上から歩いて入ると帰り道を記録します。';
+ const river=Cavern.riverAim();
+ let hint=river?'コンパスの「'+river.label+'」を目指そう。':'地上から歩いて入ると帰り道を記録します。';
+ if(river&&Math.hypot(river.x-player.x,river.z-player.z)<2)hint=river.label+'に到着しました。';
  if(p){
   const dx=Math.floor(p.x)-x,dz=Math.floor(p.z)-z,dy=p.y-y;
   const way=dx||dz?direction(compassBearing(dx,dz))+'へ約'+Math.round(Math.hypot(dx,dz))+'マス':'';

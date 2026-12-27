@@ -18,7 +18,7 @@ const Cavern=(()=>{
    if(typeof type!=='string'||!Object.prototype.hasOwnProperty.call(types,type)||
       !Number.isInteger(x)||!Number.isInteger(y)||!Number.isInteger(z)||x<0||y<0||z<0||x>=w||y>=h||z>=w)return false;
    const i=riverIds.indexOf(type);
-   if(i>=0&&(tv!==20||z!==Understream.start+Understream.milestones[i][0]||x!==Understream.bank(z)||y!==14))return false;
+   if(i>=0&&(tv!==20||z!==Understream.start+Understream.milestones[i][0]||x!==Understream.landmarkX(i,z)||y!==14))return false;
    const key=m.join();
    if(keys.has(key))return false;
    keys.add(key)
@@ -38,8 +38,10 @@ const Cavern=(()=>{
   if(surface<0||!inside(x,y,z))return;
   if(RIVER&&y>=10&&y<=21){
    for(let i=0;i<riverIds.length;i++){
-    const mz=Understream.start+Understream.milestones[i][0],mx=Understream.bank(mz);
-    if(Math.hypot(x-mx,z-mz)<8){record(riverIds[i],mx,14,mz);return}
+    const mz=Understream.start+Understream.milestones[i][0],mx=Understream.landmarkX(i,mz);
+    // The lit pool is also visible from the path on the opposite bank.
+    const overlooksPool=i===2&&Math.hypot(x-Understream.bank(mz),z-mz)<5;
+    if(overlooksPool||Math.hypot(x-mx,z-mz)<8){record(riverIds[i],mx,14,mz);return}
    }
   }
   if(y>surface-2)return;
@@ -53,6 +55,15 @@ const Cavern=(()=>{
    }
   }
  }
+ function riverAim(){
+  if(!RIVER||player.y>22||player.y<10||player.z<Understream.start||player.z>Understream.end+1||
+     Math.abs(player.x-Understream.center(Math.floor(player.z)))>13)return null;
+  const marks=trip.caveMarks;
+  let i=1;
+  while(i<3&&marks?.some(m=>m[0]===riverIds[i]))i++;
+  const z=Understream.start+Understream.milestones[i][0];
+  return {x:Understream.landmarkX(i,z)+.5,z:z+.5,label:['','紫晶の橋','泉','水鏡の門'][i]}
+ }
  function markers(ctx,nearby,point,x,y,z){
   const marks=trip.caveMarks||[],list=$('caveMarks'),box=$('markBook');
   box.classList.toggle('hidden',!marks.length&&!RIVER);
@@ -62,8 +73,9 @@ const Cavern=(()=>{
   if(!marks.includes(selected))selected=null;
   $('markTitle').textContent='発見地点　'+marks.length;
   $('riverHint').classList.toggle('hidden',!RIVER);
-  if(RIVER)$('riverHint').textContent='南へ川沿いに進もう。水脈の名所 '+marks.filter(m=>riverIds.includes(m[0])).length+' / 4';
-  $('gateTrial').classList.toggle('hidden',!marks.some(m=>m[0]==='gate'));
+  const gateFound=marks.some(m=>m[0]==='gate');
+  if(RIVER)$('riverHint').textContent=(!gateFound?'南へ川沿いに進もう。':'')+'水脈の名所 '+marks.filter(m=>riverIds.includes(m[0])).length+' / 4';
+  $('gateTrial').classList.toggle('hidden',!gateFound);
   if(RIVER)$('gateTrial').textContent=templeCleared()?'水鏡の門から再挑戦':'水鏡の門から地下神殿へ';
   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 18px sans-serif';
   for(let i=0;i<sorted.length;i++){
@@ -95,5 +107,5 @@ const Cavern=(()=>{
    }
   }
  }
- return {validate,record,visit,markers}
+ return {validate,record,visit,markers,riverAim}
 })();

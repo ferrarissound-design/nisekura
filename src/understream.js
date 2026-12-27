@@ -6,6 +6,7 @@ const Understream=(()=>{
  const center=z=>760+Math.round(6*Math.sin((z-start)/16)+3*Math.sin((z-start)/8));
  const bank=z=>center(z)+6;
  const milestones=[[8,'水脈の船着き場'],[56,'紫晶の橋'],[112,'光ゴケの泉'],[176,'水鏡の門']];
+ const landmarkX=(i,z)=>i===2?center(z)-5:i===1?center(z):bank(z);
  function carve(data,cx,cz){
   const x0=cx*16,z0=cz*16;
   if(z0+15<start-3||z0>end+3||x0+15<736||x0>784)return false;
@@ -24,6 +25,13 @@ const Understream=(()=>{
      let t=3;
      if(!wall&&y>base&&y<roof)t=y<=level?10:0;
      if(!wall&&y===base)t=channel?6:d===4?12:3;
+     // The dock extends two blocks over the water. Both banks remain walkable.
+     if(!wall&&Math.abs(along-8)<=2&&side>=2&&side<=7&&y===level)t=7;
+     if(!wall&&Math.abs(along-8)===2&&side===2&&y>level&&y<=level+2)t=y===level+1?4:26;
+     if(!wall&&Math.abs(along-112)<=3&&side>=-7&&side<=-4){
+      if(y===level)t=10;
+      if(y===level-1||y===level-2)t=29
+     }
      if(!wall&&bridge&&d<=4&&y===level+1)t=7;
      if(!wall&&d===radius-1&&(along+side)%9===0&&y>level&&y<=level+2+(z%3))t=26+(z%3);
      if(!wall&&d===4&&along%9===0&&y===level+1)t=29;
@@ -43,5 +51,5 @@ const Understream=(()=>{
   return Math.abs(x-center(z))<=3?currents[dx+1]:null
  }
  const currents=[[-.45,.64],[0,.64],[.45,.64]];
- return {carve,flow,start,end,level,bank,center,milestones}
+ return {carve,flow,start,end,level,bank,center,milestones,landmarkX}
 })();
