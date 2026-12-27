@@ -2,9 +2,10 @@
 function tripSnapshot(){
  const copy={...trip};
  if(!activeCaveRoute())delete copy.route;
+ if(!copy.railStops?.length)delete copy.railStops;
  return Object.keys(copy).length?{expedition:JSON.parse(JSON.stringify(copy))}:{}
 }
-function validTrip(t,d,slots,w,h,trail){
+function validTrip(t,d,slots,w,h,trail,blocks){
  const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  const int=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
  const ids=(a,max,ok)=>Array.isArray(a)&&a.length<=max&&new Set(a).size===a.length&&a.every(ok);
@@ -20,6 +21,9 @@ function validTrip(t,d,slots,w,h,trail){
     break;
    case 'caveMarks':
     if(!Cavern.validate(v,d.terrainVersion,w,h))return false;
+    break;
+   case 'railStops':
+    if(!validStations(v,w,h,blocks))return false;
     break;
    case 'route':
     if(!(d.terrainVersion>=7)||!Array.isArray(v)||!v.length||v.length>512||!v.every((q,i)=>

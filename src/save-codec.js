@@ -537,7 +537,7 @@ function createSaveCodec({
         if (!Number.isSafeInteger(g[k]) || g[k] < 0) bad();
       if (g.riding && g.stage !== 'adult') bad();
     }
-    if (d.expedition !== undefined && !validTrip(d.expedition,d,slots,w,h,TRAIL)) bad();
+    if (d.expedition !== undefined && !validTrip(d.expedition,d,slots,w,h,TRAIL,blocksByIndex)) bad();
     return d;
   }
   function checksum(text) {

@@ -126,6 +126,11 @@ const R=run(wide,'Q.near+1');assert(run(wide,'chunks.size')<=(2*R+1)**2);assert(
 run(wide,'pause()');assert.equal(run(wide,'paused'),true);assert(!wide.nodes.menu.classList.contains('hidden'));assert.equal(wide.session['nisekura-playing'],'0');
 console.log('PASS: focus/background resume, flight ascent/hover/descent/collision/ceiling, 2048-wide save roundtrip, bounded chunk streaming, explicit menu');
 
+// City templates and optional rail metadata.
+assert(run(a,"buildingPlan('tower').size[1]===31&&buildingPlan('station').cells.filter(c=>isRail(c[3])).length===15"));
+assert(run(a,"!validStations([{x:1,y:2,z:3,line:0,name:'駅'}],W,H,new Map())"),'stations require rails');
+console.log('PASS: city tower, station platform, missing rail rejection');
+
 // ---- Quality presets change the near radius and are remembered.
 const q=boot(null,{},{'jocraft2-quality':'low'});assert.equal(run(q,'Q.near'),3);run(q,'setQuality("high")');assert.equal(run(q,'Q.near'),7);assert.equal(q.storage['jocraft2-quality'],'high');
 run(q,'player.x=900.5;player.z=900.5;paused=false;for(let i=0;i<900;i++)streamChunks()');assert.equal(run(q,'readyR'),8);

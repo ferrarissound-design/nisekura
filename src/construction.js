@@ -13,7 +13,8 @@ function transformPlan(plan, mirror=false){
   if(t>=CHAIR&&t<RAIL||t>=SIGN&&t<RUG||isPiston(t))return (t&~3)+dir(t&3);
   return t
  }
- return {...plan,size:mirror?[w,h,d]:[d,h,w],cells:plan.cells.map(([x,y,z,t,...note])=>
+ const stops=plan.stops?.map(([x,y,z,line])=>[mirror?w-1-x:z,y,mirror?z:w-1-x,line]);
+ return {...plan,...(stops?{stops}:{}),size:mirror?[w,h,d]:[d,h,w],cells:plan.cells.map(([x,y,z,t,...note])=>
   [mirror?w-1-x:z,y,mirror?z:w-1-x,orient(t),...note])}
 }
 function repeatPlan(plan,n,preview=false){
@@ -69,7 +70,7 @@ function stationPlan(){
  for(let x=5;x<=9;x++)put(x,5,0,PAINT+12);
  put(7,6,0,PAINT+7);
  put(7,3,0,SIGN,'駅 ・ のりば');
- return {size:[15,7,9],cells}
+ return {size:[15,7,9],cells,stops:[[7,0,5,0]]}
 }
 function cityBuilding(kind){
  const tower=kind==='tower',mall=kind==='mall';

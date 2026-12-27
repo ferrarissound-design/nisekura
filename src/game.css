@@ -856,6 +856,17 @@ body[data-pad=large] .actions{grid-template-columns:68px 68px}
 #craft .trip p{margin:6px 0;color:#c4e2d4}
 #craft .trip [role=status]{color:var(--gold)}
 #craft .trip button:disabled{opacity:.6}
+#craft #trainDesk summary{min-height:44px;line-height:1.5;padding:10px 0}
+#trainDesk select,#trainDesk input{background:#092622;color:white;border:1px solid #86a99b;border-radius:8px;min-width:0;min-height:44px;font-size:16px;padding:6px;width:100%}
+#trainDesk [hidden]{display:none!important}
+#craft #trainDesk #demoTrain,#craft #trainDesk #registerStation{width:100%}
+#stationList strong{display:block;padding-left:8px;margin:12px 0 5px}
+#stationList>div,#stationEdit:not([hidden]){display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#stationList>div{border-top:1px solid #ffffff25;padding:3px 0}
+#stationList span{white-space:pre-line;overflow-wrap:anywhere;flex:1 1 110px;font-size:13px}
+#craft #trainDesk #removeStation{background:#803c3e}
+#craft #trainDesk button{width:auto;min-width:44px}
+#craft #trainDesk input{font-size:16px;user-select:text;-webkit-user-select:text}
 #craft #autoBuild .builderGrid button{padding:6px 2px;font-size:clamp(12px,3.4vw,14px)}
 #craft #blockQuery{box-sizing:border-box;width:100%;background:#092622;border:1px solid #71998e;border-radius:8px;color:var(--paper);font-size:16px}
 #craft #blockQuery::placeholder{color:#b4cfc2}

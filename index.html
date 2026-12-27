@@ -245,7 +245,19 @@
 <p class="craft-empty">床・壁・屋根・ドアのある家にベッドを置こう。12マス以内の空きベッドに1人ずつ招けるよ。ベッドを壊すと退去します。</p>
 <button id="townCabin">小さな家を建てる（前方 5×6）</button>
 <div class="townJobs"><button id="townJob0">🌾 農家を招く</button><button id="townJob1">⚒ 鍛冶屋を招く</button><button id="townJob2">🧳 商人を招く</button></div></div>
-<button id="showRequests">📜 住民の依頼と商店を開く</button><div id="townNote" role="status"></div><div id="townList"></div></details><div id="railway" class="hidden"><div class="craft-head">🚃 鉄道・コースター</div><div class="craft-grid" id="railItems"></div><p class="craft-empty">レールを並べるとカーブや1段差の坂に。トロッコを選び、レールをタップ・右クリックで乗車。Sキーかブレーキ長押しで停車、ジャンプで降車。</p><button id="sampleTrack">🎢 空中に周回コースを作って乗る（10×16）</button></div><div id="interiors" class="hidden"><div class="craft-head">🏠 家具と建材</div><div id="furnishings" class="craft-grid"></div><p class="craft-empty">看板は16文字まで。看板・カーテンをタップまたは右クリックで編集・開閉。</p><details><summary>🎨 16色のブロック・色ガラス・カーペット</summary><div id="swatches"></div></details></div><div id="circuits" class="hidden"><div class="craft-head">⚡ 仕掛け</div><p class="craft-empty">スイッチか感圧床から、信号線を上下左右・前後につないでドアやランプへ。感圧床は地面に埋めてね。</p><div class="craft-grid" id="deviceGrid"></div>
+<button id="showRequests">📜 住民の依頼と商店を開く</button><div id="townNote" role="status"></div><div id="townList"></div></details><div id="railway" class="hidden"><div class="craft-head">🚃 鉄道・コースター</div><div class="craft-grid" id="railItems"></div>
+<details class="trip" id="trainDesk"><summary>🚆 電車の自動運転・駅と路線</summary>
+<p id="trainSummary"></p>
+<p>同じ路線の駅をレールでつなごう。駅の近くで行き先を選ぶと各駅に停車します。ジャンプで途中下車。</p>
+<div class="builderGrid">
+<select id="railLine" aria-label="路線"><option value="0">あかね線</option><option value="1">あおぞら線</option><option value="2">わかば線</option></select>
+<input id="stationName" aria-label="駅名" placeholder="駅名（自動）" maxlength="12"></div>
+<button id="registerStation"></button>
+<div id="stationEdit" hidden><button id="updateStation">変更を保存</button><button id="cancelStation">戻る</button><button id="removeStation">駅を外す</button></div>
+<button id="demoTrain">正面に3駅の路線を作る（5×31）</button>
+<p>最長512区間。分岐ではつながっている線路をたどります。建築の「自動建築」から駅舎も建てられます。</p>
+<p id="trainNote" role="status"></p><div id="stationList"></div>
+</details><p class="craft-empty">レールを並べるとカーブや1段差の坂に。トロッコを選び、レールをタップ・右クリックで乗車。Sキーかブレーキ長押しで停車、ジャンプで降車。</p><button id="sampleTrack">🎢 空中に周回コースを作って乗る（10×16）</button></div><div id="interiors" class="hidden"><div class="craft-head">🏠 家具と建材</div><div id="furnishings" class="craft-grid"></div><p class="craft-empty">看板は16文字まで。看板・カーテンをタップまたは右クリックで編集・開閉。</p><details><summary>🎨 16色のブロック・色ガラス・カーペット</summary><div id="swatches"></div></details></div><div id="circuits" class="hidden"><div class="craft-head">⚡ 仕掛け</div><p class="craft-empty">スイッチか感圧床から、信号線を上下左右・前後につないでドアやランプへ。感圧床は地面に埋めてね。</p><div class="craft-grid" id="deviceGrid"></div>
 <p class="craft-empty">ピストンは向いている方向に最大6個押します。粘着式は戻る時に1個引きます。水バケツで水を流し、空バケツで水源を回収できます。</p>
 <button id="secretDoor">🧱 配線済みの隠し扉を作る（幅5×高さ3）</button></div><div id="craftReadyBox"><div class="craft-head">✅ いま作れるもの</div><div id="craftReady" class="craft-grid"></div></div><div class="craft-head">🧱 ブロック</div><div class="craft-grid"><button data-recipe="plank">原木 1 → 木材 4</button><button data-recipe="brick">石 3 → レンガ 4</button><button data-recipe="glass">砂 2 → ガラス 2</button></div><div id="craftSurvival"><div id="craftGear"></div><div class="craft-head">🍎 食べ物</div><div class="craft-grid"><button id="craftApple">葉っぱ 4 → りんご 1（♥を回復）</button></div></div><div class="craft-head">🏠 建築パーツ <small>木を集めて、自分の家を建てよう</small></div><div id="craftParts" class="craft-grid"></div><details id="dragonFold" class="craft-fold"><summary id="dragonSum">🐉 ドラゴン</summary><div id="dragonBox" class="dragon-box" aria-label="ドラゴン"></div></details><details id="recordFold" class="craft-fold"><summary id="recordSum">📜 冒険の記録・コレクション</summary><div><div id="rareRow" class="rare-row"></div><div id="adventureLog" aria-label="冒険の記録"></div></div></details></div></div><div id="death" class="overlay death hidden" role="dialog" aria-label="やられてしまった"><div class="panel"><div class="eyebrow">GAME OVER</div><h2>やられてしまった…</h2><p>持ち物はそのまま。出発地点からすぐに再チャレンジできるよ。</p><button id="respawn" class="primary">復活する</button></div></div><div id="modePick" class="overlay hidden" role="dialog" aria-label="遊び方をえらぶ"><div class="panel mode-panel"><div class="eyebrow">GAME MODE</div><h2>遊び方をえらぼう</h2><p>あとからメニューの「モード」でいつでも変えられるよ。</p><button id="pickSurvival" class="mode-choice"><b>⚔ サバイバル</b><span>♥と剣でぼうけん。木の剣をつくって、夜のモンスターとたたかおう</span></button><button id="pickPeaceful" class="mode-choice"><b>🌿 ピースフル</b><span>素材を集めて建築・探検。モンスターはおそってこない</span></button><button id="pickCreative" class="mode-choice"><b>✦ クリエイティブ</b><span>ブロック使いほうだい・空を飛んで自由に建築</span></button><button id="closeModePick">もどる</button></div></div><div id="eggs" class="overlay hidden"><div class="panel egg-panel"><button id="buddyBack" class="primary">戻る</button><div class="eyebrow">PETS &amp; SPAWN EGGS</div><h2>ペットと生き物</h2><div id="buddies"></div><div id="buddyInfo"></div><b>生き物を置く</b><p>選んだら、置きたい場所をタップ（または「置く」）。「壊す」を生き物に向けると帰っていくよ。</p><div id="eggGrid"></div><div class="egg-row"><button id="lifeMode">生き物：すべて</button><button id="voices">鳴き声：ON</button></div><div class="egg-row"><span id="eggCount"></span><button id="clearEggs">置いた生き物を全部帰す</button></div><button id="closeEggs" class="primary">戻る</button></div></div>
 <dialog id="bugDialog" aria-labelledby="bugTitle">
@@ -352,6 +364,7 @@
 <script src="src/bus.js"></script>
 <script src="src/atlas.js"></script>
 <script src="src/album.js"></script>
+<script src="src/trains.js"></script>
 <script src="src/construction.js"></script>
 <script src="src/blueprints.js"></script>
 <script src="src/save-codec.js"></script>
@@ -871,6 +884,7 @@ function leaveCart(message){
  document.body.classList.remove('on-track');flying=cart.park?cart.flying:creative;cart=null;vy=0;refresh();if(message)toast(message)
 }
 function cartTick(dt){
+ if(cart.train)return trainTick(dt);
  if(cart.kind==='heli')return heliTick(dt);
  if(cart.kind==='saddle')return saddleTick(dt);
  if(cart.kind==='bus')return busTick(dt);
@@ -909,6 +923,7 @@ function cartCamera(){
  return {x:player.x-a*.22,y:player.y+1.15,z:player.z-b*.22,yaw,pitch}
 }
 function drawCart(w){
+ if(cart.train)return drawTrain(w,cart);
  if(cart.kind==='heli')return helicopterBody(roadBoxes(w,player.x,player.y,player.z,yaw),time*18);
  if(cart.kind==='saddle')return drawSaddle(w);
  if(cart.kind==='bus')return drawBus(w);
@@ -4141,6 +4156,7 @@ function roadBoxes(w,x,y,z,heading){
 }
 function drawRoads(w){
  if(!creative)return;
+ drawStationLights(w);
  for(const p of roadTiles){
   const d=Math.hypot(p.x+.5-player.x,p.y-player.y,p.z+.5-player.z);
   if(d<52){
@@ -4508,6 +4524,7 @@ function townUI(message=''){
 function set(x,y,z,t){if(!inside(x,y,z))return;worldStamp++;const i=idx(x,y,z),key=chunkKey(x,z);const before=changes.get(i);
  const street=roadRemovedBy(x,y,z,t);
  if(street)roadTiles.splice(roadTiles.indexOf(street),1);
+ if(isRail(before)&&!isRail(t))removeStationRail(x,y,z);
  if(before===B_CHEST&&t!==B_CHEST&&hunt.spot&&idx(hunt.spot.x,hunt.spot.y,hunt.spot.z)===i)releaseHunt();
  if(t===STOVE||t===COUNTER||t===MARKET)kitchens.add(i);
  else if(before===STOVE||before===COUNTER||before===MARKET)kitchens.delete(i);
@@ -8271,7 +8288,8 @@ function copyArea(area){
  return cells.length+'個をコピーしました。貼り付けを選んでね'
 }
 // Preflight every cell before changing the world. No partial edits on conflicts.
-function applyBulk(list,roads,op){
+function applyBulk(list,roads,op,stations){
+ const stationError=verifyStationEdit(list,stations,op==='undo');if(stationError)return stationError;
  if(!list.length)return '変更するブロックがありません';
  const after=new Map(),removed=new Set();
  const facilities=park.length||trip.museum||trip.pad||trip.hive;
@@ -8325,6 +8343,8 @@ function applyBulk(list,roads,op){
  // Keep original-chunk reads local when a selection spans multiple chunk boundaries.
  list.sort((a,b)=>(a[0]>>4)-(b[0]>>4)||(a[2]>>4)-(b[2]>>4));
  editMany(list);
+ const restore=op==='undo'?stations.before:stations.after;
+ if(restore.length)setStations([...(trip.railStops||[]),...restore]);
  if(op==='undo')for(const {tile,index} of roads)roadTiles.splice(index,0,tile);
  if(roads.length)roadUI();
  for(const [x,y,z,t,old,note] of list)if(note){
@@ -8341,7 +8361,7 @@ function runBulk(op,material=7,anchor=null,plan=blueprint){
   const from=undo?bulkUndo:bulkRedo,entry=from[from.length-1];
   if(!entry)return '履歴がありません';
   const cells=undo?entry.cells.map(([x,y,z,t,old,note,oldNote])=>[x,y,z,old,t,oldNote,note]):entry.cells;
-  const why=applyBulk(cells,entry.roads,op);
+  const why=applyBulk(cells,entry.roads,op,entry.stations);
   if(why)return why;
   (undo?bulkRedo:bulkUndo).push(from.pop());
   return undo?'元に戻しました':'やり直しました'
@@ -8366,8 +8386,9 @@ function runBulk(op,material=7,anchor=null,plan=blueprint){
    if(t!==old)list.push([x,y,z,t,old,undefined,blockDetail(idx(x,y,z))])
   }
  }
- const roads=[],error=applyBulk(list,roads,op);if(error)return error;
- bulkUndo.push({cells:list,roads});if(bulkUndo.length>12)bulkUndo.shift();bulkRedo.length=0;
+ const stations=planStations(list,anchor,paste?plan:null);
+ const roads=[],error=applyBulk(list,roads,op,stations);if(error)return error;
+ bulkUndo.push({cells:list,roads,stations});if(bulkUndo.length>12)bulkUndo.shift();bulkRedo.length=0;
  return list.length+'個のブロックを変更しました'
 }
 function buildPoint(h){return buildMode==='block'?[h.x,h.y,h.z]:h.prev.slice()}
@@ -8470,6 +8491,7 @@ $('planFile').onchange=async e=>{
  })
 };
 function buildUI(message=''){
+ if(paused&&$('trainDesk').open){stationEditor(null);trainUI()}
  $('builder').classList.toggle('hidden',!creative);
  $('autoBuild').classList.toggle('hidden',!creative);
  $('planTurn').disabled=$('planFlip').disabled=!blueprint;
@@ -8512,7 +8534,7 @@ for(const op of ['undo','redo'])$('auto'+op).onclick=()=>{
 };
 for(const kind of Object.keys(buildingNames))$('make'+kind).onclick=()=>{
  const last=bulkUndo[bulkUndo.length-1],msg=buildAhead(buildingPlan(kind));
- if(bulkUndo[bulkUndo.length-1]!==last){buildUI();play();toast(buildingNames[kind]+'を建てました')}
+ if(bulkUndo[bulkUndo.length-1]!==last){buildUI();play();toast(kind==='station'?'駅を開業しました！ 乗り物 → 電車で路線を管理できます':buildingNames[kind]+'を建てました')}
  else autoFeedback(msg)
 };
 $('bulkHeight').onclick=()=>{
@@ -8575,6 +8597,7 @@ $('starReplay').onclick=()=>{if(SKYLAND&&!star.hp){star.mask=0;star.hp=6;star.li
 if(SKYLAND)document.body.classList.add('star-world');
 $('rideHorse').onclick=()=>boardTravel('horse');
 $('launchBoat').onclick=()=>boardTravel('boat');
+installTrains();
 function craftUI(){
  atlasUI();
  roadUI();
