@@ -3,6 +3,7 @@
 function createSaveCodec({
   SKYLAND,
   FLAT,
+  RIVER = false,
   WIDE = false,
   REGIONS = false,
   SIX = false,
@@ -82,7 +83,7 @@ function createSaveCodec({
     if (
       !Number.isInteger(tv) ||
       tv < 1 ||
-      (WIDE ? tv !== (MEADOW ? 19 : TRAIL ? 18 : QUEST ? 17 : TWELVE ? 16 : NINE ? 15 : SIX ? 14 : REGIONS ? 13 : 12) || w !== width || h !== 192 : tv > 11) ||
+      (RIVER ? tv !== 20 || w !== width || h !== 192 : WIDE ? tv !== (MEADOW ? 19 : TRAIL ? 18 : QUEST ? 17 : TWELVE ? 16 : NINE ? 15 : SIX ? 14 : REGIONS ? 13 : 12) || w !== width || h !== 192 : tv > 11) ||
       !Number.isInteger(w) ||
       w < 1 ||
       w > width ||
