@@ -34,13 +34,15 @@ const { serveGame } = require('./tests/assets.cjs');
     assert(await cards.evaluateAll(nodes=>nodes.every(b=>b.scrollHeight<=b.clientHeight+1)));
     await cards.first().tap();
     await cards.nth(11).tap();
+    await cards.nth(5).tap();
+    await cards.nth(16).tap();
     await page.locator('#tankLight').tap();
     await page.locator('#tankFeed').tap();
     await page.keyboard.press('Escape');
     await page.waitForFunction(()=>!tankFrame&&!tankRenderer);
     assert(await page.evaluate(()=>paused));
     await page.reload();
-    assert(await page.evaluate(()=>!storageBlocked&&aquarium.night&&aquarium.care[0]===1&&aquarium.care[1]===2&&aquarium.care[11]===1&&aquarium.ids.includes(11)));
+    assert(await page.evaluate(()=>!storageBlocked&&aquarium.night&&aquarium.care[0]===1&&aquarium.care[1]===2&&aquarium.care[11]===1&&aquarium.ids.includes(11)&&aquarium.ids.includes(16)&&aquarium.care[16]===1));
     assert.deepEqual(errors,[]);
     console.log('PASS: aquarium touch, motion, feeding, landscape, loop cleanup and reload');
   } finally {

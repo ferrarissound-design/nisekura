@@ -2382,7 +2382,7 @@ for(const terrainVersion of [6,11]){
  const world=boot(),R=code=>run(world,code);
  assert(R('!Object.hasOwn(snapshot(),"angling")'));
  assert.throws(()=>R('validateSave({...snapshot(),angling:{sizes:[],round:null,best:0}})'));
- assert(R('Angling.fish.length===12&&Angling.valid(Angling.empty())'));
+ assert(R('Angling.surface.length===12&&Angling.cave.length===5&&Angling.fish.length===17&&Angling.valid(Angling.empty())'));
  console.log('PASS: angling book is optional and malformed catch records are rejected');
 }
 {

@@ -1903,21 +1903,22 @@ function startCup(){
  if(save())return true;
  catchBook.round=previous;return false
 }
+const fishCatalog=CAVES||catchBook.sizes.slice(Angling.surface.length).some(Boolean)?Angling.fish:Angling.surface;
 function fishSummary(){
  const n=catchBook.sizes.filter(Boolean).length;
- return '魚図鑑 '+n+' / 12　'+(cupInProgress()?'大会 '+catchBook.round.length+' / 5':'釣り大会')
+ return '魚図鑑 '+n+' / '+fishCatalog.length+'　'+(cupInProgress()?'大会 '+catchBook.round.length+' / 5':'釣り大会')
 }
 function showCatchBook(){
  if(!paused)return;
  const round=catchBook.round,score=round?Angling.score(round):0;
- $('anglerCount').textContent=catchBook.sizes.filter(Boolean).length+' / 12';
+ $('anglerCount').textContent=catchBook.sizes.filter(Boolean).length+' / '+fishCatalog.length;
  $('cupBest').textContent='自己ベスト '+catchBook.best+' 点';
  $('cupScore').textContent=!round?'5匹の合計点で腕試し':cupInProgress()?'開催中　'+round.length+' / 5 匹　'+score+'点':(score>=400?'🥇 金賞':score>=300?'🥈 銀賞':score>=200?'🥉 銅賞':'完走')+'　'+score+'点';
  $('cupEnter').textContent=!creative?'クリエイティブで参加':cupInProgress()?'参加中':round?'再挑戦':'大会に参加';
  $('cupEnter').disabled=!creative||cupInProgress()||storageBlocked||benchLock||dead;
  $('cupLog').textContent=round?.map(([i,n])=>Angling.fish[i].name+' '+n+'cm（'+Angling.points([i,n])+'点）').join(' ・ ')||'参加後に釣り竿で釣った5匹を自動で集計。途中で閉じても続きから遊べます。';
  const list=$('catchList');list.textContent='';
- Angling.fish.forEach((f,i)=>{
+ fishCatalog.forEach((f,i)=>{
   const size=catchBook.sizes[i],card=document.createElement('article'),icon=document.createElement('canvas');
   const name=document.createElement('strong'),desc=document.createElement('small');
   icon.width=19;icon.height=13;drawCatch(icon,f,!!size);
@@ -1940,7 +1941,8 @@ function castLine(dir){
  if(floatHook){
   const hook=floatHook,caught=hook.biting;floatHook=null;
   if(!caught)return 'まだ早い！ もう一度投げよう';
-  const water=hook.y===SEA+1?fishWater(Math.floor(hook.x),Math.floor(hook.z)):null;
+  const x=Math.floor(hook.x),z=Math.floor(hook.z);
+  const water=hook.y===CAVE_LAKE_Y+1&&isCaveLake(x,z)?{cave:true}:hook.y===SEA+1?fishWater(x,z):null;
   const msg=Angling.record(catchBook,Angling.pick(water))+seasonalCatch();
   items.catchFish++;dirty=true;clickSound();queueSave();return msg+'　魚 ＋1'
  }
@@ -7729,6 +7731,16 @@ function drawLife(cam,F,env,fog,aspect,near,far){lifeF=F;lifeDrawn=0;fishDrawn=0
 const FISH_CELL=24,FISH_Q={low:{fish:34,schools:8,r:44,draw:40,n:.6},standard:{fish:76,schools:15,r:60,draw:56,n:.85},high:{fish:116,schools:22,r:76,draw:72,n:1}};
 const fishCells=new Map(),fishSchools=[],fishPool=[],FB=new Float32Array(FISH_BATCH*24);let fishT=0,fishCount=0,fishDrawn=0;
 function fishOn(){return AQUA&&lifeMode!=='off'}
+// Use the same lake boundaries as carveCaves. Ignore artificial pools and unloaded chunks.
+function isCaveLake(x,z){
+ if(!CAVES||!inside(x,CAVE_LAKE_Y,z))return false;
+ const cx=x>>4,cz=z>>4,chunk=blocks.get(cx+','+cz);
+ if(!chunk||chunk[localIdx(x,CAVE_LAKE_Y,z)]!==10||changes.has(idx(x,CAVE_LAKE_Y,z)))return false;
+ const bucket=caveCell(cx>>4,cz>>4)?.buckets[(cz&15)*16+(cx&15)];
+ if(bucket)for(const ch of bucket.ch)if(ch.kind==='lake')for(const l of ch.lobes)
+  if(((x+.5-l.x)/l.rx)**2+((z+.5-l.z)/l.rz)**2<1.04)return true;
+ return false
+}
 // Water at a column: open sky (not a cave lake), depth D, floor block and the habitat tags with their weights.
 function fishWater(X,Z){if(peek(X,SEA,Z)!==10)return null;const ci=columns.get((X>>4)+','+(Z>>4));if(!ci||!ci.wk)return null;const k=(Z&15)*16+(X&15);if(!ci.wk[k])return null;
  let y=SEA;while(y>1){const t=peek(X,y,Z);if(t<0)return null;if(t!==10)break;y--}const D=SEA-y;if(D<1)return null;return{kind:ci.wk[k],D,bed:y+1,ft:peek(X,y,Z)}}
